@@ -4017,10 +4017,7 @@ export function buildHistoryView(
           el(
             "li",
             { class: "cvh-pill", "data-state": st },
-            say("trust.pill", {
-              state: say(`trust.state.${st}`),
-              n: String(n),
-            }),
+            say(`trust.pill.${st}`, { n: String(n) }),
           ),
         ];
   });
@@ -4127,6 +4124,8 @@ export function buildHistoryView(
           say(
             `closing.${kind === "checkpoint" ? "checkpoints" : "deals"}${lockChecked ? "" : ".unchecked"}`,
           ),
+          " ",
+          say("closing.at", { at: minuteOf(built) }),
         )
       : null;
 
