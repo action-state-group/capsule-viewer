@@ -2515,20 +2515,25 @@ function drawCardParts(f: CardFrame): CardParts {
   // The trust rows of the badges "Both sides signed" and "Countersigned" (V6): the same list the badges read.
   // Why a check that did not run was not checked (Sherlock2, #631), read from the same values as the badge: the copy
   // carries no such data, or it does and the verifier did not run the test. A row says only what is true of this copy.
-  // The words are Sherlock2's for these cases only; a mixed copy (some deals carry the other side's signature, some do
-  // not) or a countersignature slot the copy does carry but did not check has none, so its row says the state alone.
+  // Each reason is picked from what this copy holds (Sherlock2, #631): a copy that carries nothing says it carries
+  // none, a copy that carries the data but was not checked says that.
   const reasonOf = (k: BadgeKey, verifierRan: boolean): string | undefined => {
     if (badgeChecks[k] !== "absent") return undefined;
     if (!verifierRan) return say("card.proof.reason.withheld");
-    if (k === "signed")
-      return (obj.deals ?? []).some((d) => d.bothHalves)
-        ? undefined
-        : say("card.proof.reason.signed");
+    if (k === "signed") {
+      const deals = obj.deals ?? [];
+      const without = deals.filter((d) => !d.bothHalves).length;
+      return without === deals.length
+        ? say("card.proof.reason.signed")
+        : plural("card.proof.reason.signed_some", without, {
+            total: String(deals.length),
+          });
+    }
     return [...extras.values()].every(
       (e) => e.countersigned === undefined || e.countersigned.state === "none",
     )
       ? say("card.proof.reason.countersigned")
-      : undefined;
+      : say("card.proof.reason.countersigned_unchecked");
   };
   const badgeRows = (["signed", "countersigned"] as const).map((k) => {
     // "Both sides signed" is absent either because a deal lacks the other side's signature or because a signature
@@ -2584,7 +2589,14 @@ function drawCardParts(f: CardFrame): CardParts {
         by: "capsulectl",
         ...(witnessStatus === "pass" || witnessStatus === "fail"
           ? {}
-          : { reason: say("card.proof.reason.witnessed") }),
+          : {
+              // A stamp the copy carries on a deal but the verifier did not check is not a copy with no stamp.
+              reason: [...extras.values()].some(
+                (e) => e.witness !== undefined && e.witness.state !== "none",
+              )
+                ? say("card.proof.reason.withheld")
+                : say("card.proof.reason.witnessed"),
+            }),
       },
     ),
     ...badgeRows,
