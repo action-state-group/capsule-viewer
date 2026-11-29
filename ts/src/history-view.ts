@@ -128,6 +128,11 @@ export interface HistoryViewInput {
   readonly rows: readonly DealRow[];
   /** A node page names its checkpoint chain here; a person's own store has none. */
   readonly chain?: HistoryChain;
+  /**
+   * Node pages: `false` says the node did not show this reader its exchanges (a public summary), so the page says
+   * "No deals shown", not "No deals yet". Default `true`; `false` beside rows is refused.
+   */
+  readonly rows_shared?: boolean;
   readonly checks: readonly {
     readonly id: string;
     readonly status: CheckStatus;
@@ -3771,12 +3776,21 @@ export function buildHistoryView(
     s.state === "passed" && s.through && s.through.k < s.through.n
       ? "partial"
       : s.state;
+  // "Both sides signed" fills only when its own check passed too, so a row's stamp, the page badge and the trust row
+  // read one state: a passed slot beside a failed check is failed, and beside a check that did not pass or did not run
+  // it is "Not checked here" (#657, Codex round 1).
+  const signedOf = (row: ReadDeal): Slot =>
+    row.signed.state === "passed" && statusOf("both_sides_signed") !== "pass"
+      ? statusOf("both_sides_signed") === "fail"
+        ? { ...row.signed, state: "failed" }
+        : { ...row.signed, state: "not_checked" }
+      : row.signed;
   const slotStamps = (row: ReadDeal): HistoryElement[] => [
     stamp(
       "stamp.signed",
-      row.signed.state === "passed",
-      row.signed.state,
-      slotLine(row.signed, false, true),
+      signedOf(row).state === "passed",
+      signedOf(row).state,
+      slotLine(signedOf(row), false, true),
     ),
     stamp(
       "stamp.witnessed",
@@ -4031,7 +4045,7 @@ export function buildHistoryView(
   const nRows = shown.length;
   const countOf = (pick: (x: ReadDeal) => string): number =>
     shown.filter((x) => pick(x) === "passed").length;
-  const signedBoth = countOf((x) => x.signed.state);
+  const signedBoth = countOf((x) => signedOf(x).state);
   const stamped = countOf((x) => x.witness.state);
   const countersigned = countOf((x) => x.second.state);
   // Each badge reads the row slots and its own check from the one list, so the three row stamps, the page badge and
@@ -4049,7 +4063,7 @@ export function buildHistoryView(
         : "not-checked";
   const badgeStates: Record<"signed" | "witnessed" | "countersigned", string> =
     {
-      signed: badgeState("both_sides_signed", signedBoth, (x) => x.signed),
+      signed: badgeState("both_sides_signed", signedBoth, signedOf),
       witnessed: badgeState("witness", stamped, (x) => x.witness),
       countersigned: badgeState(
         "second_signature",
@@ -4117,16 +4131,19 @@ export function buildHistoryView(
         ? stateWord("pass")
         : "not-checked";
     const w = chain.witness;
+    // A failed witness time stamp is the chain row's own failure, never hidden behind the signature checks passing.
+    const rowState = w.state === "failed" ? "failed" : chainState;
     const line: (string | HistoryElement)[] = [
-      `${say(`trust.state.${chainState}`)}: `,
+      `${say(`trust.state.${rowState}`)}: `,
       plural("chain.line", chain.entries, { at: minuteOf(chain.sealed) }),
       ...(w.state === "passed" && w.by !== undefined
         ? withMentions(say("chain.by", { by: WITNESS_MARK }), [
             witnessMention(w.by, w.own),
           ])
         : []),
+      ...(w.state === "failed" ? [say("chain.witness.failed")] : []),
     ];
-    trustRows.push({ id: "chain", state: chainState, by: ranBy, text: line });
+    trustRows.push({ id: "chain", state: rowState, by: ranBy, text: line });
   }
 
   const tile = (k: string, n: string, label: string): HistoryElement =>

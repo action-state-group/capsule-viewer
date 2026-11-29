@@ -277,6 +277,33 @@ describe("the checkpoint chain is one trust row, never rows (#657)", () => {
       }),
     ).toBe("failed");
   });
+  it("the chain row keeps its witness's own result: passed names it, failed fails the row, none and unchecked name no one", () => {
+    const row = (state: Json): { text: string; state: string } => {
+      const m = clone(vectors.cases["mesh-witness-own"]) as Json;
+      (m["chain"] as Json)["witness"] = state;
+      const d = document.createElement("div");
+      d.innerHTML = html(m);
+      const r = d.querySelector('[data-trust-row="chain"]');
+      return {
+        text: r?.textContent ?? "",
+        state: r?.getAttribute("data-state") ?? "",
+      };
+    };
+    const base = "127 entries, last sealed Nov 3, 2026, 18:07 UTC";
+    expect(row({ state: "failed" })).toEqual({
+      text: `✗ failed: ${base} · the witness's time stamp didn't verify`,
+      state: "failed",
+    });
+    for (const s of ["none", "not_checked"])
+      expect(row({ state: s })).toEqual({
+        text: `◐ reported, not checked here: ${base}`,
+        state: "reported",
+      });
+    expect(
+      row({ state: "passed", at: "2026-11-03T18:07:20Z", by: "w.example" })
+        .text,
+    ).toContain(`${base} by w.example`);
+  });
   it("a page without a chain draws no chain row, and a chain-only page draws one with no deal rows", () => {
     const empty = document.createElement("div");
     empty.innerHTML = html(clone(vectors.cases["mesh-no-checkpoints"] as Json));
@@ -699,6 +726,36 @@ describe("the stand-in's round 1 (PR 249)", () => {
     ]);
   });
 
+  it("a row's Both sides signed stamp follows the same check the badge does", () => {
+    const stamps = (mutate: (m: Json) => void): string[] => {
+      const m = clone(vectors.cases["mesh-saved-evidence-card"]) as Json;
+      mutate(m);
+      return [...page(m).querySelectorAll('[data-history="row"]')].map(
+        (r) => r.querySelector(".cvh-stamp")?.getAttribute("data-state") ?? "",
+      );
+    };
+    const setCheck = (m: Json, status: string): void => {
+      (
+        (m["checks"] as Json[]).find(
+          (c) => c["id"] === "both_sides_signed",
+        ) as Json
+      )["status"] = status;
+    };
+    expect(stamps(() => undefined)).toEqual(["passed", "passed"]);
+    expect(stamps((m) => setCheck(m, "fail"))).toEqual(["failed", "failed"]);
+    expect(stamps((m) => setCheck(m, "not_run"))).toEqual([
+      "not_checked",
+      "not_checked",
+    ]);
+    expect(
+      stamps((m) => {
+        m["checks"] = (m["checks"] as Json[]).filter(
+          (c) => c["id"] !== "both_sides_signed",
+        );
+      }),
+    ).toEqual(["not_checked", "not_checked"]);
+  });
+
   it('speaks of "your records" only on a person\'s own page, never on a node page or a copy made to send', () => {
     const row = (name: string): string =>
       page(vectors.cases[name], overlayFor(name)).textContent ?? "";
@@ -719,6 +776,10 @@ describe("the stand-in's round 1 (PR 249)", () => {
       state: "passed",
       at: "2026-10-20T15:48:00Z",
     };
+    (muse["checks"] as Json[]).push({
+      id: "both_sides_signed",
+      status: "pass",
+    });
     expect(page(muse, overlay).textContent).toContain(
       "Their signed agreement is in your records: the agreement, not its outcome.",
     );

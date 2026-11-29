@@ -189,8 +189,9 @@ caller passes is drawn as text, never parsed as HTML.
   `anchor` and `witness` (a witness slot, with the key mark below). It is drawn
   as one row of "How you can trust this history": "<n> entries, last sealed <time> by <witness>", leading with
   the state of the signature, chain and consistency checks (all `pass`: the
-  check's state; one `fail`: failed; otherwise not checked here). The witness
-  is named only when its slot passed, and is "Action State's witness" only on
+  check's state; one `fail`: failed; otherwise not checked here). A failed
+  witness slot fails the row too and says "the witness's time stamp didn't
+  verify". The witness is named only when its slot passed, and is "Action State's witness" only on
   the directory's key mark, never from the name (#638). The chain's entries are
   never a deal count.
 - A slot is `{state, by?, at?, through?}` with `state` one of `passed`,
@@ -256,7 +257,9 @@ members in `v0`; a change of meaning is `v1`.
 | Closing | what the page proves and does not; the positive half only when the chain's checks ran | the same |
 
 The three row stamps, the page badges and the badges' trust rows are read from
-one state, so they cannot disagree. A row's stamp for "Both sides signed" says,
+one state, so they cannot disagree: a row's `both_sides_signed` slot fills its
+stamp only when the `both_sides_signed` check passed (a failed check fails it,
+a check that did not run leaves it "Not checked here"). A row's stamp for "Both sides signed" says,
 on a node page or a copy made to send, "Both sides signed this exchange: the
 agreement, not its outcome." / "No signature from the other side on this
 record", and on a person's own page the card's "Their signed agreement is in

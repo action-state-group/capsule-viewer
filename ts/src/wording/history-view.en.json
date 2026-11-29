@@ -349,6 +349,7 @@
     "trust.badge.signed.rows": "Both sides signed: this covers an agreement, not its outcome. {k} of {n} rows carry it.",
     "seal.chain": "Each checkpoint is signed and extends the one before, so a change to what it covers shows.",
     "closing.node": "This shows what the node's log held and that it only grew. It does not show what any deal said or whether it went as agreed.",
-    "closing.node.unchecked": "This page could not check that the node's log was recorded in order, so it shows what the node reports, not that it is unchanged. It does not show what any deal said or whether it went as agreed."
+    "closing.node.unchecked": "This page could not check that the node's log was recorded in order, so it shows what the node reports, not that it is unchanged. It does not show what any deal said or whether it went as agreed.",
+    "chain.witness.failed": " · the witness's time stamp didn't verify"
   }
 }
