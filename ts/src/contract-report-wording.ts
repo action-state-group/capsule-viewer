@@ -1045,6 +1045,8 @@ export const LOCKED_ENTRIES: ReadonlySet<string> = new Set([
   "lines.meta.what-checked.text",
   "lines.meta.covers",
   "lines.meta.covers.transcripts",
+  "lines.meta.covers.conversations.one",
+  "lines.meta.covers.conversations.other",
   "lines.summary.records.one",
   "lines.summary.records.other",
   // The spelled-out numbers up to twelve: a pack must not make "2" read as

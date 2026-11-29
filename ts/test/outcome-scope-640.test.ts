@@ -13,15 +13,14 @@ import { sealEvidenceBundle } from "./helpers/sealed-bundle.js";
 
 type Obj = Record<string, unknown>;
 
-async function drawn(extensions?: Obj): Promise<HTMLElement> {
+async function drawn(mutate?: (source: Obj) => void): Promise<HTMLElement> {
   const source = JSON.parse(
     readFileSync(
       resolve(process.cwd(), "test", "testdata", "outcome-report-bundle.json"),
       "utf8",
     ),
   ) as Obj;
-  if (extensions !== undefined)
-    source.extensions = { ...(source.extensions as Obj), ...extensions };
+  mutate?.(source);
   const { bundle } = await sealEvidenceBundle(source);
   const root = document.createElement("main");
   await renderEvidenceGraph(bundle, root);
@@ -51,4 +50,18 @@ it("a transcript clause is said only when no conversation shows its transcript",
   expect(transcriptsLeftOut(of("absent", "not-shown"))).toBe(true);
   expect(transcriptsLeftOut(of("absent", "verified"))).toBe(false);
   expect(transcriptsLeftOut(of("cited"))).toBe(false);
+});
+
+it("a file with a record no claim cites keeps the generic count, so the page never describes a record it cannot place", async () => {
+  const root = await drawn((source) => {
+    const records = source.records as Obj[];
+    // One more record, cited by no claim and not the report itself.
+    records.push({
+      ...records.find((r) => r.references === undefined)!,
+      capsule_id: "f".repeat(64),
+    });
+  });
+  const text = root.querySelector<HTMLElement>("[data-checked]")!.textContent!;
+  expect(text).toContain("452 top-level records");
+  expect(text).not.toContain("the evidence records its conversations cite");
 });

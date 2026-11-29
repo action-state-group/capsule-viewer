@@ -1472,6 +1472,23 @@ function renderCheckLists(
   host.append(scope);
 }
 
+/**
+ * True when every record the file carries is the Result itself or a record
+ * one of its claims cites as evidence, which is what the Outcomes summary
+ * says the count is (#640). A file with any other record keeps the generic
+ * count, so the page never describes a record it cannot place.
+ */
+function recordsAreReportAndItsEvidence(
+  records: readonly { readonly capsuleId: string }[],
+  result: ResultRoot | undefined,
+): boolean {
+  if (result === undefined) return false;
+  const cited = new Set<string>([result.capsuleId]);
+  for (const claim of result.claims)
+    for (const ref of claim.evidence) cited.add(ref.digest);
+  return records.every((r) => cited.has(r.capsuleId));
+}
+
 // The viewer-owned verification page: the last page of the rendering, drawn
 // entirely from VERIFIED data (the already-computed BundleVerificationResult
 // and the countersignature stamp classification), never from bundle-supplied
@@ -1723,7 +1740,8 @@ async function renderVerificationPage(
     // other page keeps the generic count.
     ...(styled &&
     l3 !== undefined &&
-    contractReportGroupingOf(bundle) === "lines"
+    contractReportGroupingOf(bundle) === "lines" &&
+    recordsAreReportAndItsEvidence(model.records, result)
       ? {
           recordsWord: l3.words.p(
             "lines.summary.records",
