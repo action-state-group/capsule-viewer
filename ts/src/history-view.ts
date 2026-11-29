@@ -2208,16 +2208,10 @@ function drawCardParts(f: CardFrame): CardParts {
                 const side = label(x.holder);
                 // X1 (#556, Sherlock2): a `waiting` term holds one side's statement and the card does not say
                 // whose, so the line names neither side ("their side" would be wrong on the seller's own page).
-                // The clause is labelled with the term's side ("Their side's term: one side says not met; ..."), so it
-                // does not read as part of the term before it (#597); the statement itself still names neither.
+                // The clause is labelled with its term like every other clause (#597), so it does not read as part of
+                // the term before it; the statement itself still names neither side.
                 if (x.status === "waiting" && x.value !== undefined)
-                  return `${
-                    many(x.holder)
-                      ? side
-                      : say(
-                          x.holder ? "card.term.yours" : "card.term.theirs",
-                        ).replace(/^./u, (c) => c.toUpperCase())
-                  }: ${say(`card.status.waiting.${x.value}`)}`;
+                  return `${side}: ${say(`card.status.waiting.${x.value}`)}`;
                 return `${side}: ${say(
                   x.value === "not_met" &&
                     x.status !== "ruled" &&

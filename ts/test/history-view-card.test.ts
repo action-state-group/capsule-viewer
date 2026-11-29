@@ -470,7 +470,7 @@ describe("#556 H1: X1 and V9", () => {
       (e) => e.textContent ?? "",
     );
     expect(lines).toContain(
-      "Their side, term 1: one side says not met; the other side hasn't answered yet; Their side, term 2: one side says met; the other side hasn't answered yet",
+      "Their side's term 1: one side says not met; the other side hasn't answered yet; Their side's term 2: one side says met; the other side hasn't answered yet",
     );
   });
 
@@ -1008,7 +1008,7 @@ describe("round 1 of the review", () => {
     );
     delete input["deals"];
     const row = page(input).querySelector('[data-history="row-line"]');
-    expect(row?.textContent).toBe("Went as agreed: every term ended as met");
+    expect(row?.textContent).toBe("Met: every term ended as met");
   });
 
   it("what the signature shows is said only when its check passed", () => {
@@ -1051,12 +1051,12 @@ describe("round 1 of the review", () => {
         ".cvh-row-detail",
       ),
     ].map((e) => e.textContent ?? "");
-    expect(lines).toContain("Your side: ruled, not met");
+    expect(lines).toContain("Your side's term: ruled, not met");
     expect(lines).toContain(
-      "Your side: ruled, not met; Their side: no statement",
+      "Your side's term: ruled, not met; Their side's term: no statement",
     );
     expect(lines).toContain(
-      "Your side: both say it was not met, so far; Their side's term: one side says not met; the other side hasn't answered yet",
+      "Your side's term: both say it was not met, so far; Their side's term: one side says not met; the other side hasn't answered yet",
     );
     // X1: a `waiting` term names neither side and never says "waiting for the other side".
     expect(lines.join("\n")).not.toContain("waiting for the other side");
