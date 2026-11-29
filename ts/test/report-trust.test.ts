@@ -456,4 +456,33 @@ describe.each([
       /capsulectl|agent-action-capsule|capsule-viewer/u,
     );
   });
+
+  it("with no host hint, 'Check it yourself' still says who ran the checks under 'For checkers', with no tool line or command, and the core adds none (#600)", async () => {
+    const root = await page(file);
+    const blocks = root.querySelectorAll('[data-section="for-checkers"]');
+    expect(blocks).toHaveLength(1);
+    expect(blocks[0]!.closest('[data-trust-extra="yourself"]')).not.toBeNull();
+    expect(blocks[0]!.querySelector("pre")).toBeNull();
+    expect(blocks[0]!.querySelector('[data-prov="verifier"]')).not.toBeNull();
+    expect(root.querySelectorAll("[data-verifier-hint]")).toHaveLength(0);
+  });
+
+  it("two pages in one document each keep their own hint (the core's copy is decided per page)", async () => {
+    const { bundle } = await sealEvidenceBundle(fixture(file));
+    const host = document.createElement("div");
+    document.body.append(host);
+    try {
+      const a = document.createElement("main");
+      const b = document.createElement("main");
+      host.append(a, b);
+      for (const root of [a, b])
+        await renderEvidenceGraph(bundle, root, undefined, {
+          verifierHint: "capsulectl verify --bundle <file>",
+        });
+      for (const root of [a, b])
+        expect(root.querySelectorAll("[data-verifier-hint]")).toHaveLength(1);
+    } finally {
+      host.remove();
+    }
+  });
 });

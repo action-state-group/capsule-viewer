@@ -55,7 +55,7 @@ export interface TrustCheck {
   readonly text: string;
   /** The provenance line behind the row's text, when it has one (the records row has none of its own). */
   readonly prov?: ProvenanceLine;
-  /** The line that names who ran the check, shown beneath the row's text (the verifier line). */
+  /** The line that names who ran the check (the verifier line): drawn under "For checkers" in the "Check it yourself" row, never in the row (#600). */
   readonly ran?: ProvenanceLine;
   /** The records row only: the strict verifier ran but could not finish a claim (so "no check" would be untrue). */
   readonly partial?: boolean;
@@ -118,9 +118,9 @@ function witnessCheckState(line: ProvenanceLine): CheckState {
 }
 
 /**
- * The report's checks, one list for the pills and the rows. The records row's
- * text names the code that ran the check (the verifier line), so a row
- * shown passed always says who ran it.
+ * The report's checks, one list for the pills and the rows. The records row
+ * carries the line that names the code that ran the check (`ran`); it is drawn
+ * under "For checkers", so a row shown passed still says who ran it, there.
  */
 export function trustChecks(
   lines: readonly ProvenanceLine[],
@@ -353,12 +353,14 @@ function forCheckers(
   const ran = checks.flatMap((check) =>
     check.ran === undefined ? [] : [check.ran],
   );
-  if (tool === undefined && ran.length === 0) return undefined;
+  if ((hint === undefined || hint.trim() === "") && ran.length === 0)
+    return undefined;
   const block = el("section", "for-checkers");
   block.dataset.section = "for-checkers";
   block.append(el("h4", "", FOR_CHECKERS_HEADING));
-  if (tool !== undefined && hint !== undefined) {
+  if (tool !== undefined)
     block.append(el("p", "trust-text", forCheckersToolLine(tool)));
+  if (hint !== undefined && hint.trim() !== "") {
     const pre = el("pre", "", hint);
     pre.dataset.verifierHint = "";
     block.append(pre);

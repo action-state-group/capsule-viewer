@@ -1355,7 +1355,6 @@ function renderCheckLists(
   verdict?: string,
   reported: readonly ReportedRow[] = [],
   labelHint = false,
-  hintDrawn = false,
 ): void {
   const groups = [
     ["page", CHECKED_ON_THIS_PAGE, lists.page as readonly string[]],
@@ -1428,7 +1427,7 @@ function renderCheckLists(
   // section 2.2 point 2; the neutral core names none itself, Sherlock2 2026-11-28, #532). It shows whether or not
   // anything is left unchecked: a page that checked everything still says how to re-check it.
   // A contract report draws the hint in its trust section's "Check it yourself" row.
-  if (verifierHint !== undefined && verifierHint !== "" && !hintDrawn) {
+  if (verifierHint !== undefined && verifierHint !== "") {
     const hint = element("pre", verifierHint);
     hint.dataset.verifierHint = "";
     // On a page that is not a receipt the hint sits under its own heading
@@ -1676,9 +1675,6 @@ async function renderVerificationPage(
     verdict,
     receipt === undefined ? [] : reportedRows(receipt, model.checkLists),
     receipt === undefined,
-    (root.getRootNode() as ParentNode).querySelector(
-      "[data-section='for-checkers']",
-    ) !== null,
   );
   page.append(element("p", model.verifyIndependentlyLine));
   // Folded into one section, closed for a bundle that verified; its summary
@@ -4958,7 +4954,12 @@ async function renderVerifiedContext(
     applied,
     refused,
     refusal === undefined && citesCheckedSigners(selected),
-    options.verifierHint,
+    // A contract report draws the hint in its trust section's "Check it yourself" row (this page's
+    // own render, not another page's in the same document).
+    root.querySelector("[data-section='for-checkers'] [data-verifier-hint]") !==
+      null
+      ? undefined
+      : options.verifierHint,
     depth,
     stamps,
     chartDigests,
