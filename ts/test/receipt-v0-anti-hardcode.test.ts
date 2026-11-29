@@ -627,4 +627,47 @@ describe("review round 1: a phrase stands only for the state that picked it, and
     };
     expect(problemsOf(page)).toEqual([]);
   });
+  it("the proof file the page offers is the model's bytes, even with a character the marks use in it", async () => {
+    const { model, render } = await modelOf("keep", "unilateral");
+    const proof = '{"note":"a\uFDD0b\uFDDB5c"}';
+    model["proof_file"] = proof;
+    const regions = render(model);
+    const link = regions.flatMap((r) =>
+      Array.from(r.querySelectorAll("[data-proof-download]")),
+    )[0];
+    expect(link).toBeTruthy();
+    // The page offers the file as a Blob (or a data URL where there is none): read what it holds.
+    let blob: Blob | undefined;
+    const original = URL.createObjectURL;
+    URL.createObjectURL = (b: Blob | MediaSource): string => {
+      blob = b as Blob;
+      return "blob:proof";
+    };
+    try {
+      link!.dispatchEvent(new Event("click"));
+    } finally {
+      URL.createObjectURL = original;
+    }
+    const got =
+      blob !== undefined
+        ? await new Promise<string>((resolve) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(String(reader.result));
+            reader.readAsText(blob!);
+          })
+        : decodeURIComponent(
+            link!.getAttribute("href")!.split(",").slice(1).join(","),
+          );
+    expect(got).toBe(proof);
+  });
+  it("a kit word the kit does not have is refused", async () => {
+    const p = await pageOf("keep", "unilateral");
+    const forged = document.createElement("span");
+    forged.setAttribute("data-src", "field");
+    forged.setAttribute("data-ptr", "kit:Verified");
+    forged.setAttribute("data-fmt", "kit");
+    forged.textContent = "Verified";
+    p.regions[0]!.querySelector("[data-headline]")!.append(forged);
+    expect(problemsOf(p).join("\n")).toContain("unresolved kit:Verified");
+  });
 });

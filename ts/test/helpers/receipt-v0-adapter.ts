@@ -176,8 +176,8 @@ export function resolveV0(ref: string, inputs: V0Inputs): unknown {
     case "bundle":
       return pointer(inputs.bundle, name);
     case "kit":
-      // A fixed word of the kit: its name resolves, and the format says the word (FORMATS.kit).
-      return name;
+      // A fixed word of the kit: only a name the kit has resolves (FORMATS.kit says an unknown name as itself).
+      return api.FORMATS["kit"]!(name) === name ? undefined : name;
     case "pack":
       return name === "id"
         ? (JSON.parse(PACK_BYTES.toString("utf8")) as Obj)["id"]

@@ -3619,7 +3619,8 @@
       if (k === "length" && Array.isArray(v)) return;
       var d = Object.getOwnPropertyDescriptor(v, k);
       if (!("value" in d)) return;
-      Object.defineProperty(out, k, { value: escapedCopy(d.value, seen), enumerable: d.enumerable, writable: true, configurable: true });
+      // The proof file's bytes are written out as they are, never drawn through the marks: they stay as the model holds them.
+      Object.defineProperty(out, k, { value: k === "proof_file" ? d.value : escapedCopy(d.value, seen), enumerable: d.enumerable, writable: true, configurable: true });
     });
     return out;
   }

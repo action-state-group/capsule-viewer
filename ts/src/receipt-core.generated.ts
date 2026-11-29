@@ -3623,7 +3623,8 @@ const root = {};
       if (k === "length" && Array.isArray(v)) return;
       var d = Object.getOwnPropertyDescriptor(v, k);
       if (!("value" in d)) return;
-      Object.defineProperty(out, k, { value: escapedCopy(d.value, seen), enumerable: d.enumerable, writable: true, configurable: true });
+      // The proof file's bytes are written out as they are, never drawn through the marks: they stay as the model holds them.
+      Object.defineProperty(out, k, { value: k === "proof_file" ? d.value : escapedCopy(d.value, seen), enumerable: d.enumerable, writable: true, configurable: true });
     });
     return out;
   }
@@ -6516,6 +6517,7 @@ export const RECEIPT_MANIFESTS = {
       "carrier": "module-slot",
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
       "script_sha256": "8b3830b6224caf21bb14e567741cbc648570589661bd8b8420e3e562c544305f",
 =======
       "script_sha256": "86c55a35ad0bd1ea6bc6ceb1cbe79a9aad8dd9d9f33ea7b72bdc9d7ed95e097d",
@@ -6523,6 +6525,9 @@ export const RECEIPT_MANIFESTS = {
 =======
       "script_sha256": "c11d9b0fb85979360fead783c8ee2b9387ac008187928834e09ffb986e0b6a9c",
 >>>>>>> d48d85ef (fix(receipt): mark the re-check block's file name (#531 on #533))
+=======
+      "script_sha256": "5b108e885b54a194f47ec2f13366070b27c3d2162d1363d95d7eecc4b6ea9ae1",
+>>>>>>> 76ed1886 (fix(receipt): the proof file is written out as the model holds it; only known kit words resolve (#533))
       "style_sha256": [
         "1b600ce6847453be63fd2613dbd07a9f6edc9ec9fe3ac6386ffece284c5ec73c",
         "1393b3ffc8c2702f79a9d2565201509560bc6008d34d325de8994b8d9ecc749b",
@@ -6571,6 +6576,7 @@ export const RECEIPT_MANIFESTS = {
       "carrier": "module-slot",
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
       "script_sha256": "7189fc22dff42a682089d604db736c2dd99969a5f58dffb56fdd8912cfce82d4",
 =======
       "script_sha256": "f9c1298e8ac3806cf8776d1d005bad0b5ae5f44a5eede9fe1a8d4463dce043ff",
@@ -6578,6 +6584,9 @@ export const RECEIPT_MANIFESTS = {
 =======
       "script_sha256": "86b37638a25fedba0338615fc38444562d6ca1da9db36c7e286782e3015fd45b",
 >>>>>>> d48d85ef (fix(receipt): mark the re-check block's file name (#531 on #533))
+=======
+      "script_sha256": "98d24980d0f3a4b0f14ce913309b0dc877377acb8b5b8a0e1585074b8d37ae34",
+>>>>>>> 76ed1886 (fix(receipt): the proof file is written out as the model holds it; only known kit words resolve (#533))
       "style_sha256": [
         "1b600ce6847453be63fd2613dbd07a9f6edc9ec9fe3ac6386ffece284c5ec73c",
         "1393b3ffc8c2702f79a9d2565201509560bc6008d34d325de8994b8d9ecc749b",
@@ -6625,6 +6634,7 @@ export const RECEIPT_MANIFESTS = {
       "carrier": "module-slot",
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
       "script_sha256": "01d64b649647387109dec39cea66444a21c9f20d311da5ca77cb7342da65270b",
 =======
       "script_sha256": "18e76034ddf7fefa4b77e832ad8311156a39af2933df796d821939a880247161",
@@ -6632,6 +6642,9 @@ export const RECEIPT_MANIFESTS = {
 =======
       "script_sha256": "68e788b11e3945c78c3989f11ee542ea51e7cc073585539d74885a8211584850",
 >>>>>>> d48d85ef (fix(receipt): mark the re-check block's file name (#531 on #533))
+=======
+      "script_sha256": "33ca86927fa393558c6b3266c9293a90ccfbb096e777ceaae28b03b1a97d2e04",
+>>>>>>> 76ed1886 (fix(receipt): the proof file is written out as the model holds it; only known kit words resolve (#533))
       "style_sha256": [
         "1b600ce6847453be63fd2613dbd07a9f6edc9ec9fe3ac6386ffece284c5ec73c",
         "1393b3ffc8c2702f79a9d2565201509560bc6008d34d325de8994b8d9ecc749b",
@@ -6681,6 +6694,7 @@ export const RECEIPT_MANIFESTS = {
       "carrier": "module-slot",
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
       "script_sha256": "1efccb17cf6c346cb5ab5a0096f3104560d5d4802f7521d3177fa3553914a90b",
 =======
       "script_sha256": "8d12d241454fdd0965e91a149e77f7cdeb5dc20b3f1304eb44d80358aab20373",
@@ -6688,6 +6702,9 @@ export const RECEIPT_MANIFESTS = {
 =======
       "script_sha256": "9f6c6226bc216e55cc3603cb59d7001c0508fb5e3e0535e9ec15be4d79f4b248",
 >>>>>>> d48d85ef (fix(receipt): mark the re-check block's file name (#531 on #533))
+=======
+      "script_sha256": "01aea5126354b3e4fdd7dc7c48d0b2246363cf242336970ccd2e2944409dcc06",
+>>>>>>> 76ed1886 (fix(receipt): the proof file is written out as the model holds it; only known kit words resolve (#533))
       "style_sha256": [
         "1b600ce6847453be63fd2613dbd07a9f6edc9ec9fe3ac6386ffece284c5ec73c",
         "1393b3ffc8c2702f79a9d2565201509560bc6008d34d325de8994b8d9ecc749b",
@@ -6731,6 +6748,7 @@ export const RECEIPT_MANIFESTS = {
       "carrier": "module-slot",
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
       "script_sha256": "bf65f55468a5ba05ecd75a43a922081f80b4f21749b4d94ea45ae846a9441426",
 =======
       "script_sha256": "a2cc5f572d98d90e0997e0f589383a898ee1d579a744c9df184c74b925bf1851",
@@ -6738,6 +6756,9 @@ export const RECEIPT_MANIFESTS = {
 =======
       "script_sha256": "76e9db4055003c07a344013bdbea9838a32a2c6fb69b0179febf64d8966a0410",
 >>>>>>> d48d85ef (fix(receipt): mark the re-check block's file name (#531 on #533))
+=======
+      "script_sha256": "93976868664ad3c72e290ab259273beabf57785b475464e04c47c142ce4c92e4",
+>>>>>>> 76ed1886 (fix(receipt): the proof file is written out as the model holds it; only known kit words resolve (#533))
       "style_sha256": [
         "1b600ce6847453be63fd2613dbd07a9f6edc9ec9fe3ac6386ffece284c5ec73c",
         "1393b3ffc8c2702f79a9d2565201509560bc6008d34d325de8994b8d9ecc749b",
