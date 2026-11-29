@@ -399,4 +399,31 @@ describe.each([
     for (const text of [sharedKicker, privateKicker])
       expect(text).not.toMatch(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/u);
   });
+
+  it("draws no hash above the trust section, every toggle open (#594, V5)", async () => {
+    const root = await page(file);
+    for (let i = 0; i < 4; i++)
+      for (const d of root.querySelectorAll("details")) {
+        d.open = true;
+        d.dispatchEvent(new Event("toggle"));
+      }
+    const trust = root.querySelector('[data-section="trust"]')!;
+    const above: string[] = [];
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    for (let n = walker.nextNode(); n !== null; n = walker.nextNode()) {
+      if (n.parentElement!.closest("style, script") !== null) continue;
+      if (
+        trust.contains(n) ||
+        trust.compareDocumentPosition(n) & Node.DOCUMENT_POSITION_FOLLOWING
+      )
+        break;
+      above.push(n.textContent ?? "");
+    }
+    const m = /(?=[0-9]*[a-f])[0-9a-f]{16,}/u.exec(above.join(" "));
+    expect(
+      m === null
+        ? ""
+        : above.join(" ").slice(Math.max(0, m.index - 120), m.index + 30),
+    ).toBe("");
+  });
 });

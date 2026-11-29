@@ -806,15 +806,8 @@ function conversationBody(
     conversationFold(conversation.transcript, conversation.sourceCapsuleId, w),
   );
 
-  // Toggle 2: the proofs
-  body.append(
-    levelToggle(
-      2,
-      w.t("card.proofs.toggle"),
-      () => conversationProofs(conversation, model, runInfo, w),
-      { className: "proofs" },
-    ),
-  );
+  // The conversation's record ids and digests are not in the card: they are
+  // in the report's Proofs in L2, under the trust section (#594, V5).
   return body;
 }
 
@@ -874,6 +867,28 @@ export function datedText(dated: ConversationDate, w: Words): string {
     dated.zone === "not-stated" ? "card.pf.dated.no-zone" : "card.pf.dated",
     { date: dated.stated ?? dated.date, basis: basisText(dated.basis, w) },
   );
+}
+
+/** Each conversation's record ids and digests, named by its case, once, where hashes belong (#594). */
+function renderConversationProofs(
+  host: HTMLElement,
+  model: LinesModel,
+  runInfo: OutcomeReportRunInfo,
+  w: Words,
+): void {
+  const part = el("div", "rp-s");
+  part.dataset.section = "conversation-proofs";
+  part.append(el("h3", "", w.t("card.proofs.toggle")));
+  for (const conversation of model.conversations) {
+    const box = el("div", "cp");
+    box.dataset.conversationProofs = conversation.conversationId;
+    box.append(
+      el("h5", "", caseParts(conversation.conversationId, w).label),
+      conversationProofs(conversation, model, runInfo, w),
+    );
+    part.append(box);
+  }
+  host.append(part);
 }
 
 function conversationProofs(
@@ -2392,6 +2407,7 @@ function renderReportProofs(
     w.t("lines.rp.toggle"),
     () => {
       const box = el("div", "pf-b");
+      renderConversationProofs(box, model, runInfo, w);
       const ids = proofList([
         [w.t("card.pf.result-capsule"), model.capsuleId],
         [w.t("lines.meta.pack"), packLine(model, w)],

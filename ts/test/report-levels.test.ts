@@ -111,9 +111,12 @@ it("a transcript read from the case the claims cite (the reports withheld) is dr
 });
 
 it("a missing or refused transcript says so in plain words and names the case record", () => {
-  expect(renderChat({ state: "absent" }, "abc", W).textContent).toContain(
-    "not in this bundle. It is sealed in the case record abc",
+  // The case record's digest is not printed here: it is in the report's Proofs (#594, V5).
+  const absent = renderChat({ state: "absent" }, "abc", W).textContent!;
+  expect(absent).toContain(
+    "not in this bundle. It is sealed in the case record,",
   );
+  expect(absent).not.toContain("abc");
   expect(
     renderChat({ state: "mismatch", reason: "it does not check" }, "abc", W)
       .textContent,
