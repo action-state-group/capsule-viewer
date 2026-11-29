@@ -168,10 +168,12 @@ const node = (
 /** A marked string as the nodes it stands for. */
 export function expandMarked(str: string): (HistoryElement | string)[] {
   let pos = 0;
+  // A header whose separator is missing names nothing and consumes nothing.
   const readTo = (m: string): string => {
     const at = str.indexOf(m, pos);
-    const out = at < 0 ? str.slice(pos) : str.slice(pos, at);
-    pos = at < 0 ? str.length : at + m.length;
+    if (at < 0) return "";
+    const out = str.slice(pos, at);
+    pos = at + m.length;
     return out;
   };
   const seq = (end: Role | null): (HistoryElement | string)[] => {

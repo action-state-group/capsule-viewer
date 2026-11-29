@@ -85,6 +85,22 @@ describe("mark characters in model text", () => {
   });
 });
 
+describe("malformed marks of this run", () => {
+  it("never put a mark or the nonce into a node", () => {
+    for (const bad of [
+      `${MK.word}key${MK.wordEnd}`,
+      `${MK.word}key`,
+      `${MK.ph}n${MK.phEnd}`,
+      `${MK.val}a${MK.valEnd}`,
+      `${MK.list},${MK.listEnd}`,
+    ]) {
+      const json = JSON.stringify(expandMarked(bad));
+      expect(json).not.toMatch(/[\ufdd0-\ufdda]/u);
+      expect(json).not.toContain(MK.sep.slice(1));
+    }
+  });
+});
+
 describe("the footer keeps its key in the reader's zone", () => {
   it("renders card.footer.local as a pack word after localTimes", () => {
     const container = document.createElement("div");
