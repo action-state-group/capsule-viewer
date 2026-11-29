@@ -11,9 +11,11 @@
 #   --stage replaces a stale runtime with one built from the tree, and leaves a
 #     fresh one alone;
 #   the refresh does nothing while ts/ is unchanged; after a ts/ change it
-#     pushes the refresh to main only once the four required checks passed on
-#     that commit, leaves main alone when one failed, and rebuilds on the new
-#     main when main moved meanwhile.
+#     opens a pull request, dispatches CI on its branch and squash-merges it
+#     (bound to its head) only once the four required checks passed on that
+#     commit; it leaves main alone when one failed, merges over a main that moved
+#     only outside ts/, rebuilds on the new main when ts/ moved meanwhile, and
+#     dispatches CI on main after the merge.
 set -euo pipefail
 
 export GIT_AUTHOR_NAME=test GIT_AUTHOR_EMAIL=test@example.invalid
@@ -56,15 +58,35 @@ case "$1" in
     if [ -n "${STUB_MOVE:-}" ] && [ -f "$STUB_MOVE" ]; then
       rm "$STUB_MOVE"
       git clone --quiet "$ORIGIN" "$STUB_MOVE.clone" && cd "$STUB_MOVE.clone" && git checkout --quiet main
-      echo "// moved" >> docs/moved.txt && git add docs/moved.txt && git commit --quiet -m "other merge" && git push --quiet origin main
+      if [ -n "${STUB_MOVE_TS:-}" ]; then
+        echo "// moved ts" >> ts/src/browser.ts && git commit --quiet -am "other ts merge" && git push --quiet origin main
+      else
+        echo "// moved" >> docs/moved.txt && git add docs/moved.txt && git commit --quiet -m "other merge" && git push --quiet origin main
+      fi
     fi ;;
+  pr)
+    echo "$*" >> "$STUB_LOG"
+    case "$2" in
+      list) [ -f "$STUB_PR" ] && echo 7 || true ;;
+      create) : > "$STUB_PR" ;;
+      merge)
+        # A squash merge of the branch onto origin's main, refused unless the
+        # head commit is the one named by --match-head-commit.
+        want="$(printf '%s\n' "$@" | awk 'f { print; exit } $0 == "--match-head-commit" { f = 1 }')"
+        have="$(git --git-dir="$ORIGIN" rev-parse refs/heads/bot/pageruntime-refresh)"
+        [ "$want" = "$have" ] || { echo "stub gh: head $have is not $want" >&2; exit 1; }
+        rm -rf "$STUB_PR.clone"
+        git clone --quiet "$ORIGIN" "$STUB_PR.clone" && cd "$STUB_PR.clone" && git checkout --quiet main \
+          && git merge --squash --quiet origin/bot/pageruntime-refresh && git commit --quiet -m "refresh (#7)" && git push --quiet origin main
+        rm -f "$STUB_PR" ;;
+    esac ;;
   *) echo "stub gh: unexpected $*" >&2; exit 1 ;;
 esac
 EOF
 chmod +x "$work/bin/gh"
 refresh() {
   (cd "$1" && env PATH="$work/bin:$PATH" GH_TOKEN=x GITHUB_REPOSITORY=o/r ORIGIN="$work/origin.git" \
-    STUB_LOG="$work/gh.log" PAGERUNTIME_REFRESH_POLL_SECONDS=0 scripts/pageruntime-refresh.sh)
+    STUB_LOG="$work/gh.log" STUB_PR="$work/pr.open" PAGERUNTIME_REFRESH_POLL_SECONDS=0 scripts/pageruntime-refresh.sh)
 }
 
 # A page-code pull request's HEAD has a stale runtime on purpose, so the
@@ -198,23 +220,47 @@ if (cd "$meta" && PAGERUNTIME_BASE=main~1 scripts/pageruntime.sh --pr) >/dev/nul
 orphan="$(git -C "$pr" commit-tree 'HEAD^{tree}' -m orphan)"
 if (cd "$pr" && PAGERUNTIME_BASE="$orphan" scripts/pageruntime.sh --pr) >/dev/null 2>&1; then fail "--pr passed when the diff against the base could not be taken"; fi
 
-# ts/ changed on main: failed checks leave main alone.
+# ts/ changed on main: failed checks leave main alone and the pull request open.
 git -C "$stale" push --quiet origin HEAD:main
 moved="$(git -C "$work/origin.git" rev-parse main)"
 run="$work/run1"; clone "$run"
-if STUB_CHECKS=fail refresh "$run" > "$work/out" 2>&1; then fail "the refresh pushed with a required check failed"; fi
+if STUB_CHECKS=fail refresh "$run" > "$work/out" 2>&1; then fail "the refresh merged with a required check failed"; fi
 [ "$(git -C "$work/origin.git" rev-parse main)" = "$moved" ] || fail "main moved though a required check failed"
-grep -q "workflow run ci.yml --ref bot/pageruntime-refresh" "$work/gh.log" || fail "CI was not dispatched on the refresh branch"
+grep -q "workflow run ci.yml.* --ref bot/pageruntime-refresh" "$work/gh.log" || fail "CI was not dispatched on the refresh branch"
+grep -q "^pr create" "$work/gh.log" || { cat "$work/out" "$work/gh.log" >&2; fail "no pull request was opened"; }
+grep -q "^pr merge" "$work/gh.log" && fail "a pull request was merged with a required check failed"
+[ -f "$work/pr.open" ] || fail "the failed run did not leave its pull request open"
 
-# Checks passed, and main moves while they run: rebuilt on the new main.
+# The next run reuses the open pull request and, with the checks passed and
+# main moved by a change outside ts/ while they ran, merges it: no rebuild.
+: > "$work/gh.log"
 echo ok > "$work/move"
 run="$work/run2"; clone "$run"
-STUB_MOVE="$work/move" refresh "$run" > "$work/out" 2>&1 || { cat "$work/out" >&2; fail "the refresh failed when main moved"; }
-grep -q "rebuilding on the new main" "$work/out" || fail "a rejected push did not start another attempt"
+STUB_MOVE="$work/move" refresh "$run" > "$work/out" 2>&1 || { cat "$work/out" >&2; fail "the refresh failed when main moved outside ts/"; }
+grep -q "^pr create" "$work/gh.log" && fail "an open refresh pull request was not reused"
+grep -q "rebuilding on the new main" "$work/out" && fail "a move outside ts/ started another attempt"
+grep -q "^pr merge 7 .*--squash --match-head-commit [0-9a-f]\{40\}" "$work/gh.log" || fail "the pull request was not squash-merged bound to its head"
+grep -q "workflow run ci.yml.* --ref main" "$work/gh.log" || fail "CI was not dispatched on main after the merge"
 final="$work/final"; clone "$final"
 [ "$(tree_of "$final" HEAD)" = "$(git -C "$final" rev-parse HEAD:ts)" ] || fail "main's runtime record is not for main's ts/"
 (cd "$final" && scripts/pageruntime.sh --main) >/dev/null || fail "--main fails on main after the refresh"
 git -C "$final" log -3 --format=%s > "$work/log3"
-grep -q "build(pageruntime): refresh" "$work/log3" || { cat "$work/log3" >&2; fail "main has no refresh commit"; }
+grep -q "refresh" "$work/log3" || { cat "$work/log3" >&2; fail "main has no refresh commit"; }
 git -C "$work/origin.git" rev-parse --verify --quiet refs/heads/bot/pageruntime-refresh >/dev/null && fail "the refresh branch was left behind"
+
+# ts/ changes again after the record: main moves in ts/ while the checks run,
+# so the refresh built from the old main is not merged and one is rebuilt.
+tsmove="$work/tsmove"; clone "$tsmove"
+echo "// ts again" >> "$tsmove/ts/src/browser.ts"
+git -C "$tsmove" commit --quiet -am "change ts again"
+git -C "$tsmove" push --quiet origin main
+: > "$work/gh.log"
+echo ok > "$work/move"
+run="$work/run3"; clone "$run"
+STUB_MOVE="$work/move" STUB_MOVE_TS=1 refresh "$run" > "$work/out" 2>&1 || { cat "$work/out" >&2; fail "the refresh failed when ts/ moved on main"; }
+grep -q "rebuilding on the new main" "$work/out" || fail "a move in ts/ did not start another attempt"
+[ "$(grep -c '^pr merge' "$work/gh.log")" = 1 ] || fail "the stale refresh was merged or none was"
+final="$work/final2"; clone "$final"
+[ "$(tree_of "$final" HEAD)" = "$(git -C "$final" rev-parse HEAD:ts)" ] || fail "main's runtime record is not for main's ts/ after the rebuild"
+(cd "$final" && scripts/pageruntime.sh --main) >/dev/null || fail "--main fails on main after the rebuilt refresh"
 echo "pageruntime-refresh-test: ok"
