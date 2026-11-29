@@ -58,61 +58,220 @@ const executablePath = browserPath();
  */
 export const KNOWN: Record<string, string> = {
   // #556 step 2 (R1 receipt)
+  "R1 keep copy|393|V1-missing:item": "#556 step 2 (R1 receipt)",
   "R1 keep copy|393|V1-missing:amount": "#556 step 2 (R1 receipt)",
-  "R1 keep copy|393|V8-private-not-local-named": "#556 step 2 (R1 receipt)",
-  "R1 keep copy|1440|V8-private-not-local-named": "#556 step 2 (R1 receipt)",
-  "R1 keep copy|320|V8-private-not-local-named": "#556 step 2 (R1 receipt)",
-  "R1 ruled dispute|393|V4-screens:open": "#556 step 2 (R1 receipt)",
-  "R1 ruled dispute|393|V8-private-not-local-named": "#556 step 2 (R1 receipt)",
-  "R1 ruled dispute|1440|V8-private-not-local-named":
+  "R1 keep copy|393|V8-private-not-local-named:23:59 UTC)":
     "#556 step 2 (R1 receipt)",
-  "R1 ruled dispute|320|V8-private-not-local-named": "#556 step 2 (R1 receipt)",
+  "R1 keep copy|1440|V8-private-not-local-named:23:59 UTC)":
+    "#556 step 2 (R1 receipt)",
+  "R1 keep copy|320|V8-private-not-local-named:23:59 UTC)":
+    "#556 step 2 (R1 receipt)",
+  "R1 ruled dispute|393|V4-screens:open": "#556 step 2 (R1 receipt)",
+  "R1 ruled dispute|393|V1-missing:item": "#556 step 2 (R1 receipt)",
+  "R1 ruled dispute|393|V8-private-not-local-named:14:51:23 UTC),":
+    "#556 step 2 (R1 receipt)",
+  "R1 ruled dispute|393|V8-private-not-local-named:14:49 UTC)":
+    "#556 step 2 (R1 receipt)",
+  "R1 ruled dispute|1440|V8-private-not-local-named:14:51:23 UTC),":
+    "#556 step 2 (R1 receipt)",
+  "R1 ruled dispute|1440|V8-private-not-local-named:14:49 UTC)":
+    "#556 step 2 (R1 receipt)",
+  "R1 ruled dispute|320|V8-private-not-local-named:14:51:23 UTC),":
+    "#556 step 2 (R1 receipt)",
+  "R1 ruled dispute|320|V8-private-not-local-named:14:49 UTC)":
+    "#556 step 2 (R1 receipt)",
   "R1 buyer keep copy, paid, with its offer|393|V4-screens:open":
     "#556 step 2 (R1 receipt)",
-  "R1 buyer keep copy, paid, with its offer|393|V8-private-not-local-named":
+  "R1 buyer keep copy, paid, with its offer|393|V8-private-not-local-named:23:59 UTC)":
     "#556 step 2 (R1 receipt)",
-  "R1 buyer keep copy, paid, with its offer|1440|V8-private-not-local-named":
+  "R1 buyer keep copy, paid, with its offer|1440|V8-private-not-local-named:23:59 UTC)":
     "#556 step 2 (R1 receipt)",
-  "R1 buyer keep copy, paid, with its offer|320|V8-private-not-local-named":
+  "R1 buyer keep copy, paid, with its offer|320|V8-private-not-local-named:23:59 UTC)":
     "#556 step 2 (R1 receipt)",
   "R1 counterparty copy|393|V4-screens:open": "#556 step 2 (R1 receipt)",
   "R1 counterparty copy|393|V1-missing:item": "#556 step 2 (R1 receipt)",
-  "R1 counterparty copy|393|V8-sent-not-utc": "#556 step 2 (R1 receipt)",
-  "R1 counterparty copy|1440|V8-sent-not-utc": "#556 step 2 (R1 receipt)",
-  "R1 counterparty copy|320|V8-sent-not-utc": "#556 step 2 (R1 receipt)",
-  "R1 adjudicator copy|393|V8-sent-not-utc": "#556 step 2 (R1 receipt)",
-  "R1 adjudicator copy|1440|V8-sent-not-utc": "#556 step 2 (R1 receipt)",
-  "R1 adjudicator copy|320|V8-sent-not-utc": "#556 step 2 (R1 receipt)",
+  "R1 counterparty copy|393|V8-sent-not-utc:11:49 AM CST.":
+    "#556 step 2 (R1 receipt)",
+  "R1 counterparty copy|393|V8-sent-not-utc:8:36 AM CST":
+    "#556 step 2 (R1 receipt)",
+  "R1 counterparty copy|393|V8-sent-not-utc:11:49 AM CST":
+    "#556 step 2 (R1 receipt)",
+  "R1 counterparty copy|393|V8-sent-not-utc:8:33 AM CST":
+    "#556 step 2 (R1 receipt)",
+  "R1 counterparty copy|1440|V8-sent-not-utc:11:49 AM CST.":
+    "#556 step 2 (R1 receipt)",
+  "R1 counterparty copy|1440|V8-sent-not-utc:8:36 AM CST":
+    "#556 step 2 (R1 receipt)",
+  "R1 counterparty copy|1440|V8-sent-not-utc:11:49 AM CST":
+    "#556 step 2 (R1 receipt)",
+  "R1 counterparty copy|1440|V8-sent-not-utc:8:33 AM CST":
+    "#556 step 2 (R1 receipt)",
+  "R1 counterparty copy|320|V8-sent-not-utc:11:49 AM CST.":
+    "#556 step 2 (R1 receipt)",
+  "R1 counterparty copy|320|V8-sent-not-utc:8:36 AM CST":
+    "#556 step 2 (R1 receipt)",
+  "R1 counterparty copy|320|V8-sent-not-utc:11:49 AM CST":
+    "#556 step 2 (R1 receipt)",
+  "R1 counterparty copy|320|V8-sent-not-utc:8:33 AM CST":
+    "#556 step 2 (R1 receipt)",
+  "R1 adjudicator copy|393|V8-sent-not-utc:1:00 PM CDT.":
+    "#556 step 2 (R1 receipt)",
+  "R1 adjudicator copy|393|V8-sent-not-utc:1:00 PM CDT":
+    "#556 step 2 (R1 receipt)",
+  "R1 adjudicator copy|1440|V8-sent-not-utc:1:00 PM CDT.":
+    "#556 step 2 (R1 receipt)",
+  "R1 adjudicator copy|1440|V8-sent-not-utc:1:00 PM CDT":
+    "#556 step 2 (R1 receipt)",
+  "R1 adjudicator copy|320|V8-sent-not-utc:1:00 PM CDT.":
+    "#556 step 2 (R1 receipt)",
+  "R1 adjudicator copy|320|V8-sent-not-utc:1:00 PM CDT":
+    "#556 step 2 (R1 receipt)",
   // #556 step 3 (R2 receipt)
   "R2 payer|393|V1-missing:amount": "#556 step 3 (R2 receipt)",
   "R2 provider|393|V1-missing:outcome": "#556 step 3 (R2 receipt)",
   // #556 step 4 (H1 History)
-  "H1 muse-owner|393|V8-private-not-local-named": "#556 step 4 (H1 History)",
-  "H1 muse-owner|1440|V8-private-not-local-named": "#556 step 4 (H1 History)",
+  "H1 muse-owner|393|V1-missing:sample-tile": "#556 step 4 (H1 History)",
+  "H1 muse-owner|393|V8-private-not-local-named:18:09 UTC.":
+    "#556 step 4 (H1 History)",
+  "H1 muse-owner|393|V8-private-not-local-named:15:40 UTC":
+    "#556 step 4 (H1 History)",
+  "H1 muse-owner|393|V8-private-not-local-named:15:48 UTC":
+    "#556 step 4 (H1 History)",
+  "H1 muse-owner|393|V8-private-not-local-named:09:00 UTC":
+    "#556 step 4 (H1 History)",
+  "H1 muse-owner|393|V8-private-not-local-named:10:15 UTC":
+    "#556 step 4 (H1 History)",
+  "H1 muse-owner|393|V8-private-not-local-named:10:16 UTC":
+    "#556 step 4 (H1 History)",
+  "H1 muse-owner|393|V8-private-not-local-named:11:00 UTC,":
+    "#556 step 4 (H1 History)",
+  "H1 muse-owner|393|V8-private-not-local-named:08:00 UTC":
+    "#556 step 4 (H1 History)",
+  "H1 muse-owner|393|V8-private-not-local-named:08:05 UTC":
+    "#556 step 4 (H1 History)",
+  "H1 muse-owner|393|V8-private-not-local-named:18:09 UTC":
+    "#556 step 4 (H1 History)",
+  "H1 muse-owner|1440|V8-private-not-local-named:18:09 UTC.":
+    "#556 step 4 (H1 History)",
+  "H1 muse-owner|1440|V8-private-not-local-named:15:40 UTC":
+    "#556 step 4 (H1 History)",
+  "H1 muse-owner|1440|V8-private-not-local-named:15:48 UTC":
+    "#556 step 4 (H1 History)",
+  "H1 muse-owner|1440|V8-private-not-local-named:09:00 UTC":
+    "#556 step 4 (H1 History)",
+  "H1 muse-owner|1440|V8-private-not-local-named:10:15 UTC":
+    "#556 step 4 (H1 History)",
+  "H1 muse-owner|1440|V8-private-not-local-named:10:16 UTC":
+    "#556 step 4 (H1 History)",
+  "H1 muse-owner|1440|V8-private-not-local-named:11:00 UTC,":
+    "#556 step 4 (H1 History)",
+  "H1 muse-owner|1440|V8-private-not-local-named:08:00 UTC":
+    "#556 step 4 (H1 History)",
+  "H1 muse-owner|1440|V8-private-not-local-named:08:05 UTC":
+    "#556 step 4 (H1 History)",
+  "H1 muse-owner|1440|V8-private-not-local-named:18:09 UTC":
+    "#556 step 4 (H1 History)",
   "H1 muse-empty|393|V1-missing:outcome": "#556 step 4 (H1 History)",
   "H1 muse-empty|393|V1-missing:count": "#556 step 4 (H1 History)",
-  "H1 muse-empty|393|V8-private-not-local-named": "#556 step 4 (H1 History)",
-  "H1 muse-empty|1440|V8-private-not-local-named": "#556 step 4 (H1 History)",
-  "H1 card-yours|393|V8-private-not-local-named": "#556 step 4 (H1 History)",
-  "H1 card-yours|1440|V8-private-not-local-named": "#556 step 4 (H1 History)",
+  "H1 muse-empty|393|V1-missing:sample-tile": "#556 step 4 (H1 History)",
+  "H1 muse-empty|393|V8-private-not-local-named:18:09 UTC.":
+    "#556 step 4 (H1 History)",
+  "H1 muse-empty|393|V8-private-not-local-named:18:09 UTC":
+    "#556 step 4 (H1 History)",
+  "H1 muse-empty|1440|V8-private-not-local-named:18:09 UTC.":
+    "#556 step 4 (H1 History)",
+  "H1 muse-empty|1440|V8-private-not-local-named:18:09 UTC":
+    "#556 step 4 (H1 History)",
+  "H1 card-yours|393|V8-private-not-local-named:03:12 UTC.":
+    "#556 step 4 (H1 History)",
+  "H1 card-yours|393|V8-private-not-local-named:10:00 UTC":
+    "#556 step 4 (H1 History)",
+  "H1 card-yours|393|V8-private-not-local-named:10:00 UTC,":
+    "#556 step 4 (H1 History)",
+  "H1 card-yours|393|V8-private-not-local-named:03:12 UTC":
+    "#556 step 4 (H1 History)",
+  "H1 card-yours|393|V8-private-not-local-named:03:13 UTC":
+    "#556 step 4 (H1 History)",
+  "H1 card-yours|393|V8-private-not-local-named:03:15 UTC.":
+    "#556 step 4 (H1 History)",
+  "H1 card-yours|1440|V8-private-not-local-named:03:12 UTC.":
+    "#556 step 4 (H1 History)",
+  "H1 card-yours|1440|V8-private-not-local-named:10:00 UTC":
+    "#556 step 4 (H1 History)",
+  "H1 card-yours|1440|V8-private-not-local-named:10:00 UTC,":
+    "#556 step 4 (H1 History)",
+  "H1 card-yours|1440|V8-private-not-local-named:03:12 UTC":
+    "#556 step 4 (H1 History)",
+  "H1 card-yours|1440|V8-private-not-local-named:03:13 UTC":
+    "#556 step 4 (H1 History)",
+  "H1 card-yours|1440|V8-private-not-local-named:03:15 UTC.":
+    "#556 step 4 (H1 History)",
   "H1 card-yours-empty|393|V1-missing:count": "#556 step 4 (H1 History)",
-  "H1 card-yours-empty|393|V8-private-not-local-named":
+  "H1 card-yours-empty|393|V8-private-not-local-named:03:12 UTC.":
     "#556 step 4 (H1 History)",
-  "H1 card-yours-empty|1440|V8-private-not-local-named":
+  "H1 card-yours-empty|393|V8-private-not-local-named:03:12 UTC":
     "#556 step 4 (H1 History)",
-  "H1 card-yours-final-terms|393|V8-private-not-local-named":
+  "H1 card-yours-empty|393|V8-private-not-local-named:03:15 UTC.":
     "#556 step 4 (H1 History)",
-  "H1 card-yours-final-terms|1440|V8-private-not-local-named":
+  "H1 card-yours-empty|1440|V8-private-not-local-named:03:12 UTC.":
+    "#556 step 4 (H1 History)",
+  "H1 card-yours-empty|1440|V8-private-not-local-named:03:12 UTC":
+    "#556 step 4 (H1 History)",
+  "H1 card-yours-empty|1440|V8-private-not-local-named:03:15 UTC.":
+    "#556 step 4 (H1 History)",
+  "H1 card-yours-final-terms|393|V8-private-not-local-named:03:12 UTC.":
+    "#556 step 4 (H1 History)",
+  "H1 card-yours-final-terms|393|V8-private-not-local-named:10:00 UTC":
+    "#556 step 4 (H1 History)",
+  "H1 card-yours-final-terms|393|V8-private-not-local-named:03:12 UTC":
+    "#556 step 4 (H1 History)",
+  "H1 card-yours-final-terms|393|V8-private-not-local-named:03:15 UTC.":
+    "#556 step 4 (H1 History)",
+  "H1 card-yours-final-terms|1440|V8-private-not-local-named:03:12 UTC.":
+    "#556 step 4 (H1 History)",
+  "H1 card-yours-final-terms|1440|V8-private-not-local-named:10:00 UTC":
+    "#556 step 4 (H1 History)",
+  "H1 card-yours-final-terms|1440|V8-private-not-local-named:03:12 UTC":
+    "#556 step 4 (H1 History)",
+  "H1 card-yours-final-terms|1440|V8-private-not-local-named:03:15 UTC.":
     "#556 step 4 (H1 History)",
   "H1 card-yours-v1|393|V1-offscreen:outcome": "#556 step 4 (H1 History)",
-  "H1 card-yours-v1|393|V8-private-not-local-named": "#556 step 4 (H1 History)",
-  "H1 card-yours-v1|1440|V8-private-not-local-named":
+  "H1 card-yours-v1|393|V1-missing:sample-tile": "#556 step 4 (H1 History)",
+  "H1 card-yours-v1|393|V8-private-not-local-named:12:00 UTC.":
+    "#556 step 4 (H1 History)",
+  "H1 card-yours-v1|393|V8-private-not-local-named:10:00 UTC":
+    "#556 step 4 (H1 History)",
+  "H1 card-yours-v1|393|V8-private-not-local-named:12:00 UTC":
+    "#556 step 4 (H1 History)",
+  "H1 card-yours-v1|393|V8-private-not-local-named:11:59 UTC":
+    "#556 step 4 (H1 History)",
+  "H1 card-yours-v1|393|V8-private-not-local-named:09:00 UTC":
+    "#556 step 4 (H1 History)",
+  "H1 card-yours-v1|393|V8-private-not-local-named:03:15 UTC.":
+    "#556 step 4 (H1 History)",
+  "H1 card-yours-v1|1440|V8-private-not-local-named:12:00 UTC.":
+    "#556 step 4 (H1 History)",
+  "H1 card-yours-v1|1440|V8-private-not-local-named:10:00 UTC":
+    "#556 step 4 (H1 History)",
+  "H1 card-yours-v1|1440|V8-private-not-local-named:12:00 UTC":
+    "#556 step 4 (H1 History)",
+  "H1 card-yours-v1|1440|V8-private-not-local-named:11:59 UTC":
+    "#556 step 4 (H1 History)",
+  "H1 card-yours-v1|1440|V8-private-not-local-named:09:00 UTC":
+    "#556 step 4 (H1 History)",
+  "H1 card-yours-v1|1440|V8-private-not-local-named:03:15 UTC.":
     "#556 step 4 (H1 History)",
   // #556 step 5 (H2 History)
+  "H2 mesh-row-signature-fails|393|V1-missing:last-checkpoint-time":
+    "#556 step 5 (H2 History)",
   "H2 mesh-row-signature-fails|393|V1-missing:count":
     "#556 step 5 (H2 History)",
   // #556 step 6 (C report)
   "C eu-groups|393|V1-offscreen:headline": "#556 step 6 (C report)",
+  "C outcome report (50 conversations)|393|V4-screens:open":
+    "#556 step 6 (C report)",
+  "C outcome report (50 conversations)|393|V1-offscreen:headline":
+    "#556 step 6 (C report)",
 };
 
 const key = (v: string): string => v.replace(/ \([\s\S]*$/u, "");
@@ -179,11 +338,15 @@ describe.skipIf(executablePath === undefined)(
     });
 
     const seen = new Set<string>();
+    /** Times the checks looked at, by template: a template with none checked nothing for V8. */
+    const timesChecked: Record<string, number> = {};
     for (const mode of MODES) {
       it(mode.name, async () => {
         const html = await mode.html();
         const found: [Viewport, string[]][] = [];
         const phone = await measure(html, VIEWPORTS[0], mode.mustSee);
+        timesChecked[mode.template] =
+          (timesChecked[mode.template] ?? 0) + phone.times.length;
         found.push([
           VIEWPORTS[0],
           layoutViolations(phone, VIEWPORTS[0], mode.audience),
@@ -216,6 +379,11 @@ describe.skipIf(executablePath === undefined)(
         expect(unexpected, mode.name).toEqual([]);
       });
     }
+
+    it("V8 looked at a time on every template that prints one", () => {
+      for (const t of ["R1", "R2", "H1", "H2"])
+        expect(timesChecked[t] ?? 0, `${t} times checked`).toBeGreaterThan(0);
+    });
 
     it("lists no KNOWN violation a page no longer has", () => {
       const stale = Object.keys(KNOWN).filter((id) => !seen.has(id));
@@ -283,16 +451,46 @@ describe.skipIf(executablePath === undefined)(
       });
       it("V8 a bare time, a private page in UTC, a sent page in a local zone", async () => {
         const bare = page("<p>at 2026-11-28 10:00</p>");
-        expect(await run(bare, "either")).toContain("V8-bare-time");
+        expect(await run(bare, "either")).toContain(
+          "V8-bare-time:2026-11-28 10:00",
+        );
         const utc = page("<p>at 2026-11-28 16:00 UTC</p>");
         const local = page("<p>at 2026-11-28 10:00 CST</p>");
         expect(await run(utc, "private")).toContain(
-          "V8-private-not-local-named",
+          "V8-private-not-local-named:2026-11-28 16:00 UTC",
         );
         expect(await run(local, "private")).toEqual([]);
-        expect(await run(local, "sent")).toContain("V8-sent-not-utc");
+        expect(await run(local, "sent")).toContain(
+          "V8-sent-not-utc:2026-11-28 10:00 CST",
+        );
         expect(await run(utc, "sent")).toEqual([]);
         expect(await run(local, "either")).toEqual([]);
+      });
+      it("V8 a private page names the reader's zone, not another one", async () => {
+        const pst = page("<p>at 2026-11-28 10:00 PST</p>");
+        expect(await run(pst, "private")).toContain(
+          "V8-private-not-local-named:2026-11-28 10:00 PST",
+        );
+        const spelled = page(
+          "<p>at Nov 28, 10:00 AM Central Standard Time</p>",
+        );
+        expect(await run(spelled, "private")).toEqual([]);
+        const pm = page("<p>at 2026-11-28 10:00 PM CST</p>");
+        expect(await run(pm, "private")).toEqual([]);
+      });
+      it("V8 reads a time in inline code, and skips a raw record block", async () => {
+        const inline = page("<p><code>10:00</code></p>");
+        expect(await run(inline, "either")).toContain("V8-bare-time:10:00");
+        const raw = page("<pre>2026-11-28T16:00:00.1Z and 9:00</pre><p>ok</p>");
+        expect(await run(raw, "private")).toEqual([]);
+      });
+      it("V8 names each bad time, so one entry never covers another", async () => {
+        const two = page("<p>10:00 PST and 11:00 EST</p>");
+        const found = await run(two, "private");
+        expect(found).toEqual([
+          "V8-private-not-local-named:10:00 PST",
+          "V8-private-not-local-named:11:00 EST",
+        ]);
       });
       it("a KNOWN entry covers only its own violation", () => {
         const known = new Set(["mode|393|V4-screens:open"]);

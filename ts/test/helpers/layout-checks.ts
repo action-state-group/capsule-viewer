@@ -55,7 +55,7 @@ export interface LayoutMeasure {
 
 /** A time the page prints: an ISO date and clock, or a clock alone. */
 const TIME_SOURCE =
-  "(?:\\d{4}-\\d{2}-\\d{2}[T ]\\d{1,2}:\\d{2}(?::\\d{2}(?:\\.\\d+)?)?|\\b\\d{1,2}:\\d{2}(?::\\d{2}(?:\\.\\d+)?)?(?:\\s?[AaPp][Mm])?)";
+  "(?:\\d{4}-\\d{2}-\\d{2}[T ]\\d{1,2}:\\d{2}(?::\\d{2}(?:\\.\\d+)?)?(?:\\s?[AaPp][Mm])?|\\b\\d{1,2}:\\d{2}(?::\\d{2}(?:\\.\\d+)?)?(?:\\s?[AaPp][Mm])?)";
 
 /** Runs in the page. `specs` maps a field name to a selector or a text source/flags pair. */
 export function measureLayout([specs, timeSource]: readonly [
@@ -141,16 +141,16 @@ export function measureLayout([specs, timeSource]: readonly [
   const openHeight = doc.scrollHeight;
 
   // Every time in the text a reader reads, with the 14 characters after it.
-  // Raw records (a pre or code block) are data a checker pastes, not prose
+  // Raw records (a pre block or a textarea; inline code is prose) are data a checker pastes, not prose
   // with a zone to choose, so they are left out.
   document
-    .querySelectorAll<HTMLElement>("pre, code, textarea")
+    .querySelectorAll<HTMLElement>("pre, textarea")
     .forEach((e) => (e.style.display = "none"));
   const body = document.body.innerText;
   const times: LayoutMeasure["times"] = [];
   for (const m of body.matchAll(new RegExp(timeSource, "gu"))) {
     const end = (m.index ?? 0) + m[0].length;
-    times.push({ time: m[0], after: body.slice(end, end + 14) });
+    times.push({ time: m[0], after: body.slice(end, end + 40) });
   }
 
   return {
@@ -177,10 +177,17 @@ export function specsOf(
 }
 export const TIME_PATTERN = TIME_SOURCE;
 
-/** A zone right after a time: UTC or Z, an offset, or a named zone (CST, Central, ...). */
-const UTC_ZONE = /^\s?(?:UTC|Z\b|GMT|\+00:?00)/u;
+/**
+ * A zone right after a time: UTC or Z, an offset, or a named zone. The reader's
+ * own zone in these runs is America/Chicago (the test fixes it), so a private
+ * copy must name CST or CDT (or the spelled-out Central ... Time); another
+ * named zone (PST, Eastern ...) is not the reader's.
+ */
+const UTC_ZONE = /^\s?(?:UTC\b|Z\b|GMT\b|\+00:?00\b)/u;
+const LOCAL_ZONE =
+  /^\s?(?:CST\b|CDT\b|Central (?:Standard |Daylight )?Time\b)/u;
 const NAMED_ZONE =
-  /^\s?(?:UTC|GMT|[A-Z]{2,4}T\b|[A-Z][a-z]+ (?:Standard|Daylight) Time|[A-Z][a-z]+ Time)/u;
+  /^\s?(?:UTC\b|GMT\b|[A-Z]{2,4}T\b|[A-Z][a-z]+ (?:Standard|Daylight) Time\b|[A-Z][a-z]+ Time\b)/u;
 const OFFSET_ZONE = /^\s?(?:[+-]\d{2}:?\d{2}\b|Z\b)/u;
 
 /**
@@ -214,28 +221,29 @@ export function layoutViolations(
   }
   const seen = new Set<string>();
   for (const t of m.times) {
-    const id = (reason: string) =>
-      `${reason} (${`${t.time}${t.after}`.replace(/\s+/gu, " ")})`;
+    // The time and its zone are the violation's identity (a KNOWN entry names
+    // them), so another bad time on the page is never covered by it.
+    const zoneAt = t.after.match(
+      /^\s?\S+(?: (?:Standard|Daylight) Time| Time)?/u,
+    );
+    const zone = zoneAt === null ? "" : zoneAt[0].trim();
+    const add = (rule: string) => {
+      const x = `${rule}:${t.time.replace(/\s+/gu, " ")} ${zone}`.trim();
+      if (!seen.has(x)) out.push(x);
+      seen.add(x);
+    };
     const zoned = NAMED_ZONE.test(t.after) || OFFSET_ZONE.test(t.after);
     if (!zoned) {
-      const x = id("V8-bare-time");
+      // Not a zone: the time stands bare.
+      const x = `V8-bare-time:${t.time.replace(/\s+/gu, " ")}`;
       if (!seen.has(x)) out.push(x);
       seen.add(x);
       continue;
     }
-    const utc = UTC_ZONE.test(t.after);
-    // D1: a private copy names the reader's local zone, never UTC (the
-    // reader's zone is not UTC in this run); a copy made to send says UTC.
-    if (audience === "sent" && !utc) {
-      const x = id("V8-sent-not-utc");
-      if (!seen.has(x)) out.push(x);
-      seen.add(x);
-    }
-    if (audience === "private" && (utc || OFFSET_ZONE.test(t.after))) {
-      const x = id("V8-private-not-local-named");
-      if (!seen.has(x)) out.push(x);
-      seen.add(x);
-    }
+    // D1: a private copy names the reader's local zone; a copy made to send says UTC.
+    if (audience === "sent" && !UTC_ZONE.test(t.after)) add("V8-sent-not-utc");
+    if (audience === "private" && !LOCAL_ZONE.test(t.after))
+      add("V8-private-not-local-named");
   }
   return out;
 }

@@ -16,6 +16,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { historyViewDocument } from "../../src/history-view.js";
 import { dealV1, modulePage, type Obj } from "./one-viewer-pages.js";
+import { sealEvidenceBundle } from "./sealed-bundle.js";
 import type { Audience, MustSee } from "./layout-checks.js";
 
 export type Template = "R1" | "R2" | "H1" | "H2" | "C";
@@ -43,6 +44,7 @@ const AMOUNT = /\b\d[\d,.]*\s?(msat|sat|USD|EUR|usd|eur)\b/u;
 
 const R1_KEEP: Record<string, MustSee> = {
   "other-party": { selector: '[data-card="other"]' },
+  item: { selector: "[data-hero-item]" },
   amount: { text: AMOUNT },
   outcome: { selector: "[data-top-line]" },
 };
@@ -116,13 +118,16 @@ const meshMode = (
 
 const HISTORY_ROWS_FIRST: Record<string, MustSee> = {
   // H2 (#556 V1): the last checkpoint's time and the count of checkpoints.
-  "last-checkpoint-time": { text: /\b\d{1,2}:\d{2}\b/u },
+  "last-checkpoint-time": {
+    text: /\blast (?:cut|checkpoint)\b[^\n]*\d{1,2}:\d{2}/iu,
+  },
   count: { text: /\b\d+\s+(?:checkpoints?|rows?|entries|exchanges?)\b/iu },
 };
 const HISTORY_DEALS_FIRST: Record<string, MustSee> = {
   // H1 owner (#556 V1): this run's count with its outcome, and the sample tile.
   outcome: { text: OUTCOME },
   count: { text: /\b\d+\s+(?:deals?|agreements?|orders?|sales?)\b/iu },
+  "sample-tile": { text: /\b(?:sample|not counted)\b/iu },
 };
 const HISTORY_SHARED_FIRST: Record<string, MustSee> = {
   outcome: { text: OUTCOME },
@@ -192,6 +197,35 @@ function reportModes(): Mode[] {
   }));
 }
 
+/** The outcome report (C Outcomes): the judge pipeline's 50-conversation fixture, sealed as the outcome-report view test seals it. */
+function outcomeModes(): Mode[] {
+  return [
+    {
+      name: "C outcome report (50 conversations)",
+      template: "C",
+      audience: "either",
+      mustSee: { headline: { selector: "h1, h2, [data-top-line]" } },
+      html: async () => {
+        const source = JSON.parse(
+          readFileSync(
+            resolve(
+              process.cwd(),
+              "test",
+              "testdata",
+              "outcome-report-bundle.json",
+            ),
+            "utf8",
+          ),
+        ) as Obj;
+        const { bundle } = await sealEvidenceBundle(source);
+        return modulePage("contract report", "outcome", bundle, null, {
+          depth: "L0",
+        }).html();
+      },
+    },
+  ];
+}
+
 export const MODES: readonly Mode[] = [
   // R1: keep (buyer's and seller's), counterparty, adjudicator.
   dealMode("keep copy", [], "keep-copy", "private", R1_KEEP),
@@ -218,4 +252,5 @@ export const MODES: readonly Mode[] = [
   meshMode("provider", "provider", "mesh-provider-selected"),
   ...historyModes(),
   ...reportModes(),
+  ...outcomeModes(),
 ];
