@@ -30,7 +30,13 @@ import type { HistoryElement } from "./history-view.js";
  */
 const NONCE = (() => {
   const bytes = new Uint8Array(12);
-  globalThis.crypto.getRandomValues(bytes);
+  // Some runtimes the view is built into (a vm context, an old page) have no
+  // crypto; the nonce then comes from Math.random, which still tells text from
+  // marks (no document is written to guess it).
+  const c = (globalThis as { crypto?: Crypto }).crypto;
+  if (c !== undefined && typeof c.getRandomValues === "function")
+    c.getRandomValues(bytes);
+  else for (let i = 0; i < bytes.length; i++) bytes[i] = Math.random() * 256;
   return Array.from(bytes, (b) => String.fromCharCode(97 + (b % 26))).join("");
 })();
 const mark = (code: number): string => String.fromCharCode(code) + NONCE;
