@@ -19,6 +19,7 @@ import PACK from "./wording/history-view.en.json" with { type: "json" };
 import {
   expandMarked,
   hasMarks,
+  markedDerived,
   markedWord,
   stripMarks,
 } from "./history-marks.js";
@@ -458,7 +459,7 @@ class Reader {
     if (s === undefined) return undefined;
     const t = parseInstant(s);
     if (t === undefined) this.refuse(path, "is not an RFC 3339 time");
-    return t;
+    return t === undefined ? t : { ...t, at: pointerOf(path) };
   }
   date(v: Json, path: string): Instant | undefined {
     const s = this.string(v, path, 64);
@@ -468,12 +469,27 @@ class Reader {
       : parseInstant(s);
     if (t === undefined)
       this.refuse(path, "is not a date (YYYY-MM-DD) or an RFC 3339 time");
-    return t;
+    return t === undefined ? t : { ...t, at: pointerOf(path) };
   }
 }
 
 interface Instant {
   readonly ms: number;
+  /** Where the input holds it, a JSON pointer: the source its drawn text carries. */
+  readonly at?: string;
+}
+
+/** `input.rows[2].opened` as the JSON pointer `/rows/2/opened`. */
+function pointerOf(path: string): string {
+  return (
+    "/" +
+    path
+      .replace(/^input\.?/u, "")
+      .replace(/\[(\d+)\]/gu, ".$1")
+      .split(".")
+      .filter((x) => x !== "")
+      .join("/")
+  );
 }
 
 function parseInstant(s: string): Instant | undefined {
@@ -530,19 +546,50 @@ const MONTHS = [
 ];
 const two = (n: number): string => String(n).padStart(2, "0");
 
+/** A time's text, marked with the input pointer it was read from and how it is written. */
+const timeText = (t: Instant, how: string, text: string): string =>
+  t.at === undefined ? text : markedDerived(how, [`input:${t.at}`], text);
 function dateOf(t: Instant): string {
   const d = new Date(t.ms);
-  return `${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}, ${d.getUTCFullYear()}`;
+  return timeText(
+    t,
+    "date",
+    `${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}, ${d.getUTCFullYear()}`,
+  );
 }
 function minuteOf(t: Instant): string {
   const d = new Date(t.ms);
-  return `${dateOf(t)}, ${two(d.getUTCHours())}:${two(d.getUTCMinutes())} UTC`;
+  const date = `${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}, ${d.getUTCFullYear()}`;
+  return timeText(
+    t,
+    "minute",
+    `${date}, ${two(d.getUTCHours())}:${two(d.getUTCMinutes())} UTC`,
+  );
 }
 function shortMinuteOf(t: Instant): string {
   const d = new Date(t.ms);
-  return `${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}, ${two(d.getUTCHours())}:${two(d.getUTCMinutes())} UTC`;
+  return timeText(
+    t,
+    "shortminute",
+    `${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}, ${two(d.getUTCHours())}:${two(d.getUTCMinutes())} UTC`,
+  );
 }
 const PLACEHOLDER = /\{([a-z_]+)\}/gu;
+
+/** A value the view draws as the input holds it, marked with its input pointer. */
+const inputText = (ptr: string, text: string): string =>
+  markedDerived("text", [`input:${ptr}`], text);
+/** A value the view works out from input values, marked with them. */
+const inputDerived = (
+  how: string,
+  ptrs: readonly string[],
+  text: string,
+): string =>
+  markedDerived(
+    how,
+    ptrs.map((p) => `input:${p}`),
+    text,
+  );
 
 /** A word of the dealing pack (shared with the receipt), marked as its key. */
 function dealing(
@@ -669,6 +716,8 @@ function witnessKey(raw: string): string {
 
 interface ReadDeal {
   readonly kind: "deal";
+  /** Where the input holds this row, a JSON pointer. */
+  readonly at: string;
   readonly asked: string;
   readonly outcome: string;
   readonly money: string | undefined;
@@ -746,6 +795,7 @@ function readRow(r: Reader, v: Json, path: string): ReadDeal | undefined {
     r.refuse(`${path}.kind`, "must be the page's kind, deal");
   return {
     kind: "deal",
+    at: pointerOf(path),
     asked: r.string(o["asked"], `${path}.asked`) ?? "",
     outcome: r.string(o["outcome"], `${path}.outcome`, 200) ?? "",
     money:
@@ -3584,9 +3634,12 @@ export function buildHistoryView(
     key: string,
     n: number,
     values: Record<string, string> = {},
+    nText: string = String(n),
   ): string =>
-    say(`${key}.${n === 1 ? "one" : "other"}`, { n: String(n), ...values });
+    say(`${key}.${n === 1 ? "one" : "other"}`, { n: nText, ...values });
   const short = (id: string): string => (id.length > 12 ? id.slice(0, 12) : id);
+  const nameV = inputText("/holder/name", name ?? "");
+  const rowsN = inputDerived("len", ["/rows"], String(rows.length));
 
   // One verdict for the page (design note §4).
   const failedCheck = checks.some(
@@ -3686,19 +3739,24 @@ export function buildHistoryView(
   const personTitle =
     !isNode && reader !== "owner" && audienceKind !== "shared";
   let title: string;
-  if (isNode) title = say("header.title.node", { node: short(node ?? "") });
+  if (isNode)
+    title = say("header.title.node", {
+      node: inputDerived("short12", ["/holder/node"], short(node ?? "")),
+    });
   else if (reader === "owner") title = say("header.title.owner");
   else
     title =
       audienceKind === "shared"
-        ? say("header.title.shared", { name: name ?? "" })
-        : say("header.title.person", { name: name ?? "" });
+        ? say("header.title.shared", { name: nameV })
+        : say("header.title.person", { name: nameV });
   // A page for anyone who asks wears the copy tag (#556 header), and keeps what the node gives as its subtitle.
   const badge =
     audienceKind === "private"
       ? say("card.tag.private")
       : audienceKind === "shared"
-        ? say("badge.shared", { who: audienceFor ?? "" })
+        ? say("badge.shared", {
+            who: inputText("/audience/for", audienceFor ?? ""),
+          })
         : say("card.tag.anyone");
   const header = el(
     "header",
@@ -3757,18 +3815,27 @@ export function buildHistoryView(
         counts.set(w, (counts.get(w) ?? 0) + 1);
       }
       heroLines.push(
-        plural("hero.node.deals", rows.length, {
-          outcomes: [...counts].map(([w, n]) => `${n} ${w}`).join(", "),
-          sealed: chain
-            ? say("hero.node.sealed", { at: minuteOf(chain.sealed) })
-            : "",
-        }),
+        plural(
+          "hero.node.deals",
+          rows.length,
+          {
+            outcomes: inputDerived(
+              "outcomes",
+              ["/rows"],
+              [...counts].map(([w, n]) => `${n} ${w}`).join(", "),
+            ),
+            sealed: chain
+              ? say("hero.node.sealed", { at: minuteOf(chain.sealed) })
+              : "",
+          },
+          rowsN,
+        ),
       );
     } else
       heroLines.push(
         picked
-          ? plural("hero.deals.picked", rows.length, { name: name ?? "" })
-          : plural("hero.deals", rows.length),
+          ? plural("hero.deals.picked", rows.length, { name: nameV }, rowsN)
+          : plural("hero.deals", rows.length, {}, rowsN),
       );
   }
   const hero = el(
@@ -3915,27 +3982,35 @@ export function buildHistoryView(
       slotLine(row.second, true),
     ),
   ];
-  const proof = (key: string, id: string): HistoryElement =>
+  const proof = (key: string, id: string, ptr: string): HistoryElement =>
     el(
       "details",
       { class: "cvh-proof" },
-      el("summary", null, say(key, { id: short(id) })),
-      el("code", null, id),
+      el(
+        "summary",
+        null,
+        say(key, { id: inputDerived("short12", [ptr], short(id)) }),
+      ),
+      el("code", null, inputText(ptr, id)),
     );
 
   let rowList: HistoryElement | null = null;
   if (drawRows) {
     const items = rows.map((x) => {
       const detail = [
-        x.outcome,
-        ...(x.money !== undefined ? [x.money] : []),
+        inputText(`${x.at}/outcome`, x.outcome),
+        ...(x.money !== undefined ? [inputText(`${x.at}/money`, x.money)] : []),
         say("row.opened", { at: minuteOf(x.opened) }),
         say("row.last", { at: minuteOf(x.last) }),
       ].join(" · ");
       return el(
         "li",
         { class: "cvh-row", "data-history": "row", "data-row": "" },
-        el("p", { class: "cvh-row-title" }, x.asked),
+        el(
+          "p",
+          { class: "cvh-row-title" },
+          inputText(`${x.at}/asked`, x.asked),
+        ),
         el("p", { class: "cvh-row-detail" }, detail),
         el(
           "ul",
@@ -4007,9 +4082,9 @@ export function buildHistoryView(
             isNode
               ? say(rowsShared ? "callout.node.rows" : "callout.node.summary")
               : picked
-                ? say("callout.deals.picked", { name: name ?? "" })
+                ? say("callout.deals.picked", { name: nameV })
                 : personTitle
-                  ? say("callout.deals.named", { name: name ?? "" })
+                  ? say("callout.deals.named", { name: nameV })
                   : say("callout.deals"),
           ),
         )
@@ -4245,7 +4320,12 @@ export function buildHistoryView(
     const rowState = w.state === "failed" ? "failed" : chainState;
     const line: (string | HistoryElement)[] = [
       `${say(`trust.state.${rowState}`)}: `,
-      plural("chain.line", chain.entries, { at: minuteOf(chain.sealed) }),
+      plural(
+        "chain.line",
+        chain.entries,
+        { at: minuteOf(chain.sealed) },
+        inputText("/chain/entries", String(chain.entries)),
+      ),
       ...(w.state === "passed" && w.by !== undefined
         ? withMentions(say("chain.by", { by: WITNESS_MARK }), [
             witnessMention(w.by, w.own),
@@ -4313,9 +4393,11 @@ export function buildHistoryView(
         ];
   });
   const records: HistoryElement[] = [
-    ...(node !== undefined ? [proof("proof.node", node)] : []),
-    ...(chain ? [proof("proof.checkpoint", chain.anchor)] : []),
-    ...shown.map((x) => proof("proof.record", x.record)),
+    ...(node !== undefined ? [proof("proof.node", node, "/holder/node")] : []),
+    ...(chain
+      ? [proof("proof.checkpoint", chain.anchor, "/chain/anchor")]
+      : []),
+    ...shown.map((x) => proof("proof.record", x.record, `${x.at}/record`)),
   ];
   const trust =
     trustRows.length === 0 && records.length === 0
@@ -4385,7 +4467,9 @@ export function buildHistoryView(
                 "p",
                 { class: "cvh-note" },
                 drawnWhere === "page"
-                  ? say("checked.where.page", { by: checkedBy })
+                  ? say("checked.where.page", {
+                      by: inputText("/checked/by", checkedBy),
+                    })
                   : say("checked.where.builder", {
                       at: minuteOf(built),
                       by: checkedBy,
@@ -4396,14 +4480,18 @@ export function buildHistoryView(
             ? el(
                 "p",
                 { class: "cvh-note", "data-history": "refused-reason" },
-                say("hero.refused.reason", { reason: refusedReason }),
+                say("hero.refused.reason", {
+                  reason: inputText("/outcome/reason", refusedReason),
+                }),
               )
             : null,
           directory !== undefined
             ? el(
                 "p",
                 { class: "cvh-note", "data-history": "directory" },
-                say("seal.directory", { directory }),
+                say("seal.directory", {
+                  directory: inputText("/signer_directory", directory),
+                }),
               )
             : null,
           ...records,
@@ -4515,7 +4603,11 @@ function localTimes(container: Element, overlay: unknown): void {
   });
   for (const t of times) {
     const at = Date.parse(t.getAttribute("datetime") ?? "");
-    if (!Number.isNaN(at)) t.textContent = fmt.format(new Date(at));
+    if (Number.isNaN(at)) continue;
+    // The time's words stay a marked value: the zone changes its text, not its source.
+    (t.querySelector("data[data-src]") ?? t).textContent = fmt.format(
+      new Date(at),
+    );
   }
   const note = container.querySelector('[data-history="times"]');
   const words =
