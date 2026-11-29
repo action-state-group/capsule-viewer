@@ -38,6 +38,7 @@ export const TAG_ATTRIBUTES = [
   "data-derive",
   "data-case",
   "data-where",
+  "data-utc-pair",
 ];
 
 type Place = { at: string; text: string; attrs?: Record<string, string> };
