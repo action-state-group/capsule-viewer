@@ -391,7 +391,7 @@ describe.each([
     const sharedKicker = (await page(file, { copy: "shared" })).querySelector(
       "[data-core-kicker]",
     )!.textContent!;
-    expect(sharedKicker).toMatch(/generated \d{1,2} \w+ \d{4}, \d\d:\d\d UTC/u);
+    expect(sharedKicker).toMatch(/generated [A-Z][a-z]{2} \d{1,2}, \d{4}, \d\d:\d\d UTC/u);
     const privateKicker = (await page(file)).querySelector(
       "[data-core-kicker]",
     )!.textContent!;

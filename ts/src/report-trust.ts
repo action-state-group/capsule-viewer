@@ -208,6 +208,28 @@ export function copyTime(at: Date, copy: "private" | "shared"): string {
 }
 
 /**
+ * A time as the core strip prints it (R6, docs/design/receipt-presentation.md):
+ * a shared copy says it month-first in named UTC ("Nov 28, 2026, 02:21 UTC"),
+ * a private copy in the reader's own zone, named; never seconds.
+ */
+export function stripTime(at: Date, copy: "private" | "shared"): string {
+  if (copy !== "shared") return copyTime(at, copy);
+  try {
+    return `${new Intl.DateTimeFormat("en-US", {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+      timeZone: "UTC",
+    }).format(at)} UTC`;
+  } catch {
+    return `${at.toISOString()} UTC`;
+  }
+}
+
+/**
  * The closing line: what the report proves and what it does not. It follows
  * the records row's state, never the host's say-so alone (Sherlock2): a line
  * that says the results are unchanged and signed is printed only when this
