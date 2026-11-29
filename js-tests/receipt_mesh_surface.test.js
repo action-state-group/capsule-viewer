@@ -46,9 +46,16 @@ async function goldenPage(page) {
 describe("the fixtures are the copies the modes name (#556)", () => {
   it("provider: the node's own half, two payee_observed legs of 995 msat, a fee of 5 msat each", () => {
     const bundle = readBundle("mesh-provider-selected");
-    const legs = bundle.records.map((r) => JSON.stringify(r)).join("\n");
-    expect((legs.match(/payee_observed/g) || []).length).toBeGreaterThanOrEqual(2);
-    expect(legs).toContain('"995"');
+    const legs = bundle.records.filter((r) => r.settlement).map((r) => r.settlement);
+    expect(legs).toHaveLength(2);
+    for (const leg of legs) {
+      expect(leg).toMatchObject({
+        leg: "payee_observed",
+        sealer_role: "payee",
+        received: { value: "995", assetCode: "BTC", assetScale: 11 },
+        receive_fee: { value: "5", assetCode: "BTC", assetScale: 11 },
+      });
+    }
     const verify = JSON.parse(readFileSync(join(ROOT, "tests", "testdata", "receipt", "mesh-provider-selected.verify.json"), "utf8"));
     expect(JSON.stringify(verify)).toContain("selection_not_checkable");
   });

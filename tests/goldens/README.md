@@ -34,7 +34,7 @@ The test fails when a checked-in page is missing or differs from what the deal m
 | `receipt-mesh-provider.html` | `receipt-mesh-provider-{393,1440}.png` | The provider's own receipt (module `provider`, `tests/testdata/receipt/mesh-provider-selected`): the exchange it served and its two received payments of 995 msat, 5 msat fee each. |
 | `receipt-mesh-payer.html` | `receipt-mesh-payer-{393,1440}.png` | The payer's own receipt of a paid exchange (module `unilateral`, `mesh-payer-selected`): producer-selected, so the headline is Incomplete. |
 
-The adjudicator page of the x-deal-v1 receipt is `receipt-deal-v1-adjudicator.html` (`js-tests/receipt_deal_v1_surface.test.js`, from `tests/testdata/deal-v1/view-model/adjudicator-copy.bundle.json`, rows withheld). The mesh node's empty History, "No checkpoints yet.", is the case `mesh-no-checkpoints` in `vectors/history-view/cases.json`; its page is `ts/test/goldens/history-view/mesh-no-checkpoints.html`.
+The adjudicator page of the x-deal-v1 receipt is `receipt-deal-v1-adjudicator.html`, with `receipt-deal-v1-adjudicator-{393,1440}.png` (`js-tests/receipt_deal_v1_surface.test.js`, from `tests/testdata/deal-v1/view-model/adjudicator-copy.bundle.json`, rows withheld). The mesh node's empty History, "No checkpoints yet.", is the case `mesh-no-checkpoints` in `vectors/history-view/cases.json`; its page is `ts/test/goldens/history-view/mesh-no-checkpoints.html`.
 
 ```sh
 UPDATE_GOLDENS=1 npx vitest run js-tests/receipt_mesh_surface.test.js js-tests/receipt_deal_v1_surface.test.js
