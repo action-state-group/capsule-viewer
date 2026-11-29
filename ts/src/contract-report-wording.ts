@@ -784,6 +784,20 @@ export const LOCKED_ENTRIES: ReadonlySet<string> = new Set([
   "groups.ob.worst.unverified",
   "groups.ob.worst.undecided",
   "groups.ob.worst.clean",
+  // The trust section (report-trust.ts): its heading, the four check
+  // states, and the closing line say what the page checked and what the
+  // report proves, so a pack cannot reword them (#556, Sherlock2's words).
+  "front.trust.h",
+  "front.trust.state.passed",
+  "front.trust.state.reported",
+  "front.trust.state.not-checked",
+  "front.trust.state.failed",
+  "front.trust.records.passed",
+  "front.trust.records.failed",
+  "front.trust.records.not-checked",
+  "front.trust.close.checked",
+  "front.trust.close.checked.shared",
+  "front.trust.close.unchecked",
   "front.check.s1",
   "front.check.s3.receipt",
   "front.check.s3.none",
@@ -1002,12 +1016,12 @@ export const LOCKED_ENTRIES: ReadonlySet<string> = new Set([
   "prov.brief.witness.not-stated",
   "prov.brief.verifier.stated",
   "prov.brief.verifier.not-stated",
-  "lines.hc.none",
-  "lines.hc.not-matching",
-  "lines.hc.ambiguous",
-  "lines.hc.recount.matches",
-  "lines.hc.recount.mismatch",
-  "lines.hc.recount.not_recomputable",
+  "front.cal.none",
+  "front.cal.not-matching",
+  "front.cal.ambiguous",
+  "front.cal.recount.matches",
+  "front.cal.recount.mismatch",
+  "front.cal.recount.not_recomputable",
   "lines.terms.lede",
   "lines.terms.lede.agreed",
   "lines.terms.version.value",
@@ -1484,9 +1498,9 @@ export interface WordingSource {
 export const DEFAULT_PACK_SHA256: Readonly<
   Record<ContractReportGrouping, string>
 > = Object.freeze({
-  lines: "c10bbc9b8d347f4f2d32ec8102e1e26f41f1ebb1095fdf43d14d671f5c332d4f",
-  groups: "f4b118f434d2cf6017cea47868fb375737041ac8561b074c0142c138a96a5695",
-  generic: "30eb465ce4b32462a725e006e7d914f494d8bb8cd7eb4f65d9d04bd1ea5c3b14",
+  lines: "f79b2ecafe858d342ad98d2351108ed6a0342af2156c6c45af4fcbb7cc39b2e3",
+  groups: "fc90a88683599633c28f5c0c1f44b8f4d6bbbc1ec72fb35fc7d405c0b694434c",
+  generic: "e89853aaddad2862a5bb776f6cf9be04914ca80e8e247197ffcfb5d33875eb09",
 });
 
 export interface Words {
