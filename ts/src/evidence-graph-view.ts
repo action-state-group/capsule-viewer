@@ -4010,6 +4010,21 @@ function utcClock(at: string): string {
   return `${at.slice(11, 19)} UTC`;
 }
 
+const MONTHS = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+] as const;
+
 /** The reader's local time of `at`, as the receipt module's localTimes writes it; `at` itself where Intl cannot. */
 function localTime(at: string, shared = false): string {
   // A copy made to send says its times in UTC, as its receipt module does, so
@@ -4017,7 +4032,9 @@ function localTime(at: string, shared = false): string {
   if (shared) {
     const date = new Date(at);
     if (Number.isNaN(date.getTime())) return at;
-    return `${new Intl.DateTimeFormat("en-US", { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" }).format(date)}, ${date.toISOString().slice(11, 16)} UTC`;
+    // Without Intl, so a shared copy reads the same where Intl is missing.
+    const month = MONTHS[date.getUTCMonth()];
+    return `${month} ${date.getUTCDate()}, ${date.getUTCFullYear()}, ${date.toISOString().slice(11, 16)} UTC`;
   }
   try {
     return new Intl.DateTimeFormat(undefined, {

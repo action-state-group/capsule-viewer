@@ -38,6 +38,28 @@ async function read(
   };
 }
 
+/** Every time the page says anywhere (the core's lines beside the module's), in document order. */
+async function allTimes(
+  zone: string,
+  copy: "shared" | undefined,
+  base: Fixture,
+  report?: () => Record<string, unknown>,
+): Promise<string[]> {
+  process.env["TZ"] = zone;
+  const given: Fixture = {
+    ...base,
+    report: report ?? base.report,
+    options: () => ({
+      ...(base.options?.() ?? {}),
+      ...(copy === undefined ? {} : { trust: { copy } }),
+    }),
+  };
+  const root = await drawPage(given, null);
+  return [...root.querySelectorAll("[data-time]")].map(
+    (n) => n.textContent ?? "",
+  );
+}
+
 const ZONE = process.env["TZ"];
 afterEach(() => {
   if (ZONE === undefined) delete process.env["TZ"];
@@ -69,5 +91,35 @@ describe("receipt times on a sent copy", () => {
     const tokyo = await read("Asia/Tokyo", "shared", "report");
     expect(tokyo.times).toEqual(utc.times);
     expect(tokyo.text).not.toMatch(/GMT\+9/u);
+  });
+
+  it("the core's own countersigned-copy and witness lines on a receipt page read in UTC too, and in the reader's zone on an own copy", async () => {
+    const countersigned = FIXTURES.find(
+      (f) => f.name === "countersigned/same-checkpoint+copy",
+    )!;
+    const keep = FIXTURES.find((f) => f.name === "keep-copy")!;
+    const witnessed = (): Record<string, unknown> => {
+      const report = keep.report();
+      (report["extensions"] as Record<string, unknown>[]).find(
+        (e) => e["kind"] === "x-deal-v1",
+      )!["witnessed"] = {
+        status: "verified",
+        witness: "W",
+        at: "2026-11-25T14:41:19Z",
+      };
+      return report;
+    };
+    for (const [base, report] of [
+      [countersigned, undefined],
+      [keep, witnessed],
+    ] as const) {
+      const utc = await allTimes("UTC", "shared", base, report);
+      const tokyo = await allTimes("Asia/Tokyo", "shared", base, report);
+      expect(utc.length, base.name).toBeGreaterThan(0);
+      expect(tokyo, base.name).toEqual(utc);
+      for (const time of tokyo) expect(time, base.name).toMatch(/ UTC$/u);
+      const own = await allTimes("Asia/Tokyo", undefined, base, report);
+      expect(own.join(" "), base.name).toMatch(/GMT\+9/u);
+    }
   });
 });
