@@ -178,6 +178,46 @@ describe("H2 goldens: tag, as-of bar, tile, refusal and the witness's name (#619
   });
 });
 
+describe("card goldens (#631): a badge and its check row read the same state", () => {
+  // The four states: a mark, and the words the row's status line says for it.
+  const rowWords: Record<string, RegExp> = {
+    "✓": /^passed: $/u,
+    "◐": /not checked here: $/u,
+    "○": /^not checked here: $/u,
+    "✗": /^failed: $/u,
+  };
+  for (const n of cards) {
+    it(`${n}: each badge and its check row agree on state, mark and words`, () => {
+      const d = golden(n);
+      const badges = [...d.querySelectorAll<HTMLElement>("[data-badge]")];
+      for (const b of badges) {
+        const k = b.dataset.badge ?? "";
+        const row = d.querySelector<HTMLElement>(
+          `.cvh-proof-row[data-trust-row="${k}"]`,
+        );
+        expect(row, `${n}: the ${k} badge has a check row`).not.toBeNull();
+        expect(row?.getAttribute("data-state"), k).toBe(
+          b.getAttribute("data-state"),
+        );
+        const mark = text(row?.querySelector(".cvh-mark") ?? null);
+        expect(text(b), `${k} badge mark`).toContain(`${mark} `);
+        expect(
+          text(row?.querySelector(".cvh-sr") ?? null),
+          `${k} row words`,
+        ).toMatch(rowWords[mark] ?? /^$/u);
+      }
+    });
+    it(`${n}: no check row or mark says "not in this copy", "not run on this copy" or draws –`, () => {
+      const d = golden(n);
+      const t = text(d);
+      expect(t).not.toContain("not in this copy");
+      expect(t).not.toContain("not run on this copy");
+      for (const m of d.querySelectorAll(".cvh-mark"))
+        expect(text(m)).not.toBe("–");
+    });
+  }
+});
+
 describe("card goldens (#631)", () => {
   for (const n of cards) {
     it(`${n}: a check the verifier ran and this page did not is drawn reported, never passed`, () => {
