@@ -324,9 +324,9 @@ describe("the shared layer order and trust line (capsule-viewer#448)", () => {
     // "Both sides signed" is about the agreement's signatures, not its outcome: a term in disagreement leaves it passed,
     // and an unverified card leaves it not checked.
     const badge = (p: HTMLElement, k: string) =>
-      p.querySelector(`[data-badge="${k}"]`)?.getAttribute("data-badge-state");
-    expect(badge(d, "signed")).toBe("pass");
-    expect(badge(stamped(false, false), "signed")).toBe("not_checked");
+      p.querySelector(`[data-badge="${k}"]`)?.getAttribute("data-state");
+    expect(badge(d, "signed")).toBe("passed");
+    expect(badge(stamped(false, false), "signed")).toBe("not-checked");
   });
 
   it("an empty tally says 'No term came due' only when nothing was left out of it (deals waiting for a time-stamp are not counted)", () => {
@@ -472,27 +472,34 @@ describe("#556 H1: X1 and V9", () => {
     );
   });
 
-  it("V6: each badge's state equals its trust row's status, both from one list", () => {
-    const rowOf = {
-      signed: "badge_signed",
-      witnessed: "witnesses",
-      countersigned: "badge_countersigned",
-    } as const;
-    const asBadge = {
-      pass: "pass",
-      fail: "fail",
-      absent: "not_checked",
-      withheld: "not_checked",
-    } as Record<string, string>;
+  it("V9 markup: rows are marked, a row the card does not count says so, and a marked count equals the counted rows", () => {
+    const p = page(cases["card-yours"]);
+    const rows = [...p.querySelectorAll("[data-row]")];
+    expect(rows.length).toBeGreaterThan(0);
+    const notCounted = rows.filter((r) => r.hasAttribute("data-sample"));
+    // card-yours lists one deal outside its window and others the card leaves out (SH 11.2).
+    expect(notCounted.length).toBeGreaterThan(0);
+    for (const r of notCounted)
+      expect(r.textContent).toMatch(/\bNot counted\./u);
+    for (const r of rows.filter((r) => !r.hasAttribute("data-sample")))
+      expect(r.textContent).not.toContain("Not counted.");
+    const head = p.querySelector("[data-headline]");
+    expect(head?.getAttribute("data-outcome")).toBe("not met");
+    const count = head?.getAttribute("data-headline-count");
+    if (count !== null && count !== undefined)
+      expect(Number(count)).toBe(rows.length - notCounted.length);
+  });
+
+  it("V6: each badge's state equals its trust row's state, both from one list", () => {
     for (const name of ["card-yours", "card-theirs", "card-theirs-failed"]) {
       const p = page(cases[name]);
-      for (const [badge, code] of Object.entries(rowOf)) {
-        const b = p.querySelector(`[data-badge="${badge}"]`);
+      for (const k of ["signed", "witnessed", "countersigned"]) {
+        const b = p.querySelector(`[data-badge="${k}"]`);
         if (b === null) continue; // a failed card draws no badges
-        const row = p.querySelector(`[data-check="${code}"]`);
-        expect(row, `${name} ${code}`).not.toBeNull();
-        expect(b.getAttribute("data-badge-state"), `${name} ${badge}`).toBe(
-          asBadge[row!.getAttribute("data-check-status") ?? ""],
+        const row = p.querySelector(`[data-trust-row="${k}"]`);
+        expect(row, `${name} ${k}`).not.toBeNull();
+        expect(b.getAttribute("data-state"), `${name} ${k}`).toBe(
+          row!.getAttribute("data-state"),
         );
       }
     }
