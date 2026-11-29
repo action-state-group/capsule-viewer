@@ -176,6 +176,15 @@ describe("the closing line", () => {
       }
   });
 
+  it("no line for an unfinished or absent check predicts how the check would turn out", () => {
+    for (const partial of [false, true])
+      for (const options of [{}, { copy: "shared" as const }]) {
+        const text = closingLine(W, options, "not-checked", partial);
+        expect(text).not.toMatch(/would show/u);
+        if (!partial) expect(text).toContain("shows whether");
+      }
+  });
+
   it("a page that did not check the records says so and points at the check it could run", () => {
     const text = closingLine(W, { checkedAt: at }, "not-checked");
     expect(text.startsWith("This page did not check the records.")).toBe(true);
@@ -193,8 +202,8 @@ describe("the closing line", () => {
       expect(text.startsWith("This page could not finish its check")).toBe(
         true,
       );
-      expect(text).toContain("does not show them as unchanged");
-      expect(text).toContain("A full check (see Check it yourself) would show");
+      expect(text).toContain("could not finish its check of the records");
+      expect(text).toContain("does not show them as unchanged or signed");
       expect(text).not.toContain("did not check the records");
     }
   });
