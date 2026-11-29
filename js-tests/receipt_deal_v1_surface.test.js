@@ -672,6 +672,13 @@ const GOLDEN_PAGES = [
     bundle: () => JSON.parse(readFileSync(join(DATA, "buyer-paid", "keep-copy.bundle.json"), "utf8")),
     assurance: { deal_offer: JSON.parse(readFileSync(join(DATA, "buyer-paid", "keep-copy.offer.json"), "utf8")) },
   },
+  // The adjudicator copy the buyer cut of a disputed deal (view-model/adjudicator-copy, capsule-viewer#556): the
+  // rows are withheld, so no term, name or payee is on the page.
+  {
+    name: "adjudicator",
+    bundle: () => JSON.parse(readFileSync(join(DATA, "view-model", "adjudicator-copy.bundle.json"), "utf8")),
+    assurance: {},
+  },
 ];
 async function goldenPage(page) {
   const { lib, host } = await draw(page.bundle(), { assurance: page.assurance, depth: "L0" });
