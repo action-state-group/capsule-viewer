@@ -170,6 +170,35 @@ caller passes is drawn as text, never parsed as HTML.
   `passed` witness slot needs `at` (its `by` is optional: Muse's grade
   carries no witness name); a `passed` second-signature slot needs `by` and
   `at`.
+- A row's `passed` witness slot that names its `by` may also carry
+  `own: true`: the reader's directory marks that witness's key as Action
+  State's own (#638). The input has no keys, and a witness's name is a string
+  the node supplies, so the page never decides "ours" from a name; the
+  plugin sets the mark from its directory, as the receipt's `own` mark is set
+  (the #625 rule). Only `true` is accepted, and only on a passed witness slot
+  with a `by` (never on a second signature). A witness the settings list
+  names (`sharing.witnesses`) is marked by place: `sharing.own_witnesses`
+  lists the 0-based places of the entries whose key the directory marks, each
+  once, only with `witnesses`. A mark binds to its own slot or entry and
+  never spreads to another by name. Two spellings of one witness (the page
+  tells them as one by trimmed, lower-cased name without `http(s)://` or
+  trailing `.` and `/`) that disagree about the mark are refused, so no
+  mention is marked by whichever came first.
+- The witness is said once per page, as `RECEIPT_CORE.nameWitnesses` says it
+  (#607, #619): the first mention is said in full, later mentions of the same
+  witness are "the witness", and two different witnesses are each said in
+  full. In full, an unmarked witness keeps the name the node gave, whatever
+  that name is (a node that reports "Action State's witness" unmarked is shown
+  as its own words, with no domain). A marked one is said in the pack's own
+  words, "Action State's witness (witness.agentactioncapsule.org)"
+  (`witness.own` then `witness.domain`), whatever name the node reported, so
+  the key decides what the page calls it and the domain is never printed twice
+  (Sherlock2, #638). Every mention carries `data-witness-own` (`true` only for
+  a marked one).
+- The mark is the directory's key mark, set by the plugin. A viewer that does
+  not have this member refuses an input that carries it (an unknown member), so
+  the plugin sends `own` and `own_witnesses` only to a page built from the
+  viewer version that carries them (Mesh-LLM/capsules-plugin#443).
 - `checks`: one entry per check the caller ran or did not, each an `id` from
   the closed list in the pack (`readable`, `refusal`, `artifact_digest`,
   `card_digest`, `checkpoint_signatures`, `checkpoint_chain`, `consistency`,
@@ -371,8 +400,9 @@ Sherlock2's wording on actionstate-muse#334).
 The view also ships alone as `dist/history-view.iife.js` (global
 `HistoryView`, with its `.sha256`), with no verifier in it, so a page that
 only draws a History does not embed the 1.2 MB page runtime. The view's
-stylesheet ships beside the function, in TypeScript and Go
-(`historyViewStyles`, held to the same vectors). `renderHistoryView` inserts
+stylesheet ships beside the function in TypeScript (`historyViewStyles`; the
+Go module embeds the built page runtime, which carries the view and this
+stylesheet). `renderHistoryView` inserts
 no style itself, so a page with a strict CSP lists the hash of the one
 stylesheet it embeds. On a dark screen (`@media screen and
 (prefers-color-scheme:dark)`) the stylesheet swaps in a dark palette and paints
@@ -399,12 +429,17 @@ two above, and print; the first screen shows the header and the hero.
   as failed, one failed stamp among passing deals, picked by the holder,
   empty store), refused and unreadable
   answers, a node with no checkpoint, `peers` and every setting off, a page
-  built from an advertised policy alone (twins and witnesses absent), each
+  built from an advertised policy alone (twins and witnesses absent), a
+  witness marked as Action State's own by key and the same names unmarked (#638), each
   with its expected HTML. Muse's vectors draw with a test
-  overlay; the real overlay's goldens live in actionstate-muse. TypeScript and Go both render every
-  vector and match the expected bytes.
+  overlay; the real overlay's goldens live in actionstate-muse. TypeScript renders every
+  vector and matches the expected bytes (`ts/test/history-view.test.ts`); the
+  Go module embeds the built runtime and has no renderer of its own.
 - Refusals: an unknown member, an unknown check id, a `passed` witness slot
-  without `at`, a `passed` second-signature slot without `by` or `at`, an unknown `history_segments` value, an overlay with an
+  without `at`, a `passed` second-signature slot without `by` or `at`, an `own`
+  that is not `true` or is on a slot that is not a passed witness slot naming
+  its witness, an `own_witnesses` that is not a list of distinct places in
+  `witnesses`, one witness marked both ways, an unknown `history_segments` value, an overlay with an
   unknown key or placeholder; each returns an error (static) or draws the
   refusal line (scripted).
 - Words: every pack key used is in the pack; every Muse-sourced entry equals

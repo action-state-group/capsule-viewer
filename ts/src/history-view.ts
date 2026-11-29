@@ -32,6 +32,13 @@ export interface HistorySlot {
   readonly by?: string;
   readonly at?: string;
   readonly through?: { readonly k: number; readonly n: number };
+  /**
+   * Only a row's `witness` slot, and only a `passed` one that names its `by`:
+   * `true` when the reader's directory marks that witness's key as Action
+   * State's own (#638). The page never decides "ours" from the name; absent
+   * means no mark, and the page says the witness as the node named it.
+   */
+  readonly own?: true;
 }
 
 export interface CheckpointRow {
@@ -74,6 +81,12 @@ export interface HistorySharing {
   readonly adjudicate_differing_twins?: boolean;
   /** Absent when the node does not state it (an advertised policy lacks it). */
   readonly witnesses?: readonly string[];
+  /**
+   * Places (0-based) in `witnesses` whose key the reader's directory marks as
+   * Action State's own (#638). Only with `witnesses`; each place once, within
+   * the list. Absent means no mark.
+   */
+  readonly own_witnesses?: readonly number[];
 }
 
 export interface HistoryViewInput {
@@ -532,10 +545,25 @@ interface Slot {
   readonly by: string | undefined;
   readonly at: Instant | undefined;
   readonly through: { readonly k: number; readonly n: number } | undefined;
+  /** The directory's key mark (#638); only a row's passed witness slot reads it. */
+  readonly own: boolean;
 }
 
-function readSlot(r: Reader, v: Json, path: string, needBy: boolean): Slot {
-  const o = r.object(v, path, ["state", "by", "at", "through"], ["state"]);
+function readSlot(
+  r: Reader,
+  v: Json,
+  path: string,
+  needBy: boolean,
+  allowOwn = false,
+): Slot {
+  const o = r.object(
+    v,
+    path,
+    allowOwn
+      ? ["state", "by", "at", "through", "own"]
+      : ["state", "by", "at", "through"],
+    ["state"],
+  );
   const state = o
     ? (r.oneOf(o["state"], `${path}.state`, [
         "passed",
@@ -557,12 +585,31 @@ function readSlot(r: Reader, v: Json, path: string, needBy: boolean): Slot {
       else through = { k, n };
     }
   }
+  let own = false;
+  if (o && "own" in o) {
+    if (o["own"] !== true) r.refuse(`${path}.own`, "is not true");
+    else if (state !== "passed" || by === undefined)
+      r.refuse(
+        `${path}.own`,
+        "is only for a passed witness slot that names its witness",
+      );
+    else own = true;
+  }
   if (state === "passed") {
     if (!o || !("at" in o)) r.refuse(path, "a passed slot needs at");
     if (needBy && !(o && "by" in o))
       r.refuse(path, "a passed second-signature slot needs by");
   }
-  return { state, by, at, through };
+  return { state, by, at, through, own };
+}
+
+/** How the page tells two spellings of a witness's name as one witness (#607). */
+function witnessKey(raw: string): string {
+  return raw
+    .trim()
+    .toLowerCase()
+    .replace(/^https?:\/\//u, "")
+    .replace(/[./]+$/u, "");
 }
 
 /** The checkpoint a `witness` check says the witness has not registered. */
@@ -685,7 +732,7 @@ function readRow(
           "fail",
           "not_run",
         ] as const) ?? "not_run",
-      witness: readSlot(r, o["witness"], `${path}.witness`, false),
+      witness: readSlot(r, o["witness"], `${path}.witness`, false, true),
       second: readSlot(
         r,
         o["second_signature"],
@@ -731,7 +778,7 @@ function readRow(
     opened: r.time(o["opened_at"], `${path}.opened_at`) ?? EPOCH,
     last: r.time(o["last_at"], `${path}.last_at`) ?? EPOCH,
     record: r.string(o["record"], `${path}.record`, 200) ?? "",
-    witness: readSlot(r, o["witness"], `${path}.witness`, false),
+    witness: readSlot(r, o["witness"], `${path}.witness`, false, true),
     second: readSlot(
       r,
       o["second_signature"],
@@ -3349,6 +3396,7 @@ export function buildHistoryView(
       "exchange_corroboration",
       "adjudicate_differing_twins",
       "witnesses",
+      "own_witnesses",
       "share_deal_half",
       "stranger_safe",
     ];
@@ -3363,6 +3411,26 @@ export function buildHistoryView(
             if (s !== undefined) witnesses.push(s);
           }
         else r.refuse("input.sharing.witnesses", "is not a list");
+      }
+      let ownWitnesses: number[] | undefined;
+      if ("own_witnesses" in so) {
+        ownWitnesses = [];
+        if (witnesses === undefined)
+          r.refuse(
+            "input.sharing.own_witnesses",
+            "is only for a sharing block that lists witnesses",
+          );
+        else if (Array.isArray(so["own_witnesses"]))
+          for (const [i, w] of so["own_witnesses"].entries()) {
+            const at = `input.sharing.own_witnesses[${i}]`;
+            const place = count(w);
+            if (place === undefined || place >= witnesses.length)
+              r.refuse(at, "is not a place in the witnesses list");
+            else if (ownWitnesses.includes(place))
+              r.refuse(at, "is listed twice");
+            else ownWitnesses.push(place);
+          }
+        else r.refuse("input.sharing.own_witnesses", "is not a list");
       }
       let strangerSafe: string[] | undefined;
       if ("stranger_safe" in so) {
@@ -3399,6 +3467,9 @@ export function buildHistoryView(
         sharing = {
           ...(stated as HistorySharing),
           ...(witnesses !== undefined ? { witnesses } : {}),
+          ...(ownWitnesses !== undefined && ownWitnesses.length > 0
+            ? { own_witnesses: ownWitnesses.sort((a, b) => a - b) }
+            : {}),
           ...(strangerSafe !== undefined
             ? { stranger_safe: strangerSafe }
             : {}),
@@ -3426,6 +3497,30 @@ export function buildHistoryView(
     const from = po ? r.date(po["from"], "input.period.from") : undefined;
     const to = po ? r.date(po["to"], "input.period.to") : undefined;
     if (from && to) period = { from, to };
+  }
+
+  // One witness is one witness however the page spells it (witnessKey), so two spellings that disagree about the mark
+  // would give the page two answers for one name: refuse them rather than let the first one seen decide (#638).
+  {
+    const marks = new Map<string, boolean>();
+    const seen = (raw: string, own: boolean, path: string) => {
+      const key = witnessKey(raw);
+      const before = marks.get(key);
+      if (before !== undefined && before !== own)
+        r.refuse(path, "names a witness the input marks both ways");
+      marks.set(key, own);
+    };
+    rows.forEach((x, i) => {
+      if (x.witness.state === "passed" && x.witness.by !== undefined)
+        seen(x.witness.by, x.witness.own, `input.rows[${i}].witness`);
+    });
+    sharing?.witnesses?.forEach((w, i) =>
+      seen(
+        w,
+        sharing?.own_witnesses?.includes(i) === true,
+        `input.sharing.witnesses[${i}]`,
+      ),
+    );
   }
 
   if (r.reasons.length > 0) return { ok: false, reasons: r.reasons };
@@ -3504,14 +3599,9 @@ export function buildHistoryView(
   // list) keeps the name the node gave; each later mention is "the witness". Two different witnesses are each said in
   // full, since "the witness" would not say which. `RECEIPT_CORE.nameWitnesses` does this over a DOM; this view builds a
   // string, so it applies the same rule as it builds, and marks each mention the way that function does (the page
-  // checks read the marks). The H2 input has no directory key, and the name is a string the node supplies, so the page
-  // never calls a witness Action State's own: that label needs a key mark from the reader's directory (Sherlock2, #619).
-  const witnessKey = (raw: string): string =>
-    raw
-      .trim()
-      .toLowerCase()
-      .replace(/^https?:\/\//u, "")
-      .replace(/[./]+$/u, "");
+  // checks read the marks). The name is a string the node supplies, so the page never calls a witness Action State's
+  // own from it: only a key mark on that very slot or settings entry (`own`, `own_witnesses`, #638), which the reader's
+  // directory sets, adds the domain, as the receipt's `own` mark does (Sherlock2, #619).
   const witnessNames = new Set<string>(
     [
       ...rows.flatMap((x) =>
@@ -3524,7 +3614,7 @@ export function buildHistoryView(
   );
   const witnessSaid = new Set<string>();
   const WITNESS_MARK = "\u0000";
-  const witnessMention = (raw: string): HistoryElement => {
+  const witnessMention = (raw: string, own: boolean): HistoryElement => {
     const key = witnessKey(raw);
     const full = !witnessSaid.has(key) || witnessNames.size > 1;
     witnessSaid.add(key);
@@ -3533,10 +3623,15 @@ export function buildHistoryView(
       {
         "data-witness-mention": "",
         "data-witness-name": key,
-        "data-witness-own": "false",
+        "data-witness-own": own ? "true" : "false",
         "data-witness-done": full ? "full" : "short",
       },
-      full ? raw : say("witness.short"),
+      full
+        ? own
+          ? // The key says it is ours, so the page says so in its own words, whatever name the node gave (#638).
+            say("witness.own") + say("witness.domain")
+          : raw
+        : say("witness.short"),
     );
   };
   // A pack line with each WITNESS_MARK replaced, in order, by a mention.
@@ -3676,7 +3771,7 @@ export function buildHistoryView(
         ? [say("slot.second.by", { by: s.by ?? "", at })]
         : s.by !== undefined
           ? withMentions(say("slot.timestamped.by", { at, by: WITNESS_MARK }), [
-              witnessMention(s.by),
+              witnessMention(s.by, s.own),
             ])
           : [say("slot.timestamped.at", { at })];
       if (s.through && s.through.k < s.through.n)
@@ -3946,7 +4041,9 @@ export function buildHistoryView(
               say("shares.witnesses", {
                 witnesses: sharing.witnesses.map(() => WITNESS_MARK).join(", "),
               }),
-              sharing.witnesses.map(witnessMention),
+              sharing.witnesses.map((w, i) =>
+                witnessMention(w, sharing.own_witnesses?.includes(i) === true),
+              ),
             )
           : say("shares.witnesses.none"),
       );

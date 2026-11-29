@@ -182,7 +182,9 @@ describe("the view's own pack", () => {
           k !== "stamp.second" &&
           k !== "tile.countersigned" &&
           k !== "trust.badge.countersigned" &&
-          k !== "card.proof.badge.countersigned",
+          k !== "card.proof.badge.countersigned" &&
+          // Sherlock2's wording for a witness the directory's key marks as ours (#638), the receipt's own words.
+          k !== "witness.own",
       )
       .map(([, v]) => v)
       .join("\n")
@@ -305,6 +307,70 @@ describe("refusals", () => {
       at: "2026-11-03T12:00:00Z",
     };
     expect(refused(m).join()).toContain("needs by");
+  });
+  describe("the directory's key mark (#638)", () => {
+    const rowOf = (m: Json, i = 0): Json => (m["rows"] as Json[])[i] as Json;
+    const withMark = (own: unknown): Json => {
+      const m = clone(vectors.cases["mesh-witnessed"]) as Json;
+      (rowOf(m)["witness"] as Json)["own"] = own;
+      return m;
+    };
+    it("a mark that is not true", () => {
+      for (const own of [false, "true", 1, null])
+        expect(refused(withMark(own)).join(), String(own)).toContain(
+          "witness.own: is not true",
+        );
+    });
+    it("a mark on a slot that is not a passed witness naming its witness", () => {
+      const m = clone(vectors.cases["mesh-witnessed"]) as Json;
+      (rowOf(m, 1)["witness"] as Json)["own"] = true;
+      expect(refused(m).join()).toContain("only for a passed witness slot");
+      const n = clone(vectors.cases["mesh-witnessed"]) as Json;
+      delete (rowOf(n)["witness"] as Json)["by"];
+      (rowOf(n)["witness"] as Json)["own"] = true;
+      expect(refused(n).join()).toContain("only for a passed witness slot");
+    });
+    it("a mark on a second signature", () => {
+      const m = clone(vectors.cases["mesh-witnessed"]) as Json;
+      rowOf(m)["second_signature"] = {
+        state: "passed",
+        by: "them",
+        at: "2026-11-03T12:00:09Z",
+        own: true,
+      };
+      expect(refused(m).join()).toContain("second_signature");
+    });
+    it("own_witnesses without a witnesses list, outside it, twice or not as a list", () => {
+      const sharingOf = (m: Json): Json => m["sharing"] as Json;
+      const base = (): Json => {
+        const m = clone(vectors.cases["mesh-witnessed"]) as Json;
+        sharingOf(m)["witnesses"] = ["a.example", "b.example"];
+        return m;
+      };
+      const none = clone(vectors.cases["mesh-witnessed"]) as Json;
+      delete sharingOf(none)["witnesses"];
+      sharingOf(none)["own_witnesses"] = [0];
+      expect(refused(none).join()).toContain("lists witnesses");
+      for (const [bad, reason] of [
+        [[2], "not a place"],
+        [[-1], "not a place"],
+        [[0.5], "not a place"],
+        [["0"], "not a place"],
+        [[0, 0], "listed twice"],
+        [0, "not a list"],
+      ] as [unknown, string][]) {
+        const m = base();
+        sharingOf(m)["own_witnesses"] = bad;
+        expect(refused(m).join(), JSON.stringify(bad)).toContain(reason);
+      }
+    });
+    it("two spellings of one witness marked differently: the mark never spreads by name", () => {
+      const m = clone(vectors.cases["mesh-witnessed"]) as Json;
+      (rowOf(m)["witness"] as Json)["by"] = "https://example.org/ASG";
+      (rowOf(m)["witness"] as Json)["own"] = true;
+      (m["sharing"] as Json)["witnesses"] = ["https://example.org/asg"];
+      expect(refused(m).join()).toContain("marks both ways");
+    });
   });
   it("an unknown setting value", () => {
     const m = mesh();
@@ -1104,5 +1170,54 @@ describe("the trust rows and the closing line say only what ran (#556 H2)", () =
   it("a page with no rows has no closing line", () => {
     for (const name of ["mesh-no-checkpoints", "goose-no-checkpoints"])
       expect(closing(vectors.cases[name] as Json), name).toBeNull();
+  });
+});
+
+describe("the H2 page names Action State's own witness only on a key mark (#638)", () => {
+  const drawn = (input: unknown): HTMLElement => {
+    const container = document.createElement("div");
+    expect(renderHistoryView(input, container)).toBe(true);
+    return container;
+  };
+  const mentions = (page: HTMLElement): string[] =>
+    [...page.querySelectorAll("[data-witness-mention]")].map(
+      (e) => `${e.getAttribute("data-witness-own")}|${e.textContent}`,
+    );
+  const LABEL = "Action State's witness (witness.agentactioncapsule.org)";
+  it("a marked witness is said in the pack's own words whatever name the node gave; unmarked, the node's name, even when it is that very label", () => {
+    expect(mentions(drawn(vectors.cases["mesh-witness-own"]))).toEqual([
+      `true|${LABEL}`,
+      `true|${LABEL}`,
+      "false|Action State's witness",
+    ]);
+    expect(mentions(drawn(vectors.cases["mesh-witness-unmarked"]))).toEqual([
+      "false|witness.agentactioncapsule.org",
+      "false|https://other-witness.example",
+      "false|Action State's witness",
+    ]);
+  });
+  it("no mark member at all keeps #636's text, so the node's own domain name is not ours by name", () => {
+    const page = drawn(vectors.cases["mesh-witnessed"]);
+    expect(mentions(page)).toEqual(["false|witness.agentactioncapsule.org"]);
+    expect(page.textContent).not.toContain("Action State's witness");
+  });
+  it("a marked slot named by the domain never repeats the domain", () => {
+    const m = clone(vectors.cases["mesh-witnessed"]) as Json;
+    (((m["rows"] as Json[])[0] as Json)["witness"] as Json)["own"] = true;
+    expect(mentions(drawn(m))).toEqual([`true|${LABEL}`]);
+  });
+  it("one marked witness is said in full once, then as the witness, without the domain", () => {
+    const m = clone(vectors.cases["mesh-witness-own"]) as Json;
+    (m["sharing"] as Json)["witnesses"] = ["witness.agentactioncapsule.org"];
+    expect(mentions(drawn(m))).toEqual([`true|${LABEL}`, "true|the witness"]);
+  });
+  it("a mark on one settings entry marks that entry and no other", () => {
+    const m = clone(vectors.cases["mesh-witness-unmarked"]) as Json;
+    (m["sharing"] as Json)["own_witnesses"] = [1];
+    expect(mentions(drawn(m))).toEqual([
+      "false|witness.agentactioncapsule.org",
+      "false|https://other-witness.example",
+      `true|${LABEL}`,
+    ]);
   });
 });

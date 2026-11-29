@@ -66,6 +66,8 @@
     "stamp.signature.unchecked": "Signature not checked here",
     "slot.timestamped.at": "{at}",
     "witness.short": "the witness",
+    "witness.own": "Action State's witness",
+    "witness.domain": " (witness.agentactioncapsule.org)",
     "slot.timestamped.by": "{at} · by {by}",
     "slot.part": "through step {k} of {n}",
     "slot.timestamped.none": "Not time-stamped yet",
