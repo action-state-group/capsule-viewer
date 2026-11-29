@@ -326,6 +326,9 @@ describe("the shared layer order and trust line (capsule-viewer#448)", () => {
   it("an empty tally says 'No term came due' only when nothing was left out of it (deals waiting for a time-stamp are not counted)", () => {
     const tally = (waiting: number): HTMLElement => {
       const input = clone(cases["card-theirs"]) as Json;
+      // No sample deals here: this test is about the card's own tally.
+      delete input["sample"];
+      delete input["sample_outcomes"];
       const machine = input["machine"] as Json;
       const doc = JSON.parse(machine["text"] as string) as {
         disclosures: Record<string, { agent_input: Json }>;
@@ -384,17 +387,130 @@ describe("the shared layer order and trust line (capsule-viewer#448)", () => {
   });
 });
 
+describe("#556 H1: X1 and V9", () => {
+  // The first deal's rows replaced; the card is re-sealed over its new bytes, as the tests above do.
+  const withRows = (rows: Json[]): HTMLElement => {
+    const input = clone(cases["card-yours"]) as Json;
+    const machine = input["machine"] as Json;
+    const doc = JSON.parse(machine["text"] as string) as {
+      extensions: Record<string, { deals: { rows?: Json[] }[] }>;
+    };
+    doc.extensions["x-standard-history/v0"]!.deals[0]!.rows = rows;
+    const text = new TextDecoder().decode(jcs(doc));
+    machine["text"] = text;
+    ((machine["verify"] as Json)["bundle_digest"] as string) = sha256Hex(text);
+    const built = buildHistoryView(input);
+    if (!built.ok) throw new Error(JSON.stringify(built.reasons));
+    return page(input, { localTime: false });
+  };
+
+  for (const owed_by of ["holder", "counterparty"])
+    for (const value of ["met", "not_met"])
+      it(`X1: a waiting term owed by the ${owed_by}, value ${value}, names neither side and is not "waiting"`, () => {
+        const p = withRows([{ owed_by, status: "waiting", value }]);
+        const lines = [...p.querySelectorAll(".cvh-row-detail")].map(
+          (e) => e.textContent ?? "",
+        );
+        // The deal's own entry is drawn with the sentence alone (the other deals in this card keep their own rows).
+        expect(lines).toContain(
+          value === "met"
+            ? "One side says met. The other side hasn't answered yet."
+            : "One side says not met. The other side hasn't answered yet.",
+        );
+        // Not even the card's other waiting row says "waiting" or names a side for the statement.
+        expect(lines.join("\n")).not.toMatch(/waiting for the other side/iu);
+      });
+
+  it("V9: with the sample deals' split, the headline and tiles count real deals; the sample tile holds the rest", () => {
+    const p = page(cases["card-theirs"]);
+    const n = (k: string) =>
+      p.querySelector(`[data-tile="${k}"] .cvh-tile-n`)?.textContent;
+    expect([
+      n("counted"),
+      n("held"),
+      n("did_not_hold"),
+      n("undecided"),
+    ]).toEqual(["1", "1", "0", "0"]);
+    expect(n("sample")).toBe("10");
+    // Nothing the headline leaves out warns about it.
+    expect(p.querySelector('[data-warning="as_offered"]')).toBeNull();
+  });
+
+  it("V9: without the split, no outcome split is drawn and the page says why", () => {
+    const p = page(cases["card-theirs-sample-unsplit"]);
+    expect(p.querySelector('[data-history="top-line"]')?.textContent).toBe(
+      "Outcome counts not shown: this history includes sample deals.",
+    );
+    expect(p.querySelector('[data-tile="counted"]')).toBeNull();
+    expect(
+      p.querySelector('[data-tile="sample"] .cvh-tile-n')?.textContent,
+    ).toBe("10");
+    expect(p.textContent).not.toContain("went as agreed");
+    expect(p.querySelector('[data-warning="as_offered"]')).toBeNull();
+  });
+
+  it("V9: no sample deals, no sample tile; one sample deal is singular", () => {
+    const none = clone(cases["card-theirs"]) as Json;
+    delete none["sample"];
+    delete none["sample_outcomes"];
+    expect(page(none).querySelector('[data-tile="sample"]')).toBeNull();
+    expect(
+      page(none).querySelector('[data-tile="counted"] .cvh-tile-n')
+        ?.textContent,
+    ).toBe("11");
+    const one = clone(cases["card-theirs"]) as Json;
+    one["sample"] = 1;
+    one["sample_outcomes"] = { held: 0, did_not_hold: 1, undecided: 0 };
+    expect(page(one).querySelector('[data-tile="sample"]')?.textContent).toBe(
+      "1sample deal, not counted above",
+    );
+  });
+
+  it("the header, as-of bar and trust heading follow the issue's layout, in both modes", () => {
+    const own = page(cases["card-yours"]);
+    expect(own.querySelector("h1")?.textContent).toBe("History · Maya");
+    expect(own.querySelector('[data-history="as-of"]')?.textContent).toMatch(
+      /^Your copy as of .* · A newer copy may show more\.$/u,
+    );
+    const theirs = page(cases["card-theirs"]);
+    expect(theirs.querySelector('[data-audience="shared"]')?.textContent).toBe(
+      "Copy made for you",
+    );
+    for (const p of [own, theirs]) {
+      const h2 = [...p.querySelectorAll("h2")].map((e) => e.textContent);
+      expect(h2).toContain("How you can trust this history");
+      expect(
+        [...p.querySelectorAll("[data-badge]")].map((e) => e.textContent),
+      ).toEqual([
+        expect.stringContaining("Both sides signed"),
+        expect.stringContaining("Witnessed"),
+        expect.stringContaining("Countersigned"),
+      ]);
+    }
+  });
+});
+
 describe("the two perspectives", () => {
   it("their card: counts only, no rows, no stamps, no seal, as its holder reported", () => {
     const p = page(cases["card-theirs"]);
     expect(p.querySelector("h1")?.textContent).toBe(
-      "Alder Print Co.'s History",
+      "History · Alder Print Co.",
     );
+    // V9: the headline counts the real deals alone; the 10 sample deals have a tile of their own.
     expect(p.querySelector('[data-history="top-line"]')?.textContent).toBe(
-      "11 deals, 5 didn't go as agreed, 5 not final yet",
+      "1 deal, and it went as agreed.",
     );
     expect(p.textContent).toContain("As Alder Print Co. reported.");
-    expect(p.textContent).toContain("10 of these deals are sample history.");
+    expect(p.querySelector('[data-tile="sample"]')?.textContent).toBe(
+      "10sample deals, not counted above",
+    );
+    expect(
+      [
+        ...p.querySelectorAll(
+          '[data-tile]:not([data-tile="sample"]) .cvh-tile-n',
+        ),
+      ].map((e) => e.textContent),
+    ).toEqual(["1", "1", "0", "0"]);
     expect(
       p.querySelectorAll('[data-history="row"], .cvh-stamp, svg'),
     ).toHaveLength(0);
@@ -404,9 +520,9 @@ describe("the two perspectives", () => {
   it("your History: one row per deal entry, newest first, PRIVATE, from the same look", () => {
     const input = cases["card-yours"] as Json;
     const p = page(input);
-    expect(p.querySelector("h1")?.textContent).toBe("Your History");
+    expect(p.querySelector("h1")?.textContent).toBe("History · Maya");
     expect(p.querySelector('[data-audience="private"]')?.textContent).toBe(
-      "Private: your copy",
+      "🔒 Your private copy",
     );
     const text = (input["machine"] as Json)["text"] as string;
     const deals = (
@@ -581,8 +697,8 @@ describe("one source with the receipt", () => {
 
   it("says what the receipt says where it means the same", () => {
     const same: [string, string][] = [
-      ["card.tag.private", "deal.surface.tag.private"],
-      ["card.tag.shared", "deal.surface.tag.shared"],
+      // card.tag.private and card.tag.shared left this list in #556 H1: the History's tags now read as the issue's
+      // header says; the receipt's R1 step brings its own to the same words.
       ["card.stamp.recorded", "deal.stamp.recorded"],
       ["card.stamp.recorded.not_checked", "deal.stamp.recorded.not_checked"],
       ["card.stamp.recorded.failed", "deal.stamp.recorded.failed"],
@@ -792,8 +908,10 @@ describe("round 1 of the review", () => {
       "Your side: ruled, not met; Their side: no statement",
     );
     expect(lines).toContain(
-      "Your side: both say it was not met, so far; Their side: waiting for the other side",
+      "Your side: both say it was not met, so far; One side says not met. The other side hasn't answered yet.",
     );
+    // X1: a `waiting` term names neither side and never says "waiting for the other side".
+    expect(lines.join("\n")).not.toContain("waiting for the other side");
     expect(lines.join("\n")).not.toMatch(/: , |not met, not met/u);
   });
 
