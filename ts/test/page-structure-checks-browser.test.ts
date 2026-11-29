@@ -166,8 +166,7 @@ const WITHHELD: Record<string, { keep: string; strings: readonly string[] }> = {
 
 const ISSUE = "https://github.com/action-state-group/capsule-viewer/issues/556";
 /** What today's pages break, per page and violation id (one entry per occurrence). */
-const KNOWN: { page: string; violation: string; issue: string }[] = [
-];
+const KNOWN: { page: string; violation: string; issue: string }[] = [];
 
 /** Open a page offline from file:// and read it, every `details` opened first. */
 async function snapshotOf(
