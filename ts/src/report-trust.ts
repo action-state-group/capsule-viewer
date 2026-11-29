@@ -127,7 +127,15 @@ export function trustChecks(
       id: "producer-signatures",
       label: w.t("front.trust.row.records"),
       state: records,
-      text: w.t(`front.trust.records.${records}`),
+      // A strict verifier that ran but could not finish some claim is not
+      // "no check": say which.
+      text: w.t(
+        `front.trust.records.${
+          records === "not-checked" && (verified.strict?.claims.length ?? 0) > 0
+            ? "partial"
+            : records
+        }`,
+      ),
       ...(verifier === undefined ? {} : { ran: verifier }),
     },
   ];

@@ -139,6 +139,20 @@ describe("the checks list", () => {
   });
 });
 
+describe("the records row's sentence", () => {
+  const textFor = (v: BundleVerificationResult): string =>
+    trustChecks([line("verifier")], v, W).find((c) => c.key === "records")!
+      .text;
+  it("says no strict check ran only when none did", () => {
+    expect(textFor(verifiedWith("none"))).toContain("ran no strict check");
+  });
+  it("says a check could not be completed when the strict verifier ran and withheld a claim", () => {
+    const text = textFor(verifiedWith("valid", ["pass", "withheld"]));
+    expect(text).toContain("could not be completed");
+    expect(text).not.toContain("ran no strict check");
+  });
+});
+
 describe("the closing line", () => {
   const at = new Date("2026-11-28T18:30:00Z");
 

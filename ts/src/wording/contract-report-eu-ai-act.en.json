@@ -576,6 +576,7 @@
     "front.trust.row.yourself": "Check it yourself",
     "front.trust.records.passed": "The records, their order and the checkpoint's signature were checked on this page.",
     "front.trust.records.failed": "The records, their order or the checkpoint's signature failed the check on this page.",
+    "front.trust.records.partial": "This page ran its checks of the records, but at least one could not be completed (for example a record or the checkpoint carries no signature), so none of them is shown as passed. How this page was checked lists each one.",
     "front.trust.records.not-checked": "This page ran no strict check of the records or the checkpoint's signature.",
     "front.trust.close.checked": "Checked by this page {time}: this report's sealed results are unchanged and signed by the keys named in it. Not that the judgement was right, that items outside its scope were met, or who owns each key.",
     "front.trust.close.checked.shared": "Checked by this page {time}: this report's sealed results are unchanged and signed by the keys named in it. Not that the judgement was right. This copy leaves out names, payees and contact.",
