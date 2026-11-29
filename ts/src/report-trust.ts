@@ -192,15 +192,30 @@ export function copyTime(at: Date, copy: "private" | "shared"): string {
   }
 }
 
-/** The closing line: what the report proves and what it does not. */
-export function closingLine(w: Words, options: TrustOptions): string {
+/**
+ * The closing line: what the report proves and what it does not. It follows
+ * the records row's state, never the host's say-so alone (Sherlock2): a line
+ * that says the results are unchanged and signed is printed only when this
+ * page's check of the records passed; a page that did not check them says
+ * so, and one whose check failed says the results may have been changed. A
+ * passed check with a time (`checkedAt`) names it ("Checked by this page
+ * <time>"); a shared copy ends with what it leaves out.
+ */
+export function closingLine(
+  w: Words,
+  options: TrustOptions,
+  records: CheckState,
+): string {
   const copy = options.copy ?? "private";
+  const shared = copy === "shared";
+  const tail = shared ? ` ${w.t("front.trust.close.shared-tail")}` : "";
+  if (records === "failed") return `${w.t("front.trust.close.failed")}${tail}`;
+  if (records !== "passed")
+    return `${w.t("front.trust.close.not-checked")}${tail}`;
   if (options.checkedAt === undefined)
-    return w.t("front.trust.close.unchecked");
+    return `${w.t("front.trust.close.passed")}${tail}`;
   return w.t(
-    copy === "shared"
-      ? "front.trust.close.checked.shared"
-      : "front.trust.close.checked",
+    shared ? "front.trust.close.checked.shared" : "front.trust.close.checked",
     { time: copyTime(options.checkedAt, copy) },
   );
 }
@@ -303,9 +318,12 @@ export function renderTrustSection(
     })(),
   );
   section.append(list);
-  const closing = el("p", "trust-close", closingLine(w, options));
-  closing.dataset.close =
-    options.checkedAt === undefined ? "unchecked" : "checked";
+  const recordsCheck =
+    checks.find((check) => check.key === "records")?.state ?? "not-checked";
+  const closing = el("p", "trust-close", closingLine(w, options, recordsCheck));
+  // What the line rests on: the records row's state, and whether a time names the check.
+  closing.dataset.close = recordsCheck;
+  if (options.checkedAt !== undefined) closing.dataset.timed = "";
   section.append(closing);
   return section;
 }

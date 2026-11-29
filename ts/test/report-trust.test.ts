@@ -143,37 +143,74 @@ describe("the records row's sentence", () => {
   const textFor = (v: BundleVerificationResult): string =>
     trustChecks([line("verifier")], v, W).find((c) => c.key === "records")!
       .text;
-  it("says no strict check ran only when none did", () => {
-    expect(textFor(verifiedWith("none"))).toContain("ran no strict check");
+  it("says the page did not check the records only when no strict check ran", () => {
+    expect(textFor(verifiedWith("none"))).toContain(
+      "did not check the records",
+    );
   });
   it("says a check could not be completed when the strict verifier ran and withheld a claim", () => {
     const text = textFor(verifiedWith("valid", ["pass", "withheld"]));
     expect(text).toContain("could not be completed");
-    expect(text).not.toContain("ran no strict check");
+    expect(text).not.toContain("did not check the records");
   });
 });
 
 describe("the closing line", () => {
   const at = new Date("2026-11-28T18:30:00Z");
 
-  it("claims no check when the page ran no script", () => {
-    const text = closingLine(W, {});
-    expect(text).not.toContain("Checked by this page");
-    expect(text.startsWith("This report's sealed results")).toBe(true);
+  it("states the sealed results as unchanged and signed only when the records check passed", () => {
+    const sealed = "sealed results are unchanged and signed";
+    expect(closingLine(W, {}, "passed")).toContain(sealed);
+    expect(closingLine(W, { checkedAt: at }, "passed")).toContain(sealed);
+    for (const state of ["not-checked", "reported", "failed"] as const)
+      for (const options of [
+        {},
+        { checkedAt: at },
+        { copy: "shared" as const },
+      ]) {
+        const text = closingLine(W, options, state);
+        // The line a not-checked page prints says what a check WOULD show.
+        expect(text.startsWith("This report's sealed results"), state).toBe(
+          false,
+        );
+      }
   });
 
-  it("a shared copy prints UTC and leaves out names, payees and contact", () => {
-    const text = closingLine(W, { checkedAt: at, copy: "shared" });
+  it("a page that did not check the records says so and points at the check it could run", () => {
+    const text = closingLine(W, { checkedAt: at }, "not-checked");
+    expect(text.startsWith("This page did not check the records.")).toBe(true);
+    expect(text).toContain("Check it yourself");
+    expect(text).not.toContain("Checked by this page");
+  });
+
+  it("a page whose check failed says the results may have been changed, never the passed line", () => {
+    const text = closingLine(W, { checkedAt: at }, "failed");
+    expect(text).toContain("may have been changed");
+    expect(text).not.toContain("unchanged and signed");
+  });
+
+  it("a passed check names its time: a shared copy prints UTC", () => {
+    const text = closingLine(W, { checkedAt: at, copy: "shared" }, "passed");
+    expect(text).toContain("Checked by this page");
     expect(text).toContain("UTC");
     expect(text).toContain("18:30");
     expect(text).toContain("leaves out names, payees and contact");
+  });
+
+  it("a shared copy that did not pass says what it leaves out too", () => {
+    for (const state of ["not-checked", "failed"] as const)
+      expect(closingLine(W, { copy: "shared" }, state)).toContain(
+        "leaves out names, payees and contact",
+      );
   });
 
   it("a private copy names the reader's zone", () => {
     const text = copyTime(at, "private");
     // Intl names the zone ("UTC", "CST", "GMT+1", ...): a time is never bare.
     expect(text).toMatch(/[A-Za-z]{3,}|GMT[+-]\d/u);
-    expect(closingLine(W, { checkedAt: at })).toContain("Checked by this page");
+    expect(closingLine(W, { checkedAt: at }, "passed")).toContain(
+      "Checked by this page",
+    );
   });
 });
 
@@ -237,18 +274,19 @@ describe.each([
     expect(records.getAttribute("data-state")).not.toBe("passed");
   });
 
-  it("says no check ran on a page without a script and names the check on one with it", async () => {
-    const bare = await page(file);
-    expect(bare.querySelector(".trust-close")!.getAttribute("data-close")).toBe(
-      "unchecked",
-    );
-    const ran = await page(file, {
-      checkedAt: new Date("2026-11-28T18:30:00Z"),
-      copy: "shared",
-    });
-    const close = ran.querySelector(".trust-close")!;
-    expect(close.getAttribute("data-close")).toBe("checked");
-    expect(close.textContent).toContain("18:30 UTC");
+  it("ends on the records row's state, never on the host's say-so alone (these fixtures' records are unsigned)", async () => {
+    for (const trust of [
+      undefined,
+      { checkedAt: new Date("2026-11-28T18:30:00Z"), copy: "shared" as const },
+    ]) {
+      const root = await page(file, trust);
+      const close = root.querySelector(".trust-close")!;
+      expect(close.getAttribute("data-close")).toBe("not-checked");
+      expect(close.textContent!.startsWith("This page did not check")).toBe(
+        true,
+      );
+      expect(close.textContent).not.toContain("Checked by this page");
+    }
   });
 
   it("puts the judge-calibration section above the trust section, with no human re-grade records said plainly", async () => {
