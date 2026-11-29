@@ -230,9 +230,10 @@ export function closingLine(
 }
 
 /**
- * The section: heading, pills, one row per check, "Check it yourself" (the
+ * The section: heading, pills, one row per check and "Check it yourself" (the
  * bundle's anchors and the steps to re-check them, the only place a key or a
- * hash is printed), and the closing line.
+ * hash is printed). The closing line is not part of it: it is the last text
+ * of the page (`renderClosingLine`, placed by each view at the end of L2).
  */
 export function renderTrustSection(
   checks: readonly TrustCheck[],
@@ -327,6 +328,21 @@ export function renderTrustSection(
     })(),
   );
   section.append(list);
+  return section;
+}
+
+/**
+ * The closing line as its own node, for the end of the page: after the
+ * core's verification section and the module's detail, so it is the last
+ * text a reader meets (presentation contract section 9.1 lets a module
+ * append after the core's part of L2). It reads the records row's state
+ * from the same checks list as the trust section's pills and rows.
+ */
+export function renderClosingLine(
+  checks: readonly TrustCheck[],
+  w: Words,
+  options: TrustOptions = {},
+): HTMLElement {
   const records = checks.find((check) => check.key === "records");
   const recordsCheck = records?.state ?? "not-checked";
   const closing = el(
@@ -337,6 +353,5 @@ export function renderTrustSection(
   // What the line rests on: the records row's state, and whether a time names the check.
   closing.dataset.close = records?.partial === true ? "partial" : recordsCheck;
   if (options.checkedAt !== undefined) closing.dataset.timed = "";
-  section.append(closing);
-  return section;
+  return closing;
 }

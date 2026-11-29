@@ -289,6 +289,34 @@ const topLevelRecordsWord = (count: number): string =>
 // verification section, how many checks passed, and links down to it.
 // `witness` is the notice drawn under the bar when no witness receipt was
 // checked (bannerWitnessNotice): the pill alone would read as checked.
+/**
+ * Whose copy a page is (D1, #595): the builder of a shared copy, one that
+ * scoped the bundle for its audience, says so with `trust.copy`; a page that
+ * says nothing is the holder's own copy. The runtime never infers it.
+ */
+function copyOf(options: RenderEvidenceGraphOptions): "private" | "shared" {
+  return options.trust?.copy ?? "private";
+}
+
+/**
+ * The banner's details line in plain words, for a page that draws a trust
+ * section (#593): the verifier's sentence names each finding with its token
+ * in parentheses ("(producer_signature_unclaimed)"); a token belongs in the
+ * checks the verification section lists, never above the trust section
+ * (#556, V5). The sentence reads whole without them; a token the sentence
+ * leans on reads as words.
+ */
+export function plainBannerDetail(detail: string): string {
+  return (
+    detail
+      .replace(/\s*\([a-z][a-z0-9]*(?:_[a-z0-9]+)+(?::[^)]*)?\)/gu, "")
+      // A token the sentence leans on ("are checkpoint_unverified: relative to ...") reads as words.
+      .replace(/\b[a-z][a-z0-9]*(?:_[a-z0-9]+)+\b/gu, (token) =>
+        token.replaceAll("_", " "),
+      )
+  );
+}
+
 function renderVerificationBanner(
   root: HTMLElement,
   model: VerificationBanner,
@@ -610,6 +638,13 @@ function openWithAncestors(target: Element | null): void {
 
 /** The folded verification section's heading. */
 export const CHECKED_SECTION_TITLE = "How this page was checked";
+
+/** The heading over the host's re-check command on a page that is not a receipt (#600). */
+export const FOR_CHECKERS_HEADING = "For checkers";
+
+/** The one line that names the tool, before the command that re-checks the page (#600). */
+export const forCheckersToolLine = (tool: string): string =>
+  `The verifier is ${tool}, the command that checks this file.`;
 /** The folded verification section's id, the banner link's target. */
 const CHECKED_SECTION_ID = "cv-checked";
 
@@ -1320,6 +1355,7 @@ function renderCheckLists(
   reportFailed: readonly PageReportFailure[] = [],
   verdict?: string,
   reported: readonly ReportedRow[] = [],
+  labelHint = false,
 ): void {
   const groups = [
     ["page", CHECKED_ON_THIS_PAGE, lists.page as readonly string[]],
@@ -1394,7 +1430,21 @@ function renderCheckLists(
   if (verifierHint !== undefined && verifierHint !== "") {
     const hint = element("pre", verifierHint);
     hint.dataset.verifierHint = "";
-    host.append(hint);
+    // On a page that is not a receipt the hint sits under its own heading
+    // (#600; one-viewer.md section 2.2 point 1): the one line that names the
+    // tool, taken from the host's own command, comes before the command. A
+    // receipt page's module draws its own "For checkers" section.
+    const tool = /^\S+/u.exec(verifierHint.trim())?.[0];
+    if (labelHint && tool !== undefined) {
+      const checkers = element("section");
+      checkers.dataset.section = "for-checkers";
+      checkers.append(
+        element("h4", FOR_CHECKERS_HEADING),
+        element("p", forCheckersToolLine(tool)),
+        hint,
+      );
+      host.append(checkers);
+    } else host.append(hint);
   }
   const scope = element("p", CHECKS_SCOPE_LINE);
   scope.dataset.checks = "scope";
@@ -1624,6 +1674,7 @@ async function renderVerificationPage(
     reportFailed,
     verdict,
     receipt === undefined ? [] : reportedRows(receipt, model.checkLists),
+    receipt === undefined,
   );
   page.append(element("p", model.verifyIndependentlyLine));
   // Folded into one section, closed for a bundle that verified; its summary
@@ -3428,13 +3479,19 @@ export async function renderEvidenceGraph(
   const checking = renderChecking(root);
   active.add(checking);
   try {
-    await renderVerifiedContext(
-      await buildVerifiedBundleContext(input, {
-        ...(countersigners === undefined ? {} : { countersigners }),
-      }),
-      root,
-      options,
-    );
+    const verifiedContext = await buildVerifiedBundleContext(input, {
+      ...(countersigners === undefined ? {} : { countersigners }),
+    });
+    // This runtime ran the checks just now: the report's closing line names
+    // that time (#595). A host that gives its own `checkedAt` keeps it.
+    const checkedAt =
+      options.trust?.checkedAt instanceof Date
+        ? options.trust.checkedAt
+        : new Date();
+    await renderVerifiedContext(verifiedContext, root, {
+      ...options,
+      trust: { ...options.trust, checkedAt },
+    });
   } catch (err) {
     if (checking.parentNode === root) {
       const other = [...active].find((node) => node !== checking);
@@ -4362,6 +4419,7 @@ async function renderVerifiedContext(
         result,
         words!,
         resultDocument(context, result),
+        copyOf(options),
       );
     // With no Result there is no dataset: each chart shows its notice
     // (chart-no-dataset), never nothing.
@@ -4415,7 +4473,10 @@ async function renderVerifiedContext(
     renderPresentationHeader(root, bundle);
     bar = renderVerificationBanner(
       root,
-      bannerModel,
+      // An Evidence Result page draws a trust section: its banner carries no token.
+      strip === undefined
+        ? bannerModel
+        : { ...bannerModel, detail: plainBannerDetail(bannerModel.detail) },
       coverage,
       bannerWitnessNotice(
         bannerModel,
@@ -4717,7 +4778,7 @@ async function renderVerifiedContext(
       L2: regions.L2,
       depth,
       ...(options.wording === undefined ? {} : { wording: options.wording }),
-      ...(options.trust === undefined ? {} : { trust: options.trust }),
+      trust: { ...options.trust, copy: copyOf(options) },
       ...(contract.checked === undefined ? {} : { contract: contract.checked }),
       ...(options.receipts === undefined
         ? {}

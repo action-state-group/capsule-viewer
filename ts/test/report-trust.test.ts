@@ -353,4 +353,50 @@ describe.each([
       root.querySelectorAll('[data-section="check-yourself"]').length,
     ).toBe(1);
   });
+
+  it("ends on the closing line: it is the last text on the page, after the core's verification section, outside the trust section (#593)", async () => {
+    const root = await page(file);
+    const close = root.querySelector(".trust-close")!;
+    expect(close.closest('[data-section="trust"]')).toBeNull();
+    const texts: Text[] = [];
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    for (let n = walker.nextNode(); n !== null; n = walker.nextNode())
+      if (
+        n.parentElement!.closest("style, script") === null &&
+        n.textContent!.trim() !== ""
+      )
+        texts.push(n as Text);
+    expect(close.contains(texts[texts.length - 1]!)).toBe(true);
+    const checked = root.querySelector("[data-checked]")!;
+    expect(
+      checked.compareDocumentPosition(close) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  it("the runtime stamps the time it ran its checks when the host gives none, and keeps a Date the host gives (#595)", async () => {
+    expect(
+      (await page(file))
+        .querySelector(".trust-close")!
+        .hasAttribute("data-timed"),
+    ).toBe(true);
+    const at = new Date("2026-11-28T18:30:00Z");
+    expect(
+      (await page(file, { checkedAt: at }))
+        .querySelector(".trust-close")!
+        .hasAttribute("data-timed"),
+    ).toBe(true);
+  });
+
+  it("the strip prints its time in the copy's zone, named, never the bundle's bare ISO text (D1, #593)", async () => {
+    const sharedKicker = (await page(file, { copy: "shared" })).querySelector(
+      "[data-core-kicker]",
+    )!.textContent!;
+    expect(sharedKicker).toMatch(/generated \d{1,2} \w+ \d{4}, \d\d:\d\d UTC/u);
+    const privateKicker = (await page(file)).querySelector(
+      "[data-core-kicker]",
+    )!.textContent!;
+    expect(privateKicker).toMatch(/generated .* [A-Z]{2,5}|GMT[+-]\d+/u);
+    for (const text of [sharedKicker, privateKicker])
+      expect(text).not.toMatch(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/u);
+  });
 });

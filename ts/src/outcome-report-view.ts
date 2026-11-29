@@ -45,6 +45,7 @@ import { expandableRow } from "./report-front.js";
 import { renderHumanChecks } from "./report-calibration.js";
 import {
   renderTrustSection,
+  renderClosingLine,
   trustChecks,
   type TrustOptions,
 } from "./report-trust.js";
@@ -2617,24 +2618,19 @@ export async function drawLines(
   renderRules(levels.L1, model, runInfo, result, w);
   renderNotYetInForce(levels.L1, model, w);
   renderHumanChecks(levels.L1, model.calibration, w);
-  levels.L1.append(
-    renderTrustSection(
-      trustChecks(
-        await provenanceLines(result.records, claims, bundle, verified, w),
-        verified,
-        w,
-      ),
-      bundle,
-      w,
-      trust,
-      claims,
-    ),
+  const checks = trustChecks(
+    await provenanceLines(result.records, claims, bundle, verified, w),
+    verified,
+    w,
   );
+  levels.L1.append(renderTrustSection(checks, bundle, w, trust, claims));
 
   // L2, module detail after the core's verification section.
   renderCalendar(levels.L2, model, w);
   renderProducerNote(levels.L2, model, w);
   renderReportProofs(levels.L2, model, runInfo, bundle, verified, w);
+  // The page's last text (#593): after the core's section and the detail.
+  levels.L2.append(renderClosingLine(checks, w, trust));
 }
 
 export type {
