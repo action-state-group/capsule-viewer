@@ -31,7 +31,7 @@ it("the scope line names the conversations and rules the report covers, and leav
   const root = await drawn();
   const line = root.querySelector<HTMLElement>("[data-covers]")!;
   expect(line.textContent).toBe(
-    "This report covers the 50 conversations listed here, each against the rules named above. It does not include the conversations' transcripts, or any conversation not listed.",
+    "This report covers the 50 conversations listed here and the rules named above. Results rule by rule shows where a rule did not apply, was not yet in force, or was not covered by this run. It does not include the conversations' transcripts.",
   );
 });
 
@@ -39,7 +39,7 @@ it("the Outcomes summary says what the records are, not 'top-level'", async () =
   const root = await drawn();
   const text = root.querySelector<HTMLElement>("[data-checked]")!.textContent!;
   expect(text).toContain(
-    "451 records in this file: the report itself and the evidence records its conversations cite. The conversations listed below are not counted separately.",
+    "451 records in this file: the report itself and the evidence records its claims cite. The conversations listed below are not counted separately.",
   );
   expect(text).not.toContain("top-level");
 });
@@ -63,5 +63,5 @@ it("a file with a record no claim cites keeps the generic count, so the page nev
   });
   const text = root.querySelector<HTMLElement>("[data-checked]")!.textContent!;
   expect(text).toContain("452 top-level records");
-  expect(text).not.toContain("the evidence records its conversations cite");
+  expect(text).not.toContain("the evidence records its claims cite");
 });
