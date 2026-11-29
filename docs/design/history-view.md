@@ -262,13 +262,16 @@ is "Witnessed" (#481).
 
 **Product overlay.** Product words stay with the product. A `product` caller
 passes an overlay pack, keyed to the view's closed key set: Muse keeps its
-overlay in actionstate-muse ("Countersigned by", "ask Muse to send it for a
-second signature", "Not a rating"). The view checks it like any input: an
+overlay in actionstate-muse ("ask Muse to send it to be countersigned", "Not a
+rating"; the vector's overlay carries these, and #556 retired "second
+signature" from every History page). The view checks it like any input: an
 unknown key or a placeholder the base entry does not have is refused, so an
 overlay changes words, never what fills. The neutral entries are the ones
 the mesh console needs inside its banned terms ([guide] §18,
-`banned-terms.ts`): "Second signature: none yet", no product name, and "this
-is not a judgment of the node". A test draws every vector with `surface:
+`banned-terms.ts`): no product name, and "this is not a judgment of the node".
+The Countersigned badge, tile and stamp are the one exception to the banned
+stem "countersign": they are Steven's words on every History page (#556
+Words), and the test strips exactly that word before it looks for the stem. A test draws every vector with `surface:
 neutral` and fails on any banned term, including inside other words, and
 the T8 History word gate (`docs/design/history-card.md`) runs over every
 vector, as it holds Muse's History text today.
