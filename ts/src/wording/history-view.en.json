@@ -196,6 +196,7 @@
     "card.row.open.contest": "Still open to dispute",
     "card.row.open.no_statement": "Waiting for a statement",
     "card.row.open.not_due": "Some terms are not due yet",
+    "card.row.open.not_reached": "Some terms never came due",
     "card.row.outcome.held": "Went as agreed",
     "card.row.outcome.did_not_hold": "Didn't go as agreed",
     "card.row.outcome.undecided": "Not final, and this card does not say why",

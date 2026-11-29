@@ -455,6 +455,10 @@ describe("#556 H1: X1 and V9", () => {
       ...page(cases["card-yours"]).querySelectorAll(".cvh-row"),
     ].map((e) => e.textContent ?? "");
     expect(lines.some((l) => l.includes("Still open to dispute"))).toBe(true);
+    // A deal with agreed terms and one that never came due says so, not that a term is "not due yet".
+    expect(lines.some((l) => l.includes("Some terms never came due"))).toBe(
+      true,
+    );
   });
 
   it("#597: a side with two waiting terms numbers each label instead of repeating one", () => {

@@ -2161,7 +2161,11 @@ function drawCardParts(f: CardFrame): CardParts {
                 ? "card.row.open.contest"
                 : has("no_statement")
                   ? "card.row.open.no_statement"
-                  : "card.row.open.not_due",
+                  : has("not_due")
+                    ? "card.row.open.not_due"
+                    : has("not_reached")
+                      ? "card.row.open.not_reached"
+                      : "card.row.outcome.undecided",
           );
         }
       } else

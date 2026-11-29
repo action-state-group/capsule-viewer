@@ -548,7 +548,7 @@ statements differ", "Not met: …" for a term both sides or one uncontested side
 say was not met, "Went as agreed: both sides say every term was met", "Nothing
 is due yet", "No term has come due", else a line that names why it is open ("Waiting for the other side",
 "Still open to dispute", "Waiting for a statement", "Some terms are not due
-yet"; "Not final yet" is a count label only, #597); a /1 or /2 entry's
+yet", "Some terms never came due"; "Not final yet" is a count label only, #597); a /1 or /2 entry's
 outcome otherwise ("Not final, and this card does not say why" when it is undecided). The harbour seal ("Didn't go as agreed", the receipt's own
 shapes, decorative and said in words) shows only on a row with a final not-met
 ruling, as the receipt draws it; the Done seal needs the settle record, which a
