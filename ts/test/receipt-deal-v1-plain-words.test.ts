@@ -285,4 +285,13 @@ describe("the Technical details' 'Where it stands' never calls the agreement 'st
     );
     expect(stands).not.toMatch(/started/i);
   });
+
+  it("an agreement still awaiting agreement reads 'not in place yet', not a repeat of itself", async () => {
+    const { stands } = await ruledLines((m) => {
+      (m["agreement"] as { value: { state: string } }).value.state =
+        "awaiting_agreement";
+    });
+    expect(stands).toMatch(/^Agreement: not in place yet/);
+    expect(stands).not.toMatch(/awaiting agreement/i);
+  });
 });
