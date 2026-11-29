@@ -306,19 +306,18 @@ grep -q "ts/ moved on main as the refresh merged" "$work/out" || fail "a move in
 final="$work/final3"; clone "$final"
 [ "$(tree_of "$final" HEAD)" = "$(git -C "$final" rev-parse HEAD:ts)" ] || fail "main's runtime record is not for main's ts/ after the merge window"
 
-# A second run in the same clone is refused while the first holds the lock (a
-# symlink named for its pid); a lock left by a dead run, or an odd one, does not block.
+# A second run in the same clone is refused while another process holds the lock
+# (a kernel lock, released when its holder exits, however it exits); a lock file
+# left behind by a run that is gone does not block.
 run="$work/run5"; clone "$run"
 lock="$run/.git/pageruntime-refresh.lock"
-sleep 60 & holder=$!
-ln -s "$holder" "$lock"
+( exec 9>"$lock"; perl -e 'use Fcntl ":flock"; open(my $fh, "<&=", 9) or exit 2; flock($fh, LOCK_EX | LOCK_NB) or exit 1' && exec sleep 60 ) &
+holder=$!
+for _ in 1 2 3 4 5 6 7 8 9 10; do kill -0 "$holder" 2>/dev/null && break; sleep 1; done
+sleep 1
 if refresh "$run" > "$work/out" 2>&1; then fail "a second run went on while another held the lock"; fi
-grep -q "holds" "$work/out" || fail "the refused run did not say why"
-[ "$(readlink "$lock")" = "$holder" ] || fail "the refused run disturbed the holder's lock"
-kill "$holder"; wait "$holder" 2>/dev/null || true
+grep -q "holds" "$work/out" || { cat "$work/out" >&2; fail "the refused run did not say why"; }
+kill -9 "$holder"; wait "$holder" 2>/dev/null || true
+[ -e "$lock" ] || fail "the lock file test is vacuous: the holder never created it"
 refresh "$run" > "$work/out" 2>&1 || { cat "$work/out" >&2; fail "a lock left by a dead run blocked the refresh"; }
-[ ! -e "$lock" ] && [ ! -L "$lock" ] || fail "the lock was left behind"
-mkdir "$lock"
-refresh "$run" > "$work/out" 2>&1 || { cat "$work/out" >&2; fail "a lock that names no pid blocked the refresh"; }
-[ ! -e "$lock" ] && [ ! -L "$lock" ] || fail "the lock was left behind after taking over an odd one"
 echo "pageruntime-refresh-test: ok"
