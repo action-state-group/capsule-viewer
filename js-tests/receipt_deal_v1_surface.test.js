@@ -781,6 +781,19 @@ describe("the paid buyer's own receipt (#512)", () => {
     expect(other.querySelector(".cv-rcpt-card__label").textContent).toBe("Seller's side");
     expect(other.querySelector(".cv-rcpt-card__value").textContent).toBe("Their signed agreement: checked");
   });
+
+  // evidencebook-skills#507: the Payment card and the Payment steps show a recorded payment from the sealed log,
+  // while the section on the records the terms rest on shows none (the terms rest on the sides' statements). The
+  // section's line speaks for that section only; it never says the page shows no payment.
+  it("#507: a page that shows a recorded payment never says it does not show a payment", async () => {
+    const { host } = await draw(page.bundle(), { assurance: page.assurance });
+    expect(q(host.L0, '[data-card="paid"] .cv-rcpt-card__note').textContent).toBe("Recorded as settled");
+    expect(q(host.L2, '[data-surface="payment-steps"]')).not.toBeNull();
+    const why = q(host.L2, "[data-legs-why]");
+    expect(why).not.toBeNull();
+    expect(why.textContent).toMatch(/this section shows none\.$/);
+    expect([host.L0, host.L1, host.L2].map((h) => h.textContent).join("\n")).not.toMatch(/does not show or check a payment/);
+  });
 });
 
 // capsule-viewer#557: a failed deal receipt says on its first screen that the record can't be trusted and which part
