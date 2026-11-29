@@ -85,10 +85,9 @@ for (const copy of [undefined, "shared"] as const)
     });
     const close = root.querySelector(".trust-close")!;
     expect(close.getAttribute("data-close")).toBe("partial");
-    expect(close.textContent!.startsWith("This page ran its checks")).toBe(
+    expect(close.textContent!.startsWith("This page could not finish")).toBe(
       true,
     );
-    expect(close.textContent).not.toContain("and signed");
     expect(close.textContent).not.toContain("did not check the records");
     if (copy === "shared")
       expect(close.textContent).toContain("leaves out names, payees");

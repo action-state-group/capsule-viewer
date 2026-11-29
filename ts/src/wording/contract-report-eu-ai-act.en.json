@@ -576,10 +576,9 @@
     "front.trust.row.yourself": "Check it yourself",
     "front.trust.records.passed": "The records, their order and the checkpoint's signature passed the check on this page.",
     "front.trust.records.failed": "The records, their order or the checkpoint's signature failed the check on this page.",
-    "front.trust.records.partial": "This page ran its checks of the records, but at least one could not be completed (for example a record or the checkpoint carries no signature), so none of them is shown as passed. How this page was checked lists each one.",
+    "front.trust.records.partial": "This page checked the records but could not finish at least one check (for example, a record or the checkpoint has no signature), so none is shown as passed. How this page was checked lists each one.",
     "front.trust.records.not-checked": "This page did not check the records, their order or the checkpoint's signature.",
     "front.trust.close.checked": "Checked by this page {time}: this report's sealed results are unchanged and signed by the keys named in it. Not that the judgement was right, that items outside its scope were met, or who owns each key.",
-    "front.trust.close.checked.shared": "Checked by this page {time}: this report's sealed results are unchanged and signed by the keys named in it. Not that the judgement was right. This copy leaves out names, payees and contact.",
     "front.cal.h": "Human spot checks",
     "front.cal.lede": "Re-grades by a person, as this bundle's calibration summary states them, clause by clause.",
     "front.cal.none": "No human re-grade records in this bundle.",
@@ -598,6 +597,6 @@
     "front.trust.close.not-checked": "This page did not check the records. A check (see Check it yourself) would show that this report's sealed results are unchanged and signed by the keys named in it. It would not show that the judgement was right, that items outside its scope were met, or who owns each key.",
     "front.trust.close.failed": "The records failed the check on this page, so this report's results may have been changed since they were sealed.",
     "front.trust.close.shared-tail": "This copy leaves out names, payees and contact.",
-    "front.trust.close.partial": "This page ran its checks of the records but could not complete all of them, so it does not show that this report's sealed results are unchanged. It does not show that the judgement was right, that items outside its scope were met, or who owns each key."
+    "front.trust.close.partial": "This page could not finish its check of the records, so it does not show them as unchanged. A full check (see Check it yourself) would show that this report's sealed results are unchanged and signed by the keys named in it. It would not show that the judgement was right, that items outside its scope were met, or who owns each key."
   }
 }

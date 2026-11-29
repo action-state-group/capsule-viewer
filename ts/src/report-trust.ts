@@ -216,16 +216,17 @@ export function closingLine(
   const shared = copy === "shared";
   const tail = shared ? ` ${w.t("front.trust.close.shared-tail")}` : "";
   if (records === "failed") return `${w.t("front.trust.close.failed")}${tail}`;
-  // A verifier that ran but could not finish: not "no check", and no promise
-  // of what a complete check would show (the records may be unsigned).
+  // A verifier that ran but could not finish: not "no check" (Sherlock2's
+  // line says what a full check would show, and that this page does not).
   if (records !== "passed")
     return `${w.t(partial ? "front.trust.close.partial" : "front.trust.close.not-checked")}${tail}`;
   if (options.checkedAt === undefined)
     return `${w.t("front.trust.close.passed")}${tail}`;
-  return w.t(
-    shared ? "front.trust.close.checked.shared" : "front.trust.close.checked",
-    { time: copyTime(options.checkedAt, copy) },
-  );
+  // The checked line, then (for a shared copy) the same tail the other
+  // shared lines end with, so every shared line limits the same claims.
+  return `${w.t("front.trust.close.checked", {
+    time: copyTime(options.checkedAt, copy),
+  })}${tail}`;
 }
 
 /**

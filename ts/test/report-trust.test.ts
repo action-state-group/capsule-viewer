@@ -150,7 +150,7 @@ describe("the records row's sentence", () => {
   });
   it("says a check could not be completed when the strict verifier ran and withheld a claim", () => {
     const text = textFor(verifiedWith("valid", ["pass", "withheld"]));
-    expect(text).toContain("could not be completed");
+    expect(text).toContain("could not finish at least one check");
     expect(text).not.toContain("did not check the records");
   });
 });
@@ -183,17 +183,19 @@ describe("the closing line", () => {
     expect(text).not.toContain("Checked by this page");
   });
 
-  it("a verifier that ran but could not finish says so, and promises nothing a complete check might not show", () => {
+  it("a verifier that ran but could not finish says so: it does not show the records unchanged, and says what a full check would show", () => {
     for (const options of [
       {},
       { checkedAt: at },
       { copy: "shared" as const },
     ]) {
       const text = closingLine(W, options, "not-checked", true);
-      expect(text.startsWith("This page ran its checks")).toBe(true);
-      expect(text).toContain("could not complete");
+      expect(text.startsWith("This page could not finish its check")).toBe(
+        true,
+      );
+      expect(text).toContain("does not show them as unchanged");
+      expect(text).toContain("A full check (see Check it yourself) would show");
       expect(text).not.toContain("did not check the records");
-      expect(text).not.toContain("and signed");
     }
   });
 
@@ -220,6 +222,11 @@ describe("the closing line", () => {
     expect(text).toContain("UTC");
     expect(text).toContain("18:30");
     expect(text).toContain("leaves out names, payees and contact");
+    // Both shared lines limit the same claims: the checked line plus the tail.
+    const body = closingLine(W, { checkedAt: at }, "passed").split(": ")[1]!;
+    expect(
+      text.endsWith(`${body} ${W.t("front.trust.close.shared-tail")}`),
+    ).toBe(true);
   });
 
   it("a shared copy that did not pass says what it leaves out too", () => {
@@ -307,11 +314,10 @@ describe.each([
       const root = await page(file, trust);
       const close = root.querySelector(".trust-close")!;
       expect(close.getAttribute("data-close")).toBe("partial");
-      expect(close.textContent!.startsWith("This page ran its checks")).toBe(
+      expect(close.textContent!.startsWith("This page could not finish")).toBe(
         true,
       );
       expect(close.textContent).not.toContain("Checked by this page");
-      expect(close.textContent).not.toContain("and signed");
     }
   });
 
