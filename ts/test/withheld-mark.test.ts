@@ -34,9 +34,27 @@ it("lists the cited digests in the trust section's citation list, never in the m
   expect(withheldMark(two, L)!.textContent).toBe("Withheld by the holder");
   const list = withheldCitations([two], L)!;
   expect(list.querySelector("li")!.textContent).toBe(
-    "Withheld by the holder · cites sha256:aa, sha256:bb",
+    "c1 Withheld by the holder · cites sha256:aa, sha256:bb",
   );
   expect(list.querySelector("li")!.getAttribute("data-cites")).toBe("c1");
+});
+
+it("labels each citation with its claim, for two withheld claims citing different digests", () => {
+  const a = claim("WITHHELD", {
+    id: "c1",
+    evidence: [{ digest: "sha256:aa", resolved: false }],
+  });
+  const b = claim("WITHHELD", {
+    id: "c2",
+    evidence: [{ digest: "sha256:bb", resolved: false }],
+  });
+  const items = [...withheldCitations([a, b], L)!.querySelectorAll("li")].map(
+    (li) => li.textContent,
+  );
+  expect(items).toEqual([
+    "c1 Withheld by the holder · cites sha256:aa",
+    "c2 Withheld by the holder · cites sha256:bb",
+  ]);
 });
 
 it("lists nothing for a claim that cites no digest, or is not withheld, or failed verification", () => {

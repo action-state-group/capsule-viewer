@@ -42,3 +42,31 @@ for (const [card, file] of [
     )!;
     expect(records.getAttribute("data-state")).toBe("not-checked");
   });
+
+it("a failed witness fails the witness row and leaves the records row to its own claims", async () => {
+  const { bundle } = await sealEvidenceBundle(
+    fixture("outcome-report-bundle.json"),
+    { signCheckpoint: true },
+  );
+  // A well-formed receipt AAC reads, and an entry it cannot: the witness
+  // check fails (INVALID overall) while the record claims are unchanged.
+  (bundle.checkpoint as Obj).witnesses = [
+    {
+      ts_url: "https://witness.example/log",
+      entry_hash: "00",
+      receipt_b64: "AAAA",
+      leaf_index: 0,
+      tree_size: 1234,
+    },
+    "x",
+  ];
+  const root = document.createElement("main");
+  await renderEvidenceGraph(bundle, root);
+  const state = (id: string): string | null =>
+    root
+      .querySelector(`[data-trust-row="${id}"] .trust-state`)!
+      .getAttribute("data-state");
+  expect(state("witness-receipts")).toBe("failed");
+  // Unsigned records: withheld, not checked; the witness failure is not its.
+  expect(state("producer-signatures")).toBe("not-checked");
+});

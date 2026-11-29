@@ -1169,17 +1169,23 @@ export function withheldCitations(
   if (cited.length === 0) return undefined;
   const list = el("ul", "wh-cites");
   for (const claim of cited) {
-    const item = tagSource(
-      el(
-        "li",
-        "",
-        w.t("card.mark.withheld.cited", {
-          digests: claim.evidence.map((e) => e.digest).join(", "),
-        }),
-      ),
-      "core",
-    );
+    // The claim it belongs to, as the page names it, before its citation.
+    const item = el("li", "");
     item.dataset.cites = claim.id;
+    item.append(
+      tagSource(el("code", "cid", claim.id), "producer"),
+      " ",
+      tagSource(
+        el(
+          "span",
+          "",
+          w.t("card.mark.withheld.cited", {
+            digests: claim.evidence.map((e) => e.digest).join(", "),
+          }),
+        ),
+        "core",
+      ),
+    );
     list.append(item);
   }
   return list;

@@ -84,7 +84,9 @@ describe("the records check", () => {
     expect(recordsState(verifiedWith("valid", ["pass", "fail", "pass"]))).toBe(
       "failed",
     );
-    expect(recordsState(verifiedWith("invalid", ["pass"]))).toBe("failed");
+  });
+  it("does not read the overall verdict: INVALID with every record claim passing is a failed witness, which the witness row says", () => {
+    expect(recordsState(verifiedWith("invalid", ["pass"]))).toBe("passed");
   });
   it("is not checked when a claim is withheld, such as unsigned records, and never passed", () => {
     expect(

@@ -2535,7 +2535,7 @@ it("draws the red withheld mark once, in the assurance cell of the one claim sea
   expect(marks[0]!.textContent).toBe("Withheld by the holder");
   expect(
     root.querySelector('[data-section="trust"] .wh-cites li')!.textContent,
-  ).toMatch(/^Withheld by the holder · cites /u);
+  ).toContain("Withheld by the holder · cites ");
   expect(root.textContent).not.toMatch(/tier-gated/iu);
 });
 
