@@ -69,10 +69,17 @@ case "$1" in
     case "$2" in
       list) move; [ -f "$STUB_PR" ] && echo 7 || true ;;
       create) : > "$STUB_PR" ;;
+      comment)
+        file="$(printf '%s\n' "$@" | awk 'f { print; exit } $0 == "-F" { f = 1 }')"
+        cp "$file" "$STUB_PR.comment" ;;
       merge)
         # A squash merge of the branch onto origin's main, refused unless the
         # head commit is the one named by --match-head-commit.
         want="$(printf '%s\n' "$@" | awk 'f { print; exit } $0 == "--match-head-commit" { f = 1 }')"
+        [ "$3" = 7 ] || { echo "stub gh: merge without the pull request number" >&2; exit 1; }
+        [ "$4" = -R ] && [ "$5" = o/r ] || { echo "stub gh: merge without -R owner/name" >&2; exit 1; }
+        grep -qx "Review record, head $want." "$STUB_PR.comment" 2>/dev/null || { echo "stub gh: merge without a review record naming $want" >&2; exit 1; }
+        { grep -q '^local: ' "$STUB_PR.comment" && grep -q '^review: ' "$STUB_PR.comment"; } || { echo "stub gh: the record lacks local:/review:" >&2; exit 1; }
         have="$(git --git-dir="$ORIGIN" rev-parse refs/heads/bot/pageruntime-refresh)"
         [ "$want" = "$have" ] || { echo "stub gh: head $have is not $want" >&2; exit 1; }
         rm -rf "$STUB_PR.clone"
@@ -84,9 +91,11 @@ case "$1" in
 esac
 EOF
 chmod +x "$work/bin/gh"
+# The before-push command the script requires: it writes the review record.
+default_before_push='printf "local: stub\nreview: stub\n" > "$PAGERUNTIME_REFRESH_RECORD"'
 refresh() {
   (cd "$1" && env PATH="$work/bin:$PATH" GH_TOKEN=x GITHUB_REPOSITORY=o/r ORIGIN="$work/origin.git" \
-    STUB_LOG="$work/gh.log" STUB_PR="$work/pr.open" PAGERUNTIME_REFRESH_POLL_SECONDS=0 scripts/pageruntime-refresh.sh)
+    STUB_LOG="$work/gh.log" STUB_PR="$work/pr.open" PAGERUNTIME_REFRESH_BEFORE_PUSH="${BEFORE_PUSH-$default_before_push}" PAGERUNTIME_REFRESH_POLL_SECONDS=0 scripts/pageruntime-refresh.sh)
 }
 
 # A page-code pull request's HEAD has a stale runtime on purpose, so the
@@ -223,9 +232,14 @@ if (cd "$pr" && PAGERUNTIME_BASE="$orphan" scripts/pageruntime.sh --pr) >/dev/nu
 # A failing before-push command stops the refresh with nothing pushed.
 git -C "$stale" push --quiet origin HEAD:main
 bp="$work/bp"; clone "$bp"
-if PAGERUNTIME_REFRESH_BEFORE_PUSH=false refresh "$bp" > "$work/out" 2>&1; then fail "the refresh went on after its before-push command failed"; fi
+if BEFORE_PUSH=false refresh "$bp" > "$work/out" 2>&1; then fail "the refresh went on after its before-push command failed"; fi
 git -C "$work/origin.git" rev-parse --verify --quiet refs/heads/bot/pageruntime-refresh >/dev/null && fail "the refresh pushed its branch after its before-push command failed"
 [ ! -f "$work/gh.log" ] || fail "the refresh called the stub after its before-push command failed"
+# Without a before-push command, or when its record lacks the local: or review: line, nothing is pushed.
+if BEFORE_PUSH= refresh "$bp" > "$work/out" 2>&1; then fail "the refresh went on with no before-push command"; fi
+if BEFORE_PUSH='printf "local: only\n" > "$PAGERUNTIME_REFRESH_RECORD"' refresh "$bp" > "$work/out" 2>&1; then fail "the refresh went on with a record lacking its review: line"; fi
+git -C "$work/origin.git" rev-parse --verify --quiet refs/heads/bot/pageruntime-refresh >/dev/null && fail "the refresh pushed its branch without a complete record"
+[ ! -f "$work/gh.log" ] || fail "the refresh called the stub without a complete record"
 
 # ts/ changed on main: failed checks leave main alone and the pull request open.
 moved="$(git -C "$work/origin.git" rev-parse main)"
@@ -236,6 +250,7 @@ grep -q "^pr create" "$work/gh.log" || { cat "$work/out" "$work/gh.log" >&2; fai
 grep -q "^pr merge" "$work/gh.log" && fail "a pull request was merged with a required check failed"
 [ -f "$work/pr.open" ] || fail "the failed run did not leave its pull request open"
 
+grep -q "^pr comment" "$work/gh.log" && fail "a review record was posted though the checks failed"
 # The next run reuses the open pull request and, with the checks passed and
 # main moved by a change outside ts/ while they ran, merges it: no rebuild.
 : > "$work/gh.log"
@@ -244,7 +259,7 @@ run="$work/run2"; clone "$run"
 STUB_MOVE="$work/move" refresh "$run" > "$work/out" 2>&1 || { cat "$work/out" >&2; fail "the refresh failed when main moved outside ts/"; }
 grep -q "^pr create" "$work/gh.log" && fail "an open refresh pull request was not reused"
 grep -q "rebuilding on the new main" "$work/out" && fail "a move outside ts/ started another attempt"
-grep -q "^pr merge 7 .*--squash --match-head-commit [0-9a-f]\{40\}" "$work/gh.log" || fail "the pull request was not squash-merged bound to its head"
+grep -q "^pr merge 7 -R o/r .*--squash --match-head-commit [0-9a-f]\{40\}" "$work/gh.log" || fail "the pull request was not squash-merged bound to its head"
 final="$work/final"; clone "$final"
 [ "$(tree_of "$final" HEAD)" = "$(git -C "$final" rev-parse HEAD:ts)" ] || fail "main's runtime record is not for main's ts/"
 (cd "$final" && scripts/pageruntime.sh --main) >/dev/null || fail "--main fails on main after the refresh"

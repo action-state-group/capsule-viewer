@@ -22,9 +22,16 @@
 # Needs gh logged in with write access to the repository. GITHUB_REPOSITORY
 # (owner/name) is taken from the origin remote unless set.
 #
-# PAGERUNTIME_REFRESH_BEFORE_PUSH, if set, is a command run (through bash -c) on
-# the refresh commit before it is pushed, for example the local check and a
-# review; the refresh stops if it fails.
+# A merge needs a review record on the pull request that names the head commit
+# (asg-rules review.md), so the script never merges without one.
+# PAGERUNTIME_REFRESH_BEFORE_PUSH is required: a command (run through bash -c on
+# the refresh commit, before it is pushed) that does the local check and the
+# review and writes the record to the file named by $PAGERUNTIME_REFRESH_RECORD,
+# with the commit in $PAGERUNTIME_REFRESH_SHA. The record must hold a "local:" line
+# and a "review:" line. The refresh stops, pushing nothing, if the command fails
+# or the record lacks them; the script posts the record as a comment on the pull
+# request, naming the head, before it merges, and merges with -R, the pull
+# request number and --match-head-commit.
 set -euo pipefail
 
 root="$(git rev-parse --show-toplevel)"
@@ -83,9 +90,18 @@ for attempt in $(seq 1 "$attempts"); do
   git commit --quiet -s -m "build(pageruntime): refresh the shipped runtime at ${base:0:8}" \
     -m "Rebuilt by scripts/pageruntime-refresh.sh; page-code pull requests do not commit it (#623)."
   sha="$(git rev-parse HEAD)"
-  if [ -n "${PAGERUNTIME_REFRESH_BEFORE_PUSH:-}" ]; then
-    bash -c "$PAGERUNTIME_REFRESH_BEFORE_PUSH" || { echo "pageruntime-refresh: the before-push command failed on $sha; nothing pushed" >&2; exit 1; }
+  if [ -z "${PAGERUNTIME_REFRESH_BEFORE_PUSH:-}" ]; then
+    echo "pageruntime-refresh: PAGERUNTIME_REFRESH_BEFORE_PUSH is not set; the script merges only with a review record, so it pushes nothing" >&2
+    exit 1
   fi
+  record="$(mktemp)"
+  PAGERUNTIME_REFRESH_SHA="$sha" PAGERUNTIME_REFRESH_RECORD="$record" bash -c "$PAGERUNTIME_REFRESH_BEFORE_PUSH" \
+    || { echo "pageruntime-refresh: the before-push command failed on $sha; nothing pushed" >&2; exit 1; }
+  if ! grep -q '^local: ' "$record" || ! grep -q '^review: ' "$record"; then
+    echo "pageruntime-refresh: the record for $sha lacks its local: or review: line; nothing pushed" >&2
+    exit 1
+  fi
+  { echo "Review record, head $sha."; echo; cat "$record"; } > "$record.comment"
   git push --quiet --force origin "HEAD:refs/heads/$branch"
   pr="$(open_pr)"
   echo "pageruntime-refresh: attempt $attempt: refresh $sha on $branch (pull request #$pr); waiting for ${required[*]}"
@@ -105,8 +121,10 @@ for attempt in $(seq 1 "$attempts"); do
     echo "pageruntime-refresh: ts/ moved on main while the checks ran; rebuilding on the new main" >&2
     continue
   fi
+  gh pr comment "$pr" -R "$GITHUB_REPOSITORY" -F "$record.comment" >/dev/null
   if gh pr merge "$pr" -R "$GITHUB_REPOSITORY" --squash --match-head-commit "$sha" \
       --subject "build(pageruntime): refresh the shipped runtime at ${base:0:8} (#$pr)"; then
+    rm -f "$record" "$record.comment"
     echo "pageruntime-refresh: pull request #$pr merged"
     git push --quiet origin --delete "$branch" || true
     git fetch --quiet origin main
@@ -114,6 +132,7 @@ for attempt in $(seq 1 "$attempts"); do
     scripts/pageruntime.sh --main
     exit 0
   fi
+  rm -f "$record" "$record.comment"
   echo "pageruntime-refresh: pull request #$pr was not merged on attempt $attempt; rebuilding on the new main" >&2
 done
 echo "pageruntime-refresh: gave up after $attempts attempts" >&2
