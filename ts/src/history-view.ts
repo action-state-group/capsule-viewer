@@ -1831,10 +1831,14 @@ function drawCardParts(f: CardFrame): CardParts {
   const say = (
     key: string,
     values: Readonly<Record<string, string>> = {},
+    /** A token word: the source whose value the key ends in. */
+    ptr?: string,
+    /** The state a picked phrase is chosen by: the source it is read from. */
+    when?: string,
   ): string => {
     const t = words[key] ?? BASE[key];
     if (t === undefined) throw new Error(`history-view: no words for ${key}`);
-    return markedWord(key, t, values, PLACEHOLDER);
+    return markedWord(key, t, values, PLACEHOLDER, when, ptr);
   };
   const plural = (
     key: string,
@@ -2332,6 +2336,9 @@ function drawCardParts(f: CardFrame): CardParts {
       // row never names them (Sherlock2, #384 point 1).
       const title = say(
         d.role === "bought" ? "card.row.bought" : "card.row.sold",
+        {},
+        undefined,
+        d.at === undefined ? undefined : `${d.at}/role`,
       );
       // The row's top line, from its term results (SH §11.2) or, on a /1 or /2
       // card, its outcome. A History row has no settlement facts, so it never
@@ -2355,9 +2362,19 @@ function drawCardParts(f: CardFrame): CardParts {
           )
             line += say(`card.row.remedy.${ruled.remedy}`);
         } else if (t.some((x) => x.status === "in_dispute"))
-          line = say("card.row.in_dispute");
+          line = say(
+            "card.row.in_dispute",
+            {},
+            undefined,
+            d.at === undefined ? undefined : `${d.at}/rows`,
+          );
         else if (t.some((x) => x.status === "in_disagreement"))
-          line = say("card.row.in_disagreement");
+          line = say(
+            "card.row.in_disagreement",
+            {},
+            undefined,
+            d.at === undefined ? undefined : `${d.at}/rows`,
+          );
         else if (
           t.some(
             (x) =>
@@ -2379,7 +2396,12 @@ function drawCardParts(f: CardFrame): CardParts {
           });
           if (stated?.remedy === "made") line += say("card.row.remedy.made");
         } else if (t.every((x) => x.status === "agreed" && x.value === "met"))
-          line = say("card.row.went");
+          line = say(
+            "card.row.went",
+            {},
+            undefined,
+            d.at === undefined ? undefined : `${d.at}/rows`,
+          );
         else if (
           t.every(
             (x) =>
@@ -2389,11 +2411,26 @@ function drawCardParts(f: CardFrame): CardParts {
               x.value === "met",
           )
         )
-          line = say("card.row.went.final");
+          line = say(
+            "card.row.went.final",
+            {},
+            undefined,
+            d.at === undefined ? undefined : `${d.at}/rows`,
+          );
         else if (t.every((x) => x.status === "not_due"))
-          line = say("card.row.not_due");
+          line = say(
+            "card.row.not_due",
+            {},
+            undefined,
+            d.at === undefined ? undefined : `${d.at}/rows`,
+          );
         else if (t.every((x) => x.status === "not_reached"))
-          line = say("card.row.not_reached");
+          line = say(
+            "card.row.not_reached",
+            {},
+            undefined,
+            d.at === undefined ? undefined : `${d.at}/rows`,
+          );
         else {
           // "Not final yet" is a count label only (#556 Words, #597): a deal's own line names why it is open.
           const has = (st: string): boolean => t.some((x) => x.status === st);
@@ -2418,6 +2455,10 @@ function drawCardParts(f: CardFrame): CardParts {
             : d.outcome === "did_not_hold"
               ? "card.row.outcome.did_not_hold"
               : "card.row.outcome.undecided",
+          {},
+          d.outcome !== undefined && d.at !== undefined
+            ? `${d.at}/outcome`
+            : undefined,
         );
       const amount = x?.amount ?? d.amount;
       const facts: (HistoryElement | string)[] = [];
@@ -2478,10 +2519,12 @@ function drawCardParts(f: CardFrame): CardParts {
       ): (HistoryElement | string)[] =>
         s?.through !== undefined && s.at !== undefined
           ? [
-              say(key, {
-                k: slotNum(s, "k"),
-                n: slotNum(s, "n"),
-              }),
+              say(
+                key,
+                { k: slotNum(s, "k"), n: slotNum(s, "n") },
+                undefined,
+                s.src,
+              ),
               " · ",
               time(s.at),
             ]
@@ -2508,7 +2551,14 @@ function drawCardParts(f: CardFrame): CardParts {
           ? [slotBy(ts), " · ", ...part("card.stamp.time_stamped.partial", ts)]
           : tsState === "filled" && ts?.at
             ? [slotBy(ts), " · ", time(ts.at)]
-            : [say(`card.stamp.time_stamped.${tsState}`)];
+            : [
+                say(
+                  `card.stamp.time_stamped.${tsState}`,
+                  {},
+                  undefined,
+                  `input:/deals/${seg(d.id)}/time_stamped`,
+                ),
+              ];
       const cs = x?.countersigned;
       const csState = slotState(cs);
       const csLine =
@@ -2529,7 +2579,14 @@ function drawCardParts(f: CardFrame): CardParts {
                 time(cs.at),
                 say("card.stamp.countersigned.clock"),
               ]
-            : [say(`card.stamp.countersigned.${csState}`)];
+            : [
+                say(
+                  `card.stamp.countersigned.${csState}`,
+                  {},
+                  undefined,
+                  `input:/deals/${seg(d.id)}/countersigned`,
+                ),
+              ];
       return el(
         "li",
         {

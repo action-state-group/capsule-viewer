@@ -238,3 +238,49 @@ describe("shapes the vectors do not hold, drawn and checked", () => {
       throw new Error(`no page draws ${what}`);
     });
 });
+
+describe("the check refuses a picked phrase the state does not give", () => {
+  const swapped = (key: string, other: string, text: string) => {
+    for (const [name, input] of Object.entries(vectorCases)) {
+      let html: string;
+      try {
+        html = historyViewHtml(input);
+      } catch {
+        continue;
+      }
+      const region = bare(html);
+      const node = region.querySelector(`[data-key="${key}"][data-when]`);
+      if (node === null) continue;
+      // Both the words and the key are replaced by another valid phrase of the same family.
+      node.setAttribute("data-key", other);
+      node.textContent = text;
+      return { name, region, input };
+    }
+    throw new Error(`no page draws ${key}`);
+  };
+
+  it("a sold row said as a bought one, text and key both", () => {
+    const d = swapped(
+      "card.row.sold",
+      "card.row.bought",
+      HISTORY_VIEW_WORDING.entries["card.row.bought"]!,
+    );
+    expect(
+      check(d.region, { input: d.input }, HISTORY_WORDS, historyAdapter()).map(
+        (p) => p.what,
+      ),
+    ).toContainEqual(expect.stringContaining("is not what the state"));
+  });
+
+  it("a stamp that failed said as not checked, text and key both", () => {
+    const d = swapped(
+      "card.stamp.time_stamped.failed",
+      "card.stamp.time_stamped.not_checked",
+      HISTORY_VIEW_WORDING.entries["card.stamp.time_stamped.not_checked"]!,
+    );
+    expect(
+      check(d.region, { input: d.input }, HISTORY_WORDS, historyAdapter())
+        .length,
+    ).toBeGreaterThan(0);
+  });
+});

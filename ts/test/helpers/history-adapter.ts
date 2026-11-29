@@ -265,11 +265,65 @@ export function deriveHistory(
   }
 }
 
+type Rows = { status?: unknown; value?: unknown }[];
+const termRows = (v: unknown): Rows | undefined =>
+  Array.isArray(v) ? (v as Rows) : undefined;
+const slotIs =
+  (want: "not_checked" | "partial" | "filled" | "failed" | "open") =>
+  (v: unknown): boolean => {
+    // The slot object a stamp line reads, or nothing where the page was given none.
+    if (v === undefined) return want === "not_checked";
+    if (!isRecord(v)) return false;
+    const through = v["through"] as { k?: number; n?: number } | undefined;
+    const part = through !== undefined && (through.k ?? 0) < (through.n ?? 0);
+    switch (v["state"]) {
+      case "passed":
+        return want === (part ? "partial" : "filled");
+      case "failed":
+        return want === "failed";
+      case "not_checked":
+        return want === "not_checked";
+      default:
+        return want === "open";
+    }
+  };
+
+/** The phrases the view picks by a state: the pack key's rule over what the state its `data-when` names holds. */
+export const HISTORY_WHEN: Record<string, (state: unknown) => boolean> = {
+  "card.row.bought": (v) => v === "bought",
+  "card.row.sold": (v) => v === "provided",
+  "card.row.in_dispute": (v) =>
+    !!termRows(v)?.some((t) => t.status === "in_dispute"),
+  "card.row.in_disagreement": (v) =>
+    !!termRows(v)?.some((t) => t.status === "in_disagreement"),
+  "card.row.not_due": (v) =>
+    !!termRows(v)?.every((t) => t.status === "not_due"),
+  "card.row.not_reached": (v) =>
+    !!termRows(v)?.every((t) => t.status === "not_reached"),
+  "card.row.went": (v) =>
+    !!termRows(v)?.every((t) => t.status === "agreed" && t.value === "met"),
+  "card.row.went.final": (v) =>
+    !!termRows(v)?.every(
+      (t) =>
+        (t.status === "agreed" ||
+          t.status === "uncontested" ||
+          t.status === "ruled") &&
+        t.value === "met",
+    ),
+  ...Object.fromEntries(
+    (["not_checked", "failed", "open", "partial"] as const).flatMap((st) => [
+      [`card.stamp.time_stamped.${st}`, slotIs(st)],
+      [`card.stamp.countersigned.${st}`, slotIs(st)],
+    ]),
+  ),
+};
+
 export const historyAdapter = (): Adapter<HistoryInputs> => ({
   resolve: resolveHistory,
   derive: (how, _refs, values, el) => deriveHistory(how, values, el),
   punctuation: true,
   wrapPh: true,
+  when: HISTORY_WHEN,
   // A witness mention is its pack words or the name the input gives (the receipt's key rule does not fit this view).
   mention: (el, tools) => el.childNodes.forEach((c) => tools.visit(c)),
 });
