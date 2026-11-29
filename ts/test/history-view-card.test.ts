@@ -321,11 +321,11 @@ describe("the shared layer order and trust line (capsule-viewer#448)", () => {
     const d = stamped(true, true);
     expect(answer(d, "same_story")).toBe(shared["trust.same_story.not_met"]);
     expect(d.querySelector('[data-warning="same_story"]')).not.toBeNull();
-    // "Both sides signed" is about the agreement's signatures, not its outcome: a term in disagreement leaves it passed,
+    // "Both sides signed" is about the agreement's signatures, not its outcome: a term in disagreement leaves it reported,
     // and an unverified card leaves it not checked.
     const badge = (p: HTMLElement, k: string) =>
       p.querySelector(`[data-badge="${k}"]`)?.getAttribute("data-state");
-    expect(badge(d, "signed")).toBe("passed");
+    expect(badge(d, "signed")).toBe("reported");
     expect(badge(stamped(false, false), "signed")).toBe("not-checked");
   });
 

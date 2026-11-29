@@ -842,6 +842,7 @@ interface DealExtra {
 const STATE_WORD: Readonly<Record<string, string>> = {
   pass: "passed",
   fail: "failed",
+  reported: "reported",
   not_checked: "not-checked",
   absent: "not-checked",
   withheld: "not-checked",
@@ -1935,40 +1936,42 @@ function drawCardParts(f: CardFrame): CardParts {
             : null,
         );
   // The three badges (#556 H1) and their trust rows come from this one list (V6), so a badge cannot say what its
-  // row does not. "Both sides signed" is about the agreement's two signatures, not its outcome (the issue's words): it
-  // passes when the card verified and every deal carries the other side's signed agreement, fails only when
-  // capsulectl verify failed a signature or log check, and a term in disagreement does not touch it. "Countersigned"
-  // is never checked on a card page.
+  // row does not. A card page checks none of them itself: capsulectl verify did, so a badge it passed reads
+  // "reported, not checked here" (Sherlock2, #590), never "passed". "Both sides signed" is about the agreement's two
+  // signatures, not its outcome (the issue's words): reported when capsulectl passed the signature and log checks and
+  // every deal carries the other side's signed agreement, failed only when capsulectl failed one, and a term in
+  // disagreement does not touch it. "Countersigned" is never checked on a card page.
   type BadgeKey = "signed" | "witnessed" | "countersigned";
-  const badgeChecks: Readonly<Record<BadgeKey, "pass" | "fail" | "absent">> =
-    (() => {
-      const sigChecks = [
-        "producer_signatures",
-        "graph_closure",
-        "per_record_membership",
-      ].map((c) => proof[c]);
-      const dl = obj.deals;
-      return {
-        signed:
-          m === undefined
-            ? "absent"
-            : sigChecks.includes("fail")
-              ? "fail"
-              : sigChecks.every((c) => c === "pass") &&
-                  dl !== undefined &&
-                  dl.length > 0 &&
-                  dl.every((d) => d.bothHalves)
-                ? "pass"
-                : "absent",
-        witnessed:
-          proof["witnesses"] === "pass"
-            ? "pass"
-            : proof["witnesses"] === "fail"
-              ? "fail"
+  const badgeChecks: Readonly<
+    Record<BadgeKey, "reported" | "fail" | "absent">
+  > = (() => {
+    const sigChecks = [
+      "producer_signatures",
+      "graph_closure",
+      "per_record_membership",
+    ].map((c) => proof[c]);
+    const dl = obj.deals;
+    return {
+      signed:
+        m === undefined
+          ? "absent"
+          : sigChecks.includes("fail")
+            ? "fail"
+            : sigChecks.every((c) => c === "pass") &&
+                dl !== undefined &&
+                dl.length > 0 &&
+                dl.every((d) => d.bothHalves)
+              ? "reported"
               : "absent",
-        countersigned: "absent",
-      };
-    })();
+      witnessed:
+        proof["witnesses"] === "pass"
+          ? "reported"
+          : proof["witnesses"] === "fail"
+            ? "fail"
+            : "absent",
+      countersigned: "absent",
+    };
+  })();
   const badges =
     answers === undefined || m === undefined
       ? null
@@ -2382,7 +2385,13 @@ function drawCardParts(f: CardFrame): CardParts {
       el(
         "span",
         { class: "cvh-mark", "data-status": status },
-        status === "pass" ? "✓" : status === "fail" ? "✗" : "–",
+        status === "pass"
+          ? "✓"
+          : status === "reported"
+            ? "◐"
+            : status === "fail"
+              ? "✗"
+              : "–",
       ),
       el(
         "span",
@@ -2401,7 +2410,7 @@ function drawCardParts(f: CardFrame): CardParts {
   const badgeRows = (["signed", "countersigned"] as const).map((k) =>
     proofRow(`badge_${k}`, badgeChecks[k], [say(`card.proof.badge.${k}`)], {
       id: k,
-      by: "page",
+      by: "capsulectl",
     }),
   );
   const witnessStatus = proof["witnesses"] ?? "absent";
@@ -2411,7 +2420,8 @@ function drawCardParts(f: CardFrame): CardParts {
     ),
     proofRow(
       "witnesses",
-      witnessStatus,
+      // The row reads as the badge does (V6): capsulectl's pass is "reported", never "passed", on this page.
+      badgeChecks.witnessed === "reported" ? "reported" : witnessStatus,
       witnessStatus === "pass" && witnessAt !== undefined
         ? [
             say("card.proof.witness.filled", { witness: witnessBy ?? "" }),
@@ -2429,8 +2439,8 @@ function drawCardParts(f: CardFrame): CardParts {
     ),
     ...badgeRows,
   ];
-  // What ran each check, for the page checks (V12): capsulectl's own answer per row, and what this page derived
-  // itself. Markup only: nothing a reader sees.
+  // What ran each check, for the page checks (V12): capsulectl's own answer per row. This page runs none itself.
+  // Markup only: nothing a reader sees.
   const ranLists = [
     el(
       "ul",
@@ -2441,11 +2451,6 @@ function drawCardParts(f: CardFrame): CardParts {
           "data-check-status": proof[c] ?? "absent",
         }),
       ),
-    ),
-    el(
-      "ul",
-      { "data-checks": "page", hidden: "" },
-      el("li", { "data-check": "signed" }),
     ),
   ];
   const command = `capsulectl verify --bundle ${file ?? ""}`;
