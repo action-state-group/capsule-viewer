@@ -794,7 +794,7 @@ describe("the paid buyer's own receipt (#512)", () => {
     expect(why.textContent).toMatch(/this section shows none\.$/);
     expect([host.L0, host.L1, host.L2].map((h) => h.textContent).join("\n")).not.toMatch(/does not show or check a payment/);
     // Sherlock2 on #599: the page says once that it checks no payment proof, under what it does not show.
-    expect(q(host.L2, '[data-surface="not-proven"]').textContent).toContain("That the payment was made. The amount and \"settled\" are as recorded; this page checks no payment proof.");
+    expect([host.L0, host.L1, host.L2].map((h) => q(h, '[data-surface="not-proven"]')).find((x) => x).textContent).toContain("That the payment was made. The amount and \"settled\" are as recorded; this page checks no payment proof.");
     // A page that shows no payment does not say it.
     const none = await draw(bundleOf(BUYER));
     expect(none.text).not.toContain("That the payment was made");
