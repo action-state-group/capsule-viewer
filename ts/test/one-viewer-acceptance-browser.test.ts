@@ -94,6 +94,8 @@ export interface Shown {
   readonly verify: string | null;
   readonly cannotCheck: boolean;
   readonly scripts: number;
+  /** The page's whole text: a page with no script may not say anything ran in this browser. */
+  readonly pageText: string;
   readonly refusal: string | null;
 }
 
@@ -441,6 +443,10 @@ export async function violations(
     )
       add("1:unanswered graph_closure not shown as not run");
   }
+  // A page with no script runs nothing: it may not say anything ran in this
+  // browser, on any shape of page (#530).
+  if (shown.scripts === 0 && /in this browser/iu.test(shown.pageText))
+    add("1:static page says its checks ran in this browser");
   if (c.shape === "rows") {
     const want = ((c.input!["checks"] ?? []) as Obj[]).map((x) =>
       String(x["status"]),
@@ -452,14 +458,6 @@ export async function violations(
     const ran = shown.rowChecks.some((s) => s === "pass" || s === "fail");
     if (ran && shown.rowWhere === null)
       add("1:row checks with no line saying who ran them");
-    // A static page runs nothing: it may not say its checks ran in this browser.
-    if (
-      ran &&
-      shown.scripts === 0 &&
-      shown.rowWhere !== null &&
-      /in this browser/u.test(shown.rowWhere)
-    )
-      add("1:static page says its checks ran in this browser");
     if (
       c.target === "rows not run" &&
       (shown.rowChecks.length === 0 ||
@@ -780,6 +778,7 @@ describe.skipIf(executablePath === undefined)(
                 ?.getAttribute("data-verify") ?? null,
             cannotCheck: document.querySelector("[data-cannot-check]") !== null,
             scripts: document.scripts.length,
+            pageText: document.body.textContent ?? "",
             refusal:
               document.querySelector("[data-refusal]")?.textContent ?? null,
           };
@@ -1142,7 +1141,7 @@ describe.skipIf(executablePath === undefined)(
         expect(
           await after(p, (s) => ({
             ...s,
-            rowWhere:
+            pageText:
               "These checks ran in this browser when the page opened (x).",
           })),
         ).toMatch(/static page says its checks ran in this browser/u);
