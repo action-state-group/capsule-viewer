@@ -1453,9 +1453,9 @@ describe("the page names Action State's own witness only on a key mark (#638, #6
       "true|the witness",
     ]);
   });
-  it("an unmarked witness is the node's own words, even when they are that very label", () => {
+  it("an unmarked witness is the node's own words, quoted when they are that very label (#659)", () => {
     expect(mentions(drawn(vectors.cases["mesh-witness-unmarked"]))).toEqual([
-      "false|Action State's witness",
+      "false|“Action State's witness”",
       "false|the witness",
     ]);
     expect(
@@ -1491,7 +1491,26 @@ describe("the page names Action State's own witness only on a key mark (#638, #6
     expect(mentions(drawn(m))).toEqual([
       "false|witness.agentactioncapsule.org",
       `true|${LABEL}`,
-      "false|Action State's witness",
+      "false|“Action State's witness”",
     ]);
+  });
+  it("a name equal to our label is quoted without the key mark and said in the pack's words with it (#659)", () => {
+    const bare = clone(vectors.cases["mesh-witness-unmarked"]) as Json;
+    const marked = clone(bare) as Json;
+    (marked["sharing"] as Json)["own_witnesses"] = [0];
+    ((marked["chain"] as Json)["witness"] as Json)["own"] = true;
+    // Spelled another way, the node's string is quoted exactly as it wrote it.
+    const spelled = clone(bare) as Json;
+    (spelled["sharing"] as Json)["witnesses"] = ["action state's witness "];
+    ((spelled["chain"] as Json)["witness"] as Json)["by"] =
+      "action state's witness ";
+    expect(mentions(drawn(bare))[0]).toBe("false|“Action State's witness”");
+    expect(mentions(drawn(marked))[0]).toBe(`true|${LABEL}`);
+    expect(mentions(drawn(spelled))[0]).toBe("false|“action state's witness ”");
+    // A different name stays bare, so only a look-alike of our label is quoted.
+    const other = clone(bare) as Json;
+    (other["sharing"] as Json)["witnesses"] = ["Acme Witness"];
+    ((other["chain"] as Json)["witness"] as Json)["by"] = "Acme Witness";
+    expect(mentions(drawn(other))[0]).toBe("false|Acme Witness");
   });
 });

@@ -3988,6 +3988,8 @@ export function buildHistoryView(
     ].map(witnessKey),
   );
   const witnessSaid = new Set<string>();
+  // Our own label as a name key: an unmarked name that matches it is the node's words and is quoted (#659).
+  const ourLabel = witnessKey(stripMarks(say("witness.own")));
   const WITNESS_MARK = "\u0000";
   const witnessMention = (
     raw: string,
@@ -4009,9 +4011,14 @@ export function buildHistoryView(
         ? own
           ? // The key says it is ours, so the page says so in its own words, whatever name the node gave (#638).
             say("witness.own") + say("witness.domain")
-          : ptr === undefined
-            ? raw
-            : inputText(ptr, raw)
+          : key === ourLabel
+            ? // No key marks it, yet the node wrote our label: the page quotes it as the node's own words (#659).
+              say("witness.quoted", {
+                name: ptr === undefined ? raw : inputText(ptr, raw),
+              })
+            : ptr === undefined
+              ? raw
+              : inputText(ptr, raw)
         : say("witness.short"),
     );
   };
