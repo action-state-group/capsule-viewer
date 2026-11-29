@@ -502,6 +502,12 @@ export function checkedSummaryLine(
       readonly failed: readonly string[];
       readonly notChecked: readonly string[];
     };
+    /**
+     * The page's own words for the record count (the Outcomes report's, from
+     * its wording pack, #640), where the generic "N top-level records" says
+     * nothing a report reader can use. Absent: the generic word.
+     */
+    readonly recordsWord?: string;
   },
 ): string {
   const total = model.checks.length;
@@ -548,7 +554,10 @@ export function checkedSummaryLine(
   // checkpointed on its own. Capsules a record carries inside it (a History's
   // picked deals, say) are not separate records here, and the bare word read
   // as a contradiction beside a module's own count of them (#274).
-  const parts = [...leads, topLevelRecordsWord(model.records.length)];
+  const parts = [
+    ...leads,
+    model.recordsWord ?? topLevelRecordsWord(model.records.length),
+  ];
   // Only the signature checks that are in the not-checked list are named, each
   // by its own words: a signature check that ran (or failed) is never said to
   // be unchecked, so the summary cannot contradict the lists under it.
@@ -695,6 +704,13 @@ function renderPresentationHeader(root: HTMLElement, bundle: unknown): void {
     const name = element("span", presentation.producerDisplayName);
     name.dataset.presentationField = "producer-display-name";
     header.append(name);
+    // The producer's name and the report's title are two things: said apart,
+    // never run together (#640).
+    if (presentation.title !== undefined) {
+      const separator = element("span", " · ");
+      separator.dataset.presentationField = "separator";
+      header.append(separator);
+    }
   }
   if (presentation.title !== undefined) {
     const title = element("strong", presentation.title);
@@ -1703,6 +1719,19 @@ async function renderVerificationPage(
   if (!inline) (folded as HTMLDetailsElement).open = !passed || depth === "L2";
   const line = checkedSummaryLine(passed, {
     ...model,
+    // The Outcomes report says what its records are in its own words; every
+    // other page keeps the generic count.
+    ...(styled &&
+    l3 !== undefined &&
+    contractReportGroupingOf(bundle) === "lines"
+      ? {
+          recordsWord: l3.words.p(
+            "lines.summary.records",
+            model.records.length,
+            { n: String(model.records.length) },
+          ),
+        }
+      : {}),
     checks: pageChecks,
     checkLists: {
       ...model.checkLists,
