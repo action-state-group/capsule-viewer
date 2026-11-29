@@ -27,6 +27,18 @@ import { check } from "./helpers/receipt-anti-hardcode.js";
 import { HISTORY_WORDS, historyAdapter } from "./helpers/history-adapter.js";
 import { allPages, type PageCase } from "./helpers/one-viewer-pages.js";
 
+type Json = Record<string, unknown>;
+const vectorCases = (
+  JSON.parse(
+    readFileSync(
+      join(
+        dirname(fileURLToPath(import.meta.url)),
+        "../../vectors/history-view/cases.json",
+      ),
+      "utf8",
+    ),
+  ) as { cases: Record<string, Json> }
+).cases;
 const ENTRIES = new Set([
   "History card",
   "historyViewDocument",
@@ -148,18 +160,6 @@ describe("the check refuses text that is not the pack's or the copy's, on the Hi
   }
 });
 
-type Json = Record<string, unknown>;
-const vectorCases = (
-  JSON.parse(
-    readFileSync(
-      join(
-        dirname(fileURLToPath(import.meta.url)),
-        "../../vectors/history-view/cases.json",
-      ),
-      "utf8",
-    ),
-  ) as { cases: Record<string, Json> }
-).cases;
 const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
 const bare = (html: string): Element => {
   const dom = new JSDOM(`<body><div id="r">${html}</div></body>`);
@@ -187,29 +187,59 @@ describe("shapes the vectors do not hold, drawn and checked", () => {
     ).toEqual([]);
   });
 
-  it("a scripted page, its times put in the reader's zone", () => {
-    process.env["TZ"] = "America/Chicago";
-    const card = pages.find((p) => p.name.startsWith("History card /"))!;
-    const dom = new JSDOM("<body><div id='r'></div></body>");
-    const container = dom.window.document.getElementById("r")!;
-    expect(
-      renderHistoryView(card.input, container, undefined, { localTime: true }),
-    ).toBe(true);
-    const times = Array.from(container.querySelectorAll("time[data-time]"));
-    expect(times.length).toBeGreaterThan(0);
-    expect(times.some((t) => !(t.textContent ?? "").endsWith("UTC"))).toBe(
-      true,
-    );
-    expect(
-      check(container, { input: card.input }, HISTORY_WORDS, historyAdapter()),
-    ).toEqual([]);
-    // A time that says another instant is refused.
-    const t = times[0]!.querySelector("[data-derive]")!;
-    t.textContent = `${t.textContent ?? ""}!`;
-    expect(
-      check(container, { input: card.input }, HISTORY_WORDS, historyAdapter())
-        .length,
-    ).toBeGreaterThan(0);
+  for (const zone of ["America/Chicago", "UTC"])
+    it(`a scripted page, its times put in the reader's zone (${zone})`, () => {
+      process.env["TZ"] = zone;
+      const card = pages.find((p) => p.name.startsWith("History card /"))!;
+      const dom = new JSDOM("<body><div id='r'></div></body>");
+      const container = dom.window.document.getElementById("r")!;
+      expect(
+        renderHistoryView(card.input, container, undefined, {
+          localTime: true,
+        }),
+      ).toBe(true);
+      const times = Array.from(container.querySelectorAll("time[data-time]"));
+      expect(times.length).toBeGreaterThan(0);
+      if (zone !== "UTC")
+        expect(times.some((t) => !(t.textContent ?? "").endsWith("UTC"))).toBe(
+          true,
+        );
+      expect(
+        check(
+          container,
+          { input: card.input },
+          HISTORY_WORDS,
+          historyAdapter(),
+        ),
+      ).toEqual([]);
+      // A time that says another instant is refused.
+      const t = times[0]!.querySelector("[data-derive]")!;
+      t.textContent = `${t.textContent ?? ""}!`;
+      expect(
+        check(container, { input: card.input }, HISTORY_WORDS, historyAdapter())
+          .length,
+      ).toBeGreaterThan(0);
+    });
+
+  it("a check's name read from an unrelated object is refused", () => {
+    for (const [name, input] of Object.entries(vectorCases)) {
+      let html: string;
+      try {
+        html = historyViewHtml(input);
+      } catch {
+        continue;
+      }
+      const region = bare(html);
+      const node = region.querySelector('[data-derive="checkcode"]');
+      if (node === null) continue;
+      node.setAttribute("data-ptr", "input:/holder");
+      expect(
+        check(region, { input }, HISTORY_WORDS, historyAdapter()).length,
+        name,
+      ).toBeGreaterThan(0);
+      return;
+    }
+    throw new Error("no page draws a check's name");
   });
 
   for (const [what, selector] of [
@@ -270,6 +300,21 @@ describe("the check refuses a picked phrase the state does not give", () => {
         (p) => p.what,
       ),
     ).toContainEqual(expect.stringContaining("is not what the state"));
+  });
+
+  it("a stamp whose state pointer is missing is not 'not checked'", () => {
+    const d = swapped(
+      "card.stamp.time_stamped.failed",
+      "card.stamp.time_stamped.not_checked",
+      HISTORY_VIEW_WORDING.entries["card.stamp.time_stamped.not_checked"]!,
+    );
+    d.region
+      .querySelector('[data-key="card.stamp.time_stamped.not_checked"]')!
+      .setAttribute("data-when", "input:/missing");
+    expect(
+      check(d.region, { input: d.input }, HISTORY_WORDS, historyAdapter())
+        .length,
+    ).toBeGreaterThan(0);
   });
 
   it("a stamp that failed said as not checked, text and key both", () => {

@@ -24,7 +24,27 @@ export function resolveHistory(ref: string, inputs: HistoryInputs): unknown {
   const colon = ref.indexOf(":");
   const scheme = ref.slice(0, colon);
   const path = ref.slice(colon + 1);
-  if (scheme === "input") return pointer(inputs.input, path);
+  if (scheme === "input") {
+    const at = pointer(inputs.input, path);
+    if (at !== undefined) return at;
+    // A stamp's slot the page was not given, for a deal the card holds: absent (null), not a bad pointer.
+    const m = /^\/deals\/([^/]+)\/(recorded|time_stamped|countersigned)$/u.exec(
+      path,
+    );
+    if (m !== null) {
+      const id = m[1]!.replace(/~1/gu, "/").replace(/~0/gu, "~");
+      const list = resolveHistory(
+        "card:/extensions/x-standard-history~1v0/deals",
+        inputs,
+      );
+      if (
+        Array.isArray(list) &&
+        list.some((d) => (d as { deal?: unknown } | null)?.deal === id)
+      )
+        return null;
+    }
+    return undefined;
+  }
   if (scheme === "card") {
     // The card bundle the page was given, as capsulectl verify answered it.
     const text = pointer(inputs.input, "/machine/text");
@@ -110,6 +130,7 @@ export function deriveHistory(
   how: string,
   values: unknown[],
   el?: Element,
+  refs: readonly string[] = [],
 ): string | null | undefined {
   const v = values[0];
   switch (how) {
@@ -120,12 +141,10 @@ export function deriveHistory(
     case "minute": {
       const d = instant(v);
       if (d === undefined) return null;
+      const utc = `${dayText(d)}, ${clock(d)}`;
       // A scripted page puts a time in the reader's zone (localTimes): the same instant, written there.
-      if (
-        el?.closest("time[data-time]") &&
-        !(el.textContent ?? "").endsWith("UTC")
-      )
-        return new Intl.DateTimeFormat(undefined, {
+      if (el?.closest("time[data-time]")) {
+        const local = new Intl.DateTimeFormat(undefined, {
           year: "numeric",
           month: "short",
           day: "numeric",
@@ -133,7 +152,9 @@ export function deriveHistory(
           minute: "2-digit",
           timeZoneName: "short",
         }).format(d);
-      return `${dayText(d)}, ${clock(d)}`;
+        if (el.textContent === local) return local;
+      }
+      return utc;
     }
     case "shortminute": {
       const d = instant(v);
@@ -186,7 +207,8 @@ export function deriveHistory(
         row === null ||
         row === undefined ||
         side === undefined ||
-        !Array.isArray(v)
+        !Array.isArray(v) ||
+        !/\/rows$/u.test(refs[0] ?? "")
       )
         return null;
       const owed = v.filter(
@@ -200,7 +222,8 @@ export function deriveHistory(
     }
     case "checkcode":
       // A verifier check's name, as the card lists it (the vocabulary of capsulectl verify's checks).
-      return isRecord(v) &&
+      return refs[0] === "input:/machine/verify/checks" &&
+        isRecord(v) &&
         el !== undefined &&
         CHECK_CODES.has(el.textContent ?? "")
         ? (el.textContent ?? "")
@@ -224,7 +247,7 @@ export function deriveHistory(
     case "pillrows": {
       // The pill counts the trust rows drawn in its own state.
       // Its source is the page's input, whose trust rows these are.
-      if (!isRecord(v) || !("view" in v)) return null;
+      if (refs[0] !== "input:" || !isRecord(v) || !("view" in v)) return null;
       const state = el?.closest("li")?.getAttribute("data-state");
       const rows = el
         ?.closest("section")
@@ -268,11 +291,17 @@ export function deriveHistory(
 type Rows = { status?: unknown; value?: unknown }[];
 const termRows = (v: unknown): Rows | undefined =>
   Array.isArray(v) ? (v as Rows) : undefined;
+const some = (t: Rows, status: string): boolean =>
+  t.some((x) => x.status === status);
+/** A term ruled not met: the row line says so before any other. */
+const ruledNotMet = (t: Rows): boolean =>
+  t.some((x) => x.status === "ruled" && x.value === "not_met");
 const slotIs =
   (want: "not_checked" | "partial" | "filled" | "failed" | "open") =>
   (v: unknown): boolean => {
     // The slot object a stamp line reads, or nothing where the page was given none.
-    if (v === undefined) return want === "not_checked";
+    if (v === null) return want === "not_checked";
+    if (v === undefined) return false;
     if (!isRecord(v)) return false;
     const through = v["through"] as { k?: number; n?: number } | undefined;
     const part = through !== undefined && (through.k ?? 0) < (through.n ?? 0);
@@ -292,24 +321,47 @@ const slotIs =
 export const HISTORY_WHEN: Record<string, (state: unknown) => boolean> = {
   "card.row.bought": (v) => v === "bought",
   "card.row.sold": (v) => v === "provided",
-  "card.row.in_dispute": (v) =>
-    !!termRows(v)?.some((t) => t.status === "in_dispute"),
-  "card.row.in_disagreement": (v) =>
-    !!termRows(v)?.some((t) => t.status === "in_disagreement"),
-  "card.row.not_due": (v) =>
-    !!termRows(v)?.every((t) => t.status === "not_due"),
-  "card.row.not_reached": (v) =>
-    !!termRows(v)?.every((t) => t.status === "not_reached"),
-  "card.row.went": (v) =>
-    !!termRows(v)?.every((t) => t.status === "agreed" && t.value === "met"),
-  "card.row.went.final": (v) =>
-    !!termRows(v)?.every(
-      (t) =>
-        (t.status === "agreed" ||
-          t.status === "uncontested" ||
-          t.status === "ruled") &&
-        t.value === "met",
-    ),
+  "card.row.in_dispute": (v) => {
+    const t = termRows(v);
+    return !!t?.length && some(t, "in_dispute") && !ruledNotMet(t);
+  },
+  "card.row.in_disagreement": (v) => {
+    const t = termRows(v);
+    return (
+      !!t?.length &&
+      some(t, "in_disagreement") &&
+      !some(t, "in_dispute") &&
+      !ruledNotMet(t)
+    );
+  },
+  "card.row.not_due": (v) => {
+    const t = termRows(v);
+    return !!t?.length && t.every((x) => x.status === "not_due");
+  },
+  "card.row.not_reached": (v) => {
+    const t = termRows(v);
+    return !!t?.length && t.every((x) => x.status === "not_reached");
+  },
+  "card.row.went": (v) => {
+    const t = termRows(v);
+    return (
+      !!t?.length && t.every((x) => x.status === "agreed" && x.value === "met")
+    );
+  },
+  "card.row.went.final": (v) => {
+    const t = termRows(v);
+    return (
+      !!t?.length &&
+      t.every(
+        (x) =>
+          (x.status === "agreed" ||
+            x.status === "uncontested" ||
+            x.status === "ruled") &&
+          x.value === "met",
+      ) &&
+      !t.every((x) => x.status === "agreed" && x.value === "met")
+    );
+  },
   ...Object.fromEntries(
     (["not_checked", "failed", "open", "partial"] as const).flatMap((st) => [
       [`card.stamp.time_stamped.${st}`, slotIs(st)],
@@ -320,7 +372,7 @@ export const HISTORY_WHEN: Record<string, (state: unknown) => boolean> = {
 
 export const historyAdapter = (): Adapter<HistoryInputs> => ({
   resolve: resolveHistory,
-  derive: (how, _refs, values, el) => deriveHistory(how, values, el),
+  derive: (how, refs, values, el) => deriveHistory(how, values, el, refs),
   punctuation: true,
   wrapPh: true,
   when: HISTORY_WHEN,
