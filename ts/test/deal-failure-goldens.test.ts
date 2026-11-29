@@ -142,6 +142,14 @@ describe("a deal receipt that does not verify, as the real page draws it (#557)"
     });
   }
 
+  it("the other side's agreement failing is said the same way in the notice and in the verifier's list: the deal report is not blamed", async () => {
+    const { root } = await draw("failed-countersign");
+    expect(text(root)).toContain(
+      "capsulectl deal verify reported that the other side's signed agreement carried in this copy does not verify.",
+    );
+    expect(text(root)).not.toContain("deal report carried outside the log");
+  });
+
   it("a dropped step the certificate still lists names no cause: closure and membership alone say the steps don't line up, never 'missing'", async () => {
     const { root } = await draw("dropped-step");
     expect(causes(root)).toEqual([UNCLEAR]);

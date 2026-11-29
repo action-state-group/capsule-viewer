@@ -1254,16 +1254,24 @@ function renderExtensionTable(
 type PageReportFailure =
   | StandaloneReportFailure
   | "verifier"
+  | "half"
   | "verdict"
   | "deal"
   | "countersign";
 /** capsulectl's reading, not a check this page ran: never under "Failed on this page" (Sherlock2). */
 const REPORTED_BY_CAPSULECTL = "Reported by the verifier";
 const isCapsulectlReading = (f: PageReportFailure): boolean =>
-  f === "verifier" || f === "verdict" || f === "deal" || f === "countersign";
+  f === "verifier" ||
+  f === "half" ||
+  f === "verdict" ||
+  f === "deal" ||
+  f === "countersign";
 const STANDALONE_REPORT_FAILED: Readonly<Record<PageReportFailure, string>> = {
   verifier:
     "Didn't verify: capsulectl deal verify reported that the deal report carried outside the log did not pass.",
+  // The copy's counterparty half, the other side's signed agreement, did not verify (#557): its own line, so the
+  // page never says the deal report failed when the agreement did.
+  half: "Didn't verify: capsulectl deal verify reported that the other side's signed agreement carried in this copy does not verify.",
   // An x-deal-v0 copy (CV3b): capsulectl's x-deal-v0 entry did not pass, in
   // whatever form the copy carries its report.
   deal: "Didn't verify: capsulectl deal verify reported that this deal's records did not pass.",
@@ -4208,7 +4216,9 @@ async function renderVerifiedContext(
         ...(reading?.kind === "fail"
           ? ([
               reading.why === "report"
-                ? "verifier"
+                ? reading.counterpartyHalf === "failed"
+                  ? "half"
+                  : "verifier"
                 : reading.why === "verdict"
                   ? "verdict"
                   : reading.why,

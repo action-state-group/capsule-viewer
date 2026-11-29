@@ -4623,14 +4623,16 @@
     // The other side's half, named by side only when the copy's own agreement says which side the holder is. It comes
     // right after the payment, so the party is on the first phone screen (#551, #556 V1). An audit copy's reader is
     // neither party, and its panel already says the other side's half is left out.
-    if (model.role !== null && model.audience !== "audit") cards.push({ key: "other", label: w(model.role === "seller" ? "deal.card.other.buyer" : "deal.card.other.seller"), value: w(model.counterparty_half === "verified" ? "deal.card.other.checked" : "deal.card.other.none"), note: null });
+    if (model.role !== null && model.audience !== "audit") cards.push({ key: "other", label: w(model.role === "seller" ? "deal.card.other.buyer" : "deal.card.other.seller"), value: w(model.counterparty_half === "verified" ? (verdict.line === "failed" && verdict.causes.indexOf("witness") >= 0 ? "deal.card.other.checked.witness" : "deal.card.other.checked") : "deal.card.other.none"), note: null });
     cards.push({ key: "status", label: w("deal.card.status"), value: d.el("span", { "data-card-status": verdict.line }, [this.statusWord(model, verdict)]), note: model.as_of && validUtcTime(model.as_of) ? this.timed("deal.card.as_of", model.as_of, {}, S.as_of) : null });
     // The dispute window: when the last term's window closes, from the terms the copy lists (#448 acceptance 2).
     var closing = null;
     (model.rows_state === "listed" ? model.rows : []).forEach(function (r) {
       if (validUtcTime(r.window_end) && (closing === null || Date.parse(r.window_end) > Date.parse(closing.end))) closing = { end: r.window_end, src: at(r.src, "/window_end") };
     });
-    if (closing !== null) cards.push({ key: "window", label: w("deal.card.window"), value: this.dateText(closing.end, closing.src), note: null });
+    // A failed copy shows no dispute window (#557, Sherlock2): a date read from a record that did not verify, or whose time
+    // evidence failed, reads as fact and could make a buyer think the window has closed.
+    if (closing !== null && verdict.line !== "failed") cards.push({ key: "window", label: w("deal.card.window"), value: this.dateText(closing.end, closing.src), note: null });
     return d.el("div", { class: "cv-rcpt-cards", "data-surface": "cards" }, cards.map(function (c) {
       var parts = [d.el("div", { class: "cv-rcpt-card__label" }, [c.label]), d.el("div", { class: "cv-rcpt-card__value" }, [c.value])];
       if (c.note) parts.push(d.el("div", { class: "cv-rcpt-card__note" }, [c.note]));
@@ -5107,11 +5109,13 @@
     return d.el("div", { class: "cv-rcpt-check", "data-surface": "check" }, parts);
   };
 
-  P.notProven = function (model) {
+  P.notProven = function (model, verdict) {
     var d = this.d, self = this;
+    // A failed copy does not even show that it wasn't changed after sealing (#557, the twin's point on #580).
+    var failed = verdict !== undefined && verdict.line === "failed";
     return d.el("section", { class: "cv-rcpt-panel", "data-surface": "not-proven" }, [
       d.el("h3", { class: "cv-rcpt-h" }, [w("layer.caveats")]),
-      d.el("ul", { class: "cv-rcpt-list" }, ["true", "who", "goods", "outside"].map(function (k) { return d.el("li", {}, [self.say(model, "deal.not_proven." + k)]); })),
+      d.el("ul", { class: "cv-rcpt-list" }, ["true", "who", "goods", "outside"].map(function (k) { return d.el("li", {}, [failed && k === "true" ? w("deal.not_proven.true.failed") : self.say(model, "deal.not_proven." + k)]); })),
     ]);
   };
   P.elseHere = function (model) {
@@ -5247,7 +5251,7 @@
       // An audit copy's own panel is a fact about the copy (#539): it sits with the facts.
       model.audience === "audit" ? dr.auditPanel(model) : null,
       trust.node,
-      dr.notProven(model),
+      dr.notProven(model, verdict),
       dr.surfaceFooter(model),
     ])];
     var parts = {

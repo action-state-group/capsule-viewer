@@ -771,12 +771,18 @@ describe("a failed deal receipt (#557)", () => {
     expect(host.L0.textContent).not.toMatch(NOT_POSITIVE);
     expect(q(host.L0, '[data-card="status"] [data-card-status]').textContent).toBe("Can't be trusted");
     expect(q(host.L0, '[data-card="paid"] .cv-rcpt-card__note').textContent).toBe("As recorded, not trusted");
+    // The caveats do not say the record was unchanged (the twin's point on #580).
+    expect(q(host.L0, '[data-surface="not-proven"]').textContent).not.toMatch(/wasn't changed after sealing/);
+    // No date read from the failed record stands as fact: the dispute window is not drawn (Sherlock2, on #580).
+    expect(q(host.L0, '[data-card="window"]')).toBeNull();
   };
 
   it("a bad witness time stamp: the first screen says so; no stamp or trust answer says 'Changed after sealing'", async () => {
     const { host } = await draw(page.bundle(), { assurance: page.assurance, depth: "L0" });
     failedFirstScreen(host, ["The witness time stamp didn't verify."]);
     expect(host.L0.textContent).not.toMatch(/Changed after sealing/);
+    // The other side's agreement did verify; the card says the time stamp did not (Sherlock2, on #580).
+    expect(q(host.L0, '[data-card="other"] .cv-rcpt-card__value').textContent).toBe("Their signed agreement: checked. The time stamp was not.");
     // Said once, on the first screen: the trust line has nothing of its own to add for a witness.
     expect(q(host.L0, '[data-surface="trust"]')).toBeNull();
     // The same page read as the happy path is untouched: the existing goldens stay as they were.
