@@ -1152,8 +1152,9 @@ describe("#448: the shared layer order and trust line", () => {
 // #564: the window card against the status time, and a deadline's time printed once where only one zone shows.
 describe("#564: the dispute window and the times it prints", () => {
   const END = "2026-11-04T23:59:59Z";
-  async function drawAt(edit, { localTime = false, tz = null } = {}) {
+  async function drawAt(edit, { localTime = false, tz = null, intl } = {}) {
     const lib = loadScript("deal");
+    if (intl !== undefined) lib.window.Intl = intl;
     const module = lib.api.createModule("deal", { ...envOf(), localTime });
     const bundle = bundleOf(SELLER, asKeep);
     const ctx = { bundle, records: bundle.records, resolvedDisclosures: new Map(), root: null, completeness: { memberships: {} } };
@@ -1211,5 +1212,13 @@ describe("#564: the dispute window and the times it prints", () => {
     const chicago = await drawAt(withAsOf("2026-11-06T09:00:00Z"), { localTime: true, tz: "America/Chicago" });
     expect(value(chicago)).toMatch(/^Nov 4, 2026.*\(23:59 UTC\)$/);
     expect(footer(chicago)).toMatch(/^Times are in your time zone\./);
+  });
+
+  it("falls back to one UTC time and the UTC footer when the browser cannot make a local formatter", async () => {
+    for (const intl of [{ DateTimeFormat: function () { throw new Error("no formatter"); } }, {}]) {
+      const host = await drawAt(withAsOf("2026-11-06T09:00:00Z"), { localTime: true, tz: "America/Chicago", intl });
+      expect(value(host)).toBe("Nov 4, 2026, 23:59 UTC");
+      expect(footer(host)).toMatch(/^Times are in UTC\./);
+    }
   });
 });
