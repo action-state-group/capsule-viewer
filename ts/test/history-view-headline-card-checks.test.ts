@@ -130,9 +130,8 @@ describe("H2 goldens: tag, as-of bar, tile, refusal and the witness's name (#619
       expect(
         t.match(/witness\.agentactioncapsule\.org/gu)?.length ?? 0,
       ).toBeLessThanOrEqual(1);
-      expect(
-        t.match(/Action State's witness/gu)?.length ?? 0,
-      ).toBeLessThanOrEqual(1);
+      // The name is a string the node supplies, so the page never calls a witness Action State's own (Sherlock2, #619).
+      expect(t).not.toContain("Action State's witness");
     });
   }
   it("mesh-witness-last-unregistered names the witness once and then shortens it", () => {
@@ -144,16 +143,13 @@ describe("H2 goldens: tag, as-of bar, tile, refusal and the witness's name (#619
       .map(text)
       .filter((t) => t.includes("witness"));
     expect(stamps).toEqual([
-      "Nov 3, 2026, 12:00 UTC · by Action State's witness (witness.agentactioncapsule.org)",
+      "Nov 3, 2026, 12:00 UTC · by witness.agentactioncapsule.org",
       "Nov 3, 2026, 15:30 UTC · by the witness",
     ]);
   });
   it("the settings list does not repeat a witness a row already named", () => {
     const t = text(golden("mesh-peers"));
-    expect(
-      t.match(/Action State's witness \(witness\.agentactioncapsule\.org\)/gu)
-        ?.length,
-    ).toBe(1);
+    expect(t.match(/witness\.agentactioncapsule\.org/gu)?.length).toBe(1);
   });
   it("mesh-refused shows no raw token above the trust section; the reason is in it", () => {
     const d = golden("mesh-refused");

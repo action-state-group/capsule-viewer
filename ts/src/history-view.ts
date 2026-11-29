@@ -3501,18 +3501,17 @@ export function buildHistoryView(
     ranHere && lockChecks.every((id) => statusOf(id) === "pass");
 
   // The witness's name, once per page (#607, #619): the first mention in reading order (the rows, then the settings
-  // list) keeps the name the node gave, with the witness's domain when it is Action State's own; each later mention
-  // is "the witness". Two different witnesses are each said in full, since "the witness" would not say which.
-  // `RECEIPT_CORE.nameWitnesses` does this over a DOM; this view builds a string, so it applies the same rule as it
-  // builds, and marks each mention the way that function does (the page checks read the marks). The H2 input has no
-  // directory key, so Action State's own witness is told by its exact domain, which is the one thing the input gives.
+  // list) keeps the name the node gave; each later mention is "the witness". Two different witnesses are each said in
+  // full, since "the witness" would not say which. `RECEIPT_CORE.nameWitnesses` does this over a DOM; this view builds a
+  // string, so it applies the same rule as it builds, and marks each mention the way that function does (the page
+  // checks read the marks). The H2 input has no directory key, and the name is a string the node supplies, so the page
+  // never calls a witness Action State's own: that label needs a key mark from the reader's directory (Sherlock2, #619).
   const witnessKey = (raw: string): string =>
     raw
       .trim()
       .toLowerCase()
       .replace(/^https?:\/\//u, "")
       .replace(/[./]+$/u, "");
-  const WITNESS_OURS = "witness.agentactioncapsule.org";
   const witnessNames = new Set<string>(
     [
       ...rows.flatMap((x) =>
@@ -3527,7 +3526,6 @@ export function buildHistoryView(
   const WITNESS_MARK = "\u0000";
   const witnessMention = (raw: string): HistoryElement => {
     const key = witnessKey(raw);
-    const ours = key === WITNESS_OURS;
     const full = !witnessSaid.has(key) || witnessNames.size > 1;
     witnessSaid.add(key);
     return el(
@@ -3535,10 +3533,10 @@ export function buildHistoryView(
       {
         "data-witness-mention": "",
         "data-witness-name": key,
-        "data-witness-own": ours ? "true" : "false",
+        "data-witness-own": "false",
         "data-witness-done": full ? "full" : "short",
       },
-      full ? (ours ? say("witness.ours") : raw) : say("witness.short"),
+      full ? raw : say("witness.short"),
     );
   };
   // A pack line with each WITNESS_MARK replaced, in order, by a mention.

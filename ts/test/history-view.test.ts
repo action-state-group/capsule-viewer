@@ -182,9 +182,7 @@ describe("the view's own pack", () => {
           k !== "stamp.second" &&
           k !== "tile.countersigned" &&
           k !== "trust.badge.countersigned" &&
-          k !== "card.proof.badge.countersigned" &&
-          // Action State's own witness is named by its product name once per page (Sherlock2, #607 and #619).
-          k !== "witness.ours",
+          k !== "card.proof.badge.countersigned",
       )
       .map(([, v]) => v)
       .join("\n")
@@ -689,7 +687,7 @@ describe("the page verdict", () => {
       ...page.querySelectorAll('.cvh-stamp[data-filled="yes"]'),
     ].map((e) => e.textContent);
     expect(filled).toContain(
-      "TIME-STAMPEDNov 3, 2026, 12:00 UTC · by Action State's witness (witness.agentactioncapsule.org)",
+      "TIME-STAMPEDNov 3, 2026, 12:00 UTC · by witness.agentactioncapsule.org",
     );
     for (const e of page.querySelectorAll(
       '.cvh-stamp[data-state="not_checked"], .cvh-stamp[data-state="none"]',

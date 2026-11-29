@@ -65,7 +65,6 @@
     "stamp.second": "COUNTERSIGNED",
     "stamp.signature.unchecked": "Signature not checked here",
     "slot.timestamped.at": "{at}",
-    "witness.ours": "Action State's witness (witness.agentactioncapsule.org)",
     "witness.short": "the witness",
     "slot.timestamped.by": "{at} · by {by}",
     "slot.part": "through step {k} of {n}",
