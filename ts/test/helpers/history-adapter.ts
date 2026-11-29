@@ -22,9 +22,58 @@ export const HISTORY_WORDS: Record<string, string> = {
 
 export function resolveHistory(ref: string, inputs: HistoryInputs): unknown {
   const colon = ref.indexOf(":");
-  if (colon < 0 || ref.slice(0, colon) !== "input") return undefined;
-  return pointer(inputs.input, ref.slice(colon + 1));
+  const scheme = ref.slice(0, colon);
+  const path = ref.slice(colon + 1);
+  if (scheme === "input") return pointer(inputs.input, path);
+  if (scheme === "card") {
+    // The card bundle the page was given, as capsulectl verify answered it.
+    const text = pointer(inputs.input, "/machine/text");
+    if (typeof text !== "string") return undefined;
+    try {
+      return pointer(JSON.parse(text), path);
+    } catch {
+      return undefined;
+    }
+  }
+  return undefined;
 }
+
+const grouped = (digits: string): string =>
+  digits.replace(/\B(?=(\d{3})+(?!\d))/gu, ",");
+
+/** An amount object ({value, assetCode, assetScale}) in words, worked out here from the card's own rule. */
+function amountWords(v: unknown): string | null {
+  const a = v as { value?: unknown; assetCode?: unknown; assetScale?: unknown };
+  if (
+    typeof a?.value !== "string" ||
+    typeof a.assetCode !== "string" ||
+    typeof a.assetScale !== "number"
+  )
+    return null;
+  const { value, assetCode: code, assetScale: scale } = a;
+  if (code === "BTC" && scale <= 11) {
+    const msat = value === "0" ? "0" : value + "0".repeat(11 - scale);
+    if (msat === "0") return "0 sat";
+    if (msat.length > 3 && msat.endsWith("000"))
+      return `${grouped(msat.slice(0, -3))} sat`;
+    return `${grouped(msat)} msat`;
+  }
+  if (scale === 0) return `${grouped(value)} ${code}`;
+  const padded = value.padStart(scale + 1, "0");
+  return `${grouped(padded.slice(0, padded.length - scale))}.${padded.slice(padded.length - scale)} ${code}`;
+}
+
+const CHECK_CODES: ReadonlySet<string> = new Set([
+  "producer signatures",
+  "interval coverage",
+  "graph closure",
+  "per record membership",
+  "checkpoint",
+  "witnesses",
+  "badge signed",
+  "badge witnessed",
+  "badge countersigned",
+]);
 
 const MONTHS = [
   "Jan",
@@ -92,6 +141,54 @@ export function deriveHistory(
       }
       return [...counts].map(([w, n]) => `${n} ${w}`).join(", ");
     }
+    case "grouped":
+      return typeof v === "number" ? grouped(String(v)) : null;
+    case "grouped_minus":
+      return typeof v === "number" && typeof values[1] === "number"
+        ? grouped(String(v - values[1]))
+        : null;
+    case "short8_4":
+      return typeof v === "string"
+        ? v.length > 16
+          ? `${v.slice(0, 8)}…${v.slice(-4)}`
+          : v
+        : null;
+    case "amount":
+      return amountWords(v);
+    case "nth": {
+      // The n-th numbered term label of its side within the deal's row.
+      const own = el?.closest("[data-key]")?.getAttribute("data-key");
+      const row = el?.closest("li");
+      if (
+        own === null ||
+        own === undefined ||
+        row === null ||
+        row === undefined
+      )
+        return null;
+      const same = Array.from(row.querySelectorAll(`[data-key="${own}"]`));
+      const at = same.indexOf(el!.closest("[data-key]")!);
+      return at < 0 ? null : String(at + 1);
+    }
+    case "checkcode":
+      // A verifier check's name, as the card lists it (the vocabulary of capsulectl verify's checks).
+      return el !== undefined && CHECK_CODES.has(el.textContent ?? "")
+        ? (el.textContent ?? "")
+        : null;
+    case "verifycmd":
+      return typeof v === "string" ? `capsulectl verify --bundle ${v}` : null;
+    case "bothhalves_without":
+      return Array.isArray(v)
+        ? grouped(
+            String(
+              v.filter(
+                (d) =>
+                  (d as { happened?: unknown } | null)?.happened !==
+                  "stamped_by_both",
+              ).length,
+            ),
+          )
+        : null;
     case "none":
       return "0";
     case "pillrows": {
@@ -140,4 +237,7 @@ export const historyAdapter = (): Adapter<HistoryInputs> => ({
   resolve: resolveHistory,
   derive: (how, _refs, values, el) => deriveHistory(how, values, el),
   punctuation: true,
+  wrapPh: true,
+  // A witness mention is its pack words or the name the input gives (the receipt's key rule does not fit this view).
+  mention: (el, tools) => el.childNodes.forEach((c) => tools.visit(c)),
 });

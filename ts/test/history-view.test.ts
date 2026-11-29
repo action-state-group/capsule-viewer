@@ -135,7 +135,7 @@ describe("the History view's vectors", () => {
       // quoted, not the view's words, so the gates read the page without it.
       const text = textOf(
         historyViewHtml(input, overlayFor(name)).replace(
-          /<p class="cvh-row-item">[^<]*<\/p>/gu,
+          /<p class="cvh-row-item">.*?<\/p>/gu,
           "",
         ),
       )
