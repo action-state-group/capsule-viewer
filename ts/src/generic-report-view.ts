@@ -460,8 +460,13 @@ function claimItem(
   const head = el("span", "");
   const id = tagSource(el("code", "cid", claim.id), "producer");
   head.append(id, " ", verdictPill(shownVerdict(claim), w));
+  // The claim's proofs sit in the row's own body, not behind a second toggle
+  // of their own: a row opens one level (#556, V2).
+  const claimBox = el("div", "claim");
+  claimBox.append(el("div", "claim-head", ""), claimProofs(claim, w));
+  claimBox.firstElementChild!.append(head);
   item.append(
-    levelToggle(2, head, () => claimProofs(claim, w), { className: "claim" }),
+    claimBox,
     ...reasonLines(claim, w, reasons),
     ...(receipts === undefined ? [] : receiptLine(claim, w, receipts)),
   );
@@ -728,6 +733,7 @@ export async function drawGeneric(
       bundle,
       w,
       trust,
+      result.claims,
     ),
   );
 }

@@ -213,7 +213,7 @@ describe.each([
   it("shows nothing passed that this page did not run (V12): no strict result, no passed row", async () => {
     const root = await page(file);
     const records = root.querySelector(
-      '[data-trust-check="records"] .trust-state',
+      '[data-trust-row="producer-signatures"] .trust-state',
     )!;
     expect(records.getAttribute("data-state")).not.toBe("passed");
   });

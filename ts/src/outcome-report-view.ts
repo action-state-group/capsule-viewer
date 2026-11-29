@@ -2627,6 +2627,7 @@ export async function drawLines(
       bundle,
       w,
       trust,
+      claims,
     ),
   );
 

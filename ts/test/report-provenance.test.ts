@@ -105,9 +105,11 @@ for (const { card, file, page } of CARDS) {
     expect(b.tagName).toBe("SECTION");
     expect(
       [...b.querySelectorAll(":scope .trust-rows > details")].map(
-        (d) => (d as HTMLElement).dataset.trustCheck,
+        (d) =>
+          (d as HTMLElement).dataset.trustRow ??
+          (d as HTMLElement).dataset.trustExtra,
       ),
-    ).toEqual(["records", "witness", "judge", "yourself"]);
+    ).toEqual(["producer-signatures", "witness-receipts", "judge", "yourself"]);
     expect(b.querySelectorAll("details details")).toHaveLength(0);
     // The three provenance lines are inside their rows, in the module's words.
     expect(
@@ -154,7 +156,7 @@ for (const { card, file, page } of CARDS) {
     // The row's state never says "mock"; the opened line still does.
     const b = block(root, page);
     expect(
-      b.querySelector('[data-trust-check="judge"] summary')!.textContent,
+      b.querySelector('[data-trust-row="judge"] summary')!.textContent,
     ).not.toMatch(/mock/iu);
     expect(line(b, "judge").textContent).toContain("mock backend");
   });

@@ -73,7 +73,7 @@ async function page(
   return {
     banner: root.querySelector<HTMLElement>(".cv-pill")!,
     witness: block.querySelector<HTMLElement>('[data-prov="witness"]')!,
-    brief: block.querySelector('[data-trust-check="witness"] summary')!
+    brief: block.querySelector('[data-trust-row="witness-receipts"] summary')!
       .textContent!,
     notices: [...root.querySelectorAll<HTMLElement>("[data-witness-notice]")],
   };

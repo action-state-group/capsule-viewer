@@ -38,7 +38,7 @@ for (const [card, file] of [
     const root = document.createElement("main");
     await renderEvidenceGraph(bundle, root);
     const records = root.querySelector(
-      '[data-trust-check="records"] .trust-state',
+      '[data-trust-row="producer-signatures"] .trust-state',
     )!;
     expect(records.getAttribute("data-state")).toBe("not-checked");
   });

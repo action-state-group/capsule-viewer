@@ -1647,6 +1647,7 @@ export async function drawGroups(
       bundle,
       w,
       trust,
+      claims,
     ),
   );
 

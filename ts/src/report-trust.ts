@@ -16,10 +16,13 @@
  * section stays where the core puts it (core-strip.ts,
  * evidence-graph-view.ts): this section is module content under the strip.
  */
-import type { BundleVerificationResult } from "@action-state-group/agent-action-capsule";
+import type {
+  BundleVerificationResult,
+  ResultClaim,
+} from "@action-state-group/agent-action-capsule";
 import type { Words } from "./contract-report-wording.js";
 import { renderCheckYourself } from "./report-front.js";
-import { levelToggle } from "./report-levels.js";
+import { levelToggle, withheldCitations } from "./report-levels.js";
 import type { ProvenanceLine } from "./report-provenance.js";
 
 export type CheckState = "passed" | "reported" | "not-checked" | "failed";
@@ -33,6 +36,14 @@ export const CHECK_STATES: readonly CheckState[] = [
 
 export interface TrustCheck {
   readonly key: "records" | "judge" | "witness";
+  /**
+   * The row's id in the markup contract the structure checks read
+   * (`[data-trust-row]`, ts/test/helpers/page-structure-checks.ts). A row
+   * shown passed names an id the core's own page-run list holds (V12): the
+   * records row passes only when the strict verifier ran and every one of its
+   * claims passed, which includes `producer-signatures`.
+   */
+  readonly id: "producer-signatures" | "witness-receipts" | "judge";
   readonly label: string;
   readonly state: CheckState;
   /** What the row says: the check's own line, as the page or the bundle states it. */
@@ -113,6 +124,7 @@ export function trustChecks(
   const checks: TrustCheck[] = [
     {
       key: "records",
+      id: "producer-signatures",
       label: w.t("front.trust.row.records"),
       state: records,
       text: w.t(`front.trust.records.${records}`),
@@ -122,6 +134,7 @@ export function trustChecks(
   if (witness !== undefined)
     checks.push({
       key: "witness",
+      id: "witness-receipts",
       label: witness.label,
       state: witnessCheckState(witness),
       text: witness.text,
@@ -130,6 +143,7 @@ export function trustChecks(
   if (judge !== undefined)
     checks.push({
       key: "judge",
+      id: "judge",
       label: judge.label,
       state: judgeState(judge),
       text: judge.text,
@@ -193,6 +207,7 @@ export function renderTrustSection(
   bundle: unknown,
   w: Words,
   options: TrustOptions = {},
+  claims: readonly ResultClaim[] = [],
 ): HTMLElement {
   const section = el("section", "trust front-card");
   section.dataset.section = "trust";
@@ -250,7 +265,11 @@ export function renderTrustSection(
       },
       { className: "trust-row", eager: true },
     );
-    row.dataset.trustCheck = check.key;
+    row.dataset.trustRow = check.id;
+    row.dataset.state = check.state;
+    // Who ran a passed check: this page's verifier, whose own list the core
+    // draws (V12). A check that is not passed names no one.
+    if (check.state === "passed") row.dataset.by = "page";
     list.append(row);
   }
   list.append(
@@ -258,10 +277,16 @@ export function renderTrustSection(
       const yourself = levelToggle(
         1,
         w.t("front.trust.row.yourself"),
-        () => renderCheckYourself(bundle, w),
+        () => {
+          const body = renderCheckYourself(bundle, w);
+          // The digests a withheld claim cites: a hash is printed here only.
+          const cites = withheldCitations(claims, w);
+          if (cites !== undefined) body.append(cites);
+          return body;
+        },
         { className: "trust-row", eager: true },
       );
-      yourself.dataset.trustCheck = "yourself";
+      yourself.dataset.trustExtra = "yourself";
       return yourself;
     })(),
   );
