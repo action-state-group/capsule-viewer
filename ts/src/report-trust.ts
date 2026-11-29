@@ -217,12 +217,16 @@ export function renderTrustSection(
   for (const state of CHECK_STATES) {
     const n = checks.filter((check) => check.state === state).length;
     if (n === 0) continue;
+    // The state word starts with its mark ("✓ passed"); a pill reads mark,
+    // count, word ("✓ 2 passed").
+    const [symbol = "", ...rest] = w.t(`front.trust.state.${state}`).split(" ");
     const pill = el(
       "span",
       `trust-pill ${state}`,
       w.t("front.trust.pill", {
+        symbol,
         n: String(n),
-        state: w.t(`front.trust.state.${state}`),
+        word: rest.join(" "),
       }),
     );
     pill.dataset.state = state;

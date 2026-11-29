@@ -205,7 +205,10 @@ describe.each([
       ).length;
       const pill = section.querySelector(`.trust-pill[data-state="${state}"]`);
       if (rows === 0) expect(pill).toBeNull();
-      else expect(pill!.textContent).toBe(`${rows} ${STATE_WORDS[state]}`);
+      else {
+        const [mark, ...word] = STATE_WORDS[state]!.split(" ");
+        expect(pill!.textContent).toBe(`${mark} ${rows} ${word.join(" ")}`);
+      }
     }
     // The four state words are the issue's, nothing else marks a state.
     for (const word of section.querySelectorAll(".trust-state"))
