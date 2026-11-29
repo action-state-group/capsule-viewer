@@ -38,10 +38,14 @@
   "executable": {
     "carrier": "module-slot",
 <<<<<<< HEAD
+<<<<<<< HEAD
     "script_sha256": "8b3830b6224caf21bb14e567741cbc648570589661bd8b8420e3e562c544305f",
 =======
     "script_sha256": "86c55a35ad0bd1ea6bc6ceb1cbe79a9aad8dd9d9f33ea7b72bdc9d7ed95e097d",
 >>>>>>> 21ee6124 (test(receipt): mark the x-deal-v0 and provider receipts' sources and run the anti-hardcode test on them (#533))
+=======
+    "script_sha256": "c11d9b0fb85979360fead783c8ee2b9387ac008187928834e09ffb986e0b6a9c",
+>>>>>>> d48d85ef (fix(receipt): mark the re-check block's file name (#531 on #533))
     "style_sha256": [
       "1b600ce6847453be63fd2613dbd07a9f6edc9ec9fe3ac6386ffece284c5ec73c",
       "1393b3ffc8c2702f79a9d2565201509560bc6008d34d325de8994b8d9ecc749b",

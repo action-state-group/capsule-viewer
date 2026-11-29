@@ -3440,7 +3440,8 @@ const root = {};
     return marking && src && template !== null ? markedWord(key, template, values || {}, src) : w(key, values);
   }
   // The kit's own fixed words (capsule_viewer.kit.components), which are not the pack's: a closed table the test holds them to.
-  var KIT_WORDS = { reported_by: " reported by " };
+  // "deal_file": the proof file a copy that names no deal is checked by.
+  var KIT_WORDS = { reported_by: " reported by ", deal_file: "deal.bundle.json" };
   function VK(name) {
     return marking ? MK.val + "kit:" + name + MK.sep + "kit" + MK.sep + MK.sep + KIT_WORDS[name] + MK.valEnd : KIT_WORDS[name];
   }
@@ -4514,7 +4515,7 @@ const root = {};
     l0 = l0.concat([levels.headline], levels.notes);
     // The holder's own copy and nothing from the other side: no record.
     if (keep) l0.push(dr.sides("none", [dr.missingHalf(null, true)], true, false));
-    return dr.page(l0, w("depth.l1"), levels.l1, levels.l1_open, levels.l2, levels.l2_open, [keep ? dr.actions("none") : null, dr.recheck(model, model.deal_id, "deal")]);
+    return dr.page(l0, w("depth.l1"), levels.l1, levels.l1_open, levels.l2, levels.l2_open, [keep ? dr.actions("none") : null, dr.recheck(model, model.deal_id, "deal", model.sources && model.sources.deal_id)]);
   }
 
   function drawSeller(doc, depth, model) {
@@ -4528,7 +4529,7 @@ const root = {};
     if (keep) l0.push(dr.privateBanner());
     l0 = l0.concat([levels.headline], levels.notes);
     if (keep) l0.push(dr.sides("none", [dr.missingHalf(null, true)], true, false));
-    return dr.page(l0, w("seller.depth.l1"), levels.l1, levels.l1_open, levels.l2, levels.l2_open, [keep ? dr.actions("none") : null, dr.recheck(model.receipt, model.receipt.deal_id, "deal")]);
+    return dr.page(l0, w("seller.depth.l1"), levels.l1, levels.l1_open, levels.l2, levels.l2_open, [keep ? dr.actions("none") : null, dr.recheck(model.receipt, model.receipt.deal_id, "deal", model.receipt.sources && model.receipt.sources.deal_id)]);
   }
 
   // ---- drawing: the v1 deal receipt -----------------------------------------
@@ -5538,12 +5539,12 @@ const root = {};
   // pack's command line: "deal" is capsulectl's deal verb, "provider" the generic capsulectl verify (a provider
   // receipt is no deal). A copy that cannot be written back exactly has no file to check: the pack's line says
   // where to get one, as checkYourself does.
-  P.recheck = function (model, id, kind) {
+  P.recheck = function (model, id, kind, idSrc) {
     var d = this.d;
     var parts = [d.el("div", { class: "cv-rcpt-h4" }, [w("deal.check.title")])];
     if (model.proof_file === null) parts.push(this.note(w(kind + ".check.no_command")));
     else {
-      parts = parts.concat(this.commandRow("deal.check.download", "download", w(kind + ".check.download.command", { file: FORMATS.proof_file(id) })));
+      parts = parts.concat(this.commandRow("deal.check.download", "download", w(kind + ".check.download.command", { file: id ? V(id, idSrc, "proof_file") : VK("deal_file") })));
       parts.push(this.proofDownload({ deal_id: id, proof_file: model.proof_file }, "cv-rcpt-button"));
     }
     return d.el("div", { class: "cv-rcpt-check", "data-surface": "check" }, parts);
@@ -5865,7 +5866,7 @@ const root = {};
     if (marking) markTexts(composition, "composition", [{ checked: "composition", path: "" }]);
     l2.push(d.el("div", { "data-composition": "true" }, [kit.section(w("l2.composition"), [composition], 3)]));
     model.parties.forEach(function (p, i) { l2.push(d.el("div", { "data-party": p.member }, [kit.section(heading(p), drawn[i].l2, 3)])); });
-    return dr.page(l0, w("depth.l1"), l1, depth === "L1" || depth === "L2", l2, depth === "L2", [keep ? dr.actions(model.case) : null, dr.recheck(model, model.deal, "deal")]);
+    return dr.page(l0, w("depth.l1"), l1, depth === "L1" || depth === "L2", l2, depth === "L2", [keep ? dr.actions(model.case) : null, dr.recheck(model, model.deal, "deal", model.sources && model.sources.deal)]);
   }
 
   // ---- the provider's own receipt (provider.py) ------------------------------
@@ -6123,7 +6124,7 @@ const root = {};
       ].concat(records)),
     ]);
     // The re-check block (#531) sits where the deal receipts put theirs, the end of L1.
-    var check = new Drawer(doc, "L0", false).recheck(model, model.exchange_id, "provider");
+    var check = new Drawer(doc, "L0", false).recheck(model, model.exchange_id, "provider", model.sources && model.sources.exchange_id);
     return [l0, d.el("div", { "data-level": "L1" }, [check]), d.el("div", { "data-level": "L2" }, [])];
   }
 
@@ -6514,10 +6515,14 @@ export const RECEIPT_MANIFESTS = {
     "executable": {
       "carrier": "module-slot",
 <<<<<<< HEAD
+<<<<<<< HEAD
       "script_sha256": "8b3830b6224caf21bb14e567741cbc648570589661bd8b8420e3e562c544305f",
 =======
       "script_sha256": "86c55a35ad0bd1ea6bc6ceb1cbe79a9aad8dd9d9f33ea7b72bdc9d7ed95e097d",
 >>>>>>> 21ee6124 (test(receipt): mark the x-deal-v0 and provider receipts' sources and run the anti-hardcode test on them (#533))
+=======
+      "script_sha256": "c11d9b0fb85979360fead783c8ee2b9387ac008187928834e09ffb986e0b6a9c",
+>>>>>>> d48d85ef (fix(receipt): mark the re-check block's file name (#531 on #533))
       "style_sha256": [
         "1b600ce6847453be63fd2613dbd07a9f6edc9ec9fe3ac6386ffece284c5ec73c",
         "1393b3ffc8c2702f79a9d2565201509560bc6008d34d325de8994b8d9ecc749b",
@@ -6565,10 +6570,14 @@ export const RECEIPT_MANIFESTS = {
     "executable": {
       "carrier": "module-slot",
 <<<<<<< HEAD
+<<<<<<< HEAD
       "script_sha256": "7189fc22dff42a682089d604db736c2dd99969a5f58dffb56fdd8912cfce82d4",
 =======
       "script_sha256": "f9c1298e8ac3806cf8776d1d005bad0b5ae5f44a5eede9fe1a8d4463dce043ff",
 >>>>>>> 21ee6124 (test(receipt): mark the x-deal-v0 and provider receipts' sources and run the anti-hardcode test on them (#533))
+=======
+      "script_sha256": "86b37638a25fedba0338615fc38444562d6ca1da9db36c7e286782e3015fd45b",
+>>>>>>> d48d85ef (fix(receipt): mark the re-check block's file name (#531 on #533))
       "style_sha256": [
         "1b600ce6847453be63fd2613dbd07a9f6edc9ec9fe3ac6386ffece284c5ec73c",
         "1393b3ffc8c2702f79a9d2565201509560bc6008d34d325de8994b8d9ecc749b",
@@ -6615,10 +6624,14 @@ export const RECEIPT_MANIFESTS = {
     "executable": {
       "carrier": "module-slot",
 <<<<<<< HEAD
+<<<<<<< HEAD
       "script_sha256": "01d64b649647387109dec39cea66444a21c9f20d311da5ca77cb7342da65270b",
 =======
       "script_sha256": "18e76034ddf7fefa4b77e832ad8311156a39af2933df796d821939a880247161",
 >>>>>>> 21ee6124 (test(receipt): mark the x-deal-v0 and provider receipts' sources and run the anti-hardcode test on them (#533))
+=======
+      "script_sha256": "68e788b11e3945c78c3989f11ee542ea51e7cc073585539d74885a8211584850",
+>>>>>>> d48d85ef (fix(receipt): mark the re-check block's file name (#531 on #533))
       "style_sha256": [
         "1b600ce6847453be63fd2613dbd07a9f6edc9ec9fe3ac6386ffece284c5ec73c",
         "1393b3ffc8c2702f79a9d2565201509560bc6008d34d325de8994b8d9ecc749b",
@@ -6667,10 +6680,14 @@ export const RECEIPT_MANIFESTS = {
     "executable": {
       "carrier": "module-slot",
 <<<<<<< HEAD
+<<<<<<< HEAD
       "script_sha256": "1efccb17cf6c346cb5ab5a0096f3104560d5d4802f7521d3177fa3553914a90b",
 =======
       "script_sha256": "8d12d241454fdd0965e91a149e77f7cdeb5dc20b3f1304eb44d80358aab20373",
 >>>>>>> 21ee6124 (test(receipt): mark the x-deal-v0 and provider receipts' sources and run the anti-hardcode test on them (#533))
+=======
+      "script_sha256": "9f6c6226bc216e55cc3603cb59d7001c0508fb5e3e0535e9ec15be4d79f4b248",
+>>>>>>> d48d85ef (fix(receipt): mark the re-check block's file name (#531 on #533))
       "style_sha256": [
         "1b600ce6847453be63fd2613dbd07a9f6edc9ec9fe3ac6386ffece284c5ec73c",
         "1393b3ffc8c2702f79a9d2565201509560bc6008d34d325de8994b8d9ecc749b",
@@ -6713,10 +6730,14 @@ export const RECEIPT_MANIFESTS = {
     "executable": {
       "carrier": "module-slot",
 <<<<<<< HEAD
+<<<<<<< HEAD
       "script_sha256": "bf65f55468a5ba05ecd75a43a922081f80b4f21749b4d94ea45ae846a9441426",
 =======
       "script_sha256": "a2cc5f572d98d90e0997e0f589383a898ee1d579a744c9df184c74b925bf1851",
 >>>>>>> 21ee6124 (test(receipt): mark the x-deal-v0 and provider receipts' sources and run the anti-hardcode test on them (#533))
+=======
+      "script_sha256": "76e9db4055003c07a344013bdbea9838a32a2c6fb69b0179febf64d8966a0410",
+>>>>>>> d48d85ef (fix(receipt): mark the re-check block's file name (#531 on #533))
       "style_sha256": [
         "1b600ce6847453be63fd2613dbd07a9f6edc9ec9fe3ac6386ffece284c5ec73c",
         "1393b3ffc8c2702f79a9d2565201509560bc6008d34d325de8994b8d9ecc749b",

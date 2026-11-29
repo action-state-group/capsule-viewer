@@ -361,7 +361,12 @@ function derive(
                 isObj(p["x-deal-v0"]) ? p["x-deal-v0"]["deal_id"] : undefined,
                 p["deal_id"],
                 p["chain_id"],
-              ].includes(text)
+              ].some(
+                (id) =>
+                  typeof id === "string" &&
+                  // The deal itself, or the proof file named after it (the re-check line).
+                  (id === text || api.FORMATS["proof_file"]!(id) === text),
+              )
             );
           }),
       )

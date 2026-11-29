@@ -3436,7 +3436,8 @@
     return marking && src && template !== null ? markedWord(key, template, values || {}, src) : w(key, values);
   }
   // The kit's own fixed words (capsule_viewer.kit.components), which are not the pack's: a closed table the test holds them to.
-  var KIT_WORDS = { reported_by: " reported by " };
+  // "deal_file": the proof file a copy that names no deal is checked by.
+  var KIT_WORDS = { reported_by: " reported by ", deal_file: "deal.bundle.json" };
   function VK(name) {
     return marking ? MK.val + "kit:" + name + MK.sep + "kit" + MK.sep + MK.sep + KIT_WORDS[name] + MK.valEnd : KIT_WORDS[name];
   }
@@ -4510,7 +4511,7 @@
     l0 = l0.concat([levels.headline], levels.notes);
     // The holder's own copy and nothing from the other side: no record.
     if (keep) l0.push(dr.sides("none", [dr.missingHalf(null, true)], true, false));
-    return dr.page(l0, w("depth.l1"), levels.l1, levels.l1_open, levels.l2, levels.l2_open, [keep ? dr.actions("none") : null, dr.recheck(model, model.deal_id, "deal")]);
+    return dr.page(l0, w("depth.l1"), levels.l1, levels.l1_open, levels.l2, levels.l2_open, [keep ? dr.actions("none") : null, dr.recheck(model, model.deal_id, "deal", model.sources && model.sources.deal_id)]);
   }
 
   function drawSeller(doc, depth, model) {
@@ -4524,7 +4525,7 @@
     if (keep) l0.push(dr.privateBanner());
     l0 = l0.concat([levels.headline], levels.notes);
     if (keep) l0.push(dr.sides("none", [dr.missingHalf(null, true)], true, false));
-    return dr.page(l0, w("seller.depth.l1"), levels.l1, levels.l1_open, levels.l2, levels.l2_open, [keep ? dr.actions("none") : null, dr.recheck(model.receipt, model.receipt.deal_id, "deal")]);
+    return dr.page(l0, w("seller.depth.l1"), levels.l1, levels.l1_open, levels.l2, levels.l2_open, [keep ? dr.actions("none") : null, dr.recheck(model.receipt, model.receipt.deal_id, "deal", model.receipt.sources && model.receipt.sources.deal_id)]);
   }
 
   // ---- drawing: the v1 deal receipt -----------------------------------------
@@ -5534,12 +5535,12 @@
   // pack's command line: "deal" is capsulectl's deal verb, "provider" the generic capsulectl verify (a provider
   // receipt is no deal). A copy that cannot be written back exactly has no file to check: the pack's line says
   // where to get one, as checkYourself does.
-  P.recheck = function (model, id, kind) {
+  P.recheck = function (model, id, kind, idSrc) {
     var d = this.d;
     var parts = [d.el("div", { class: "cv-rcpt-h4" }, [w("deal.check.title")])];
     if (model.proof_file === null) parts.push(this.note(w(kind + ".check.no_command")));
     else {
-      parts = parts.concat(this.commandRow("deal.check.download", "download", w(kind + ".check.download.command", { file: FORMATS.proof_file(id) })));
+      parts = parts.concat(this.commandRow("deal.check.download", "download", w(kind + ".check.download.command", { file: id ? V(id, idSrc, "proof_file") : VK("deal_file") })));
       parts.push(this.proofDownload({ deal_id: id, proof_file: model.proof_file }, "cv-rcpt-button"));
     }
     return d.el("div", { class: "cv-rcpt-check", "data-surface": "check" }, parts);
@@ -5861,7 +5862,7 @@
     if (marking) markTexts(composition, "composition", [{ checked: "composition", path: "" }]);
     l2.push(d.el("div", { "data-composition": "true" }, [kit.section(w("l2.composition"), [composition], 3)]));
     model.parties.forEach(function (p, i) { l2.push(d.el("div", { "data-party": p.member }, [kit.section(heading(p), drawn[i].l2, 3)])); });
-    return dr.page(l0, w("depth.l1"), l1, depth === "L1" || depth === "L2", l2, depth === "L2", [keep ? dr.actions(model.case) : null, dr.recheck(model, model.deal, "deal")]);
+    return dr.page(l0, w("depth.l1"), l1, depth === "L1" || depth === "L2", l2, depth === "L2", [keep ? dr.actions(model.case) : null, dr.recheck(model, model.deal, "deal", model.sources && model.sources.deal)]);
   }
 
   // ---- the provider's own receipt (provider.py) ------------------------------
@@ -6119,7 +6120,7 @@
       ].concat(records)),
     ]);
     // The re-check block (#531) sits where the deal receipts put theirs, the end of L1.
-    var check = new Drawer(doc, "L0", false).recheck(model, model.exchange_id, "provider");
+    var check = new Drawer(doc, "L0", false).recheck(model, model.exchange_id, "provider", model.sources && model.sources.exchange_id);
     return [l0, d.el("div", { "data-level": "L1" }, [check]), d.el("div", { "data-level": "L2" }, [])];
   }
 
