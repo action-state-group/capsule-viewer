@@ -19,37 +19,86 @@ supplies only the per-record card body. Two modules ship today:
   (`recomputed` / `judged`), `grade` (`self-attested` / `witnessed` /
   `countersigned`), and `<contract_id>@<version>` contract reference.
 
-## Module ownership: what is the product path
+## Who it is for
 
-The 9b receipt, the deal's page for each party, has one owner: `capsulectl`'s
-deal view (`capsulectl.deal-view/v0`, in `evidencebook-deal`). Muse is to pin
-that module and drop its own copies. Design changes to the receipt (the proofs
-ladder, the explainers, the wording of the three cases) are made there, not
-here. The Rules page's canonical implementation is also `capsulectl`'s deal
-view, together with the Muse JS modules.
+Anyone who has to show an
+[Agent Action Capsule](https://github.com/action-state-group/agent-action-capsule)
+record, Evidence Bundle or Evidence Result to a person, an auditor or a
+counterparty, without a hosted service: the page is one file they open and check
+in their own browser. The specification and its other implementations are at
+[agentactioncapsule.org](https://agentactioncapsule.org).
 
-This repository keeps the generic, neutral view of a record. That includes the
-Result pages, the History card (`capsuleviewer.standard-history/v0`) and a
-plain receipt: the receipt module-slot scripts (`go/receipt/receipt_*.js`, the one
-receipt renderer, #383) and the frozen Python `capsule_viewer.receipt`. The plain receipt is **not the consumer product path**
-and is not held to the 9b receipt design. The Python Rules carrier
-(`capsule_viewer.rules`) is likewise not the consumer product path. This
-repository also keeps what the product modules are held to: the goldens and the
-wording packs it ships.
+## Install
+
+The released packages are the npm package `@action-state-group/capsule-viewer`
+(Node 20 or newer) and the Go module
+`github.com/action-state-group/capsule-viewer/go`:
+
+```bash
+npm install @action-state-group/capsule-viewer
+go get github.com/action-state-group/capsule-viewer/go@latest
+```
+
+The Python package at the repository root (`capsule_viewer`, used by the
+sections below) is not published; install it from a checkout.
+
+## Quickstart
+
+Render an Evidence Bundle to one HTML page with the npm package. The bundle
+here is a vector from agent-action-capsule, pinned by commit:
+
+```bash
+npm init -y
+npm install @action-state-group/capsule-viewer
+curl -fsSLo bundle.json https://raw.githubusercontent.com/action-state-group/agent-action-capsule/90e227c203ac9c930e090b05b663fb5248d3c69a/vectors/bundle/report-single-record.json
+cat > render.mjs <<'JS'
+import { readFileSync, writeFileSync } from "node:fs";
+import { emitEvidenceGraphHtml } from "@action-state-group/capsule-viewer";
+
+// The vector file holds cases; the first one's `bundle` is an Evidence Bundle.
+const bundle = JSON.parse(readFileSync("bundle.json", "utf8")).cases[0].bundle;
+const runtime = readFileSync(
+  "node_modules/@action-state-group/capsule-viewer/dist/evidence-graph.iife.js",
+  "utf8",
+);
+writeFileSync("page.html", emitEvidenceGraphHtml(bundle, runtime, { title: "Evidence" }));
+console.log("wrote page.html");
+JS
+node render.mjs
+```
+
+Open `page.html` in a browser. For this vector it reports which checks passed
+and which it could not run (the vector's record is unsigned, and the page says
+so). It is self-contained: no server, no network at
+render time (`tests/test_no_network.py`). The Go twin,
+`github.com/action-state-group/capsule-viewer/go/emitter`, emits the same bytes.
+
+## Module ownership
+
+This repository keeps the generic, neutral view of a record: the Result pages,
+the History card (`capsuleviewer.standard-history/v0`) and a plain receipt (the
+receipt module-slot scripts `go/receipt/receipt_*.js`, the one receipt
+renderer, #383, and the frozen Python `capsule_viewer.receipt`). The deal's page
+for each party has one owner, `capsulectl`'s deal view
+(`capsulectl.deal-view/v0`, in `evidencebook-deal`); design changes to that page
+(the proofs ladder, the explainers, the wording of the three cases) are made
+there, not here; the Rules page's canonical implementation is that deal view
+too. The plain receipt is a basic rendering, not held to the deal
+view's design, and the Python Rules carrier (`capsule_viewer.rules`) is the
+same. This repository also keeps what the modules that draw those pages are
+held to: the goldens and the wording packs it ships.
 
 Nothing here is deleted by this note. The JS receipt scripts and the Rules
 module stay as the basic rendering, and the Python receipt modules stay as the
 oracle the parity tests hold the scripts to; removing them would be a separate
-decision. Two things are out of scope here: the S1-S7 surface forms (head seam,
-wordmark, image and text buckets, 1.91:1 share image) are deferred to after
-launch, and the view-model JSON a receipt module draws from belongs to the Muse
-plugin, not to this repository.
+decision. The view-model JSON a receipt module draws from belongs to the module
+that supplies it, not to this repository.
 
 The History view (`ts/src/history-view.ts`, design note
 `docs/design/history-view.md`) is the one exception: its input,
-`history-view/v0`, is a viewer contract owned here, like `chart-spec`, so
-Muse, the mesh-llm console and Goose draw one History page with one set of
-words. It sits beside the History card above, which still draws AAC's
+`history-view/v0`, is a viewer contract owned here, like `chart-spec`, so the
+mesh-llm console, Goose and any other consumer draw one History page with one
+set of words. It sits beside the History card above, which still draws AAC's
 `standard_history/1`, `/3` and `/4` cards from a sealed bundle.
 
 ## What "conforming" means for `result/v0`
@@ -489,7 +538,8 @@ an evidence file (`evidence-bundle/v2`). It is the page capsule-emit's
   `tests/test_evidence_report_cases.py` checks the same files live: tampered
   signatures, proofs and roots, a withheld payload, a malformed oversized
   `bundle_ref` and injected markup.
-- Needs the `evidence` extra (`pip install "capsule-viewer[evidence]"`).
+- Needs the `evidence` extra, installed from a checkout (the package is not
+  published): `pip install ".[evidence]"` in the repository root.
 
 ```
 python -m capsule_viewer.evidence_report bundle.json -o report.html
@@ -616,8 +666,6 @@ module or in an assembled artifact).
 
 ## Hosted verifier
 
-This package produces the artifact; it does not itself deploy one.
-Wiring `result/v0` rendering into the live hosted verifier
-(`verify.agentactioncapsule.org`) is a separate, credentialed deploy step
-against a production service -- same "deploy is Steven's click" precedent as
-this repo family's other hosted-verifier changes.
+This package produces the artifact; it does not itself deploy one. Wiring
+`result/v0` rendering into a hosted verifier is a separate deploy step against
+that service, outside this package.
