@@ -59,6 +59,8 @@ fi
 # racer's rename of it succeeds, and a rename that moved a lock other than the
 # dead one read is put back.
 lock="$(git rev-parse --git-common-dir)/pageruntime-refresh.lock"
+# ln -s would put the link inside a directory of that name, so clear one first.
+[ ! -d "$lock" ] || [ -L "$lock" ] || rm -rf "$lock"
 if ! ln -s "$$" "$lock" 2>/dev/null; then
   holder="$(readlink "$lock" 2>/dev/null || true)"
   if [ -n "$holder" ] && kill -0 "$holder" 2>/dev/null; then
