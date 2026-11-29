@@ -54,24 +54,23 @@ export interface TrustOptions {
   readonly copy?: "private" | "shared";
 }
 
-/** The records row's state, from the verifier's own result; never from the bundle's say-so. */
+/**
+ * The records row's state, from the strict verifier's own claims (records,
+ * signatures, graph closure, checkpoint, interval coverage, per-record
+ * membership, and whatever else it lists), never from the bundle's say-so:
+ * passed only when it ran and every claim passed, failed when any claim
+ * failed, and otherwise not checked (a claim withheld, such as unsigned
+ * records or a selection that cannot be checked as an interval).
+ */
 export function recordsState(verified: BundleVerificationResult): CheckState {
   const strict = verified.strict;
-  if (strict === undefined) return "not-checked";
-  const claims = [
-    verified.graphClosure,
-    verified.intervalCoverage,
-    verified.perRecordMembership,
-  ];
-  if (claims.some((claim) => claim.status === "fail")) return "failed";
-  if (strict.verdict === "INVALID" && !strict.checkpointAuthenticated)
-    return "failed";
-  if (
-    claims.every((claim) => claim.status === "pass") &&
-    strict.checkpointAuthenticated
-  )
-    return "passed";
-  return "not-checked";
+  if (strict === undefined || strict.claims.length === 0) return "not-checked";
+  if (strict.verdict === "INVALID") return "failed";
+  const statuses = strict.claims.map((claim) => claim.status);
+  if (statuses.includes("fail")) return "failed";
+  return statuses.every((status) => status === "pass")
+    ? "passed"
+    : "not-checked";
 }
 
 /** The judge row: a pin the bundle states is reported, never checked here. */

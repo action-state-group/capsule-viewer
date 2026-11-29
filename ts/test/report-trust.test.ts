@@ -39,21 +39,22 @@ const claimResult = (status: "pass" | "withheld" | "fail") => ({
   findings: [],
 });
 
-/** Only the members `recordsState` reads. */
+/** Only the members `recordsState` reads: the strict verifier's verdict and claims. */
 function verifiedWith(
-  strict: "none" | "valid" | "invalid" | "unauth",
-  claims: "pass" | "fail" | "withheld" = "pass",
+  strict: "none" | "valid" | "invalid",
+  claims: readonly ("pass" | "fail" | "withheld")[] = ["pass", "pass", "pass"],
 ): BundleVerificationResult {
   return {
-    graphClosure: claimResult(claims),
-    intervalCoverage: claimResult("pass"),
-    perRecordMembership: claimResult("pass"),
     ...(strict === "none"
       ? {}
       : {
           strict: {
             verdict: strict === "valid" ? "VALID" : "INVALID",
-            checkpointAuthenticated: strict !== "unauth",
+            claims: claims.map((status, i) => ({
+              name: `claim-${i}`,
+              status,
+              findings: [],
+            })),
           },
         }),
   } as unknown as BundleVerificationResult;
@@ -72,18 +73,23 @@ const line = (
 });
 
 describe("the records check", () => {
-  it("is passed only when the strict verifier ran and every claim and the checkpoint passed", () => {
+  it("is passed only when the strict verifier ran and every one of its claims passed", () => {
     expect(recordsState(verifiedWith("valid"))).toBe("passed");
   });
   it("is not checked when this runtime ran no strict check, never passed", () => {
     expect(recordsState(verifiedWith("none"))).toBe("not-checked");
+    expect(recordsState(verifiedWith("valid", []))).toBe("not-checked");
   });
-  it("is failed when a claim failed or the checkpoint did not authenticate", () => {
-    expect(recordsState(verifiedWith("valid", "fail"))).toBe("failed");
-    expect(recordsState(verifiedWith("unauth", "pass"))).toBe("failed");
+  it("is failed when any claim failed, whichever it is (an invalid record signature, a checkpoint that does not authenticate)", () => {
+    expect(recordsState(verifiedWith("valid", ["pass", "fail", "pass"]))).toBe(
+      "failed",
+    );
+    expect(recordsState(verifiedWith("invalid", ["pass"]))).toBe("failed");
   });
-  it("is not checked when a claim is withheld", () => {
-    expect(recordsState(verifiedWith("valid", "withheld"))).toBe("not-checked");
+  it("is not checked when a claim is withheld, such as unsigned records, and never passed", () => {
+    expect(
+      recordsState(verifiedWith("valid", ["pass", "withheld", "pass"])),
+    ).toBe("not-checked");
   });
 });
 
