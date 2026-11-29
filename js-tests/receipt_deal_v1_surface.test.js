@@ -421,6 +421,8 @@ describe("review round 1: payments, the summary, countersignatures and withheld 
       expect(q(host.L0, '[data-card="paid"] .cv-rcpt-card__label').textContent).toBe("Payment");
       expect(q(host.L0, '[data-card="paid"]').textContent).toContain(`Recorded as ${status}`);
       expect(q(host.L0, "[data-top-line]").textContent).toBe("Waiting for the buyer to say it too");
+      // The "this page checks no payment proof" line says "settled" (#507), so a leg not settled does not draw it.
+      expect([host.L0, host.L1, host.L2].map((h) => h.textContent).join("\n")).not.toContain("That the payment was made");
     }
     const settled = await draw(bundleOf(SELLER, asKeep, withStatus("pending")));
     expect(q(settled.host.L0, "svg[data-seal]")).toBeNull();

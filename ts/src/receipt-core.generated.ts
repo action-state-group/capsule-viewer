@@ -5161,9 +5161,9 @@ const root = {};
     var d = this.d, self = this;
     // A failed copy does not even show that it wasn't changed after sealing (#557, the twin's point on #580).
     var failed = verdict !== undefined && verdict.line === "failed";
-    // A page that shows a recorded payment says once that it checks no payment proof (Sherlock2 on #599,
-    // evidencebook-skills#507); the section on the records the terms rest on speaks for itself only.
-    var paid = Array.isArray(model.sealed_steps) && model.sealed_steps.some(function (s) { return s.leg !== null; });
+    // A page that shows a payment recorded as settled says once that it checks no payment proof (Sherlock2 on
+    // #599, evidencebook-skills#507; the line says "settled", so a pending or failed leg does not draw it); the section on the records the terms rest on speaks for itself only.
+    var paid = Array.isArray(model.sealed_steps) && model.sealed_steps.some(function (s) { return s.leg !== null && s.leg.value.status === "settled"; });
     var keys = paid ? ["true", "who", "goods", "paid", "outside"] : ["true", "who", "goods", "outside"];
     return d.el("section", { class: "cv-rcpt-panel", "data-surface": "not-proven" }, [
       d.el("h3", { class: "cv-rcpt-h" }, [w("layer.caveats")]),
@@ -6059,7 +6059,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "931f0be9a39ffc5ea061e3ad2a011a4f0112fc7b66923d37ed9be571b76bdef6",
+      "script_sha256": "8b3830b6224caf21bb14e567741cbc648570589661bd8b8420e3e562c544305f",
       "style_sha256": [
         "1b600ce6847453be63fd2613dbd07a9f6edc9ec9fe3ac6386ffece284c5ec73c",
         "1393b3ffc8c2702f79a9d2565201509560bc6008d34d325de8994b8d9ecc749b",
@@ -6106,7 +6106,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "30f51825e01f8e4104bb7a44251e11470cc5ca688cb9406dba8aacbe314ce45d",
+      "script_sha256": "7189fc22dff42a682089d604db736c2dd99969a5f58dffb56fdd8912cfce82d4",
       "style_sha256": [
         "1b600ce6847453be63fd2613dbd07a9f6edc9ec9fe3ac6386ffece284c5ec73c",
         "1393b3ffc8c2702f79a9d2565201509560bc6008d34d325de8994b8d9ecc749b",
@@ -6152,7 +6152,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "4715d1451933f3d9418827faf9d12987ece77e7337b2b534feffd8340d593bca",
+      "script_sha256": "01d64b649647387109dec39cea66444a21c9f20d311da5ca77cb7342da65270b",
       "style_sha256": [
         "1b600ce6847453be63fd2613dbd07a9f6edc9ec9fe3ac6386ffece284c5ec73c",
         "1393b3ffc8c2702f79a9d2565201509560bc6008d34d325de8994b8d9ecc749b",
@@ -6200,7 +6200,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "f21d8e26e017812dbdb7060a0420499caf8c8cb42bdd558370c443136f8abfeb",
+      "script_sha256": "1efccb17cf6c346cb5ab5a0096f3104560d5d4802f7521d3177fa3553914a90b",
       "style_sha256": [
         "1b600ce6847453be63fd2613dbd07a9f6edc9ec9fe3ac6386ffece284c5ec73c",
         "1393b3ffc8c2702f79a9d2565201509560bc6008d34d325de8994b8d9ecc749b",
@@ -6242,7 +6242,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "9d0b60cfc32aa5020e1692ddf82e1d4a1132a6ee6ba305ef5b010e4d61445566",
+      "script_sha256": "bf65f55468a5ba05ecd75a43a922081f80b4f21749b4d94ea45ae846a9441426",
       "style_sha256": [
         "1b600ce6847453be63fd2613dbd07a9f6edc9ec9fe3ac6386ffece284c5ec73c",
         "1393b3ffc8c2702f79a9d2565201509560bc6008d34d325de8994b8d9ecc749b",
