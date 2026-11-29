@@ -28,6 +28,13 @@ export type Viewport = (typeof PHONE_AND_LAPTOP)[number] | typeof TABLE_WIDTH;
 /** The most phone screens a page may take with every toggle open (V4). */
 export const MAX_OPEN_SCREENS = 15;
 export const PHONE_HEIGHT = 852;
+/**
+ * A field counts as on the first screen only if it ends this far above the
+ * fold: the hosted runner's fonts and the developer's wrap the same page
+ * differently, so a field that sits on the edge would pass on one machine and
+ * fail on the other (a headline at 828 px here was past 852 on the runner).
+ */
+export const FOLD_MARGIN = 60;
 
 /** Who the page is for, which decides the zone D1 rules for its times. */
 export type Audience = "private" | "sent" | "either";
@@ -58,13 +65,14 @@ const TIME_SOURCE =
   "(?:\\d{4}-\\d{2}-\\d{2}[T ]\\d{1,2}:\\d{2}(?::\\d{2}(?:\\.\\d+)?)?(?:\\s?[AaPp][Mm])?(?:\\s?[+-]\\d{2}:?\\d{2})?|\\b\\d{1,2}:\\d{2}(?::\\d{2}(?:\\.\\d+)?)?(?:\\s?[AaPp][Mm])?)";
 
 /** Runs in the page. `specs` maps a field name to a selector or a text source/flags pair. */
-export function measureLayout([specs, timeSource]: readonly [
+export function measureLayout([specs, timeSource, margin]: readonly [
   Record<string, { selector: string } | { source: string; flags: string }>,
   string,
+  number,
 ]): LayoutMeasure {
   const doc = document.documentElement;
   const vw = window.innerWidth;
-  const vh = window.innerHeight;
+  const vh = window.innerHeight - margin;
   const label = (e: Element): string => {
     const attrs = Array.from(e.attributes)
       .filter((a) => /^(data-|class$)/u.test(a.name))

@@ -25,6 +25,7 @@ import { join } from "node:path";
 import { chromium, type Browser, type Page } from "playwright-core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
+  FOLD_MARGIN,
   layoutViolations,
   measureLayout,
   specsOf,
@@ -350,6 +351,9 @@ export const KNOWN: Record<string, string> = {
   "H2 mesh-row-signature-fails|393|V1-missing:count":
     "#556 step 5 (H2 History)",
   // #556 step 6 (C report)
+  "C result-generic|393|V1-offscreen:headline": "#556 step 6 (C report)",
+  "C result-generic-claim-not-carried|393|V1-offscreen:headline":
+    "#556 step 6 (C report)",
   "C eu-groups|393|V1-offscreen:headline": "#556 step 6 (C report)",
   "C outcome report (50 conversations)|393|V4-screens:open":
     "#556 step 6 (C report)",
@@ -406,6 +410,7 @@ describe.skipIf(executablePath === undefined)(
         return await page.evaluate(measureLayout, [
           specsOf(mustSee),
           TIME_PATTERN,
+          FOLD_MARGIN,
         ] as const);
       } finally {
         await page.context().close();
@@ -530,6 +535,13 @@ describe.skipIf(executablePath === undefined)(
         ).toEqual([]);
         expect(await run(page("<p>5 msat</p>"), "either", want)).toContain(
           "V1-missing:title",
+        );
+        // On the edge of the fold is not on the first screen: fonts move it.
+        const edge = page(
+          '<h1>t</h1><div style="height:780px"></div><p>5 msat</p>',
+        );
+        expect(await run(edge, "either", want)).toContain(
+          "V1-offscreen:amount",
         );
       });
       it("V8 a bare time, a private page in UTC, a sent page in a local zone", async () => {
