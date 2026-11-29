@@ -3785,13 +3785,38 @@ export function buildHistoryView(
         ? { ...row.signed, state: "failed" }
         : { ...row.signed, state: "not_checked" }
       : row.signed;
+  // Its disc says where the pass came from, as the badge and trust row do: filled only when this page ran the check, a
+  // ring "reported" when the builder did, and a ring too when the slot covers only some of the deal's steps.
+  const signedStamp = (row: ReadDeal): HistoryElement => {
+    const sg = signedOf(row);
+    const part = sg.through !== undefined && sg.through.k < sg.through.n;
+    const shape =
+      sg.state === "passed"
+        ? part
+          ? "partial"
+          : drawnWhere === "page"
+            ? "filled"
+            : "reported"
+        : sg.state === "failed"
+          ? "failed"
+          : "open";
+    return roundStamp(
+      say("stamp.signed"),
+      sg.state === "passed" && shape === "reported" ? "reported" : sg.state,
+      shape,
+      [
+        ...slotLine(sg, false, true),
+        ...(sg.state === "passed" && sg.through !== undefined && part
+          ? [
+              ` · ${say("slot.part", { k: String(sg.through.k), n: String(sg.through.n) })}`,
+            ]
+          : []),
+      ],
+      say("card.stamp.reported"),
+    );
+  };
   const slotStamps = (row: ReadDeal): HistoryElement[] => [
-    stamp(
-      "stamp.signed",
-      signedOf(row).state === "passed",
-      signedOf(row).state,
-      slotLine(signedOf(row), false, true),
-    ),
+    signedStamp(row),
     stamp(
       "stamp.witnessed",
       slotShape(row.witness) === "passed",

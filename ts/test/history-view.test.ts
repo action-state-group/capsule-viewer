@@ -110,6 +110,11 @@ describe("the History view's vectors", () => {
           .replace(provenance, "")
           .replace(/<ul data-checks="page" hidden="">.*?<\/ul>/gu, "")
           .replace(/data-state="(?:passed|reported)"/gu, 'data-state="ran"')
+          // The Both sides signed stamp is a filled disc where this page ran its check and a "reported" ring where the
+          // builder did (#657).
+          .replace(/data-shape="(?:filled|reported)"/gu, 'data-shape="ran"')
+          .replace(/data-filled="(?:yes|no)"/gu, 'data-filled="ran"')
+          .replace(/<span class="cvh-sr">[^<]*<\/span>/gu, "")
           .replace(/data-by="[^"]*"/gu, 'data-by="who"')
           .replace(/✓ passed|◐ reported, not checked here/gu, "ran")
           .replace(/<li class="cvh-pill"[^>]*>[^<]*<\/li>/gu, "")
@@ -754,6 +759,30 @@ describe("the stand-in's round 1 (PR 249)", () => {
         );
       }),
     ).toEqual(["not_checked", "not_checked"]);
+  });
+
+  it("the Both sides signed stamp says where its pass came from, and when it covers only some steps", () => {
+    const input = (through?: Json): Json => {
+      const m = clone(vectors.cases["mesh-saved-evidence-card"]) as Json;
+      if (through)
+        (((m["rows"] as Json[])[0] as Json)["both_sides_signed"] as Json)[
+          "through"
+        ] = through;
+      return m;
+    };
+    const shapes = (container: Element): string[] =>
+      [...container.querySelectorAll('[data-history="row"]')].map(
+        (r) => r.querySelector(".cvh-stamp")?.getAttribute("data-shape") ?? "",
+      );
+    // A scripted page ran the check: filled. A static page reports the builder's: a ring, "reported".
+    expect(shapes(page(input()))).toEqual(["filled", "filled"]);
+    const d = document.createElement("div");
+    d.innerHTML = historyViewHtml(input());
+    expect(shapes(d)).toEqual(["reported", "reported"]);
+    expect(d.textContent).toContain("Reported, not checked here");
+    const part = page(input({ k: 1, n: 3 }));
+    expect(shapes(part)).toEqual(["partial", "filled"]);
+    expect(part.textContent).toContain("through step 1 of 3");
   });
 
   it('speaks of "your records" only on a person\'s own page, never on a node page or a copy made to send', () => {
