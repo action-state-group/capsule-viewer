@@ -204,8 +204,9 @@ function reportModes(): Mode[] {
     name: `C ${c.name}`,
     template: "C" as const,
     audience: "either" as const,
-    // The report's headline: its first heading names the outcome.
-    mustSee: { headline: { selector: "h1, h2, [data-top-line]" } },
+    // #556 builds C from the trust section down: no verdict headline of its
+    // own. The first phone screen holds the core strip (the sealed aggregate).
+    mustSee: { aggregate: { selector: "[data-core-strip]" } },
     html: () =>
       modulePage("contract report", c.name, c.bundle, null, {
         depth: "L0",
@@ -220,7 +221,7 @@ function outcomeModes(): Mode[] {
       name: "C outcome report (50 conversations)",
       template: "C",
       audience: "either",
-      mustSee: { headline: { selector: "h1, h2, [data-top-line]" } },
+      mustSee: { aggregate: { selector: "[data-core-strip]" } },
       html: async () => {
         const source = JSON.parse(
           readFileSync(
