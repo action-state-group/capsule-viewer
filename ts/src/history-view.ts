@@ -3802,7 +3802,8 @@ export function buildHistoryView(
           : "open";
     return roundStamp(
       say("stamp.signed"),
-      sg.state === "passed" && shape === "reported" ? "reported" : sg.state,
+      // The source follows who ran the check; the coverage only shapes the disc and its line.
+      sg.state === "passed" && drawnWhere !== "page" ? "reported" : sg.state,
       shape,
       [
         ...slotLine(sg, false, true),
@@ -3812,7 +3813,9 @@ export function buildHistoryView(
             ]
           : []),
       ],
-      say("card.stamp.reported"),
+      sg.state === "passed" && drawnWhere !== "page"
+        ? say("card.stamp.reported")
+        : undefined,
     );
   };
   const slotStamps = (row: ReadDeal): HistoryElement[] => [

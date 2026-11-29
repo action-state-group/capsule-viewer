@@ -783,6 +783,18 @@ describe("the stand-in's round 1 (PR 249)", () => {
     const part = page(input({ k: 1, n: 3 }));
     expect(shapes(part)).toEqual(["partial", "filled"]);
     expect(part.textContent).toContain("through step 1 of 3");
+    // The source is the page's, not the coverage's: a scripted partial stamp is not "reported", a static one is.
+    const first = (c: Element): Element | null =>
+      c.querySelector('[data-history="row"] .cvh-stamp');
+    expect(first(part)?.getAttribute("data-state")).toBe("passed");
+    expect(first(part)?.querySelector(".cvh-sr")).toBeNull();
+    const staticPart = document.createElement("div");
+    staticPart.innerHTML = historyViewHtml(input({ k: 1, n: 3 }));
+    expect(first(staticPart)?.getAttribute("data-state")).toBe("reported");
+    expect(first(staticPart)?.getAttribute("data-shape")).toBe("partial");
+    expect(first(staticPart)?.querySelector(".cvh-sr")?.textContent).toBe(
+      "Reported, not checked here",
+    );
   });
 
   it('speaks of "your records" only on a person\'s own page, never on a node page or a copy made to send', () => {
