@@ -15,7 +15,7 @@
  * one that puts anything before it, or changes it, is discarded for the
  * refusal like one that alters the banner (evidence-graph-view.ts).
  */
-import { stripTime } from "./report-trust.js";
+import { copyTime } from "./report-trust.js";
 import {
   utcDateOf,
   type CountMismatch,
@@ -366,7 +366,7 @@ function renderCoreIdentity(model: CoreStripModel): HTMLElement {
     !Number.isNaN(at.getTime())
   )
     kicker.push(
-      w.t("front.core.generated", { time: stripTime(at, model.copy) }),
+      w.t("front.core.generated", { time: copyTime(at, model.copy) }),
     );
   const facts: string[] = [
     w.t("front.core.result", { digest: shortDigest(result.capsuleId) }),

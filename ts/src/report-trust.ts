@@ -182,16 +182,22 @@ function el(tag: string, className: string, text?: string): HTMLElement {
   return node;
 }
 
-/** A time as a copy prints it: UTC for anything made to send, else the reader's own zone, named. */
+/**
+ * A time as a copy prints it (R6, docs/design/receipt-presentation.md): a
+ * shared copy says it month-first in named UTC ("Nov 28, 2026, 02:21 UTC"),
+ * a private copy in the reader's own zone, named; never seconds. The one
+ * owner of the format for the strip, the closing line and the trust section.
+ */
 export function copyTime(at: Date, copy: "private" | "shared"): string {
   try {
     return copy === "shared"
-      ? `${new Intl.DateTimeFormat("en-GB", {
+      ? `${new Intl.DateTimeFormat("en-US", {
           year: "numeric",
           month: "short",
           day: "numeric",
           hour: "2-digit",
           minute: "2-digit",
+          hourCycle: "h23",
           timeZone: "UTC",
         }).format(at)} UTC`
       : new Intl.DateTimeFormat(undefined, {
@@ -202,28 +208,6 @@ export function copyTime(at: Date, copy: "private" | "shared"): string {
           minute: "2-digit",
           timeZoneName: "short",
         }).format(at);
-  } catch {
-    return `${at.toISOString()} UTC`;
-  }
-}
-
-/**
- * A time as the core strip prints it (R6, docs/design/receipt-presentation.md):
- * a shared copy says it month-first in named UTC ("Nov 28, 2026, 02:21 UTC"),
- * a private copy in the reader's own zone, named; never seconds.
- */
-export function stripTime(at: Date, copy: "private" | "shared"): string {
-  if (copy !== "shared") return copyTime(at, copy);
-  try {
-    return `${new Intl.DateTimeFormat("en-US", {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-      hourCycle: "h23",
-      timeZone: "UTC",
-    }).format(at)} UTC`;
   } catch {
     return `${at.toISOString()} UTC`;
   }
