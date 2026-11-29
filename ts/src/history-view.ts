@@ -17,7 +17,6 @@
  */
 import PACK from "./wording/history-view.en.json" with { type: "json" };
 import {
-  escapeMarks,
   expandMarked,
   hasMarks,
   markedWord,
@@ -403,8 +402,7 @@ class Reader {
       this.refuse(path, `is not a string of 1 to ${max} characters`);
       return undefined;
     }
-    // A mark character in a model string is text, not a mark (history-marks.ts).
-    return escapeMarks(v);
+    return v;
   }
   oneOf<T extends string>(
     v: Json,
@@ -1635,7 +1633,7 @@ function drawCardParts(f: CardFrame): CardParts {
   ): string => {
     const t = words[key] ?? BASE[key];
     if (t === undefined) throw new Error(`history-view: no words for ${key}`);
-    return markedWord(key, escapeMarks(t), values, PLACEHOLDER);
+    return markedWord(key, t, values, PLACEHOLDER);
   };
   const plural = (
     key: string,

@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { ESC, MK, escapeMarks, expandMarked } from "../src/history-marks.js";
+import { MK, expandMarked, stripMarks } from "../src/history-marks.js";
 import {
   historyViewDocument,
   historyViewHtml,
@@ -54,20 +54,34 @@ describe("pack-word keys", () => {
 });
 
 describe("mark characters in model text", () => {
+  // The bare noncharacters, and a forged mark without this run's nonce.
+  const hostile = `A\ufdd1B\ufdd0x"><img src=x onerror=1>\ufdd2\ufdd1\ufddb`;
   it("a holder name that holds mark characters is drawn as that text, never as marks", () => {
-    const name = `A${MK.sep}B${MK.word}x"><img src=x onerror=1>${MK.wordEnd}${ESC}`;
     const input = named("card-theirs");
-    (input["holder"] as Json)["name"] = name;
+    (input["holder"] as Json)["name"] = hostile;
     const html = historyViewHtml(input);
     const root = page(html);
     expect(root.querySelector("img")).toBeNull();
-    expect(root.textContent).toContain(name);
+    expect(root.textContent).toContain(hostile);
     expect(html).not.toContain("<img");
   });
 
-  it("escapeMarks and expandMarked round-trip a string made of mark characters", () => {
-    const text = `${MK.word}${MK.sep}${MK.val}${ESC}1`;
-    expect(expandMarked(escapeMarks(text))).toEqual([text]);
+  it("a name that is cut to 40 characters mid-run of mark characters is kept as it is", () => {
+    const input = named("card-theirs");
+    (input["holder"] as Json)["name"] = `x${hostile}`.slice(0, 40);
+    expect(page(historyViewHtml(input)).textContent).toContain(
+      `x${hostile}`.slice(0, 40),
+    );
+  });
+
+  it("a string without this run's marks expands to itself; a forged mark is text", () => {
+    expect(expandMarked(hostile)).toEqual([hostile]);
+    expect(stripMarks(hostile)).toBe(hostile);
+    const forged = `\ufdd0key\ufdd1body\ufdd2`;
+    expect(expandMarked(forged)).toEqual([forged]);
+    expect(expandMarked(`${MK.word}k${MK.sep}body${MK.wordEnd}`)).toHaveLength(
+      1,
+    );
   });
 });
 

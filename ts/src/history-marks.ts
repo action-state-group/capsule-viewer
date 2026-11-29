@@ -10,9 +10,9 @@
  * U+FDDA), which survive concatenation; `el()` turns each into the nodes the
  * x-deal-v1 drawer draws (`data-src`, `data-key`, `data-ph`, `data-ptr`,
  * `data-fmt`, `data-derive`, `data-sep`, `data-when`). The marks change no text
- * a reader sees. A model string that holds a mark character is escaped (ESC and
- * the mark's number) before it is drawn and put back when the marks expand, so
- * the text drawn is the text the model holds.
+ * a reader sees. Each mark carries a nonce made when the module loads (below),
+ * so a model string that holds a noncharacter is text and is drawn as it is
+ * held.
  *
  *   word:         WORD key [PTR ptr] [WHEN state] SEP body WORD_END
  *                 body: literal text and placeholders
@@ -22,33 +22,43 @@
  */
 import type { HistoryElement } from "./history-view.js";
 
+/**
+ * Each mark is a noncharacter followed by a nonce made when the module loads,
+ * so only this view's own marks are marks: a model string that holds a
+ * noncharacter (or a forged mark of another run) is text, drawn as it is held,
+ * and never a mark (no escaping to keep at every place text enters).
+ */
+const NONCE = (() => {
+  const bytes = new Uint8Array(12);
+  globalThis.crypto.getRandomValues(bytes);
+  return Array.from(bytes, (b) => String.fromCharCode(97 + (b % 26))).join("");
+})();
+const mark = (code: number): string => String.fromCharCode(code) + NONCE;
 export const MK = {
-  word: "﷐",
-  sep: "﷑",
-  wordEnd: "﷒",
-  ph: "﷓",
-  phEnd: "﷔",
-  val: "﷕",
-  valEnd: "﷖",
-  ptr: "﷗",
-  list: "﷘",
-  listEnd: "﷙",
-  when: "﷚",
+  word: mark(0xfdd0),
+  sep: mark(0xfdd1),
+  wordEnd: mark(0xfdd2),
+  ph: mark(0xfdd3),
+  phEnd: mark(0xfdd4),
+  val: mark(0xfdd5),
+  valEnd: mark(0xfdd6),
+  ptr: mark(0xfdd7),
+  list: mark(0xfdd8),
+  listEnd: mark(0xfdd9),
+  when: mark(0xfdda),
 } as const;
-export const ESC = "﷛";
-const MARK_CHARS = /[﷐-﷛]/u;
+type Role = keyof typeof MK;
+const ROLES = Object.keys(MK) as Role[];
+const MARK_CHARS = /[\ufdd0-\ufdda]/u;
 
+/** Whether a string may hold marks (a cheap test before the scan). */
 export const hasMarks = (text: string): boolean => MARK_CHARS.test(text);
 
-export const escapeMarks = (text: string): string =>
-  text.replace(
-    /[﷐-﷛]/gu,
-    (c) => ESC + (c.charCodeAt(0) - 0xfdd0).toString(16).toUpperCase(),
-  );
-export const unescapeMarks = (text: string): string =>
-  text.replace(/﷛([0-9A-B])/gu, (_, d: string) =>
-    String.fromCharCode(0xfdd0 + parseInt(d, 16)),
-  );
+/** The mark that starts at `at`, if any. */
+const roleAt = (text: string, at: number): Role | undefined => {
+  if (!MARK_CHARS.test(text.charAt(at))) return undefined;
+  return ROLES.find((r) => text.startsWith(MK[r], at));
+};
 
 /** A source as the check reads it: a reference string (the adapter's grammar). */
 export type SourceRef = string;
@@ -57,29 +67,23 @@ export type SourceRef = string;
 export function stripMarks(text: string): string {
   let out = "";
   let i = 0;
-  const skipTo = (ch: string, times: number): void => {
+  const skipTo = (times: number): void => {
     for (let n = 0; n < times; n++) {
-      const at = text.indexOf(ch, i);
-      i = at < 0 ? text.length : at + 1;
+      const at = text.indexOf(MK.sep, i);
+      i = at < 0 ? text.length : at + MK.sep.length;
     }
   };
   while (i < text.length) {
-    const c = text.charAt(i++);
-    if (c === MK.word || c === MK.ph || c === MK.list) skipTo(MK.sep, 1);
-    else if (c === MK.val) skipTo(MK.sep, 3);
-    else if (
-      c === MK.sep ||
-      c === MK.wordEnd ||
-      c === MK.phEnd ||
-      c === MK.valEnd ||
-      c === MK.listEnd ||
-      c === MK.ptr ||
-      c === MK.when
-    )
+    const role = roleAt(text, i);
+    if (role === undefined) {
+      out += text.charAt(i++);
       continue;
-    else out += c;
+    }
+    i += MK[role].length;
+    if (role === "word" || role === "ph" || role === "list") skipTo(1);
+    else if (role === "val") skipTo(3);
   }
-  return unescapeMarks(out);
+  return out;
 }
 
 /** A pack word with its placeholders filled, marked as that pack key. */
@@ -164,42 +168,45 @@ const node = (
 /** A marked string as the nodes it stands for. */
 export function expandMarked(str: string): (HistoryElement | string)[] {
   let pos = 0;
-  const readTo = (ch: string): string => {
-    const at = str.indexOf(ch, pos);
+  const readTo = (m: string): string => {
+    const at = str.indexOf(m, pos);
     const out = at < 0 ? str.slice(pos) : str.slice(pos, at);
-    pos = at < 0 ? str.length : at + 1;
+    pos = at < 0 ? str.length : at + m.length;
     return out;
   };
-  const seq = (end: string | null): (HistoryElement | string)[] => {
+  const seq = (end: Role | null): (HistoryElement | string)[] => {
     const out: (HistoryElement | string)[] = [];
     let text = "";
     const flush = (): void => {
       if (text !== "") {
-        out.push(unescapeMarks(text));
+        out.push(text);
         text = "";
       }
     };
     while (pos < str.length) {
-      const ch = str.charAt(pos);
-      if (ch === end) break;
-      if (ch === MK.word) {
-        pos++;
+      const role = roleAt(str, pos);
+      if (role !== undefined && role === end) break;
+      if (role === undefined) {
+        text += str.charAt(pos++);
+        continue;
+      }
+      pos += MK[role].length;
+      if (role === "word") {
         const head = readTo(MK.sep).split(MK.when);
-        const kids = seq(MK.wordEnd);
-        pos++;
+        const kids = seq("wordEnd");
+        pos += MK.wordEnd.length;
         flush();
         const attrs: [string, string][] = [
           ["data-src", "pack"],
-          ["data-key", unescapeMarks(head[0] as string)],
+          ["data-key", head[0] as string],
         ];
         if (head.length > 1)
-          attrs.push(["data-when", unescapeMarks(head.slice(1).join(MK.when))]);
+          attrs.push(["data-when", head.slice(1).join(MK.when)]);
         out.push(node(MARK_TAG, attrs, kids));
-      } else if (ch === MK.ph) {
-        pos++;
+      } else if (role === "ph") {
         const name = readTo(MK.sep);
-        const inner = seq(MK.phEnd);
-        pos++;
+        const inner = seq("phEnd");
+        pos += MK.phEnd.length;
         flush();
         const only = inner.length === 1 ? inner[0] : undefined;
         const asValue =
@@ -209,15 +216,10 @@ export function expandMarked(str: string): (HistoryElement | string)[] {
           !only.attrs.some(([k]) => k === "data-ph");
         out.push(
           asValue
-            ? node(
-                only.tag,
-                [...only.attrs, ["data-ph", unescapeMarks(name)]],
-                only.children,
-              )
-            : node(MARK_TAG, [["data-ph", unescapeMarks(name)]], inner),
+            ? node(only.tag, [...only.attrs, ["data-ph", name]], only.children)
+            : node(MARK_TAG, [["data-ph", name]], inner),
         );
-      } else if (ch === MK.val) {
-        pos++;
+      } else if (role === "val") {
         const ref = readTo(MK.sep);
         const how = readTo(MK.sep);
         const time = readTo(MK.sep);
@@ -225,45 +227,32 @@ export function expandMarked(str: string): (HistoryElement | string)[] {
         flush();
         const attrs: [string, string][] = [
           ["data-src", "field"],
-          ["data-ptr", unescapeMarks(ref)],
+          ["data-ptr", ref],
         ];
         attrs.push(
           how.startsWith("d:")
             ? ["data-derive", how.slice(2)]
             : ["data-fmt", how],
         );
-        if (time !== "") attrs.push(["data-time", unescapeMarks(time)]);
-        out.push(node(MARK_TAG, attrs, [unescapeMarks(shown)]));
-      } else if (ch === MK.list) {
-        pos++;
+        if (time !== "") attrs.push(["data-time", time]);
+        out.push(node(MARK_TAG, attrs, [shown]));
+      } else if (role === "list") {
         const sep = readTo(MK.sep);
-        const items = seq(MK.listEnd);
-        pos++;
+        const items = seq("listEnd");
+        pos += MK.listEnd.length;
         flush();
         out.push(
           node(
             "span",
             [
               ["data-src", "list"],
-              ["data-sep", unescapeMarks(sep)],
+              ["data-sep", sep],
             ],
             items,
           ),
         );
-      } else if (
-        ch === MK.sep ||
-        ch === MK.wordEnd ||
-        ch === MK.phEnd ||
-        ch === MK.valEnd ||
-        ch === MK.ptr ||
-        ch === MK.listEnd ||
-        ch === MK.when
-      ) {
-        pos++;
-      } else {
-        text += ch;
-        pos++;
       }
+      // A stray separator, end or pointer mark opens nothing.
     }
     flush();
     return out;
