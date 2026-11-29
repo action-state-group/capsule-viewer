@@ -127,7 +127,6 @@ const HISTORY_DEALS_FIRST: Record<string, MustSee> = {
   // H1 owner (#556 V1): this run's count with its outcome, and the sample tile.
   outcome: { text: OUTCOME },
   count: { text: /\b\d+\s+(?:deals?|agreements?|orders?|sales?)\b/iu },
-  "sample-tile": { text: /\b(?:sample|not counted)\b/iu },
 };
 const HISTORY_SHARED_FIRST: Record<string, MustSee> = {
   outcome: { text: OUTCOME },
@@ -170,7 +169,14 @@ function historyModes(): Mode[] {
         ? { state: { text: HISTORY_STATE_SENTENCE[name]! } }
         : deals
           ? audience === "private"
-            ? HISTORY_DEALS_FIRST
+            ? {
+                ...HISTORY_DEALS_FIRST,
+                // The sample tile is the page's own element, and only a case
+                // that carries sample deals has one.
+                ...(typeof input["sample"] === "number" && input["sample"] > 0
+                  ? { "sample-tile": { selector: '[data-history="sample"]' } }
+                  : {}),
+              }
             : HISTORY_SHARED_FIRST
           : HISTORY_ROWS_FIRST,
       html: async () => historyViewDocument(input),

@@ -50,12 +50,12 @@ export interface LayoutMeasure {
   /** Per must-see field: found, and in the first screen (`ok` when it is). */
   readonly fields: Record<string, { found: boolean; ok: boolean }>;
   /** Every time in the visible text, toggles open, with what follows it. */
-  readonly times: { time: string; after: string }[];
+  readonly times: { before: string; time: string; after: string }[];
 }
 
 /** A time the page prints: an ISO date and clock, or a clock alone. */
 const TIME_SOURCE =
-  "(?:\\d{4}-\\d{2}-\\d{2}[T ]\\d{1,2}:\\d{2}(?::\\d{2}(?:\\.\\d+)?)?(?:\\s?[AaPp][Mm])?|\\b\\d{1,2}:\\d{2}(?::\\d{2}(?:\\.\\d+)?)?(?:\\s?[AaPp][Mm])?)";
+  "(?:\\d{4}-\\d{2}-\\d{2}[T ]\\d{1,2}:\\d{2}(?::\\d{2}(?:\\.\\d+)?)?(?:\\s?[AaPp][Mm])?(?:\\s?[+-]\\d{2}:?\\d{2})?|\\b\\d{1,2}:\\d{2}(?::\\d{2}(?:\\.\\d+)?)?(?:\\s?[AaPp][Mm])?)";
 
 /** Runs in the page. `specs` maps a field name to a selector or a text source/flags pair. */
 export function measureLayout([specs, timeSource]: readonly [
@@ -150,7 +150,14 @@ export function measureLayout([specs, timeSource]: readonly [
   const times: LayoutMeasure["times"] = [];
   for (const m of body.matchAll(new RegExp(timeSource, "gu"))) {
     const end = (m.index ?? 0) + m[0].length;
-    times.push({ time: m[0], after: body.slice(end, end + 40) });
+    // The words before it on its line (a date, a label) tell two clocks of
+    // the same minute apart.
+    const start = m.index ?? 0;
+    const before = body
+      .slice(Math.max(0, start - 16), start)
+      .split("\n")
+      .pop()!;
+    times.push({ before, time: m[0], after: body.slice(end, end + 40) });
   }
 
   return {
@@ -221,29 +228,31 @@ export function layoutViolations(
   }
   const seen = new Set<string>();
   for (const t of m.times) {
-    // The time and its zone are the violation's identity (a KNOWN entry names
-    // them), so another bad time on the page is never covered by it.
-    const zoneAt = t.after.match(
+    // A numeric offset the time itself carries is its zone; otherwise the zone
+    // is what follows. The words before the time and its zone are the
+    // violation's identity (a KNOWN entry names them), so another bad time on
+    // the page, even the same clock on another date, is never covered by it.
+    const offset = /\s?[+-]\d{2}:?\d{2}$/u.exec(t.time)?.[0];
+    const zoneText = offset ?? t.after;
+    const zoneAt = zoneText.match(
       /^\s?\S+(?: (?:Standard|Daylight) Time| Time)?/u,
     );
     const zone = zoneAt === null ? "" : zoneAt[0].trim();
-    const add = (rule: string) => {
-      const x = `${rule}:${t.time.replace(/\s+/gu, " ")} ${zone}`.trim();
-      if (!seen.has(x)) out.push(x);
-      seen.add(x);
+    const where = `${t.before}${t.time}`.replace(/\s+/gu, " ").trim();
+    const add = (id: string) => {
+      if (!seen.has(id)) out.push(id);
+      seen.add(id);
     };
-    const zoned = NAMED_ZONE.test(t.after) || OFFSET_ZONE.test(t.after);
-    if (!zoned) {
+    if (!(NAMED_ZONE.test(zoneText) || OFFSET_ZONE.test(zoneText))) {
       // Not a zone: the time stands bare.
-      const x = `V8-bare-time:${t.time.replace(/\s+/gu, " ")}`;
-      if (!seen.has(x)) out.push(x);
-      seen.add(x);
+      add(`V8-bare-time:${where}`);
       continue;
     }
     // D1: a private copy names the reader's local zone; a copy made to send says UTC.
-    if (audience === "sent" && !UTC_ZONE.test(t.after)) add("V8-sent-not-utc");
-    if (audience === "private" && !LOCAL_ZONE.test(t.after))
-      add("V8-private-not-local-named");
+    if (audience === "sent" && !UTC_ZONE.test(zoneText))
+      add(`V8-sent-not-utc:${where} ${zone}`.trim());
+    if (audience === "private" && !LOCAL_ZONE.test(zoneText))
+      add(`V8-private-not-local-named:${where} ${zone}`.trim());
   }
   return out;
 }
