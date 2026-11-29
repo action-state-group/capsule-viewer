@@ -24,7 +24,7 @@ import { allPages, type PageCase } from "./helpers/one-viewer-pages.js";
 import {
   ALL_CHECKS,
   applies,
-  decodedBytes,
+  unescapeJson,
   readSnapshot,
   v10Withheld,
   type PageSnapshot,
@@ -133,6 +133,7 @@ async function snapshotOf(
   name: string,
   html: string,
   drawn = true,
+  noWebCrypto = false,
 ): Promise<PageSnapshot> {
   const file = join(directory, `${name.replace(/[^a-z0-9]+/giu, "-")}.html`);
   writeFileSync(file, html);
@@ -147,6 +148,11 @@ async function snapshotOf(
   await context.setOffline(true);
   try {
     const page = await context.newPage();
+    // The fixture's browser, as the acceptance test opens it (a capability-negative case).
+    if (noWebCrypto)
+      await page.addInitScript(() => {
+        Object.defineProperty(globalThis, "crypto", { value: undefined });
+      });
     page.on("request", (r) => {
       if (!/^(?:file|data|blob):/u.test(r.url())) requests.push(r.url());
     });
@@ -163,7 +169,7 @@ async function snapshotOf(
           d.dispatchEvent(new Event("toggle"));
         }
     });
-    const read = await page.evaluate(readSnapshot);
+    const read = await page.evaluate(readSnapshot, html);
     return { ...read, fileBytes: html, requests: [...new Set(requests)] };
   } finally {
     await context.close();
@@ -214,6 +220,15 @@ describe.skipIf(executablePath === undefined)(
         expect(ALL_CHECKS.V2!(nestedRow)).toEqual([
           "V2:row details at level 2 (Inner)",
         ]);
+        // Rows that nest: the outer row holds a second level.
+        const nestedRows = await open(
+          synthetic(
+            "<details data-row><summary>Outer</summary><details data-row><summary>Inner</summary>x</details></details>",
+          ),
+        );
+        expect(ALL_CHECKS.V2!(nestedRows)).toEqual([
+          "V2:row details at level 2 (Inner)",
+        ]);
         const three = await open(
           synthetic(
             "<details><summary>A</summary><details><summary>B</summary><details><summary>C</summary>x</details></details></details>",
@@ -230,12 +245,22 @@ describe.skipIf(executablePath === undefined)(
         for (const [text, id] of [
           ["Checked by capsulectl", 'V5:tool name "capsulectl"'],
           ["Seal 0123456789abcdef0123", 'V5:hex run "0123456789abcdef0123'],
+          [
+            "id sha256_0123456789abcdef0123456789abcdef",
+            'V5:hex run "0123456789abcdef0123',
+          ],
           ["See #548", 'V5:"#548"'],
           ["Kind x-deal-v1", 'V5:record-kind token "x-deal-v1"'],
         ] as const) {
           const bad = await open(synthetic(`<p>${text}</p>${trust}`));
           expect(ALL_CHECKS.V5!(bad)[0], text).toContain(id);
         }
+        // A long number is not a hash.
+        expect(
+          ALL_CHECKS.V5!(
+            await open(synthetic(`<p>Paid 1000000000000000 msat</p>${trust}`)),
+          ),
+        ).toEqual([]);
         // Inside a closed layer above the trust section still counts (a reader opens it).
         const closed = await open(
           synthetic(
@@ -339,6 +364,22 @@ describe.skipIf(executablePath === undefined)(
         expect(ALL_CHECKS.V9!(counted)).toEqual([
           "V9:headline count 3, 2 non-sample rows",
         ]);
+        // The count in the text of an empty attribute; a non-number is a violation.
+        const empty = await open(
+          synthetic(
+            "<p data-headline-count>2</p><div data-row>a</div><div data-row data-sample>b, not counted</div>",
+          ),
+        );
+        expect(ALL_CHECKS.V9!(empty)).toEqual([
+          "V9:headline count 2, 1 non-sample rows",
+        ]);
+        const nan = await open(
+          synthetic('<p data-headline-count="many"></p><div data-row>a</div>'),
+        );
+        expect(ALL_CHECKS.V9!(nan)).toEqual([
+          "V9:headline count is not a number",
+        ]);
+        expect(applies("V9", nan)).toBe(true);
         const silent = await open(
           synthetic("<div data-row data-sample>a sample deal</div>"),
         );
@@ -356,11 +397,19 @@ describe.skipIf(executablePath === undefined)(
           '<script type="application/json">{"n":"\\u0052owan"}</script>',
           "<p>&#82;owan</p>",
           "<p>&#x52;owan</p>",
+          "<p>&#X52;owan</p>",
+          "<p>&#82owan</p>",
         ]) {
           const bad = await page(leak);
           expect(v10Withheld(bad, ["Rowan"]), leak).toHaveLength(1);
         }
-        expect(decodedBytes("a&amp;b \\u00e9 &#233;")).toBe("a&b é é");
+        expect(
+          v10Withheld(await page("<p>Jos&eacute;</p>"), ["José"]),
+        ).toHaveLength(1);
+        expect(
+          v10Withheld(await page("<p>Jos&eacute</p>"), ["José"]),
+        ).toHaveLength(1);
+        expect(unescapeJson("a \\u00e9 b")).toBe("a é b");
       });
 
       it("V11: a request or a remote reference fails; a file:// page with neither passes", async () => {
@@ -373,6 +422,12 @@ describe.skipIf(executablePath === undefined)(
         );
         const out = ALL_CHECKS.V11!(bad);
         expect(out.filter((v) => v.startsWith("V11:remote"))).toHaveLength(2);
+        const spaced = await open(
+          synthetic(
+            '<a href=" https://example.invalid/">x</a><form action="HTTP://example.invalid/"></form><a href="#top">y</a><a href="mailto:a@b.c">z</a>',
+          ),
+        );
+        expect(ALL_CHECKS.V11!(spaced)).toHaveLength(2);
         expect(out.filter((v) => v.startsWith("V11:request"))).toHaveLength(1);
       });
 
@@ -400,6 +455,14 @@ describe.skipIf(executablePath === undefined)(
         expect(ALL_CHECKS.V12!(nobody)).toEqual([
           "V12:closure passed with no one named as having run it",
         ]);
+        const other = await open(
+          synthetic(
+            `${checks('<li data-check="capsulectl-witnesses" data-check-status="pass"></li>')}${row("witnesses", "unrelated-verifier")}`,
+          ),
+        );
+        expect(ALL_CHECKS.V12!(other)).toEqual([
+          "V12:witnesses passed by unrelated-verifier, who has no answer list on the page",
+        ]);
         const withheld = await open(
           synthetic(
             `${checks('<li data-check="capsulectl-witnesses" data-check-status="withheld"></li>')}${row("witnesses", "capsulectl")}`,
@@ -426,7 +489,14 @@ describe.skipIf(executablePath === undefined)(
       const snapshots = new Map<string, PageSnapshot>();
       const unexpected: string[] = [];
       for (const c of pages) {
-        const s = await snapshotOf(browser, directory, c.name, await c.html());
+        const s = await snapshotOf(
+          browser,
+          directory,
+          c.name,
+          await c.html(),
+          true,
+          c.noWebCrypto === true,
+        );
         snapshots.set(c.name, s);
         const found = [
           ...violationsOf(s),

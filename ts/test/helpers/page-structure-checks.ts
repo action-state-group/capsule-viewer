@@ -58,6 +58,10 @@ export interface PageSnapshot {
   readonly headline: { text: string; outcome: string | null } | null;
   /** The headline count, or null when the page has none. */
   readonly headlineCount: number | null;
+  /** A headline count element is there but its value is not a whole number. */
+  readonly headlineCountInvalid: boolean;
+  /** The file's text with every HTML entity decoded as a browser reads it, for V10. */
+  readonly entityDecoded: string;
   /** `[data-row]` elements not marked sample. */
   readonly countedRows: number;
   readonly sampleRows: readonly { text: string }[];
@@ -73,7 +77,9 @@ export interface PageSnapshot {
 }
 
 /** The page-side reader, as a function body for `page.evaluate`. */
-export function readSnapshot(): Omit<PageSnapshot, "fileBytes" | "requests"> {
+export function readSnapshot(
+  fileBytes: string,
+): Omit<PageSnapshot, "fileBytes" | "requests"> {
   const q = <T extends Element>(s: string): T[] =>
     Array.from(document.querySelectorAll<T>(s));
   const clean = (s: string | null | undefined): string =>
@@ -127,7 +133,28 @@ export function readSnapshot(): Omit<PageSnapshot, "fileBytes" | "requests"> {
     );
   const head = document.querySelector<HTMLElement>("[data-headline]");
   const count = document.querySelector<HTMLElement>("[data-headline-count]");
-  const countText = clean(count?.dataset.headlineCount ?? count?.textContent);
+  // The attribute carries the number; an empty attribute leaves the text.
+  const countText = clean(
+    count?.dataset.headlineCount !== undefined &&
+      count.dataset.headlineCount !== ""
+      ? count.dataset.headlineCount
+      : count?.textContent,
+  );
+  // A browser's own entity decoder: a textarea's RCDATA content.
+  const entityDecoded = ((): string => {
+    const t = document.createElement("textarea");
+    t.innerHTML = fileBytes.replace(/<\/textarea/giu, "&lt;/textarea");
+    return t.value;
+  })();
+  const remote = (raw: string): boolean => {
+    const u = raw.trim();
+    if (/^\/\//u.test(u)) return true;
+    try {
+      return /^(?:https?|wss?|ftp):$/u.test(new URL(u, location.href).protocol);
+    } catch {
+      return false;
+    }
+  };
   return {
     details: q<HTMLDetailsElement>("details").map((d) => {
       let level = 1;
@@ -137,18 +164,21 @@ export function readSnapshot(): Omit<PageSnapshot, "fileBytes" | "requests"> {
         p = p.parentElement?.closest("details") ?? null
       )
         level++;
-      const row = d.closest("[data-row]");
+      // Against every row that holds it (rows may nest): the deepest count wins.
       let rowLevel: number | null = null;
-      if (row !== null) {
-        rowLevel = 0;
+      for (
+        let row = d.closest("[data-row]");
+        row !== null;
+        row = row.parentElement?.closest("[data-row]") ?? null
+      ) {
+        let n = 0;
         for (
           let p: Element | null = d;
-          p !== null;
+          p !== null && row.contains(p);
           p = p.parentElement?.closest("details") ?? null
-        ) {
-          if (row.contains(p) || row === p) rowLevel++;
-          else break;
-        }
+        )
+          n++;
+        rowLevel = Math.max(rowLevel ?? 0, n);
       }
       return {
         level,
@@ -174,6 +204,8 @@ export function readSnapshot(): Omit<PageSnapshot, "fileBytes" | "requests"> {
             outcome: head.dataset.outcome ?? null,
           },
     headlineCount: /^\d+$/u.test(countText) ? Number(countText) : null,
+    headlineCountInvalid: count !== null && !/^\d+$/u.test(countText),
+    entityDecoded,
     countedRows: q("[data-row]:not([data-sample])").length,
     sampleRows: q("[data-row][data-sample]").map((e) => ({
       text: clean(e.textContent),
@@ -186,9 +218,11 @@ export function readSnapshot(): Omit<PageSnapshot, "fileBytes" | "requests"> {
         status: li.dataset.checkStatus ?? "",
       }),
     ),
-    remoteRefs: q<HTMLElement>("[src], [href]")
-      .map((e) => e.getAttribute("src") ?? e.getAttribute("href") ?? "")
-      .filter((u) => /^(?:[a-z][a-z0-9+.-]*:)?\/\//iu.test(u)),
+    remoteRefs: q<HTMLElement>("[src], [href], [action], [poster]")
+      .flatMap((e) =>
+        ["src", "href", "action", "poster"].map((a) => e.getAttribute(a)),
+      )
+      .filter((u): u is string => u !== null && remote(u)),
   };
 }
 
@@ -217,7 +251,8 @@ export const v5AboveTrust: Check = (s) => {
   const tool = TOOL_NAMES.exec(text);
   if (tool !== null)
     out.push(`V5:tool name "${tool[0]}" above the trust section`);
-  const hex = /\b[0-9a-f]{16,}\b/iu.exec(text);
+  // A run, not a word: inside an identifier too (sha256_0123...), with at least a letter so a long number is not a hash.
+  const hex = /(?=[0-9]*[a-f])[0-9a-f]{16,}/iu.exec(text);
   if (hex !== null)
     out.push(`V5:hex run "${hex[0].slice(0, 20)}" above the trust section`);
   const num = /#\d+/u.exec(text);
@@ -269,6 +304,7 @@ export const v7Words: Check = (s) => {
 /** V9: the headline count is the non-sample rows; a sample row says "not counted". */
 export const v9Counts: Check = (s) => {
   const out: string[] = [];
+  if (s.headlineCountInvalid) out.push("V9:headline count is not a number");
   if (s.headlineCount !== null && s.headlineCount !== s.countedRows)
     out.push(
       `V9:headline count ${s.headlineCount}, ${s.countedRows} non-sample rows`,
@@ -281,25 +317,11 @@ export const v9Counts: Check = (s) => {
   return out;
 };
 
-/** The bytes as a reader recovers them: JSON `\\u` escapes and HTML entities decoded. */
-export function decodedBytes(bytes: string): string {
-  const named: Record<string, string> = {
-    amp: "&",
-    lt: "<",
-    gt: ">",
-    quot: '"',
-    apos: "'",
-    nbsp: "\u00a0",
-  };
-  return bytes
-    .replace(/\\u([0-9a-fA-F]{4})/gu, (_, h: string) =>
-      String.fromCharCode(parseInt(h, 16)),
-    )
-    .replace(/&#x([0-9a-fA-F]+);/gu, (_, h: string) =>
-      String.fromCodePoint(parseInt(h, 16)),
-    )
-    .replace(/&#(\d+);/gu, (_, d: string) => String.fromCodePoint(Number(d)))
-    .replace(/&([a-z]+);/gu, (m, n: string) => named[n] ?? m);
+/** JSON `\\u` escapes written out, as a reader of the embedded data recovers them. */
+export function unescapeJson(bytes: string): string {
+  return bytes.replace(/\\u([0-9a-fA-F]{4})/gu, (_, h: string) =>
+    String.fromCharCode(parseInt(h, 16)),
+  );
 }
 
 /**
@@ -310,9 +332,15 @@ export function v10Withheld(
   s: PageSnapshot,
   withheld: readonly string[],
 ): string[] {
-  const decoded = decodedBytes(s.fileBytes);
+  // Raw, escapes written out, entities decoded, and both.
+  const seen = [
+    s.fileBytes,
+    unescapeJson(s.fileBytes),
+    s.entityDecoded,
+    unescapeJson(s.entityDecoded),
+  ];
   return withheld
-    .filter((w) => w !== "" && (s.fileBytes.includes(w) || decoded.includes(w)))
+    .filter((w) => w !== "" && seen.some((b) => b.includes(w)))
     .map((w) => `V10:withheld "${w.slice(0, 40)}" is in the page's bytes`);
 }
 
@@ -353,6 +381,11 @@ export const v12Verifier: Check = (s) =>
           : [`V12:${r.id} passed "by the page", which did not run it`];
       if (r.by === null || r.by === "")
         return [`V12:${r.id} passed with no one named as having run it`];
+      // The one verifier a page lists answers for.
+      if (r.by !== "capsulectl")
+        return [
+          `V12:${r.id} passed by ${r.by}, who has no answer list on the page`,
+        ];
       // The verifier's own answer decides: a row it reports withheld or failed is not passed.
       const answer = s.verifierRan.find((v) => v.id === r.id);
       return answer?.status === "pass"
@@ -387,7 +420,11 @@ export function applies(id: string, s: PageSnapshot): boolean {
     case "V7":
       return s.text !== "";
     case "V9":
-      return s.headlineCount !== null || s.sampleRows.length > 0;
+      return (
+        s.headlineCount !== null ||
+        s.headlineCountInvalid ||
+        s.sampleRows.length > 0
+      );
     case "V11":
       return true;
     case "V12":
