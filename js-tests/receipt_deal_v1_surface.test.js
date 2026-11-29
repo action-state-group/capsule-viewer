@@ -424,6 +424,13 @@ describe("review round 1: payments, the summary, countersignatures and withheld 
       // The "this page checks no payment proof" line says "settled" (#507), so a leg not settled does not draw it.
       expect([host.L0, host.L1, host.L2].map((h) => h.textContent).join("\n")).not.toContain("That the payment was made");
     }
+    // One leg settled and one reversed still draws the line, once (Sherlock2 on #599).
+    const mixed = await draw(bundleOf(SELLER, asKeep, (x) => {
+      x.records.push({ ...structuredClone(x.records[settleIndex]), capsule_id: "f".repeat(64) });
+      x.records[x.records.length - 1].settlement.status = "reversed";
+    }));
+    const said = [mixed.host.L0, mixed.host.L1, mixed.host.L2].map((h) => h.textContent).join("\n").split("That the payment was made").length - 1;
+    expect(said).toBe(1);
     const settled = await draw(bundleOf(SELLER, asKeep, withStatus("pending")));
     expect(q(settled.host.L0, "svg[data-seal]")).toBeNull();
   });
