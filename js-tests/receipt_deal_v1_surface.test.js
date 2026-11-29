@@ -157,6 +157,22 @@ describe("the header and the top line", () => {
       };
       expect(await card(edit)).toBe("Ruled not met");
     });
+    // Two ruled terms: the card reads every ruled term, not the first, and an unreadable ruling is never "met".
+    const twoRuled = (a, b) => (c) => ({
+      ...asKeep(c), settled: false,
+      rows: [{ ...c.rows[0], status: "ruled", remedy: "none", ruling: a }, { ...c.rows[1], status: "ruled", remedy: "none", ruling: b }],
+    });
+    const MET = { final: true, value: "met", against: null };
+    const NOT_MET = { final: true, value: "not_met", against: "seller" };
+    it("two ruled terms, met then not met: 'Ruled not met'", async () => {
+      expect(await card(twoRuled(MET, NOT_MET))).toBe("Ruled not met");
+    });
+    it("two ruled terms, both met: 'Ruled met'", async () => {
+      expect(await card(twoRuled(MET, MET))).toBe("Ruled met");
+    });
+    it("two ruled terms, met and a ruling of no known value: 'Ruled', not 'Ruled met'", async () => {
+      expect(await card(twoRuled(MET, { final: true, value: "", against: null }))).toBe("Ruled");
+    });
     it("a deal with no ruled term keeps its terms' shared status", async () => {
       expect(await card((c) => ({ ...c, rows: c.rows.map((r) => ({ ...r, status: "waiting" })) }))).toBe("Waiting for the other side");
     });
