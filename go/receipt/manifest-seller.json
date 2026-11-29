@@ -37,19 +37,7 @@
   "priority": 1,
   "executable": {
     "carrier": "module-slot",
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
-    "script_sha256": "7189fc22dff42a682089d604db736c2dd99969a5f58dffb56fdd8912cfce82d4",
-=======
-    "script_sha256": "f9c1298e8ac3806cf8776d1d005bad0b5ae5f44a5eede9fe1a8d4463dce043ff",
->>>>>>> 21ee6124 (test(receipt): mark the x-deal-v0 and provider receipts' sources and run the anti-hardcode test on them (#533))
-=======
-    "script_sha256": "86b37638a25fedba0338615fc38444562d6ca1da9db36c7e286782e3015fd45b",
->>>>>>> d48d85ef (fix(receipt): mark the re-check block's file name (#531 on #533))
-=======
-    "script_sha256": "98d24980d0f3a4b0f14ce913309b0dc877377acb8b5b8a0e1585074b8d37ae34",
->>>>>>> 76ed1886 (fix(receipt): the proof file is written out as the model holds it; only known kit words resolve (#533))
+    "script_sha256": "e392981a6b3c5c3767c44239c8906bf27a74e05de096248c2dfa5a338dbc0c37",
     "style_sha256": [
       "1b600ce6847453be63fd2613dbd07a9f6edc9ec9fe3ac6386ffece284c5ec73c",
       "1393b3ffc8c2702f79a9d2565201509560bc6008d34d325de8994b8d9ecc749b",
