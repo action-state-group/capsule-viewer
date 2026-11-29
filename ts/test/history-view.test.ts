@@ -39,6 +39,28 @@ function textOf(html: string): string {
   return div.textContent ?? "";
 }
 
+/**
+ * Sherlock2's condition (#556, #608): only the past tense "Countersigned" / "COUNTERSIGNED" is exempt from the
+ * banned stem "countersign" on a neutral page. A noun, a verb form or a product reference stays banned.
+ */
+const COUNTERSIGNED = /countersigned/gu;
+
+describe("the Countersigned exemption", () => {
+  it("strips the past tense and nothing else of the stem", () => {
+    const left = (t: string): string =>
+      t.toLowerCase().replace(COUNTERSIGNED, "");
+    expect(left("Countersigned")).not.toContain("countersign");
+    expect(left("COUNTERSIGNED")).not.toContain("countersign");
+    for (const t of [
+      "the countersign step",
+      "Countersigning",
+      "a countersigner",
+      "ask Muse to countersign",
+    ])
+      expect(left(t), t).toContain("countersign");
+  });
+});
+
 describe("the History view's vectors", () => {
   if (write) mkdirSync(goldens, { recursive: true });
   for (const [name, input] of Object.entries(vectors.cases)) {
@@ -101,7 +123,7 @@ describe("the History view's vectors", () => {
         .toLowerCase()
         // The Countersigned badge, tile and stamp are Steven's words on every History page (#556 Words), as on the
         // card page; any other use of the stem is still banned below.
-        .replace(/countersigned/gu, "");
+        .replace(COUNTERSIGNED, "");
       const card = "machine" in input;
       // T8 (tests/testdata/history/t8-banned.json): no deal status phrase, no similarity claim.
       const t8 = JSON.parse(
