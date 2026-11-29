@@ -105,7 +105,13 @@ describe("the History view's vectors", () => {
           .replace(/data-state="(?:passed|reported)"/gu, 'data-state="ran"')
           .replace(/data-by="[^"]*"/gu, 'data-by="who"')
           .replace(/✓ passed|◐ reported, not checked here/gu, "ran")
-          .replace(/<li class="cvh-pill"[^>]*>[^<]*<\/li>/gu, "");
+          .replace(/<li class="cvh-pill"[^>]*>[^<]*<\/li>/gu, "")
+          // What the headline, the "Locked as it happened" paragraph and the closing line say rests on whether the
+          // checks ran here (#619); the tests below hold each to its row.
+          .replace(/ data-(?:verdict|claims)="[^"]*"/gu, "")
+          .replace(/<p class="cvh-hero-line"[^>]*>.*?<\/p>/gu, "")
+          .replace(/<p><strong>[^<]*<\/strong>[^<]*<\/p>/gu, "")
+          .replace(/<p class="cvh-closing"[^>]*>.*?<\/p>/gu, "");
       expect(ranHere(container.innerHTML)).toBe(
         ranHere(historyViewHtml(input, overlayFor(name))),
       );
@@ -176,7 +182,9 @@ describe("the view's own pack", () => {
           k !== "stamp.second" &&
           k !== "tile.countersigned" &&
           k !== "trust.badge.countersigned" &&
-          k !== "card.proof.badge.countersigned",
+          k !== "card.proof.badge.countersigned" &&
+          // Action State's own witness is named by its product name once per page (Sherlock2, #607 and #619).
+          k !== "witness.ours",
       )
       .map(([, v]) => v)
       .join("\n")
@@ -666,8 +674,12 @@ describe("the page verdict", () => {
     expect(
       refusedPage.querySelector('[data-history="hero"]')?.textContent,
     ).toContain("The node declined to answer.");
+    // The node's own token is a record, said in the trust section and not above it (V5, #619).
     expect(
       refusedPage.querySelector('[data-history="hero"]')?.textContent,
+    ).not.toContain("no_checkpoint");
+    expect(
+      refusedPage.querySelector('[data-history="refused-reason"]')?.textContent,
     ).toContain("no_checkpoint");
   });
 
@@ -677,7 +689,7 @@ describe("the page verdict", () => {
       ...page.querySelectorAll('.cvh-stamp[data-filled="yes"]'),
     ].map((e) => e.textContent);
     expect(filled).toContain(
-      "TIME-STAMPEDNov 3, 2026, 12:00 UTC · by witness.agentactioncapsule.org",
+      "TIME-STAMPEDNov 3, 2026, 12:00 UTC · by Action State's witness (witness.agentactioncapsule.org)",
     );
     for (const e of page.querySelectorAll(
       '.cvh-stamp[data-state="not_checked"], .cvh-stamp[data-state="none"]',
@@ -1031,6 +1043,12 @@ describe("the trust rows and the closing line say only what ran (#556 H2)", () =
     d.innerHTML = historyViewHtml(input, ov);
     return d;
   };
+  const drawnWith = (input: unknown, ov?: unknown): HTMLElement => {
+    const container = document.createElement("div");
+    renderHistoryView(input, container, ov);
+    return container;
+  };
+  const drawn = (input: unknown): HTMLElement => drawnWith(input);
   const closing = (m: Json): string | null =>
     page(m).querySelector('[data-history="closing"]')?.textContent ?? null;
 
@@ -1049,20 +1067,31 @@ describe("the trust rows and the closing line say only what ran (#556 H2)", () =
     }
   });
 
-  it("the closing line claims the log was kept only when its checks ran", () => {
+  it("the closing line claims the log was kept only when its checks ran here", () => {
     const m = clone(vectors.cases["mesh-witnessed"]) as Json;
-    expect(closing(m)).toContain("only grew");
+    // The builder's pass is reported, not run by this page, so its closing line makes no claim (#619).
+    expect(closing(m)).toContain("could not check");
+    m["checked"] = { where: "page", by: "this page" };
+    const scripted = (x: Json): string | null =>
+      drawn(x).querySelector('[data-history="closing"]')?.textContent ?? null;
+    expect(scripted(m)).toContain("only grew");
     (m["checks"] as Json[]).forEach((c) => {
       if (c["id"] === "consistency") c["status"] = "not_run";
     });
-    expect(closing(m)).toContain("could not check");
-    expect(closing(m)).not.toContain("only grew");
+    expect(scripted(m)).toContain("could not check");
+    expect(scripted(m)).not.toContain("only grew");
   });
 
   it("a deal page's closing line needs the deal report check", () => {
     const m = clone(vectors.cases["muse-owner"]) as Json;
     expect(
       page(m, overlayFor("muse-owner")).querySelector(
+        '[data-history="closing"]',
+      )?.textContent,
+    ).toContain("could not check");
+    m["checked"] = { where: "page", by: "this page" };
+    expect(
+      drawnWith(m, overlayFor("muse-owner")).querySelector(
         '[data-history="closing"]',
       )?.textContent,
     ).toContain("no saved step changed");
