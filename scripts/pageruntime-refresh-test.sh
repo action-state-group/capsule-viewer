@@ -51,7 +51,7 @@ cat > "$work/bin/gh" <<'EOF'
 move() {
   if [ -n "${STUB_MOVE:-}" ] && [ -f "$STUB_MOVE" ]; then
     rm "$STUB_MOVE"; rm -rf "$STUB_MOVE.clone"
-    git clone --quiet "$ORIGIN" "$STUB_MOVE.clone" && cd "$STUB_MOVE.clone" && git checkout --quiet main
+    git clone --quiet --no-hardlinks "$ORIGIN" "$STUB_MOVE.clone" && cd "$STUB_MOVE.clone" && git checkout --quiet main
     if [ -n "${STUB_MOVE_TS:-}" ]; then
       echo "// moved ts" >> ts/src/browser.ts && git commit --quiet -am "other ts merge" && git push --quiet origin main
     else
@@ -76,8 +76,8 @@ case "$1" in
         have="$(git --git-dir="$ORIGIN" rev-parse refs/heads/bot/pageruntime-refresh)"
         [ "$want" = "$have" ] || { echo "stub gh: head $have is not $want" >&2; exit 1; }
         rm -rf "$STUB_PR.clone"
-        git clone --quiet "$ORIGIN" "$STUB_PR.clone" && cd "$STUB_PR.clone" && git checkout --quiet main \
-          && git merge --squash --quiet origin/bot/pageruntime-refresh && git commit --quiet -m "refresh (#7)" && git push --quiet origin main
+        git clone --quiet --no-hardlinks "$ORIGIN" "$STUB_PR.clone" && cd "$STUB_PR.clone" && git checkout --quiet main \
+          && git merge --squash --quiet origin/bot/pageruntime-refresh && git commit --quiet -m "refresh (#7)" && git push --quiet origin main || exit 1
         rm -f "$STUB_PR" ;;
     esac ;;
   *) echo "stub gh: unexpected $*" >&2; exit 1 ;;
