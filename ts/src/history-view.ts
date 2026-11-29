@@ -455,14 +455,16 @@ class Reader {
     }
     return v;
   }
-  time(v: Json, path: string): Instant | undefined {
+  time(v: Json, path: string, ref?: string): Instant | undefined {
     const s = this.string(v, path, 64);
     if (s === undefined) return undefined;
     const t = parseInstant(s);
     if (t === undefined) this.refuse(path, "is not an RFC 3339 time");
-    return t === undefined ? t : { ...t, at: `input:${pointerOf(path)}` };
+    return t === undefined
+      ? t
+      : { ...t, at: ref ?? `input:${pointerOf(path)}` };
   }
-  date(v: Json, path: string): Instant | undefined {
+  date(v: Json, path: string, ref?: string): Instant | undefined {
     const s = this.string(v, path, 64);
     if (s === undefined) return undefined;
     const t = /^\d{4}-\d{2}-\d{2}$/u.test(s)
@@ -470,7 +472,9 @@ class Reader {
       : parseInstant(s);
     if (t === undefined)
       this.refuse(path, "is not a date (YYYY-MM-DD) or an RFC 3339 time");
-    return t === undefined ? t : { ...t, at: `input:${pointerOf(path)}` };
+    return t === undefined
+      ? t
+      : { ...t, at: ref ?? `input:${pointerOf(path)}` };
   }
 }
 
@@ -660,7 +664,10 @@ function readSlot(
   path: string,
   needBy: boolean,
   allowOwn = false,
+  /** The slot's JSON pointer in the input, where the path is not one (a deal id may hold dots, / or ~). */
+  pointer?: string,
 ): Slot {
+  const bp = pointer ?? pointerOf(path);
   const o = r.object(
     v,
     path,
@@ -678,7 +685,10 @@ function readSlot(
       ] as const) ?? "not_checked")
     : "not_checked";
   const by = o && "by" in o ? r.string(o["by"], `${path}.by`, 200) : undefined;
-  const at = o && "at" in o ? r.time(o["at"], `${path}.at`) : undefined;
+  const at =
+    o && "at" in o
+      ? r.time(o["at"], `${path}.at`, `input:${bp}/at`)
+      : undefined;
   let through: Slot["through"];
   if (o && "through" in o) {
     const t = r.object(o["through"], `${path}.through`, ["k", "n"], ["k", "n"]);
@@ -705,7 +715,7 @@ function readSlot(
     if (needBy && !(o && "by" in o))
       r.refuse(path, "a passed second-signature slot needs by");
   }
-  return { state, by, at, through, own, src: `input:${pointerOf(path)}` };
+  return { state, by, at, through, own, src: `input:${bp}` };
 }
 
 /** How the page tells two spellings of a witness's name as one witness (#607). */
@@ -1564,15 +1574,36 @@ function buildCardPage(
               : undefined,
           recorded:
             "recorded" in e
-              ? readSlot(r, e["recorded"], `${path}.recorded`, false)
+              ? readSlot(
+                  r,
+                  e["recorded"],
+                  `${path}.recorded`,
+                  false,
+                  false,
+                  `/deals/${seg(id)}/recorded`,
+                )
               : undefined,
           witness:
             "time_stamped" in e
-              ? readSlot(r, e["time_stamped"], `${path}.time_stamped`, true)
+              ? readSlot(
+                  r,
+                  e["time_stamped"],
+                  `${path}.time_stamped`,
+                  true,
+                  false,
+                  `/deals/${seg(id)}/time_stamped`,
+                )
               : undefined,
           countersigned:
             "countersigned" in e
-              ? readSlot(r, e["countersigned"], `${path}.countersigned`, true)
+              ? readSlot(
+                  r,
+                  e["countersigned"],
+                  `${path}.countersigned`,
+                  true,
+                  false,
+                  `/deals/${seg(id)}/countersigned`,
+                )
               : undefined,
           receipt,
         });
@@ -3823,11 +3854,13 @@ export function buildHistoryView(
   const say = (
     key: string,
     values: Readonly<Record<string, string>> = {},
+    /** A token word: the source whose value the key ends in. */
+    ptr?: string,
   ): string => {
     const text = words[key] ?? BASE[key];
     if (text === undefined)
       throw new Error(`history-view: no words for ${key}`);
-    return markedWord(key, text, values, PLACEHOLDER);
+    return markedWord(key, text, values, PLACEHOLDER, undefined, ptr);
   };
   const plural = (
     key: string,
@@ -4358,14 +4391,19 @@ export function buildHistoryView(
       lines.push(
         sharing.stranger_safe.length > 0
           ? say("shares.stranger", {
-              items: sharing.stranger_safe
-                .map((t) =>
+              items: markedList(
+                sharing.stranger_safe.map((t, i) =>
                   (words[`shares.stranger.token.${t}`] ??
                     BASE[`shares.stranger.token.${t}`]) !== undefined
-                    ? say(`shares.stranger.token.${t}`)
-                    : t,
-                )
-                .join(", "),
+                    ? say(
+                        `shares.stranger.token.${t}`,
+                        {},
+                        `input:/sharing/stranger_safe/${i}`,
+                      )
+                    : inputText(`/sharing/stranger_safe/${i}`, t),
+                ),
+                ", ",
+              ),
             })
           : say("shares.stranger.none"),
       );
@@ -4422,7 +4460,10 @@ export function buildHistoryView(
         sharing.witnesses.length > 0
           ? withMentions(
               say("shares.witnesses", {
-                witnesses: sharing.witnesses.map(() => WITNESS_MARK).join(", "),
+                witnesses: markedList(
+                  sharing.witnesses.map(() => WITNESS_MARK),
+                  ", ",
+                ),
               }),
               sharing.witnesses.map((w, i) =>
                 witnessMention(

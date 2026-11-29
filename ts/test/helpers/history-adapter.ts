@@ -63,6 +63,9 @@ function amountWords(v: unknown): string | null {
   return `${grouped(padded.slice(0, padded.length - scale))}.${padded.slice(padded.length - scale)} ${code}`;
 }
 
+const isRecord = (v: unknown): v is Record<string, unknown> =>
+  typeof v === "object" && v !== null && !Array.isArray(v);
+
 const CHECK_CODES: ReadonlySet<string> = new Set([
   "producer signatures",
   "interval coverage",
@@ -116,7 +119,21 @@ export function deriveHistory(
     }
     case "minute": {
       const d = instant(v);
-      return d === undefined ? null : `${dayText(d)}, ${clock(d)}`;
+      if (d === undefined) return null;
+      // A scripted page puts a time in the reader's zone (localTimes): the same instant, written there.
+      if (
+        el?.closest("time[data-time]") &&
+        !(el.textContent ?? "").endsWith("UTC")
+      )
+        return new Intl.DateTimeFormat(undefined, {
+          year: "numeric",
+          month: "short",
+          day: "numeric",
+          hour: "numeric",
+          minute: "2-digit",
+          timeZoneName: "short",
+        }).format(d);
+      return `${dayText(d)}, ${clock(d)}`;
     }
     case "shortminute": {
       const d = instant(v);
@@ -156,23 +173,36 @@ export function deriveHistory(
     case "amount":
       return amountWords(v);
     case "nth": {
-      // The n-th numbered term label of its side within the deal's row.
-      const own = el?.closest("[data-key]")?.getAttribute("data-key");
+      // The n-th numbered term label of its side within the deal's row, when the deal has that many terms on that side.
+      const mark = el?.closest("[data-key]");
+      const own = mark?.getAttribute("data-key");
       const row = el?.closest("li");
+      const side = /^card\.term\.(yours|theirs)\.label\.n$/u.exec(
+        own ?? "",
+      )?.[1];
       if (
-        own === null ||
-        own === undefined ||
+        mark === null ||
+        mark === undefined ||
         row === null ||
-        row === undefined
+        row === undefined ||
+        side === undefined ||
+        !Array.isArray(v)
       )
         return null;
+      const owed = v.filter(
+        (t) =>
+          (t as { owed_by?: unknown } | null)?.owed_by ===
+          (side === "yours" ? "holder" : "counterparty"),
+      ).length;
       const same = Array.from(row.querySelectorAll(`[data-key="${own}"]`));
-      const at = same.indexOf(el!.closest("[data-key]")!);
-      return at < 0 ? null : String(at + 1);
+      const at = same.indexOf(mark);
+      return at < 0 || same.length !== owed ? null : String(at + 1);
     }
     case "checkcode":
       // A verifier check's name, as the card lists it (the vocabulary of capsulectl verify's checks).
-      return el !== undefined && CHECK_CODES.has(el.textContent ?? "")
+      return isRecord(v) &&
+        el !== undefined &&
+        CHECK_CODES.has(el.textContent ?? "")
         ? (el.textContent ?? "")
         : null;
     case "verifycmd":
@@ -193,6 +223,8 @@ export function deriveHistory(
       return "0";
     case "pillrows": {
       // The pill counts the trust rows drawn in its own state.
+      // Its source is the page's input, whose trust rows these are.
+      if (!isRecord(v) || !("view" in v)) return null;
       const state = el?.closest("li")?.getAttribute("data-state");
       const rows = el
         ?.closest("section")

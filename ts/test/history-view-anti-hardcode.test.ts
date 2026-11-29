@@ -12,10 +12,17 @@
  * with the noncharacters of src/history-marks.ts, which `el()` turns into the
  * `data` nodes this test reads.
  */
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { JSDOM } from "jsdom";
 import { describe, expect, it } from "vitest";
 import { DEALING_WORDING } from "../src/dealing-wording.js";
-import { HISTORY_VIEW_WORDING } from "../src/history-view.js";
+import {
+  HISTORY_VIEW_WORDING,
+  historyViewHtml,
+  renderHistoryView,
+} from "../src/history-view.js";
 import { check } from "./helpers/receipt-anti-hardcode.js";
 import { HISTORY_WORDS, historyAdapter } from "./helpers/history-adapter.js";
 import { allPages, type PageCase } from "./helpers/one-viewer-pages.js";
@@ -61,6 +68,23 @@ describe("every History page: each text node is a pack word or a value read from
   for (const page of pages)
     it(page.name, async () => {
       expect(problemsOf(await drawn(page))).toEqual([]);
+    });
+});
+
+describe("every vector case, the card cases the acceptance pages leave out included", () => {
+  for (const [name, input] of Object.entries(vectorCases))
+    it(name, () => {
+      let html: string;
+      try {
+        html = historyViewHtml(input);
+      } catch {
+        return; // a refused case draws no page
+      }
+      expect(
+        check(bare(html), { input }, HISTORY_WORDS, historyAdapter()).map(
+          (p) => `${p.what} @ ${p.at}`,
+        ),
+      ).toEqual([]);
     });
 });
 
@@ -122,4 +146,95 @@ describe("the check refuses text that is not the pack's or the copy's, on the Hi
       expect(problemsOf(d).join("\n")).toContain("unresolved");
     });
   }
+});
+
+type Json = Record<string, unknown>;
+const vectorCases = (
+  JSON.parse(
+    readFileSync(
+      join(
+        dirname(fileURLToPath(import.meta.url)),
+        "../../vectors/history-view/cases.json",
+      ),
+      "utf8",
+    ),
+  ) as { cases: Record<string, Json> }
+).cases;
+const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
+const bare = (html: string): Element => {
+  const dom = new JSDOM(`<body><div id="r">${html}</div></body>`);
+  return dom.window.document.getElementById("r")!;
+};
+
+describe("shapes the vectors do not hold, drawn and checked", () => {
+  const rowsCase = (): Json =>
+    clone(
+      pages.find((p) => p.name === "historyViewHtml / mesh-witness-own")!
+        .input as Json,
+    );
+
+  it("several witnesses, one of them ours, and unknown and known stranger tokens", () => {
+    const input = rowsCase();
+    const sharing = input["sharing"] as Json;
+    sharing["witnesses"] = ["Beta Notary", "Gamma Notary", "Delta Notary"];
+    sharing["own_witnesses"] = [1];
+    sharing["stranger_safe"] = ["history_card/1", "odd/9", "history_card/1"];
+    const region = bare(historyViewHtml(input));
+    expect(
+      check(region, { input }, HISTORY_WORDS, historyAdapter()).map(
+        (p) => `${p.what} @ ${p.at}`,
+      ),
+    ).toEqual([]);
+  });
+
+  it("a scripted page, its times put in the reader's zone", () => {
+    process.env["TZ"] = "America/Chicago";
+    const card = pages.find((p) => p.name.startsWith("History card /"))!;
+    const dom = new JSDOM("<body><div id='r'></div></body>");
+    const container = dom.window.document.getElementById("r")!;
+    expect(
+      renderHistoryView(card.input, container, undefined, { localTime: true }),
+    ).toBe(true);
+    const times = Array.from(container.querySelectorAll("time[data-time]"));
+    expect(times.length).toBeGreaterThan(0);
+    expect(times.some((t) => !(t.textContent ?? "").endsWith("UTC"))).toBe(
+      true,
+    );
+    expect(
+      check(container, { input: card.input }, HISTORY_WORDS, historyAdapter()),
+    ).toEqual([]);
+    // A time that says another instant is refused.
+    const t = times[0]!.querySelector("[data-derive]")!;
+    t.textContent = `${t.textContent ?? ""}!`;
+    expect(
+      check(container, { input: card.input }, HISTORY_WORDS, historyAdapter())
+        .length,
+    ).toBeGreaterThan(0);
+  });
+
+  for (const [what, selector] of [
+    ["a numbered term label", '[data-derive="nth"]'],
+    ["a trust pill's count", '[data-derive="pillrows"]'],
+    ["a check's name", '[data-derive="checkcode"]'],
+  ] as const)
+    it(`${what}: a source that resolves but is not the one it needs is refused`, () => {
+      for (const [name, input] of Object.entries(vectorCases)) {
+        let html: string;
+        try {
+          html = historyViewHtml(input);
+        } catch {
+          continue;
+        }
+        const region = bare(html);
+        const node = region.querySelector(selector);
+        if (node === null) continue;
+        node.setAttribute("data-ptr", "input:/view");
+        expect(
+          check(region, { input }, HISTORY_WORDS, historyAdapter()).length,
+          name,
+        ).toBeGreaterThan(0);
+        return;
+      }
+      throw new Error(`no page draws ${what}`);
+    });
 });
