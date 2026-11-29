@@ -183,7 +183,7 @@ describe("card goldens (#631): a badge and its check row read the same state", (
   const rowWords: Record<string, RegExp> = {
     "✓": /^passed: $/u,
     "◐": /not checked here: $/u,
-    "○": /^not checked here: $/u,
+    "○": /^not checked here: /u,
     "✗": /^failed: $/u,
   };
   for (const n of cards) {
@@ -201,10 +201,12 @@ describe("card goldens (#631): a badge and its check row read the same state", (
         );
         const mark = text(row?.querySelector(".cvh-mark") ?? null);
         expect(text(b), `${k} badge mark`).toContain(`${mark} `);
-        expect(
-          text(row?.querySelector(".cvh-sr") ?? null),
-          `${k} row words`,
-        ).toMatch(rowWords[mark] ?? /^$/u);
+        // The status line is hidden text, or the reason when the row has one (it begins with the state words).
+        const kids = [...(row?.children[1]?.children ?? [])];
+        const words = text(
+          kids.find((c) => c.classList.contains("cvh-sr")) ?? kids[1] ?? null,
+        );
+        expect(words, `${k} row words`).toMatch(rowWords[mark] ?? /^$/u);
       }
     });
     it(`${n}: a row's reason says only what is true of the copy`, () => {

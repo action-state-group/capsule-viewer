@@ -2497,12 +2497,15 @@ function drawCardParts(f: CardFrame): CardParts {
       el(
         "span",
         null,
-        el(
-          "span",
-          { class: "cvh-sr" },
-          // A countersignature is read from the copy; the verifier did not report it.
-          `${say(`card.proof.status.${status === "reported" && row.by === "copy" ? "reported_copy" : status}`)}: `,
-        ),
+        // A reason begins with the state words itself (Sherlock2, #631), so the status line is not said twice.
+        row.reason === undefined
+          ? el(
+              "span",
+              { class: "cvh-sr" },
+              // A countersignature is read from the copy; the verifier did not report it.
+              `${say(`card.proof.status.${status === "reported" && row.by === "copy" ? "reported_copy" : status}`)}: `,
+            )
+          : null,
         el("span", null, ...label),
         row.reason === undefined ? null : el("span", null, row.reason),
         " ",
