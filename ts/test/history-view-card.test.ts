@@ -490,6 +490,32 @@ describe("#556 H1: X1 and V9", () => {
       expect(Number(count)).toBe(rows.length - notCounted.length);
   });
 
+  it("V9 markup: a card time this view reads but the card's strict reading refuses still draws, its rows counted", () => {
+    const changed = (edit: (ext: Json) => void): HTMLElement => {
+      const input = clone(cases["card-yours"]) as Json;
+      const machine = input["machine"] as Json;
+      const doc = JSON.parse(machine["text"] as string) as Json;
+      edit((doc["extensions"] as Json)["x-standard-history/v0"] as Json);
+      const text = new TextDecoder().decode(jcs(doc));
+      machine["text"] = text;
+      ((machine["verify"] as Json)["bundle_digest"] as string) =
+        sha256Hex(text);
+      return page(input);
+    };
+    // An offset on a deal's agreed time (the view's parseInstant accepts it; the card's cardTime throws).
+    const offset = changed((ext) => {
+      ((ext["deals"] as Json[])[0] as Json)["agreed_at"] =
+        "2026-09-02T10:00:00+00:00";
+    });
+    expect(offset.querySelectorAll("[data-row]")).not.toHaveLength(0);
+    // A fraction on the as-of anchor.
+    const fraction = changed((ext) => {
+      (ext["as_of"] as Json)["anchor_time"] = "2026-11-27T03:12:00.5Z";
+    });
+    expect(fraction.querySelectorAll("[data-row]")).not.toHaveLength(0);
+    expect(fraction.querySelector("[data-sample]")).toBeNull();
+  });
+
   it("V6: each badge's state equals its trust row's state, both from one list", () => {
     for (const name of ["card-yours", "card-theirs", "card-theirs-failed"]) {
       const p = page(cases[name]);

@@ -17,7 +17,10 @@
  */
 import PACK from "./wording/history-view.en.json" with { type: "json" };
 import { DEALING_WORDING, dealingSay } from "./dealing-wording.js";
-import { dealCounted } from "./standard-history-card.js";
+import {
+  dealCounted,
+  StandardHistoryInputError,
+} from "./standard-history-card.js";
 
 export const HISTORY_VIEW = "history-view/v0";
 
@@ -1029,17 +1032,24 @@ function readCardDoc(r: Reader, doc: Json): CardObject | undefined {
     derivation === "standard_history/1" ? policyWindow : card["window"];
   const anchorTime =
     isObj(ext) && isObj(ext["as_of"]) ? ext["as_of"]["anchor_time"] : undefined;
-  const countedBy = (d: Record<string, Json>): boolean =>
-    isObj(windowFrom) && typeof anchorTime === "string"
-      ? dealCounted(
-          d,
-          derivation,
-          windowFrom["all"] === true
-            ? { all: true }
-            : { months: windowFrom["months"] },
-          anchorTime,
-        )
-      : true;
+  const countedBy = (d: Record<string, Json>): boolean => {
+    if (!isObj(windowFrom) || typeof anchorTime !== "string") return true;
+    try {
+      return dealCounted(
+        d,
+        derivation,
+        windowFrom["all"] === true
+          ? { all: true }
+          : { months: windowFrom["months"] },
+        anchorTime,
+      );
+    } catch (e) {
+      // The card's strict time reading refuses a time this view reads (an offset, a fraction, a malformed anchor):
+      // the row is listed as counted, and the card's own check is what refuses such a card.
+      if (e instanceof StandardHistoryInputError) return true;
+      throw e;
+    }
+  };
   let deals: CardDeal[] | undefined;
   if (isObj(ext) && "deals" in ext) {
     deals = [];
