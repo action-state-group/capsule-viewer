@@ -56,7 +56,7 @@ case "$1" in
   workflow)
     echo "$*" >> "$STUB_LOG"
     if [ -n "${STUB_MOVE:-}" ] && [ -f "$STUB_MOVE" ]; then
-      rm "$STUB_MOVE"
+      rm "$STUB_MOVE"; rm -rf "$STUB_MOVE.clone"
       git clone --quiet "$ORIGIN" "$STUB_MOVE.clone" && cd "$STUB_MOVE.clone" && git checkout --quiet main
       if [ -n "${STUB_MOVE_TS:-}" ]; then
         echo "// moved ts" >> ts/src/browser.ts && git commit --quiet -am "other ts merge" && git push --quiet origin main
