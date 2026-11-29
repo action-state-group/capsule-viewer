@@ -933,34 +933,127 @@ describe("the card page's check box stays on the card page (issue 516)", () => {
 
 describe("a scripted page that ran its checks says so, a static one never does (#556 V12)", () => {
   const input = vectors.cases["mesh-service-history"] as Json;
-
-  it("passed, by the page, with the list of what the page ran", () => {
-    const container = document.createElement("div");
-    expect(renderHistoryView(input, container)).toBe(true);
-    const rows = [...container.querySelectorAll("[data-trust-row]")];
-    const passed = rows.filter(
-      (r) => r.getAttribute("data-state") === "passed",
+  // Every row witnessed and countersigned, and the checks behind both passed: both badges can read "passed".
+  const bothPassed = (): Json => {
+    const m = clone(vectors.cases["mesh-witnessed"]) as Json;
+    m["checked"] = { where: "page", by: "this page" };
+    (m["rows"] as Json[]).forEach((r) => {
+      r["witness"] = {
+        state: "passed",
+        by: "Witness",
+        at: "2026-11-03T18:08:00Z",
+      };
+      r["second_signature"] = {
+        state: "passed",
+        by: "Ada",
+        at: "2026-11-03T18:08:00Z",
+      };
+    });
+    const checks = (m["checks"] as Json[]).filter(
+      (c) => c["id"] !== "witness" && c["id"] !== "second_signature",
     );
-    expect(passed.length).toBeGreaterThan(0);
-    for (const r of passed) expect(r.getAttribute("data-by")).toBe("page");
+    checks.push(
+      { id: "witness", status: "pass" },
+      { id: "second_signature", status: "pass" },
+    );
+    m["checks"] = checks;
+    return m;
+  };
+
+  it("passed, by the page, and every passed row is in the list of what the page ran", () => {
+    const container = document.createElement("div");
+    expect(renderHistoryView(bothPassed(), container)).toBe(true);
     const ran = [
       ...container.querySelectorAll('ul[data-checks="page"] > li'),
     ].map((li) => li.getAttribute("data-check"));
+    const passed = [
+      ...container.querySelectorAll('[data-trust-row][data-state="passed"]'),
+    ];
+    expect(passed.length).toBeGreaterThan(0);
     for (const r of passed) {
-      const id = r.getAttribute("data-trust-row") ?? "";
-      // The badge rows read the rows' slots; every other passed row is a check the page ran.
-      if (!["witnessed", "countersigned"].includes(id))
-        expect(ran, id).toContain(id);
+      expect(r.getAttribute("data-by")).toBe("page");
+      expect(ran).toContain(r.getAttribute("data-trust-row"));
+    }
+    for (const id of ["witnessed", "countersigned"]) {
+      expect(
+        container
+          .querySelector(`[data-badge="${id}"]`)
+          ?.getAttribute("data-state"),
+      ).toBe("passed");
+      expect(ran).toContain(id);
     }
   });
 
   it("the static page says reported, never passed", () => {
     const div = document.createElement("div");
-    div.innerHTML = historyViewHtml(input);
-    expect(div.querySelector('[data-state="passed"]')).toBeNull();
+    div.innerHTML = historyViewHtml(bothPassed());
+    const passedRow =
+      '[data-trust-row][data-state="passed"], [data-badge][data-state="passed"]';
+    expect(div.querySelector(passedRow)).toBeNull();
     expect(div.querySelector('ul[data-checks="page"]')).toBeNull();
+    expect(
+      div.querySelector('[data-badge="witnessed"]')?.getAttribute("data-state"),
+    ).toBe("reported");
+    // The same input and the mesh vector draw their checks as reported too.
+    div.innerHTML = historyViewHtml(input);
+    expect(div.querySelector(passedRow)).toBeNull();
     expect(
       div.querySelector('[data-trust-row][data-state="reported"]'),
     ).not.toBeNull();
+  });
+});
+
+describe("the trust rows and the closing line say only what ran (#556 H2)", () => {
+  const page = (input: unknown, ov?: unknown): Element => {
+    const d = document.createElement("div");
+    d.innerHTML = historyViewHtml(input, ov);
+    return d;
+  };
+  const closing = (m: Json): string | null =>
+    page(m).querySelector('[data-history="closing"]')?.textContent ?? null;
+
+  it("a badge's trust row shows the state its badge shows, in its text", () => {
+    const p = page(vectors.cases["muse-owner"], overlayFor("muse-owner"));
+    for (const id of ["signed", "witnessed", "countersigned"]) {
+      const row = p.querySelector(`[data-trust-row="${id}"]`);
+      const label: Record<string, string> = {
+        passed: "✓ passed",
+        reported: "◐ reported, not checked here",
+        "not-checked": "○ not checked here",
+        failed: "✗ failed",
+      };
+      const state = row?.getAttribute("data-state") ?? "";
+      expect(row?.textContent, id).toContain(label[state]);
+    }
+  });
+
+  it("the closing line claims the log was kept only when its checks ran", () => {
+    const m = clone(vectors.cases["mesh-witnessed"]) as Json;
+    expect(closing(m)).toContain("only grew");
+    (m["checks"] as Json[]).forEach((c) => {
+      if (c["id"] === "consistency") c["status"] = "not_run";
+    });
+    expect(closing(m)).toContain("could not check");
+    expect(closing(m)).not.toContain("only grew");
+  });
+
+  it("a deal page's closing line needs the deal report check", () => {
+    const m = clone(vectors.cases["muse-owner"]) as Json;
+    expect(
+      page(m, overlayFor("muse-owner")).querySelector(
+        '[data-history="closing"]',
+      )?.textContent,
+    ).toContain("no saved step changed");
+    m["checks"] = [{ id: "deal_report", status: "not_run" }];
+    expect(
+      page(m, overlayFor("muse-owner")).querySelector(
+        '[data-history="closing"]',
+      )?.textContent,
+    ).toContain("could not check");
+  });
+
+  it("a page with no rows has no closing line", () => {
+    for (const name of ["mesh-no-checkpoints", "goose-no-checkpoints"])
+      expect(closing(vectors.cases[name] as Json), name).toBeNull();
   });
 });

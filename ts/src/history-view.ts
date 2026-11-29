@@ -3918,7 +3918,8 @@ export function buildHistoryView(
           id,
           state: badgeStates[id],
           by: id === "signed" ? "none" : ranBy,
-          text,
+          // The state is shown beside the explanation, as it is on the badge (one list, V6).
+          text: `${say(`trust.state.${badgeStates[id]}`)}: ${text}`,
         }))
       : []),
     ...checks.map((c) => ({
@@ -4078,9 +4079,20 @@ export function buildHistoryView(
             ? el(
                 "ul",
                 { "data-checks": "page", hidden: "" },
-                ...checks
-                  .filter((c) => c.status !== "not_run")
-                  .map((c) => el("li", { "data-check": c.id })),
+                ...[
+                  ...checks
+                    .filter((c) => c.status !== "not_run")
+                    .map((c) => c.id),
+                  // A badge this page read from its own checks and rows is something it ran (V12).
+                  ...trustRows
+                    .filter(
+                      (r) =>
+                        r.status === undefined &&
+                        r.id !== "signed" &&
+                        r.state === "passed",
+                    )
+                    .map((r) => r.id),
+                ].map((id) => el("li", { "data-check": id })),
               )
             : null,
           checks.some((c) => c.status === "pass" || c.status === "fail")
@@ -4104,12 +4116,17 @@ export function buildHistoryView(
             : null,
           ...records,
         );
+  // What the page proves and what it does not. The positive half is only said when the checks behind it ran (the
+  // ones that unlock "Locked as it happened"); otherwise the line says the page could not check how the records were
+  // kept. A page with no rows says nothing here.
   const closing =
-    outcome === "answered" && !failed
+    outcome === "answered" && !failed && drawRows
       ? el(
           "p",
           { class: "cvh-closing", "data-history": "closing" },
-          say(kind === "checkpoint" ? "closing.checkpoints" : "closing.deals"),
+          say(
+            `closing.${kind === "checkpoint" ? "checkpoints" : "deals"}${lockChecked ? "" : ".unchecked"}`,
+          ),
         )
       : null;
 

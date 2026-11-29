@@ -336,6 +336,8 @@
     "tile.countersigned": "Countersigned",
     "tile.fraction": "{k} of {n}",
     "closing.checkpoints": "This shows when the node's log was cut and that it only grew between checkpoints. It does not show what any exchange said or whether it went as agreed.",
-    "closing.deals": "This shows what this side recorded and that no saved step changed since. It does not show that the other side agrees."
+    "closing.deals": "This shows what this side recorded and that no saved step changed since. It does not show that the other side agrees.",
+    "closing.checkpoints.unchecked": "This page could not check that the node's log was kept as it happened, so it shows what the checkpoints say, not that they are unchanged. It does not show what any exchange said or whether it went as agreed.",
+    "closing.deals.unchecked": "This page could not check that these steps were saved as they happened, so it shows what this side recorded, not that it is unchanged. It does not show that the other side agrees."
   }
 }
