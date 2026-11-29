@@ -207,6 +207,28 @@ describe("card goldens (#631): a badge and its check row read the same state", (
         ).toMatch(rowWords[mark] ?? /^$/u);
       }
     });
+    it(`${n}: a row's reason says only what is true of the copy`, () => {
+      const d = golden(n);
+      const row = (k: string): string =>
+        text(d.querySelector(`.cvh-proof-row[data-trust-row="${k}"]`));
+      // Where no deal carries the other side's signature, or the copy has no countersignature or witness stamp.
+      const none: Record<string, [string, string]> = {
+        "card-theirs": ["signed", "no signature from the other side"],
+        "card-theirs-v1-unwitnessed": ["witnessed", "no witness time-stamp"],
+      };
+      const [k, words] = none[n] ?? ["", ""];
+      if (k !== "")
+        expect(row(k)).toContain(
+          `not checked here: this copy carries ${words}`,
+        );
+      if (n === "card-theirs")
+        expect(row("countersigned")).toContain(
+          "not checked here: this copy carries no countersignature",
+        );
+      // A mixed copy: some deals carry the other side's signature, so no row says the copy carries none.
+      if (n === "card-yours")
+        expect(row("signed")).not.toContain("carries no signature");
+    });
     it(`${n}: no check row or mark says "not in this copy", "not run on this copy" or draws –`, () => {
       const d = golden(n);
       const t = text(d);

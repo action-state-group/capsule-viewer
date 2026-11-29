@@ -2512,24 +2512,30 @@ function drawCardParts(f: CardFrame): CardParts {
   // The trust rows of the badges "Both sides signed" and "Countersigned" (V6): the same list the badges read.
   // Why a check that did not run was not checked (Sherlock2, #631), read from the same values as the badge: the copy
   // carries no such data, or it does and the verifier did not run the test. A row says only what is true of this copy.
-  const reasonOf = (k: BadgeKey, withheld: boolean): string | undefined => {
+  // The words are Sherlock2's for these cases only; a mixed copy (some deals carry the other side's signature, some do
+  // not) or a countersignature slot the copy does carry but did not check has none, so its row says the state alone.
+  const reasonOf = (k: BadgeKey, verifierRan: boolean): string | undefined => {
     if (badgeChecks[k] !== "absent") return undefined;
-    if (withheld) return say("card.proof.reason.withheld");
-    if (k === "signed") return say("card.proof.reason.signed");
-    if (k === "witnessed") return say("card.proof.reason.witnessed");
-    return [...extras.values()].some((e) => e.countersigned !== undefined)
-      ? undefined
-      : say("card.proof.reason.countersigned");
+    if (!verifierRan) return say("card.proof.reason.withheld");
+    if (k === "signed")
+      return (obj.deals ?? []).some((d) => d.bothHalves)
+        ? undefined
+        : say("card.proof.reason.signed");
+    return [...extras.values()].every(
+      (e) => e.countersigned === undefined || e.countersigned.state === "none",
+    )
+      ? say("card.proof.reason.countersigned")
+      : undefined;
   };
   const badgeRows = (["signed", "countersigned"] as const).map((k) => {
     // "Both sides signed" is absent either because a deal lacks the other side's signature or because a signature
     // check did not pass; only the first is the copy's own lack.
-    const sigRan =
+    const verifierRan =
       k !== "signed" ||
       ["producer_signatures", "graph_closure", "per_record_membership"].every(
         (c) => proof[c] === "pass",
       );
-    const reason = reasonOf(k, !sigRan);
+    const reason = reasonOf(k, verifierRan);
     return proofRow(
       `badge_${k}`,
       badgeChecks[k],
@@ -2575,12 +2581,7 @@ function drawCardParts(f: CardFrame): CardParts {
         by: "capsulectl",
         ...(witnessStatus === "pass" || witnessStatus === "fail"
           ? {}
-          : {
-              reason:
-                witnessStatus === "withheld" && witnessAt !== undefined
-                  ? say("card.proof.reason.withheld")
-                  : say("card.proof.reason.witnessed"),
-            }),
+          : { reason: say("card.proof.reason.witnessed") }),
       },
     ),
     ...badgeRows,
