@@ -89,7 +89,7 @@ describe("one check list, drawn by the core, on a receipt page", () => {
     );
     // A test the page does not run says so.
     expect(rows[5]!.textContent).toBe(
-      "Witness time stamp: not run on this copy, as the verifier reported it. This page did not run this check.",
+      "Witness time stamp: not checked here: the verifier did not run this test on this copy. This page did not run this check.",
     );
     // The module draws no list of its own: its panel cites the core's.
     expect(root.querySelector(".cv-rcpt-proof")).toBeNull();
