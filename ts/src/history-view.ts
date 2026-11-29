@@ -17,6 +17,7 @@
  */
 import PACK from "./wording/history-view.en.json" with { type: "json" };
 import {
+  escapeMarks,
   expandMarked,
   hasMarks,
   markedWord,
@@ -340,7 +341,10 @@ function escapeText(text: string): string {
 export function serializeHistoryElement(node: HistoryElement | string): string {
   if (typeof node === "string") return escapeText(node);
   const attrs = node.attrs
-    .map(([n, v]) => ` ${n}="${v.replace(/&/gu, "&amp;")}"`)
+    .map(
+      ([n, v]) =>
+        ` ${n}="${v.replace(/[&"<>]/gu, (c) => (c === "&" ? "&amp;" : c === '"' ? "&quot;" : c === "<" ? "&lt;" : "&gt;"))}"`,
+    )
     .join("");
   return `<${node.tag}${attrs}>${node.children.map(serializeHistoryElement).join("")}</${node.tag}>`;
 }
@@ -399,7 +403,8 @@ class Reader {
       this.refuse(path, `is not a string of 1 to ${max} characters`);
       return undefined;
     }
-    return v;
+    // A mark character in a model string is text, not a mark (history-marks.ts).
+    return escapeMarks(v);
   }
   oneOf<T extends string>(
     v: Json,
@@ -1630,7 +1635,7 @@ function drawCardParts(f: CardFrame): CardParts {
   ): string => {
     const t = words[key] ?? BASE[key];
     if (t === undefined) throw new Error(`history-view: no words for ${key}`);
-    return markedWord(key, t, values, PLACEHOLDER);
+    return markedWord(key, escapeMarks(t), values, PLACEHOLDER);
   };
   const plural = (
     key: string,
@@ -4374,9 +4379,15 @@ function localTimes(container: Element, overlay: unknown): void {
     isObj(overlay) && isObj(overlay["entries"])
       ? overlay["entries"]["card.footer.local"]
       : undefined;
-  if (note)
-    note.textContent =
+  if (note) {
+    // The sentence stays the pack word it is: its key is on the node.
+    const word = container.ownerDocument.createElement("data");
+    word.setAttribute("data-src", "pack");
+    word.setAttribute("data-key", "card.footer.local");
+    word.textContent =
       typeof words === "string" ? words : (BASE["card.footer.local"] ?? "");
+    note.replaceChildren(word);
+  }
 }
 
 /** The view's stylesheet: one column under 900px, two above, print, and a dark palette (with its own background) on a dark screen. */
