@@ -58,7 +58,9 @@ fi
 # process, so a run that dies, however it dies, releases it, and there is no stale
 # lock, takeover or pid to reason about. perl does the flock call because macOS
 # ships no flock command; the lock belongs to the open file description, which
-# this shell keeps after perl exits.
+# this shell keeps after perl exits. The long-lived children, the wait and the
+# before-push command, get fd 9 closed (9>&-): a child holding it would keep the
+# lock after this script is killed.
 lock="$(git rev-parse --git-common-dir)/pageruntime-refresh.lock"
 exec 9>"$lock"
 if ! perl -e 'use Fcntl ":flock"; open(my $fh, "<&=", 9) or exit 2; flock($fh, LOCK_EX | LOCK_NB) or exit 1'; then
@@ -118,7 +120,7 @@ for attempt in $(seq 1 "$attempts"); do
   sha="$(git rev-parse HEAD)"
   [ -z "$record" ] || rm -f "$record" "$record.comment"
   record="$(mktemp)"
-  PAGERUNTIME_REFRESH_SHA="$sha" PAGERUNTIME_REFRESH_RECORD="$record" bash -c "$PAGERUNTIME_REFRESH_BEFORE_PUSH" \
+  PAGERUNTIME_REFRESH_SHA="$sha" PAGERUNTIME_REFRESH_RECORD="$record" bash -c "$PAGERUNTIME_REFRESH_BEFORE_PUSH" 9>&- \
     || { echo "pageruntime-refresh: the before-push command failed on $sha; nothing pushed" >&2; exit 1; }
   if ! grep -q '^local: ' "$record" || ! grep -q '^review: ' "$record"; then
     echo "pageruntime-refresh: the record for $sha lacks its local: or review: line; nothing pushed" >&2
@@ -131,7 +133,7 @@ for attempt in $(seq 1 "$attempts"); do
 
   state=pending
   for _ in $(seq 1 "$max_waits"); do
-    sleep "$wait_seconds"
+    sleep "$wait_seconds" 9>&-
     state="$(required_state "$sha")"
     [ "$state" = pending ] || break
   done

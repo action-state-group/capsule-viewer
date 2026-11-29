@@ -99,7 +99,8 @@ esac
 EOF
 chmod +x "$work/bin/gh"
 # The before-push command the script requires: it writes the review record.
-default_before_push='printf "local: stub\nreview: stub\n" > "$PAGERUNTIME_REFRESH_RECORD"'
+# It also fails if it still holds the script's lock fd (9): a child that did would keep the lock after a SIGKILL.
+default_before_push='if { : >&9; } 2>/dev/null; then echo "fd 9 is open in the before-push command" >&2; exit 1; fi; printf "local: stub\nreview: stub\n" > "$PAGERUNTIME_REFRESH_RECORD"'
 refresh() {
   (cd "$1" && env PATH="$work/bin:$PATH" GH_TOKEN=x GITHUB_REPOSITORY=o/r ORIGIN="$work/origin.git" \
     STUB_LOG="$work/gh.log" STUB_PR="$work/pr.open" PAGERUNTIME_REFRESH_BEFORE_PUSH="${BEFORE_PUSH-$default_before_push}" PAGERUNTIME_REFRESH_POLL_SECONDS=0 scripts/pageruntime-refresh.sh)
