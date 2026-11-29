@@ -29,6 +29,10 @@ dir="$root/go/pageruntime"
 asset="$dir/evidence-graph.iife.js"
 source_go="$dir/pageruntime.go"
 
+# Only the squash branch below pins the build's commit; a value inherited from
+# the caller would make --write and the ancestor check build a different page.
+unset CAPSULE_VIEWER_PIN_COMMIT
+
 case "${1:-}" in
   "") mode=check ;;
   --write) mode=write ;;
