@@ -727,6 +727,23 @@ function witnessKey(raw: string): string {
     .replace(/[./]+$/u, "");
 }
 
+/**
+ * Whether a whole string is a URL (a scheme, "://" and a host) or a bare dotted hostname, with an optional port (#659).
+ * It never guesses from spaces or capital letters: a string that is neither is the node's words.
+ */
+function isUrlOrHost(raw: string): boolean {
+  const host =
+    "[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+";
+  if (new RegExp(`^${host}(?::\\d{1,5})?$`, "iu").test(raw)) return true;
+  if (!/^[a-z][a-z0-9+.-]*:\/\/[^\s/?#]/iu.test(raw) || /\s/u.test(raw))
+    return false;
+  try {
+    return new URL(raw).hostname !== "";
+  } catch {
+    return false;
+  }
+}
+
 interface ReadDeal {
   readonly kind: "deal";
   /** Where the input holds this row, a JSON pointer. */
@@ -3988,8 +4005,6 @@ export function buildHistoryView(
     ].map(witnessKey),
   );
   const witnessSaid = new Set<string>();
-  // Our own label as a name key: an unmarked name that matches it is the node's words and is quoted (#659).
-  const ourLabel = witnessKey(stripMarks(say("witness.own")));
   const WITNESS_MARK = "\u0000";
   const witnessMention = (
     raw: string,
@@ -4011,9 +4026,10 @@ export function buildHistoryView(
         ? own
           ? // The key says it is ours, so the page says so in its own words, whatever name the node gave (#638).
             say("witness.own") + say("witness.domain")
-          : key === ourLabel
-            ? // No key marks it, yet the node wrote our label: the page quotes it as the node's own words (#659).
-              say("witness.quoted", {
+          : // No key marks it, so the name is the node's own words: quoted, unless the whole string is a URL or a
+            // bare hostname, which read as the node's string without help (#659, Sherlock2).
+            !isUrlOrHost(raw)
+            ? say("witness.quoted", {
                 name: ptr === undefined ? raw : inputText(ptr, raw),
               })
             : ptr === undefined

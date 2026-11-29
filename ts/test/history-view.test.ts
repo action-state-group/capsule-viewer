@@ -1494,7 +1494,7 @@ describe("the page names Action State's own witness only on a key mark (#638, #6
       "false|“Action State's witness”",
     ]);
   });
-  it("a name equal to our label is quoted without the key mark and said in the pack's words with it (#659)", () => {
+  it("an unmarked name is quoted unless it is a URL or a hostname, and our label is said in the pack's words only with the key mark (#659)", () => {
     const bare = clone(vectors.cases["mesh-witness-unmarked"]) as Json;
     const marked = clone(bare) as Json;
     (marked["sharing"] as Json)["own_witnesses"] = [0];
@@ -1507,10 +1507,25 @@ describe("the page names Action State's own witness only on a key mark (#638, #6
     expect(mentions(drawn(bare))[0]).toBe("false|“Action State's witness”");
     expect(mentions(drawn(marked))[0]).toBe(`true|${LABEL}`);
     expect(mentions(drawn(spelled))[0]).toBe("false|“action state's witness ”");
-    // A different name stays bare, so only a look-alike of our label is quoted.
-    const other = clone(bare) as Json;
-    (other["sharing"] as Json)["witnesses"] = ["Acme Witness"];
-    ((other["chain"] as Json)["witness"] as Json)["by"] = "Acme Witness";
-    expect(mentions(drawn(other))[0]).toBe("false|Acme Witness");
+    // Every other unmarked name is quoted too, unless the whole string is a URL or a bare hostname (#659).
+    const named = (name: string): string => {
+      const m = clone(bare) as Json;
+      (m["sharing"] as Json)["witnesses"] = [name];
+      ((m["chain"] as Json)["witness"] as Json)["by"] = name;
+      return mentions(drawn(m))[0]!;
+    };
+    expect(named("Acme Witness")).toBe("false|“Acme Witness”");
+    expect(named("acme")).toBe("false|“acme”");
+    expect(named("Acme witness.example.org")).toBe(
+      "false|“Acme witness.example.org”",
+    );
+    expect(named("witness.example.org")).toBe("false|witness.example.org");
+    expect(named("witness.example.org:8443")).toBe(
+      "false|witness.example.org:8443",
+    );
+    expect(named("https://other-witness.example/w")).toBe(
+      "false|https://other-witness.example/w",
+    );
+    expect(named("https://not a url")).toBe("false|“https://not a url”");
   });
 });
