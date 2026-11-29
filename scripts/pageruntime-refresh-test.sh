@@ -39,7 +39,7 @@ git -C "$work/origin.git" symbolic-ref HEAD refs/heads/main
 for ref in $(git -C "$work/origin.git" for-each-ref --format='%(refname)' refs/heads | grep -vx refs/heads/main); do
   git -C "$work/origin.git" update-ref -d "$ref"
 done
-clone() { git clone --quiet "$work/origin.git" "$1" && git -C "$1" checkout --quiet main; }
+clone() { git clone --quiet --no-hardlinks "$work/origin.git" "$1" && git -C "$1" checkout --quiet main; }
 tree_of() { git -C "$1" show "$2:go/pageruntime/pageruntime.go" | sed -n 's/^const TsTree = "\([0-9a-f]\{40\}\)"$/\1/p'; }
 
 # A stub gh: required checks answer from $STUB_CHECKS (ok or fail), a pull
