@@ -306,15 +306,19 @@ grep -q "ts/ moved on main as the refresh merged" "$work/out" || fail "a move in
 final="$work/final3"; clone "$final"
 [ "$(tree_of "$final" HEAD)" = "$(git -C "$final" rev-parse HEAD:ts)" ] || fail "main's runtime record is not for main's ts/ after the merge window"
 
-# A second run in the same clone is refused while the first holds the lock, and
-# a lock left by a dead run does not block.
+# A second run in the same clone is refused while the first holds the lock (a
+# symlink named for its pid); a lock left by a dead run, or an odd one, does not block.
 run="$work/run5"; clone "$run"
-mkdir "$run/.git/pageruntime-refresh.lock"
+lock="$run/.git/pageruntime-refresh.lock"
 sleep 60 & holder=$!
-echo "$holder" > "$run/.git/pageruntime-refresh.lock/pid"
+ln -s "$holder" "$lock"
 if refresh "$run" > "$work/out" 2>&1; then fail "a second run went on while another held the lock"; fi
 grep -q "holds" "$work/out" || fail "the refused run did not say why"
+[ "$(readlink "$lock")" = "$holder" ] || fail "the refused run disturbed the holder's lock"
 kill "$holder"; wait "$holder" 2>/dev/null || true
 refresh "$run" > "$work/out" 2>&1 || { cat "$work/out" >&2; fail "a lock left by a dead run blocked the refresh"; }
-[ ! -d "$run/.git/pageruntime-refresh.lock" ] || fail "the lock was left behind"
+[ ! -e "$lock" ] && [ ! -L "$lock" ] || fail "the lock was left behind"
+mkdir "$lock"
+refresh "$run" > "$work/out" 2>&1 || { cat "$work/out" >&2; fail "a lock that names no pid blocked the refresh"; }
+[ ! -e "$lock" ] && [ ! -L "$lock" ] || fail "the lock was left behind after taking over an odd one"
 echo "pageruntime-refresh-test: ok"

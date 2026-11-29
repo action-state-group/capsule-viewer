@@ -53,19 +53,33 @@ if [ -z "${PAGERUNTIME_REFRESH_BEFORE_PUSH:-}" ]; then
   exit 1
 fi
 
-# One run per clone: a second run would force-push the first one's branch.
+# One run per clone: a second run would force-push the first one's branch. The
+# lock is a symlink named for the holder's pid, so taking it is one atomic step
+# (ln -s fails if it exists). A dead holder's lock is moved aside first; only one
+# racer's rename of it succeeds, and a rename that moved a lock other than the
+# dead one read is put back.
 lock="$(git rev-parse --git-common-dir)/pageruntime-refresh.lock"
-if ! mkdir "$lock" 2>/dev/null; then
-  holder="$(cat "$lock/pid" 2>/dev/null || true)"
+if ! ln -s "$$" "$lock" 2>/dev/null; then
+  holder="$(readlink "$lock" 2>/dev/null || true)"
   if [ -n "$holder" ] && kill -0 "$holder" 2>/dev/null; then
     echo "pageruntime-refresh: another run (pid $holder) holds $lock" >&2
     exit 1
   fi
-  echo "$$" > "$lock/pid" # the holder died without releasing it
+  if mv "$lock" "$lock.dead.$$" 2>/dev/null; then
+    if [ "$(readlink "$lock.dead.$$" 2>/dev/null || true)" != "$holder" ]; then
+      mv "$lock.dead.$$" "$lock" 2>/dev/null || true
+      echo "pageruntime-refresh: another run holds $lock" >&2
+      exit 1
+    fi
+    rm -rf "$lock.dead.$$"
+  fi
+  ln -s "$$" "$lock" 2>/dev/null || { echo "pageruntime-refresh: another run holds $lock" >&2; exit 1; }
 fi
-echo "$$" > "$lock/pid"
 record=""
-cleanup() { rm -rf "$lock"; [ -z "$record" ] || rm -f "$record" "$record.comment"; }
+cleanup() {
+  [ "$(readlink "$lock" 2>/dev/null || true)" != "$$" ] || rm -f "$lock"
+  [ -z "$record" ] || rm -f "$record" "$record.comment"
+}
 trap cleanup EXIT
 
 recorded_tree() { sed -n 's/^const TsTree = "\([0-9a-f]\{40\}\)"$/\1/p' "$source_go"; }
