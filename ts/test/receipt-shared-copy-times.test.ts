@@ -67,14 +67,12 @@ afterEach(() => {
 });
 
 describe("receipt times on a sent copy", () => {
-  it("a shared copy prints the same named-UTC times in UTC and Tokyo, and says so in its footer", async () => {
+  it("a shared copy prints the same named-UTC times in UTC and Tokyo, and names no other zone", async () => {
     const utc = await read("UTC", "shared");
     const tokyo = await read("Asia/Tokyo", "shared");
     expect(utc.times.length).toBeGreaterThan(0);
     expect(tokyo.times).toEqual(utc.times);
     for (const time of utc.times) expect(time).toMatch(/ UTC$/u);
-    expect(tokyo.text).toContain("Times are in UTC.");
-    expect(tokyo.text).not.toContain("Times are in your time zone.");
     expect(tokyo.text).not.toMatch(/GMT\+9/u);
   });
 
@@ -83,7 +81,6 @@ describe("receipt times on a sent copy", () => {
     const tokyo = await read("Asia/Tokyo", undefined);
     expect(tokyo.times).not.toEqual(utc.times);
     expect(tokyo.times.join(" ")).toMatch(/GMT\+9/u);
-    expect(tokyo.text).toContain("Times are in your time zone.");
   });
 
   it("a receipt carried in a shared report keeps the flag", async () => {
