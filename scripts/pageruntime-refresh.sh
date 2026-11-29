@@ -1,32 +1,35 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: Apache-2.0
 #
-# Run by ci.yml's pageruntime-refresh job after a push to main. Page-code pull
-# requests do not commit the runtime go/pageruntime ships (capsule-viewer#623),
-# so this is how a fresh one reaches main. It does nothing unless the merge
-# changed ts/ (the recorded pageruntime.TsTree is no longer ts/'s tree).
+# Refreshes the runtime go/pageruntime ships on main after ts/ changed. Page-code
+# pull requests do not commit it (capsule-viewer#623), so this is how a fresh one
+# reaches main. It does nothing unless ts/ on main is no longer the tree the
+# recorded runtime was built from (pageruntime.TsTree).
 #
 # GitHub rejects a push to main past its required checks (python, js, go and
 # pageruntime: "4 of 4 required status checks are expected" even when they
-# passed on the commit), so the refresh goes in as a pull request: the commit
-# is pushed to the branch bot/pageruntime-refresh, a pull request to main is
-# opened (or the open one reused), and ci.yml is dispatched on the branch. A
-# push or pull request made with GITHUB_TOKEN starts no workflow, but a
-# workflow_dispatch does, and its check runs attach to the branch's head commit,
-# which is the pull request's head. Only when the four required checks have
-# passed on that exact commit, and ts/ on main is still the tree the refresh was
-# built from, is the pull request squash-merged, bound to that head commit. If
-# ts/ moved on main meanwhile the next attempt rebuilds from the new main.
-# A merge made with GITHUB_TOKEN starts no push workflow on main either, so the
-# script then dispatches ci.yml on main for the full check of main's runtime.
+# passed on the commit), and a refresh made inside GitHub Actions cannot get them
+# either: the checks of a dispatched run do not count as required checks, and the
+# pull_request runs of a pull request made with GITHUB_TOKEN wait for a person's
+# approval. So this runs where a person's gh login exists, not in a workflow. It
+# builds the refresh commit on origin/main, pushes it to the branch
+# bot/pageruntime-refresh, opens a pull request to main (or reuses the open one),
+# waits for the four required checks on that exact head (the push starts the
+# pull_request run), and squash-merges it, bound to that head, only when ts/ on
+# main is still the tree the refresh was built from; otherwise it rebuilds from
+# the new main.
 #
-# Needs GH_TOKEN (the workflow's token: contents write, pull-requests write,
-# actions write, checks read), GITHUB_REPOSITORY, and the repository setting
-# "Allow GitHub Actions to create and approve pull requests".
+# Needs gh logged in with write access to the repository. GITHUB_REPOSITORY
+# (owner/name) is taken from the origin remote unless set.
+#
+# PAGERUNTIME_REFRESH_BEFORE_PUSH, if set, is a command run (through bash -c) on
+# the refresh commit before it is pushed, for example the local check and a
+# review; the refresh stops if it fails.
 set -euo pipefail
 
 root="$(git rev-parse --show-toplevel)"
 cd "$root"
+: "${GITHUB_REPOSITORY:=$(git remote get-url origin | sed -E 's#^.*github.com[:/]##; s#\.git$##')}"
 attempts="${PAGERUNTIME_REFRESH_ATTEMPTS:-3}"
 wait_seconds="${PAGERUNTIME_REFRESH_POLL_SECONDS:-120}"
 max_waits="${PAGERUNTIME_REFRESH_MAX_POLLS:-15}"
@@ -60,7 +63,7 @@ open_pr() {
   if [ -z "$n" ]; then
     gh pr create -R "$GITHUB_REPOSITORY" --head "$branch" --base main \
       --title "build(pageruntime): refresh the shipped runtime" \
-      --body "Rebuilt by the push-to-main workflow (scripts/pageruntime-refresh.sh); page-code pull requests do not commit it (#623). Merged by the workflow once python, js, go and pageruntime pass on this head." >/dev/null
+      --body "Rebuilt by scripts/pageruntime-refresh.sh; page-code pull requests do not commit it (#623). Merged by the script once python, js, go and pageruntime pass on this head." >/dev/null
     n="$(gh pr list -R "$GITHUB_REPOSITORY" --head "$branch" --base main --state open --json number --jq '.[0].number')"
   fi
   echo "$n"
@@ -77,14 +80,15 @@ for attempt in $(seq 1 "$attempts"); do
   fi
   scripts/pageruntime.sh --write
   git add go/pageruntime/evidence-graph.iife.js go/pageruntime/evidence-graph.iife.js.sha256 "$source_go"
-  git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-    commit --quiet -s -m "build(pageruntime): refresh the shipped runtime at ${base:0:8}" \
-    -m "Rebuilt by the push-to-main workflow (scripts/pageruntime-refresh.sh); page-code pull requests do not commit it (#623)."
+  git commit --quiet -s -m "build(pageruntime): refresh the shipped runtime at ${base:0:8}" \
+    -m "Rebuilt by scripts/pageruntime-refresh.sh; page-code pull requests do not commit it (#623)."
   sha="$(git rev-parse HEAD)"
+  if [ -n "${PAGERUNTIME_REFRESH_BEFORE_PUSH:-}" ]; then
+    bash -c "$PAGERUNTIME_REFRESH_BEFORE_PUSH" || { echo "pageruntime-refresh: the before-push command failed on $sha; nothing pushed" >&2; exit 1; }
+  fi
   git push --quiet --force origin "HEAD:refs/heads/$branch"
   pr="$(open_pr)"
-  gh workflow run ci.yml -R "$GITHUB_REPOSITORY" --ref "$branch"
-  echo "pageruntime-refresh: attempt $attempt: refresh $sha on $branch (pull request #$pr), ci.yml dispatched; waiting for ${required[*]}"
+  echo "pageruntime-refresh: attempt $attempt: refresh $sha on $branch (pull request #$pr); waiting for ${required[*]}"
 
   state=pending
   for _ in $(seq 1 "$max_waits"); do
@@ -108,7 +112,6 @@ for attempt in $(seq 1 "$attempts"); do
     git fetch --quiet origin main
     git checkout --quiet --detach origin/main
     scripts/pageruntime.sh --main
-    gh workflow run ci.yml -R "$GITHUB_REPOSITORY" --ref main
     exit 0
   fi
   echo "pageruntime-refresh: pull request #$pr was not merged on attempt $attempt; rebuilding on the new main" >&2
