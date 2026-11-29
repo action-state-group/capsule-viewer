@@ -800,7 +800,7 @@ describe("a failed deal receipt (#557)", () => {
       [{ checks: fail("graph_closure") }, ["The steps don't line up: one may be missing or changed."], "The steps don't line up: one may be missing or changed."],
       [{ checks: { ...fail("graph_closure"), interval_coverage: { status: "fail", findings: ["x"] } } }, ["A step is missing from the log."], "A step is missing"],
       [{ counterparty_half: "failed" }, ["The seller's signed agreement didn't verify."], null],
-      [{ verdict: "INVALID" }, ["A check failed: the verifier did not pass this file."], null],
+      [{ verdict: "INVALID" }, ["The verifier did not pass this file."], null],
     ];
     for (const [assurance, causes, trust] of cases) {
       const { host } = await failedOf(assurance);

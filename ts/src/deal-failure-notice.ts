@@ -93,6 +93,6 @@ export function dealFailureCauses(input: DealFailureInput): string[] {
   for (const id of input.failed)
     if (!named.has(id)) out.push(otherCheck(input.words(id)));
   if (out.length === 0 && input.reportFailedOther)
-    out.push("A check failed: the verifier did not pass this file.");
+    out.push("The verifier did not pass this file.");
   return out;
 }
