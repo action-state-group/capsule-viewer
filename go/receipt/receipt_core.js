@@ -4453,7 +4453,26 @@
   // * done: settled, every term "both say the same" with value met, and the holder's settle record held;
   // * not_as_agreed: a term has a final ruling of not met;
   // * no seal otherwise, and a top line in words. "Waiting for you" is never a receipt's.
+  // The verifier reported the copy failed (#557), in the causes Sherlock2 worded (buzz 0ddfb166 in the #557 thread): the
+  // record's own checks first (a changed step, a missing one, or steps that do not line up, never both of the last two),
+  // then the other side's agreement and the holder's witness time stamp. Empty when nothing failed. The page runtime
+  // refuses a copy capsulectl calls INVALID before any module draws, so a module reaches this for a failed witness
+  // time stamp, and for an embedder that hands it a failed answer; either way no positive answer stands beside it.
+  function dealFailure(model) {
+    var causes = [];
+    var checks = model.checks;
+    var failed = function (name) { return checks !== null && own(checks, name) && checks[name].status === "fail"; };
+    if (failed("producer_signatures") || failed("checkpoint")) causes.push("changed");
+    else if (failed("interval_coverage")) causes.push("missing");
+    else if (failed("graph_closure") || failed("per_record_membership")) causes.push("unclear");
+    if (model.counterparty_half === "failed") causes.push("half");
+    if (model.book_witnessed !== null && model.book_witnessed.status === "failed") causes.push("witness");
+    if (causes.length === 0 && model.verdict === "INVALID") causes.push("other");
+    return causes;
+  }
   function dealVerdict(model) {
+    var failure = dealFailure(model);
+    if (failure.length > 0) return { mood: null, line: "failed", causes: failure };
     var rows = model.rows_state === "listed" ? model.rows : [];
     var ruled = rows.find(function (r) { return r.status === "ruled" && r.ruling !== null && r.ruling.value === "not_met"; });
     if (ruled) return { mood: "not_as_agreed", line: "ruled_not_met", term: ruled.id, remedy: ruled.remedy };
@@ -4540,7 +4559,20 @@
   // An offer field this page may show: the copy's own, or one capsulectl gave beside it only on the holder's own page.
   // The hero and the trust line's "As offered" answer both read it, so neither claims an offer the page left out.
   P.offerShown = function (model, v) { return v !== null && (v.src.report !== "deal_offer" || this.ownPage(model)); };
+  // A failed copy's first screen (#557): the plain statement, the cause of each failure, the next step. No amount, item,
+  // seal or settled word: nothing the page draws there rests on a record that did not verify.
+  P.failedTopLine = function (model, verdict) {
+    var d = this.d, self = this;
+    var side = model.role === "buyer" ? "seller" : model.role === "seller" ? "buyer" : "other";
+    var line = [d.el("h2", { class: "cv-rcpt-headline", "data-top-line": "failed" }, [w("deal.top.failed")])];
+    verdict.causes.forEach(function (cause) {
+      line.push(self.p(w(cause === "half" ? "deal.failed.half." + side : "deal.failed." + cause), { class: "cv-rcpt-lede", "data-failure-cause": cause }));
+    });
+    line.push(this.p(w("deal.failed.next"), { class: "cv-rcpt-lede", "data-failure-next": "" }));
+    return d.el("div", { class: "cv-rcpt-top", "data-surface": "top" }, [d.el("div", { class: "cv-rcpt-topline" }, line)]);
+  };
   P.topLine = function (model, verdict, warnings) {
+    if (verdict.line === "failed") return this.failedTopLine(model, verdict);
     var d = this.d;
     var key = "deal.top." + verdict.line;
     var values = {};
@@ -4582,7 +4614,7 @@
     if (leg !== null) {
       var amountKey = model.role === "seller" ? "received" : "amount";
       // Said as recorded, never in the page's own voice: the page checks no payment proof (u203).
-      var recorded = leg.status === "settled" ? w(model.role === "seller" ? "deal.card.payment.received" : "deal.card.payment.settled") : w("deal.card.payment.status", { status: this.val(leg.status, at(leg.src, "/status")) });
+      var recorded = verdict.line === "failed" ? w("deal.card.payment.failed") : leg.status === "settled" ? w(model.role === "seller" ? "deal.card.payment.received" : "deal.card.payment.settled") : w("deal.card.payment.status", { status: this.val(leg.status, at(leg.src, "/status")) });
       cards.push({ key: "paid", label: w("deal.card.payment"), value: this.legMoney(model, leg, amountKey), note: recorded });
     } else if (ownLegs(model).length > 1) {
       var several = ownLegs(model);
@@ -4616,6 +4648,14 @@
       rewritten: function () {
         var recorded = self.recordedState(model);
         if (recorded.state === "failed") return { state: "not_met", text: w("trust.rewritten.not_met") };
+        // A failed copy says its cause here too (#557): a missing step is not "changed after sealing".
+        if (verdict.line === "failed") {
+          var causes = verdict.causes;
+          if (causes.indexOf("changed") >= 0) return { state: "not_met", text: w("trust.rewritten.not_met") };
+          if (causes.indexOf("missing") >= 0) return { state: "not_met", text: w("trust.rewritten.missing") };
+          if (causes.indexOf("unclear") >= 0) return { state: "not_met", text: w("deal.failed.unclear") };
+          return { state: "neutral", text: "" };
+        }
         // A withheld or absent checkpoint answer is "not checked": it says nothing about a checkpoint. "Not yet
         // checkpointed" is only for a pass that covers fewer records than the log holds (Sherlock2, ops u297).
         if (recorded.state === "not_checked" || recorded.state === "open") return { state: "neutral", text: w("trust.rewritten.not_checked") };
@@ -4661,18 +4701,23 @@
     };
     var warnings = [];
     var spans = [];
-    ORDER.trust.forEach(function (q, i) {
+    ORDER.trust.forEach(function (q) {
       var a = byQuestion[q]();
+      // A failed copy's trust line holds only what failed (#557): no answer in a met or neutral state, and no gloss on
+      // "Sealed" and "Checkpointed".
+      if (verdict.line === "failed" && a.state !== "not_met") return;
       if (a.state === "not_met") warnings.push({ question: q, text: a.text });
-      if (i > 0) spans.push(w("deal.sep.dot"));
+      if (spans.length > 0) spans.push(w("deal.sep.dot"));
       spans.push(d.el("span", { class: "cv-rcpt-trust__answer", "data-trust": q, "data-trust-state": a.state }, [a.text]));
     });
     // One gloss on "Sealed" and "Checkpointed" under the line (Sherlock2, ops a556a39b).
-    return { warnings: warnings, node: d.el("div", { class: "cv-rcpt-trust-block" }, [d.el("p", { class: "cv-rcpt-trust", "data-surface": "trust" }, spans), this.note(w("trust.rewritten.gloss"), { "data-trust-gloss": "" })]) };
+    if (spans.length === 0) return { warnings: warnings, node: null };
+    return { warnings: warnings, node: d.el("div", { class: "cv-rcpt-trust-block" }, [d.el("p", { class: "cv-rcpt-trust", "data-surface": "trust" }, spans), verdict.line === "failed" ? null : this.note(w("trust.rewritten.gloss"), { "data-trust-gloss": "" })]) };
   };
 
   // The status card: "Settled" under the Done seal, else the ruling when a term is ruled, else the terms' one shared status, else the start state.
   P.statusWord = function (model, verdict) {
+    if (verdict.line === "failed") return w("deal.card.status.failed");
     if (verdict.mood === "done") return w("deal.card.status.done");
     var rows = model.rows_state === "listed" ? model.rows : [];
     // A deal with a ruled term says the ruling, never the agreement's start state (#538; Words: "ruled not met"). Any

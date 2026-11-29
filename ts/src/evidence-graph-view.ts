@@ -212,6 +212,13 @@ import {
   type RecordCoverageStatus,
 } from "@action-state-group/agent-action-capsule";
 
+import {
+  DEAL_FAILURE_WORDS,
+  dealFailureCauses,
+  dealHolderRole,
+  isDealReceipt,
+} from "./deal-failure-notice.js";
+
 function element(tag: string, text?: string): HTMLElement {
   const value = document.createElement(tag);
   if (text !== undefined) value.textContent = text;
@@ -4766,6 +4773,49 @@ async function renderVerifiedContext(
     const note = element("p", PRESENTATION_REFUSALS[refusal]);
     note.dataset.refusal = refusal;
     notice(note);
+  }
+  // A deal receipt that did not verify (#557): the page is AAC's refusal and
+  // its checks, so the buyer gets the plain statement first, above the banner.
+  if (!verified && isDealReceipt(bundle)) {
+    const checks = buildVerificationPageModel(
+      bundle,
+      context.verification,
+      aacInterpreters(new Set()),
+      {
+        stamps,
+        citedSigners: false,
+        ...(context.strict === undefined ? {} : { strict: context.strict }),
+      },
+    ).checkLists;
+    const causes = dealFailureCauses({
+      failed: checks.failed,
+      halfFailed:
+        reading?.kind === "fail" &&
+        reading.why === "report" &&
+        reading.counterpartyHalf === "failed",
+      reportFailedOther: reportFailed.length > 0,
+      role: dealHolderRole(bundle),
+      words: (id) =>
+        verificationCheckWords(
+          id as VerificationCheckLists["page"][number],
+          "failed",
+          checks,
+        ),
+    });
+    const box = element("section");
+    box.dataset.dealFailure = "";
+    const headline = element("h2", DEAL_FAILURE_WORDS.headline);
+    headline.dataset.dealFailureHeadline = "";
+    box.append(headline);
+    for (const cause of causes) {
+      const line = element("p", cause);
+      line.dataset.dealFailureCause = "";
+      box.append(line);
+    }
+    const next = element("p", DEAL_FAILURE_WORDS.next);
+    next.dataset.dealFailureNext = "";
+    box.append(next);
+    root.insertBefore(box, root.firstChild);
   }
   // The interpreters this rendering actually ran (see extension-interpreters.ts):
   // the presentation header and the countersignature stamp always run; a
