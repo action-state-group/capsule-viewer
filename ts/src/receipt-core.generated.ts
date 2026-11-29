@@ -5032,7 +5032,8 @@ const root = {};
     // The summary counts every row it shows: any failed row, the agreement and the time stamp included,
     // makes it "failed". With no per-test answer but a row capsulectl did answer, the lede still names
     // capsulectl as the source of the rows it shows.
-    if (stampState === "fail" || half === "fail") lede = "deal.proof.lede.failed";
+    // A verdict of INVALID with no failed row is still a failure: never "Yes" beside the headline's "can't be trusted" (#557).
+    if (stampState === "fail" || half === "fail" || model.verdict === "INVALID") lede = "deal.proof.lede.failed";
     else if (lede === "deal.proof.lede.none" && (stampState === "pass" || half === "pass")) lede = "deal.proof.lede.answers.some";
     if (lede === "deal.proof.lede.failed") lede = "deal.proof.lede.answers.failed";
     // Beside the page core, its one check list says each answer and who gave it; this panel gives its summary and
@@ -6004,7 +6005,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "badee0f98909521a93da0e63beaa6eb76306b97df2e6b263a50d869152f0bfe5",
+      "script_sha256": "399ba274c8bda357dd27de5dd33e7de2cb9537efc2c4408511014ac87252b988",
       "style_sha256": [
         "1b600ce6847453be63fd2613dbd07a9f6edc9ec9fe3ac6386ffece284c5ec73c",
         "1393b3ffc8c2702f79a9d2565201509560bc6008d34d325de8994b8d9ecc749b",
@@ -6051,7 +6052,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "e47b26374d040c8ba8cad15e00af04b27c397e907b854a66c14abb2ea092e867",
+      "script_sha256": "65503b929599cdcf5a3b9ad86f069d4dc62063588953b28fc0a9f622ada0c4bb",
       "style_sha256": [
         "1b600ce6847453be63fd2613dbd07a9f6edc9ec9fe3ac6386ffece284c5ec73c",
         "1393b3ffc8c2702f79a9d2565201509560bc6008d34d325de8994b8d9ecc749b",
@@ -6097,7 +6098,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "0197f5cc50e2b44db2e7a01fc4f4d37d70371744ae19f9ca9b0ad28a74277af9",
+      "script_sha256": "8199120b50cd7094dba29e6a758a6b758def10f5e4f97f603276b456d1b824d9",
       "style_sha256": [
         "1b600ce6847453be63fd2613dbd07a9f6edc9ec9fe3ac6386ffece284c5ec73c",
         "1393b3ffc8c2702f79a9d2565201509560bc6008d34d325de8994b8d9ecc749b",
@@ -6145,7 +6146,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "6c1bba82dc36ee4d7ad1d330f8b157bc6fe276f09c3ea04d924758b2e1dea55f",
+      "script_sha256": "eea7bba231d08ebd75b8b31300c648d798adcef4974eef70f728cfee973795c0",
       "style_sha256": [
         "1b600ce6847453be63fd2613dbd07a9f6edc9ec9fe3ac6386ffece284c5ec73c",
         "1393b3ffc8c2702f79a9d2565201509560bc6008d34d325de8994b8d9ecc749b",
@@ -6187,7 +6188,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "0264c938d3464689ced6038f0eda05c8e029cda2b549e11a9a6be801907038e0",
+      "script_sha256": "f382e973ebb5fb8c5375ce54424df94c81f47070d989fdb0b87bbaa7afcd4e0d",
       "style_sha256": [
         "1b600ce6847453be63fd2613dbd07a9f6edc9ec9fe3ac6386ffece284c5ec73c",
         "1393b3ffc8c2702f79a9d2565201509560bc6008d34d325de8994b8d9ecc749b",

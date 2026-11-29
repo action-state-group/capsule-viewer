@@ -5028,7 +5028,8 @@
     // The summary counts every row it shows: any failed row, the agreement and the time stamp included,
     // makes it "failed". With no per-test answer but a row capsulectl did answer, the lede still names
     // capsulectl as the source of the rows it shows.
-    if (stampState === "fail" || half === "fail") lede = "deal.proof.lede.failed";
+    // A verdict of INVALID with no failed row is still a failure: never "Yes" beside the headline's "can't be trusted" (#557).
+    if (stampState === "fail" || half === "fail" || model.verdict === "INVALID") lede = "deal.proof.lede.failed";
     else if (lede === "deal.proof.lede.none" && (stampState === "pass" || half === "pass")) lede = "deal.proof.lede.answers.some";
     if (lede === "deal.proof.lede.failed") lede = "deal.proof.lede.answers.failed";
     // Beside the page core, its one check list says each answer and who gave it; this panel gives its summary and

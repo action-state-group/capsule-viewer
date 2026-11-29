@@ -801,6 +801,10 @@ describe("a failed deal receipt (#557)", () => {
       failedFirstScreen(host, causes);
       if (trust !== null) expect(q(host.L0, '[data-trust="rewritten"]').textContent).toBe(trust);
     }
+    // The proof summary under Technical details agrees: an INVALID verdict with every named check passed says no, never "Yes".
+    const invalid = await failedOf({ verdict: "INVALID" });
+    expect(q(invalid.host.L2, "[data-proof]").getAttribute("data-proof")).toBe("failed");
+    expect(invalid.host.L2.textContent).not.toMatch(/\bYes\./);
     // More than one cause: one sentence each, the record's first.
     const both = await failedOf({ checks: fail("producer_signatures"), counterparty_half: "failed", book_witnessed: page.assurance.book_witnessed });
     failedFirstScreen(both.host, ["A step was changed after it was sealed.", "The seller's signed agreement didn't verify.", "The witness time stamp didn't verify."]);

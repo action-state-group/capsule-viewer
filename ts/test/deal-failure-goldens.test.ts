@@ -238,6 +238,17 @@ function chromePath(): string | undefined {
 }
 const executablePath = chromePath();
 
+// An update without Chromium would rewrite the HTML pages and leave the PNGs beside them stale.
+it.runIf(UPDATE)(
+  "UPDATE_GOLDENS=1 has a Chromium to redraw the PNGs with",
+  () => {
+    expect(
+      executablePath,
+      "UPDATE_GOLDENS=1 needs Google Chrome or Chromium (set CHROME_PATH) to redraw the PNGs",
+    ).toBeDefined();
+  },
+);
+
 describe.skipIf(executablePath === undefined)(
   "the screenshots of the goldens, in headless Chromium",
   () => {
