@@ -251,7 +251,7 @@ export function expandMarked(str: string): (HistoryElement | string)[] {
         flush();
         out.push(
           node(
-            "span",
+            MARK_TAG,
             [
               ["data-src", "list"],
               ["data-sep", sep],

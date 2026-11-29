@@ -57,6 +57,7 @@ const clock = (d: Date): string =>
 export function deriveHistory(
   how: string,
   values: unknown[],
+  el?: Element,
 ): string | null | undefined {
   const v = values[0];
   switch (how) {
@@ -91,13 +92,52 @@ export function deriveHistory(
       }
       return [...counts].map(([w, n]) => `${n} ${w}`).join(", ");
     }
-    default:
-      return undefined;
+    case "none":
+      return "0";
+    case "pillrows": {
+      // The pill counts the trust rows drawn in its own state.
+      const state = el?.closest("li")?.getAttribute("data-state");
+      const rows = el
+        ?.closest("section")
+        ?.querySelectorAll(".cvh-trust-rows > li");
+      if (state === null || state === undefined || rows === undefined)
+        return null;
+      return String(
+        Array.from(rows).filter((r) => r.getAttribute("data-state") === state)
+          .length,
+      );
+    }
+    default: {
+      // How many rows have a slot that passed; the signed slot counts only where the page's own check passed.
+      const m = /^slotpass:(\w+)$/u.exec(how);
+      if (m === null) return undefined;
+      const rows = values[0];
+      if (!Array.isArray(rows)) return null;
+      if (m[1] === "both_sides_signed") {
+        const checks = values[1];
+        const pass =
+          Array.isArray(checks) &&
+          checks.some(
+            (c) =>
+              (c as { id?: unknown; status?: unknown }).id ===
+                "both_sides_signed" &&
+              (c as { status?: unknown }).status === "pass",
+          );
+        if (!pass) return "0";
+      }
+      return String(
+        rows.filter(
+          (r) =>
+            (r as Record<string, { state?: unknown } | undefined>)[m[1]!]
+              ?.state === "passed",
+        ).length,
+      );
+    }
   }
 }
 
 export const historyAdapter = (): Adapter<HistoryInputs> => ({
   resolve: resolveHistory,
-  derive: (how, _refs, values) => deriveHistory(how, values),
+  derive: (how, _refs, values, el) => deriveHistory(how, values, el),
   punctuation: true,
 });

@@ -20,6 +20,7 @@ import {
   expandMarked,
   hasMarks,
   markedDerived,
+  markedList,
   markedWord,
   stripMarks,
 } from "./history-marks.js";
@@ -3423,7 +3424,7 @@ export function buildHistoryView(
   const periods: {
     from: Instant;
     to: Instant;
-    cells: { what: string; value: string | undefined }[];
+    cells: { what: string; value: string | undefined; at: string }[];
   }[] = [];
   if ("periods" in o) {
     if (!isNode) r.refuse("input.periods", "is only for a node page");
@@ -3439,7 +3440,8 @@ export function buildHistoryView(
         if (!po) return;
         const from = r.date(po["from"], `${path}.from`);
         const to = r.date(po["to"], `${path}.to`);
-        const cells: { what: string; value: string | undefined }[] = [];
+        const cells: { what: string; value: string | undefined; at: string }[] =
+          [];
         if (Array.isArray(po["cells"]))
           po["cells"].forEach((c, j) => {
             const co = r.object(
@@ -3463,7 +3465,8 @@ export function buildHistoryView(
               co && "value" in co
                 ? r.string(co["value"], `${path}.cells[${j}].value`, 40)
                 : undefined;
-            if (what !== undefined) cells.push({ what, value });
+            if (what !== undefined)
+              cells.push({ what, value, at: pointerOf(`${path}.cells[${j}]`) });
           });
         else r.refuse(`${path}.cells`, "is not a list");
         if (from && to) periods.push({ from, to, cells });
@@ -3802,7 +3805,14 @@ export function buildHistoryView(
       // A node shows no exchange to anyone who asks, so an empty list there is not "no deals yet" (Sherlock2, #657).
       const stem = rowsShared ? "hero.none.yet" : "hero.none.shown";
       heroLines.push(
-        chain ? plural(`${stem}.chain`, chain.entries) : say(stem),
+        chain
+          ? plural(
+              `${stem}.chain`,
+              chain.entries,
+              {},
+              inputText("/chain/entries", String(chain.entries)),
+            )
+          : say(stem),
       );
     }
   } else {
@@ -4059,8 +4069,13 @@ export function buildHistoryView(
                       "li",
                       null,
                       c.value === undefined
-                        ? say("periods.cell.withheld", { what: c.what })
-                        : say("periods.cell", { what: c.what, value: c.value }),
+                        ? say("periods.cell.withheld", {
+                            what: inputText(`${c.at}/what`, c.what),
+                          })
+                        : say("periods.cell", {
+                            what: inputText(`${c.at}/what`, c.what),
+                            value: inputText(`${c.at}/value`, c.value),
+                          }),
                     ),
                   ),
                 ),
@@ -4190,9 +4205,10 @@ export function buildHistoryView(
               item: say(`shares.unstated.${unstated[0]}`),
             })
           : say("shares.unstated", {
-              items: unstated
-                .map((k) => say(`shares.unstated.${k}`))
-                .join("; "),
+              items: markedList(
+                unstated.map((k) => say(`shares.unstated.${k}`)),
+                "; ",
+              ),
             }),
       );
     shares = el(
@@ -4256,9 +4272,31 @@ export function buildHistoryView(
         (x) => x.second,
       ),
     };
-  const kSigned = { k: String(signedBoth), n: String(nRows) };
-  const kStamped = { k: String(stamped), n: String(nRows) };
-  const kCounter = { k: String(countersigned), n: String(nRows) };
+  const nShown = inputDerived(
+    drawRows ? "len" : "none",
+    ["/rows"],
+    String(nRows),
+  );
+  const kSigned = {
+    k: inputDerived(
+      "slotpass:both_sides_signed",
+      ["/rows", "/checks"],
+      String(signedBoth),
+    ),
+    n: nShown,
+  };
+  const kStamped = {
+    k: inputDerived("slotpass:witness", ["/rows"], String(stamped)),
+    n: nShown,
+  };
+  const kCounter = {
+    k: inputDerived(
+      "slotpass:second_signature",
+      ["/rows"],
+      String(countersigned),
+    ),
+    n: nShown,
+  };
   type TrustText = string | readonly (string | HistoryElement)[];
   const trustRows: {
     id: string;
@@ -4388,7 +4426,9 @@ export function buildHistoryView(
           el(
             "li",
             { class: "cvh-pill", "data-state": st },
-            say(`trust.pill.${st}`, { n: String(n) }),
+            say(`trust.pill.${st}`, {
+              n: inputDerived("pillrows", [""], String(n)),
+            }),
           ),
         ];
   });
@@ -4472,7 +4512,7 @@ export function buildHistoryView(
                     })
                   : say("checked.where.builder", {
                       at: minuteOf(built),
-                      by: checkedBy,
+                      by: inputText("/checked/by", checkedBy),
                     }),
               )
             : null,
