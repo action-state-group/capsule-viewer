@@ -183,6 +183,31 @@ describe("the closing line", () => {
     expect(text).not.toContain("Checked by this page");
   });
 
+  it("a verifier that ran but could not finish says so, and promises nothing a complete check might not show", () => {
+    for (const options of [
+      {},
+      { checkedAt: at },
+      { copy: "shared" as const },
+    ]) {
+      const text = closingLine(W, options, "not-checked", true);
+      expect(text.startsWith("This page ran its checks")).toBe(true);
+      expect(text).toContain("could not complete");
+      expect(text).not.toContain("did not check the records");
+      expect(text).not.toContain("and signed");
+    }
+  });
+
+  it("the closing line and the records row agree on a withheld claim", () => {
+    const [records] = trustChecks(
+      [line("verifier")],
+      verifiedWith("valid", ["pass", "withheld"]),
+      W,
+    );
+    expect(records!.partial).toBe(true);
+    const none = trustChecks([line("verifier")], verifiedWith("none"), W)[0]!;
+    expect(none.partial).toBeUndefined();
+  });
+
   it("a page whose check failed says the results may have been changed, never the passed line", () => {
     const text = closingLine(W, { checkedAt: at }, "failed");
     expect(text).toContain("may have been changed");

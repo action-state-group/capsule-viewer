@@ -800,6 +800,7 @@ export const LOCKED_ENTRIES: ReadonlySet<string> = new Set([
   "front.trust.close.checked.shared",
   "front.trust.close.passed",
   "front.trust.close.not-checked",
+  "front.trust.close.partial",
   "front.trust.close.failed",
   "front.trust.close.shared-tail",
   "front.check.s1",
@@ -1502,9 +1503,9 @@ export interface WordingSource {
 export const DEFAULT_PACK_SHA256: Readonly<
   Record<ContractReportGrouping, string>
 > = Object.freeze({
-  lines: "06fa827f26fd1e7ffcffca4c5c90c259c874b882bfd6db29fead67a33e76ace0",
-  groups: "75be44073af59f5308a665dcb1a8bd2f16c96bc777805199953521f99d6a49f5",
-  generic: "5d443508389a550b91ce283d35a87888cc2c92a9aa5376cf85b82c948adaff70",
+  lines: "2c20c31e58b9b6425fb04e68be780793ce258b41e18ec203d093df19a6229a50",
+  groups: "7e0ebfd15b084ecaea8d6342664413d8255a0733b8152a0ed2cc4e69d4cb2ede",
+  generic: "3a9649071b508373585f2f621410c65a8c60583dde5ee185eea7ef6024f632ae",
 });
 
 export interface Words {

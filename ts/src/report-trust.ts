@@ -52,6 +52,8 @@ export interface TrustCheck {
   readonly prov?: ProvenanceLine;
   /** The line that names who ran the check, shown beneath the row's text (the verifier line). */
   readonly ran?: ProvenanceLine;
+  /** The records row only: the strict verifier ran but could not finish a claim (so "no check" would be untrue). */
+  readonly partial?: boolean;
 }
 
 /**
@@ -137,6 +139,9 @@ export function trustChecks(
         }`,
       ),
       ...(verifier === undefined ? {} : { ran: verifier }),
+      ...(records === "not-checked" && (verified.strict?.claims.length ?? 0) > 0
+        ? { partial: true }
+        : {}),
     },
   ];
   if (witness !== undefined)
@@ -205,13 +210,16 @@ export function closingLine(
   w: Words,
   options: TrustOptions,
   records: CheckState,
+  partial = false,
 ): string {
   const copy = options.copy ?? "private";
   const shared = copy === "shared";
   const tail = shared ? ` ${w.t("front.trust.close.shared-tail")}` : "";
   if (records === "failed") return `${w.t("front.trust.close.failed")}${tail}`;
+  // A verifier that ran but could not finish: not "no check", and no promise
+  // of what a complete check would show (the records may be unsigned).
   if (records !== "passed")
-    return `${w.t("front.trust.close.not-checked")}${tail}`;
+    return `${w.t(partial ? "front.trust.close.partial" : "front.trust.close.not-checked")}${tail}`;
   if (options.checkedAt === undefined)
     return `${w.t("front.trust.close.passed")}${tail}`;
   return w.t(
@@ -318,8 +326,8 @@ export function renderTrustSection(
     })(),
   );
   section.append(list);
-  const recordsCheck =
-    checks.find((check) => check.key === "records")?.state ?? "not-checked";
+  const records = checks.find((check) => check.key === "records");
+  const recordsCheck = records?.state ?? "not-checked";
   const closing = el("p", "trust-close", closingLine(w, options, recordsCheck));
   // What the line rests on: the records row's state, and whether a time names the check.
   closing.dataset.close = recordsCheck;
