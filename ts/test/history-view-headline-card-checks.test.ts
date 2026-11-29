@@ -210,7 +210,7 @@ describe("card goldens (#631)", () => {
         expect(badge).toBe("reported");
         expect(text(row)).not.toContain("not in this copy");
         expect(text(row)).not.toContain("–");
-        expect(text(row)).toContain("reported by this copy");
+        expect(text(row)).toContain("carried in this copy");
         for (const s of carried)
           expect(["reported", "partial"]).toContain(
             s.getAttribute("data-shape"),
