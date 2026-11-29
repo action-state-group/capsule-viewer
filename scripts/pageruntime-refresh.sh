@@ -15,9 +15,13 @@
 # builds the refresh commit on origin/main, pushes it to the branch
 # bot/pageruntime-refresh, opens a pull request to main (or reuses the open one),
 # waits for the four required checks on that exact head (the push starts the
-# pull_request run), and squash-merges it, bound to that head, only when ts/ on
-# main is still the tree the refresh was built from; otherwise it rebuilds from
-# the new main.
+# pull_request run), posts the review record on the pull request, and
+# squash-merges it, bound to that head, when ts/ on main is still the tree the
+# refresh was built from. A ts/ change can land between that check and the merge
+# (nothing pins the base of a merge); the script looks again after the merge and,
+# if ts/ moved, rebuilds from the new main, so main is stale only until the next
+# attempt, not until the next ts/ merge. The merge deletes the branch (the
+# repository's delete-branch-on-merge setting). One run per clone at a time.
 #
 # Needs gh logged in with write access to the repository. GITHUB_REPOSITORY
 # (owner/name) is taken from the origin remote unless set.
@@ -44,15 +48,36 @@ branch=bot/pageruntime-refresh
 required=(python js go pageruntime)
 source_go=go/pageruntime/pageruntime.go
 
+if [ -z "${PAGERUNTIME_REFRESH_BEFORE_PUSH:-}" ]; then
+  echo "pageruntime-refresh: PAGERUNTIME_REFRESH_BEFORE_PUSH is not set; the script merges only with a review record, so it does nothing" >&2
+  exit 1
+fi
+
+# One run per clone: a second run would force-push the first one's branch.
+lock="$(git rev-parse --git-common-dir)/pageruntime-refresh.lock"
+if ! mkdir "$lock" 2>/dev/null; then
+  holder="$(cat "$lock/pid" 2>/dev/null || true)"
+  if [ -n "$holder" ] && kill -0 "$holder" 2>/dev/null; then
+    echo "pageruntime-refresh: another run (pid $holder) holds $lock" >&2
+    exit 1
+  fi
+  echo "$$" > "$lock/pid" # the holder died without releasing it
+fi
+echo "$$" > "$lock/pid"
+record=""
+cleanup() { rm -rf "$lock"; [ -z "$record" ] || rm -f "$record" "$record.comment"; }
+trap cleanup EXIT
+
 recorded_tree() { sed -n 's/^const TsTree = "\([0-9a-f]\{40\}\)"$/\1/p' "$source_go"; }
 
-# Prints ok, failed or pending for the four required checks on a commit.
+# Prints ok, failed or pending for the four required checks on a commit. When a
+# check was run again, the newest run (highest id) of that name counts.
 required_state() {
   local sha="$1" runs name verdict state=ok
   runs="$(gh api --paginate "repos/$GITHUB_REPOSITORY/commits/$sha/check-runs?per_page=100" \
-    --jq '.check_runs[] | "\(.name) \(.status) \(.conclusion)"')"
+    --jq '.check_runs[] | "\(.id) \(.name) \(.status) \(.conclusion)"')"
   for name in "${required[@]}"; do
-    verdict="$(printf '%s\n' "$runs" | awk -v n="$name" '$1 == n { print $2 " " $3 }' | tail -1)"
+    verdict="$(printf '%s\n' "$runs" | awk -v n="$name" '$2 == n { print $1 " " $3 " " $4 }' | sort -n | tail -1 | cut -d' ' -f2-)"
     case "$verdict" in
       "completed success") ;;
       "completed "*) echo failed; return ;;
@@ -90,10 +115,7 @@ for attempt in $(seq 1 "$attempts"); do
   git commit --quiet -s -m "build(pageruntime): refresh the shipped runtime at ${base:0:8}" \
     -m "Rebuilt by scripts/pageruntime-refresh.sh; page-code pull requests do not commit it (#623)."
   sha="$(git rev-parse HEAD)"
-  if [ -z "${PAGERUNTIME_REFRESH_BEFORE_PUSH:-}" ]; then
-    echo "pageruntime-refresh: PAGERUNTIME_REFRESH_BEFORE_PUSH is not set; the script merges only with a review record, so it pushes nothing" >&2
-    exit 1
-  fi
+  [ -z "$record" ] || rm -f "$record" "$record.comment"
   record="$(mktemp)"
   PAGERUNTIME_REFRESH_SHA="$sha" PAGERUNTIME_REFRESH_RECORD="$record" bash -c "$PAGERUNTIME_REFRESH_BEFORE_PUSH" \
     || { echo "pageruntime-refresh: the before-push command failed on $sha; nothing pushed" >&2; exit 1; }
@@ -122,18 +144,20 @@ for attempt in $(seq 1 "$attempts"); do
     continue
   fi
   gh pr comment "$pr" -R "$GITHUB_REPOSITORY" -F "$record.comment" >/dev/null
-  if gh pr merge "$pr" -R "$GITHUB_REPOSITORY" --squash --match-head-commit "$sha" \
+  if ! gh pr merge "$pr" -R "$GITHUB_REPOSITORY" --squash --match-head-commit "$sha" \
       --subject "build(pageruntime): refresh the shipped runtime at ${base:0:8} (#$pr)"; then
-    rm -f "$record" "$record.comment"
-    echo "pageruntime-refresh: pull request #$pr merged"
-    git push --quiet origin --delete "$branch" || true
-    git fetch --quiet origin main
-    git checkout --quiet --detach origin/main
-    scripts/pageruntime.sh --main
-    exit 0
+    echo "pageruntime-refresh: pull request #$pr was not merged on attempt $attempt; rebuilding on the new main" >&2
+    continue
   fi
-  rm -f "$record" "$record.comment"
-  echo "pageruntime-refresh: pull request #$pr was not merged on attempt $attempt; rebuilding on the new main" >&2
+  echo "pageruntime-refresh: pull request #$pr merged"
+  git fetch --quiet origin main
+  if [ "$(git rev-parse origin/main:ts)" != "$base_ts" ]; then
+    echo "pageruntime-refresh: ts/ moved on main as the refresh merged; rebuilding on the new main" >&2
+    continue
+  fi
+  git checkout --quiet --detach origin/main
+  scripts/pageruntime.sh --main
+  exit 0
 done
 echo "pageruntime-refresh: gave up after $attempts attempts" >&2
 exit 1

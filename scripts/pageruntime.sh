@@ -70,8 +70,8 @@ is_fresh() {
 
 # A pull request head is checked against its own record only when it changes
 # the runtime, its .sha256 or the record's Commit and TsTree lines: one that changes ts/ and carries none could never match the
-# record main holds, which only a refresh (by hand, or the refresh job when it
-# is on) and main's check keep current. With no base to diff against the full check runs.
+# record main holds, which only a refresh (by hand, or scripts/pageruntime-refresh.sh)
+# and main's check keep current. With no base to diff against the full check runs.
 if [ "$mode" = pr ]; then
   base="${PAGERUNTIME_BASE:-origin/main}"
   if ! git -C "$root" rev-parse --verify --quiet "$base^{commit}" >/dev/null; then

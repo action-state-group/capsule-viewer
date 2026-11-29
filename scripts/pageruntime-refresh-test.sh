@@ -31,7 +31,7 @@ head="$(git -C "$root" rev-parse HEAD)"
 git clone --quiet --bare "$root" "$work/origin.git"
 git -C "$work/origin.git" update-ref refs/heads/main "$head"
 # The clone copies this repository's branches; when the test runs on the refresh
-# branch itself (the dispatched run) that includes bot/pageruntime-refresh, which
+# branch itself that includes bot/pageruntime-refresh, which
 # the fixture must start without.
 # The bare clone's HEAD names the branch that was checked out; git refuses to delete
 # the branch HEAD names, so the refresh's cleanup would fail on it.
@@ -61,13 +61,18 @@ move() {
 }
 case "$1" in
   api)
+    # Checks exist only on the commit the refresh branch points at (a stale or
+    # wrong sha has none, so the script would wait for them forever).
+    sha="$(printf '%s\n' "$@" | sed -n 's#^repos/[^/]*/[^/]*/commits/\([0-9a-f]*\)/check-runs.*#\1#p' | head -1)"
+    echo "api $sha" >> "$STUB_LOG"
+    [ "$sha" = "$(git --git-dir="$ORIGIN" rev-parse refs/heads/bot/pageruntime-refresh 2>/dev/null)" ] || exit 0
     for n in python js go pageruntime; do
-      if [ "${STUB_CHECKS:-ok}" = fail ] && [ "$n" = go ]; then echo "$n completed failure"; else echo "$n completed success"; fi
+      if [ "${STUB_CHECKS:-ok}" = fail ] && [ "$n" = go ]; then echo "2 $n completed failure"; echo "1 $n completed success"; else echo "1 $n completed failure"; echo "2 $n completed success"; fi
     done ;;
   pr)
     echo "$*" >> "$STUB_LOG"
     case "$2" in
-      list) move; [ -f "$STUB_PR" ] && echo 7 || true ;;
+      list) [ -n "${STUB_MOVE_ON_MERGE:-}" ] || move; [ -f "$STUB_PR" ] && echo 7 || true ;;
       create) : > "$STUB_PR" ;;
       comment)
         file="$(printf '%s\n' "$@" | awk 'f { print; exit } $0 == "-F" { f = 1 }')"
@@ -82,9 +87,11 @@ case "$1" in
         { grep -q '^local: ' "$STUB_PR.comment" && grep -q '^review: ' "$STUB_PR.comment"; } || { echo "stub gh: the record lacks local:/review:" >&2; exit 1; }
         have="$(git --git-dir="$ORIGIN" rev-parse refs/heads/bot/pageruntime-refresh)"
         [ "$want" = "$have" ] || { echo "stub gh: head $have is not $want" >&2; exit 1; }
+        [ -z "${STUB_MOVE_ON_MERGE:-}" ] || move
         rm -rf "$STUB_PR.clone"
         git clone --quiet --no-hardlinks "$ORIGIN" "$STUB_PR.clone" && cd "$STUB_PR.clone" && git checkout --quiet main \
           && git merge --squash --quiet origin/bot/pageruntime-refresh && git commit --quiet -m "refresh (#7)" && git push --quiet origin main || exit 1
+        git --git-dir="$ORIGIN" update-ref -d refs/heads/bot/pageruntime-refresh
         rm -f "$STUB_PR" ;;
     esac ;;
   *) echo "stub gh: unexpected $*" >&2; exit 1 ;;
@@ -144,7 +151,7 @@ fresh="$work/fresh"
 clone "$fresh"
 refresh "$fresh" > "$work/out" 2>&1 || { cat "$work/out" >&2; fail "the refresh failed on a fresh runtime"; }
 [ "$(git -C "$work/origin.git" rev-parse main)" = "$head" ] || fail "the refresh changed main with ts/ unchanged"
-[ ! -f "$work/gh.log" ] || fail "the refresh dispatched CI with ts/ unchanged"
+[ ! -f "$work/gh.log" ] || fail "the refresh called gh with ts/ unchanged"
 
 # --stage leaves a fresh runtime alone, but rebuilds for an uncommitted ts/ edit.
 sum_of() { shasum -a 256 "$1/go/pageruntime/evidence-graph.iife.js" | cut -d' ' -f1; }
@@ -266,6 +273,8 @@ final="$work/final"; clone "$final"
 git -C "$final" log -3 --format=%s > "$work/log3"
 grep -q "refresh" "$work/log3" || { cat "$work/log3" >&2; fail "main has no refresh commit"; }
 git -C "$work/origin.git" rev-parse --verify --quiet refs/heads/bot/pageruntime-refresh >/dev/null && fail "the refresh branch was left behind"
+# Every poll was for the refresh branch's own head, never for another commit.
+[ "$(grep -c '^api ' "$work/gh.log")" -ge 1 ] || fail "the refresh did not read the checks"
 
 # ts/ changes again after the record: main moves in ts/ while the checks run,
 # so the refresh built from the old main is not merged and one is rebuilt.
@@ -282,4 +291,30 @@ grep -q "rebuilding on the new main" "$work/out" || fail "a move in ts/ did not 
 final="$work/final2"; clone "$final"
 [ "$(tree_of "$final" HEAD)" = "$(git -C "$final" rev-parse HEAD:ts)" ] || fail "main's runtime record is not for main's ts/ after the rebuild"
 (cd "$final" && scripts/pageruntime.sh --main) >/dev/null || fail "--main fails on main after the rebuilt refresh"
+# ts/ lands on main between the final check and the merge (nothing pins a merge's
+# base): the stale refresh merges, the script sees ts/ moved and rebuilds.
+tsmove="$work/tsmove2"; clone "$tsmove"
+echo "// ts a third time" >> "$tsmove/ts/src/browser.ts"
+git -C "$tsmove" commit --quiet -am "change ts a third time"
+git -C "$tsmove" push --quiet origin main
+: > "$work/gh.log"
+echo ok > "$work/move"
+run="$work/run4"; clone "$run"
+STUB_MOVE="$work/move" STUB_MOVE_TS=1 STUB_MOVE_ON_MERGE=1 refresh "$run" > "$work/out" 2>&1 || { cat "$work/out" >&2; fail "the refresh failed when ts/ moved as it merged"; }
+grep -q "ts/ moved on main as the refresh merged" "$work/out" || fail "a move in ts/ during the merge was not noticed"
+[ "$(grep -c '^pr merge' "$work/gh.log")" = 2 ] || fail "the refresh was not rebuilt and merged again"
+final="$work/final3"; clone "$final"
+[ "$(tree_of "$final" HEAD)" = "$(git -C "$final" rev-parse HEAD:ts)" ] || fail "main's runtime record is not for main's ts/ after the merge window"
+
+# A second run in the same clone is refused while the first holds the lock, and
+# a lock left by a dead run does not block.
+run="$work/run5"; clone "$run"
+mkdir "$run/.git/pageruntime-refresh.lock"
+sleep 60 & holder=$!
+echo "$holder" > "$run/.git/pageruntime-refresh.lock/pid"
+if refresh "$run" > "$work/out" 2>&1; then fail "a second run went on while another held the lock"; fi
+grep -q "holds" "$work/out" || fail "the refused run did not say why"
+kill "$holder"; wait "$holder" 2>/dev/null || true
+refresh "$run" > "$work/out" 2>&1 || { cat "$work/out" >&2; fail "a lock left by a dead run blocked the refresh"; }
+[ ! -d "$run/.git/pageruntime-refresh.lock" ] || fail "the lock was left behind"
 echo "pageruntime-refresh-test: ok"
