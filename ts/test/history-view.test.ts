@@ -1523,6 +1523,14 @@ describe("the page names Action State's own witness only on a key mark (#638, #6
     expect(named("witness.example.org:8443")).toBe(
       "false|witness.example.org:8443",
     );
+    expect(named("witness.example.org.")).toBe("false|witness.example.org.");
+    expect(named("bücher.example")).toBe("false|bücher.example");
+    expect(named("witness.example.org:65535")).toBe(
+      "false|witness.example.org:65535",
+    );
+    expect(named("witness.example.org:99999")).toBe(
+      "false|“witness.example.org:99999”",
+    );
     expect(named("https://other-witness.example/w")).toBe(
       "false|https://other-witness.example/w",
     );

@@ -728,20 +728,23 @@ function witnessKey(raw: string): string {
 }
 
 /**
- * Whether a whole string is a URL (a scheme, "://" and a host) or a bare dotted hostname, with an optional port (#659).
- * It never guesses from spaces or capital letters: a string that is neither is the node's words.
+ * Whether a whole string is a URL (a scheme, "://" and a host) or a bare dotted hostname with an optional port (#659).
+ * The URL parser decides, so a trailing dot, an internationalized name and a bad port are judged as a browser judges
+ * them. It never guesses from spaces or capital letters: a string that is neither is the node's words.
  */
 function isUrlOrHost(raw: string): boolean {
-  const host =
-    "[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+";
-  if (new RegExp(`^${host}(?::\\d{1,5})?$`, "iu").test(raw)) return true;
-  if (!/^[a-z][a-z0-9+.-]*:\/\/[^\s/?#]/iu.test(raw) || /\s/u.test(raw))
-    return false;
-  try {
-    return new URL(raw).hostname !== "";
-  } catch {
-    return false;
-  }
+  if (/\s/u.test(raw)) return false;
+  const parse = (s: string): URL | undefined => {
+    try {
+      return new URL(s);
+    } catch {
+      return undefined;
+    }
+  };
+  if (/^[a-z][a-z0-9+.-]*:\/\/[^/?#]/iu.test(raw))
+    return (parse(raw)?.hostname ?? "") !== "";
+  if (/[/?#@\\%]/u.test(raw)) return false;
+  return (parse(`http://${raw}`)?.hostname ?? "").includes(".");
 }
 
 interface ReadDeal {
