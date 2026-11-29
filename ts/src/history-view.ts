@@ -22,7 +22,7 @@ import {
   markedWord,
   stripMarks,
 } from "./history-marks.js";
-import { DEALING_WORDING, dealingSay } from "./dealing-wording.js";
+import { DEALING_WORDING } from "./dealing-wording.js";
 import {
   dealCounted,
   StandardHistoryInputError,
@@ -543,6 +543,33 @@ function shortMinuteOf(t: Instant): string {
   return `${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}, ${two(d.getUTCHours())}:${two(d.getUTCMinutes())} UTC`;
 }
 const PLACEHOLDER = /\{([a-z_]+)\}/gu;
+
+/** A word of the dealing pack (shared with the receipt), marked as its key. */
+function dealing(
+  key: string,
+  values: Readonly<Record<string, string>> = {},
+): string {
+  const t = Object.hasOwn(DEALING_WORDING.entries, key)
+    ? DEALING_WORDING.entries[key]
+    : undefined;
+  if (t === undefined) throw new Error(`history-view: no words for ${key}`);
+  return markedWord(key, t, values, PLACEHOLDER);
+}
+
+/** The nodes of a marked word whose placeholder `ph` was drawn as a stand-in, with `node` put where the stand-in stood. */
+function withNode(
+  marked: string,
+  stand: string,
+  node: HistoryElement,
+): (HistoryElement | string)[] {
+  const put = (c: HistoryElement | string): HistoryElement | string =>
+    typeof c === "string"
+      ? c === stand
+        ? node
+        : c
+      : { ...c, children: c.children.map(put) };
+  return expandMarked(marked).map(put);
+}
 function placeholders(text: string): string[] {
   return [...text.matchAll(PLACEHOLDER)].map((m) => m[1] ?? "").sort();
 }
@@ -1812,7 +1839,7 @@ function drawCardParts(f: CardFrame): CardParts {
   const trustAnswers = (): Record<string, TrustAnswer> => {
     // The real deals alone (V9): the trust line must not warn about sample deals the headline leaves out.
     const oc2 = real;
-    const say2 = dealingSay;
+    const say2 = dealing;
     // Only a pass or a fail of capsulectl verify's checkpoint check says anything about the checkpoint: a withheld or
     // absent answer (and a module page, which has none) is "not checked", never "not yet checkpointed".
     const checkpoint = m ? proof["checkpoint"] : undefined;
@@ -1831,10 +1858,11 @@ function drawCardParts(f: CardFrame): CardParts {
       sealedKey === "trust.rewritten.met";
     const rewritten: (HistoryElement | string)[] = stamped
       ? (() => {
-          const [pre = "", post = ""] = say2(`${sealedKey}.time_stamped`, {
-            at: "\u0000",
-          }).split("\u0000");
-          return [pre, time(witnessAt), post];
+          return withNode(
+            say2(`${sealedKey}.time_stamped`, { at: "\u0000" }),
+            "\u0000",
+            time(witnessAt),
+          );
         })()
       : [say2(sealedKey)];
     const deals = obj.deals;
@@ -1938,7 +1966,7 @@ function drawCardParts(f: CardFrame): CardParts {
           el(
             "p",
             { class: "cvh-note", "data-history": "trust-gloss" },
-            dealingSay("trust.rewritten.gloss"),
+            dealing("trust.rewritten.gloss"),
           ),
         );
   // Warnings live in the verdict layer only: each failed trust answer, in the shared wrapper.
@@ -1948,16 +1976,14 @@ function drawCardParts(f: CardFrame): CardParts {
       : DEALING_WORDING.trust.flatMap((q) => {
           const a = answers[q] as TrustAnswer;
           if (a.state !== "not_met") return [];
-          const [pre = "", post = ""] = dealingSay("trust.warning", {
-            answer: "\u0000",
-          }).split("\u0000");
+          // A not-met answer is words alone (only the met answer carries a time).
+          if (!a.text.every((t) => typeof t === "string"))
+            throw new Error(`history-view: ${q} not_met holds a node`);
           return [
             el(
               "p",
               { class: "cvh-hero-note", "data-warning": q },
-              pre,
-              ...a.text,
-              post,
+              dealing("trust.warning", { answer: a.text.join("") }),
             ),
           ];
         });
@@ -2653,7 +2679,7 @@ function drawCardParts(f: CardFrame): CardParts {
   const notProven = el(
     "section",
     { class: "cvh-panel cvh-callout", "data-history": "does-not-show" },
-    el("h2", null, dealingSay("layer.caveats")),
+    el("h2", null, dealing("layer.caveats")),
     el(
       "ul",
       null,
@@ -2687,10 +2713,10 @@ function drawCardParts(f: CardFrame): CardParts {
   const technical = el(
     "details",
     { class: "cvh-technical", "data-history": "technical" },
-    el("summary", null, dealingSay("layer.technical")),
+    el("summary", null, dealing("layer.technical")),
     // The shared Technical details parts (#448): a card has no content or payment steps of its own, so its one part is
     // Checks: who signed it, capsulectl's (or the module page's own) answer per check, then the ids and hashes.
-    el("h3", { class: "cvh-technical-part" }, dealingSay("technical.checks")),
+    el("h3", { class: "cvh-technical-part" }, dealing("technical.checks")),
     signed,
     proofPanel,
     el(
@@ -2974,7 +3000,7 @@ export function historyModuleCardParts(mc: ModuleCard): {
   const say0 = (key: string): string => {
     const t = BASE[key];
     if (t === undefined) throw new Error(`history-view: no words for ${key}`);
-    return t;
+    return markedWord(key, t, {}, PLACEHOLDER);
   };
   const parts = drawCardParts({
     owner: mc.own,
@@ -3552,11 +3578,7 @@ export function buildHistoryView(
     const text = words[key] ?? BASE[key];
     if (text === undefined)
       throw new Error(`history-view: no words for ${key}`);
-    return text.replace(PLACEHOLDER, (_, p: string) => {
-      const v = values[p];
-      if (v === undefined) throw new Error(`history-view: ${key} needs {${p}}`);
-      return v;
-    });
+    return markedWord(key, text, values, PLACEHOLDER);
   };
   const plural = (
     key: string,
@@ -3978,7 +4000,7 @@ export function buildHistoryView(
       ? el(
           "aside",
           { class: "cvh-callout", "data-history": "does-not-show" },
-          el("h2", null, dealingSay("layer.caveats")),
+          el("h2", null, dealing("layer.caveats")),
           el(
             "p",
             null,
