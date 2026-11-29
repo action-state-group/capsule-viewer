@@ -321,6 +321,12 @@ describe("the shared layer order and trust line (capsule-viewer#448)", () => {
     const d = stamped(true, true);
     expect(answer(d, "same_story")).toBe(shared["trust.same_story.not_met"]);
     expect(d.querySelector('[data-warning="same_story"]')).not.toBeNull();
+    // "Both sides signed" is about the agreement's signatures, not its outcome: a term in disagreement leaves it passed,
+    // and an unverified card leaves it not checked.
+    const badge = (p: HTMLElement, k: string) =>
+      p.querySelector(`[data-badge="${k}"]`)?.getAttribute("data-badge-state");
+    expect(badge(d, "signed")).toBe("pass");
+    expect(badge(stamped(false, false), "signed")).toBe("not_checked");
   });
 
   it("an empty tally says 'No term came due' only when nothing was left out of it (deals waiting for a time-stamp are not counted)", () => {
@@ -464,6 +470,32 @@ describe("#556 H1: X1 and V9", () => {
     expect(page(one).querySelector('[data-tile="sample"]')?.textContent).toBe(
       "1sample deal, not counted above",
     );
+  });
+
+  it("V6: each badge's state equals its trust row's status, both from one list", () => {
+    const rowOf = {
+      signed: "badge_signed",
+      witnessed: "witnesses",
+      countersigned: "badge_countersigned",
+    } as const;
+    const asBadge = {
+      pass: "pass",
+      fail: "fail",
+      absent: "not_checked",
+      withheld: "not_checked",
+    } as Record<string, string>;
+    for (const name of ["card-yours", "card-theirs", "card-theirs-failed"]) {
+      const p = page(cases[name]);
+      for (const [badge, code] of Object.entries(rowOf)) {
+        const b = p.querySelector(`[data-badge="${badge}"]`);
+        if (b === null) continue; // a failed card draws no badges
+        const row = p.querySelector(`[data-check="${code}"]`);
+        expect(row, `${name} ${code}`).not.toBeNull();
+        expect(b.getAttribute("data-badge-state"), `${name} ${badge}`).toBe(
+          asBadge[row!.getAttribute("data-check-status") ?? ""],
+        );
+      }
+    }
   });
 
   it("the header, as-of bar and trust heading follow the issue's layout, in both modes", () => {

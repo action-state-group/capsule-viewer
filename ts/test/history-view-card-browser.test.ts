@@ -157,6 +157,27 @@ describe.skipIf(executablePath === undefined)(
       await context.close();
     });
 
+    it("the as-of bar spans the page above the content at 1440, in both modes", async () => {
+      for (const name of ["card-yours", "card-theirs"]) {
+        const url = write(`asof-${name}.html`, scriptedPage(iife, cases[name]));
+        const context = await browser.newContext({
+          viewport: { width: 1440, height: 900 },
+        });
+        const page = await context.newPage();
+        await page.goto(url);
+        await page.waitForSelector('[data-history="footer"]');
+        const bar = (await page
+          .locator('[data-history="as-of"]')
+          .boundingBox())!;
+        const head = (await page
+          .locator('[data-history="top-line"]')
+          .boundingBox())!;
+        expect(bar.y + bar.height, name).toBeLessThanOrEqual(head.y);
+        expect(bar.width, name).toBeGreaterThan(1000);
+        await context.close();
+      }
+    });
+
     // V1 (#556): the first phone screen (393 x 852) holds what the mode must show: the count and outcome headline
     // and, where the card has sample deals, the sample tile.
     for (const [name, must] of [

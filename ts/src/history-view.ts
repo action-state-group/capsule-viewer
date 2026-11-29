@@ -1866,42 +1866,63 @@ function drawCardParts(f: CardFrame): CardParts {
               )
             : null,
         );
-  // The three badges (#556 H1), each from one answer the page already holds: the card's own say-so that both sides
-  // signed, the witness stamp capsulectl verify checked, and the countersignature (which a card page never checks).
-  const badgeState = (s: "met" | "not_met" | "neutral"): string =>
-    s === "met" ? "pass" : s === "not_met" ? "fail" : "not_checked";
+  // The three badges (#556 H1) and their trust rows come from this one list (V6), so a badge cannot say what its
+  // row does not. "Both sides signed" is about the agreement's two signatures, not its outcome (the issue's words): it
+  // passes when the card verified and every deal carries the other side's signed agreement, fails only when
+  // capsulectl verify failed a signature or log check, and a term in disagreement does not touch it. "Countersigned"
+  // is never checked on a card page.
+  type BadgeKey = "signed" | "witnessed" | "countersigned";
+  const badgeChecks: Readonly<Record<BadgeKey, "pass" | "fail" | "absent">> =
+    (() => {
+      const sigChecks = [
+        "producer_signatures",
+        "graph_closure",
+        "per_record_membership",
+      ].map((c) => proof[c]);
+      const dl = obj.deals;
+      return {
+        signed:
+          m === undefined
+            ? "absent"
+            : sigChecks.includes("fail")
+              ? "fail"
+              : sigChecks.every((c) => c === "pass") &&
+                  dl !== undefined &&
+                  dl.length > 0 &&
+                  dl.every((d) => d.bothHalves)
+                ? "pass"
+                : "absent",
+        witnessed:
+          proof["witnesses"] === "pass"
+            ? "pass"
+            : proof["witnesses"] === "fail"
+              ? "fail"
+              : "absent",
+        countersigned: "absent",
+      };
+    })();
   const badges =
     answers === undefined || m === undefined
       ? null
       : el(
           "ul",
           { class: "cvh-badges", "data-history": "badges" },
-          ...(
-            [
-              ["signed", badgeState(answers["same_story"]?.state ?? "neutral")],
-              [
-                "witnessed",
-                proof["witnesses"] === "pass"
-                  ? "pass"
-                  : proof["witnesses"] === "fail"
-                    ? "fail"
-                    : "not_checked",
-              ],
-              ["countersigned", "not_checked"],
-            ] as const
-          ).map(([k, st]) =>
-            el(
-              "li",
-              {
-                class: "cvh-badge-item",
-                "data-badge": k,
-                "data-badge-state": st,
-              },
-              say(`card.badge.${k}`),
-              " ",
-              say(`card.badge.state.${st}`),
+          ...(["signed", "witnessed", "countersigned"] as const)
+            .map((k) => [k, badgeChecks[k]] as const)
+            .map(([k, c]) => [k, c === "absent" ? "not_checked" : c] as const)
+            .map(([k, st]) =>
+              el(
+                "li",
+                {
+                  class: "cvh-badge-item",
+                  "data-badge": k,
+                  "data-badge-state": st,
+                },
+                say(`card.badge.${k}`),
+                " ",
+                say(`card.badge.state.${st}`),
+              ),
             ),
-          ),
         );
 
   const hero = el(
@@ -2289,6 +2310,10 @@ function drawCardParts(f: CardFrame): CardParts {
         el("code", { class: "cvh-code" }, code.replace(/_/gu, " ")),
       ),
     );
+  // The trust rows of the badges "Both sides signed" and "Countersigned" (V6): the same list the badges read.
+  const badgeRows = (["signed", "countersigned"] as const).map((k) =>
+    proofRow(`badge_${k}`, badgeChecks[k], [say(`card.proof.badge.${k}`)]),
+  );
   const witnessStatus = proof["witnesses"] ?? "absent";
   const proofRows = [
     ...PROOF_CHECKS.map((c) =>
@@ -2311,6 +2336,7 @@ function drawCardParts(f: CardFrame): CardParts {
             ),
           ],
     ),
+    ...badgeRows,
   ];
   const command = `capsulectl verify --bundle ${file ?? ""}`;
   const callerProof = el(
@@ -3907,7 +3933,7 @@ export const historyViewStyles = `.cv-history{--cvh-ink:#1f2733;--cvh-slate:#6b7
 .cvh-button{display:inline-block;border-radius:8px;padding:6px 12px;font-weight:600;text-decoration:none;background:#e7ecfb;color:#1f3c94}
 .cvh-card .cvh-hero,.cvh-panel,.cvh-card .cvh-row{background:#fff;border:1px solid var(--cvh-line);border-radius:16px;padding:14px 16px}
 .cvh-card .cvh-hero-line{font-size:24px;line-height:1.25}.cvh-card .cvh-row{border-radius:12px}.cvh-card .cvh-row[data-deal-state=not_as_agreed]{border-color:#d97a1e;border-width:2px}
-.cvh-asof{margin:0;color:var(--cvh-slate);font-size:14px}
+.cvh-asof{grid-column:1/-1;margin:0;color:var(--cvh-slate);font-size:14px}
 .cvh-tiles{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}.cvh-tile{background:#fff;border:1px solid var(--cvh-line);border-radius:12px;padding:10px 12px;display:grid;gap:2px}.cvh-tile-n{font-size:24px;font-weight:700}.cvh-tile-label{font-size:13px;color:var(--cvh-slate)}.cvh-tile[data-tile=sample]{border-style:dashed;grid-column:1/-1;grid-auto-flow:column;justify-content:start;align-items:baseline;gap:8px}
 .cvh-badges{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px}.cvh-badge-item{border:1px solid var(--cvh-line);border-radius:999px;padding:3px 12px;font-size:13px}.cvh-badge-item[data-badge-state=pass]{border-color:var(--cvh-ok);color:var(--cvh-ok)}.cvh-badge-item[data-badge-state=fail]{border-color:var(--cvh-bad);color:var(--cvh-bad)}
 .cvh-row-head{display:flex;gap:12px;align-items:flex-start}.cvh-seal-art{flex:none}.cvh-row-item{font-weight:600}.cvh-row-line{font-size:17px}

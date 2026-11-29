@@ -172,6 +172,8 @@
     "card.tile.sample.one": "sample deal, not counted above",
     "card.tile.sample.other": "sample deals, not counted above",
     "card.counts.sample_unsplit": "Outcome counts not shown: this history includes sample deals.",
+    "card.proof.badge.signed": "Both sides signed the agreement, not its outcome",
+    "card.proof.badge.countersigned": "Countersigned by someone other than the two sides",
     "card.badge.signed": "Both sides signed",
     "card.badge.witnessed": "Witnessed",
     "card.badge.countersigned": "Countersigned",

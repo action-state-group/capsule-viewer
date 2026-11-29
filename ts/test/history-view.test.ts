@@ -136,7 +136,8 @@ describe("the view's own pack", () => {
       .filter(
         ([k]) =>
           !k.startsWith("card.stamp.countersigned") &&
-          k !== "card.badge.countersigned",
+          k !== "card.badge.countersigned" &&
+          k !== "card.proof.badge.countersigned",
       )
       .map(([, v]) => v)
       .join("\n")
