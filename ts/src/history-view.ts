@@ -307,7 +307,8 @@ function roundStamp(
       el("span", { class: "cvh-stamp-mark", "aria-hidden": "true" }),
       el("span", { class: "cvh-stamp-name" }, name),
       // The ring's meaning for a reader who cannot see it.
-      shape === "reported" && reportedWords !== undefined
+      (shape === "reported" || shape === "partial") &&
+        reportedWords !== undefined
         ? el("span", { class: "cvh-sr" }, reportedWords)
         : null,
     ),
@@ -2080,7 +2081,8 @@ function drawCardParts(f: CardFrame): CardParts {
             ? state
             : "open",
         line,
-        say("card.stamp.reported"),
+        // Said for a ring whose pass is the copy's own say-so, whatever it covers (a part of the steps too).
+        reportOnly ? say("card.stamp.reported") : undefined,
       );
     const slotState = (s: Slot | undefined): string =>
       s === undefined || s.state === "not_checked"
@@ -2498,7 +2500,7 @@ function drawCardParts(f: CardFrame): CardParts {
     proofRow(`badge_${k}`, badgeChecks[k], [say(`card.proof.badge.${k}`)], {
       id: k,
       by:
-        k === "countersigned" && badgeChecks[k] === "reported"
+        k === "countersigned" && badgeChecks[k] !== "absent"
           ? "copy"
           : "capsulectl",
     }),
@@ -3545,6 +3547,9 @@ export function buildHistoryView(
     mentions: readonly HistoryElement[],
   ): (string | HistoryElement)[] => {
     const parts = text.split(WITNESS_MARK);
+    // A pack line that drops its placeholder would lose the name: fail loudly, as `say` does.
+    if (parts.length !== mentions.length + 1)
+      throw new Error("history-view: a witness line lost its placeholder");
     return parts.flatMap((part, i) =>
       i < mentions.length ? [part, mentions[i]!] : [part],
     );
@@ -3651,11 +3656,12 @@ export function buildHistoryView(
                 class: "cvh-hero-line",
                 "data-headline": "",
                 // The checks this line says hold (V12): each needs a "passed" row.
-                "data-claims": claimsPass
-                  ? everySignature
-                    ? "checkpoint_signatures envelope_signature key_is_node"
-                    : "checkpoint_signatures"
-                  : "",
+                "data-claims":
+                  claimsPass && kind === "checkpoint"
+                    ? everySignature
+                      ? "checkpoint_signatures envelope_signature key_is_node"
+                      : "checkpoint_signatures"
+                    : "",
               }
             : { class: "cvh-hero-note" },
           line,

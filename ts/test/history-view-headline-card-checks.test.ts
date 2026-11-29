@@ -244,3 +244,85 @@ describe("card goldens (#631)", () => {
     expect(typeof historyViewHtml).toBe("function");
   });
 });
+
+describe("review fixes (#619, #631)", () => {
+  type Json = Record<string, unknown>;
+  const cases = (
+    JSON.parse(
+      readFileSync(join(here, "../../vectors/history-view/cases.json"), "utf8"),
+    ) as { cases: Record<string, Json> }
+  ).cases;
+  const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
+  const draw = (input: unknown): HTMLElement => {
+    const c = document.createElement("div");
+    expect(renderHistoryView(input, c)).toBe(true);
+    return c;
+  };
+
+  it("a partial countersignature is announced as reported, like a full one", () => {
+    const d = golden("card-yours-partial-stamps");
+    const stamp = [...d.querySelectorAll(".cvh-stamp")].find(
+      (s) => text(s.querySelector(".cvh-stamp-name")) === "Countersigned",
+    );
+    expect(stamp?.getAttribute("data-shape")).toBe("partial");
+    expect(text(stamp?.querySelector(".cvh-sr") ?? null)).toBe(
+      "Reported, not checked here",
+    );
+  });
+
+  it("a failed countersignature fails the badge and its row, from this copy; the other deals keep their own state", () => {
+    const input = clone(cases["card-yours"]) as Json;
+    const deals = input["deals"] as Record<string, Json>;
+    const ids = Object.keys(deals).filter(
+      (k) => deals[k]!["countersigned"] !== undefined,
+    );
+    expect(ids.length).toBeGreaterThan(0);
+    deals[ids[0]!]!["countersigned"] = { state: "failed" };
+    const d = draw(input);
+    expect(
+      d
+        .querySelector('[data-badge="countersigned"]')
+        ?.getAttribute("data-state"),
+    ).toBe("failed");
+    const row = d.querySelector('[data-trust-row="countersigned"]');
+    expect(row?.getAttribute("data-state")).toBe("failed");
+    expect(row?.getAttribute("data-by")).toBe("copy");
+    const shapes = [...d.querySelectorAll(".cvh-stamp")]
+      .filter(
+        (s) => text(s.querySelector(".cvh-stamp-name")) === "Countersigned",
+      )
+      .map((s) => s.getAttribute("data-shape"));
+    expect(shapes).toContain("failed");
+    expect(shapes).toContain("open");
+  });
+
+  it("a deal page drawn in the browser claims no checkpoint signature", () => {
+    const input = clone(cases["muse-owner"]) as Json;
+    input["checked"] = { where: "page", by: "this page" };
+    const d = draw(input);
+    expect(
+      d.querySelector("[data-headline]")?.getAttribute("data-claims"),
+    ).toBe("");
+    for (const line of d.querySelectorAll<HTMLElement>("[data-claims]"))
+      for (const id of (line.dataset.claims ?? "")
+        .split(/\s+/u)
+        .filter(Boolean))
+        expect(
+          d
+            .querySelector(`[data-trust-row="${id}"]`)
+            ?.getAttribute("data-state"),
+        ).toBe("passed");
+  });
+
+  it("a refusal with no checks still says the node's reason, in the trust section", () => {
+    const input = clone(cases["mesh-refused"]) as Json;
+    input["checks"] = [];
+    const d = draw(input);
+    expect(text(d.querySelector('[data-history="refused-reason"]'))).toContain(
+      "no_checkpoint",
+    );
+    expect(text(d.querySelector('[data-history="hero"]'))).not.toContain(
+      "no_checkpoint",
+    );
+  });
+});

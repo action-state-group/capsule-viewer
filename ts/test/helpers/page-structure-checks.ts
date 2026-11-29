@@ -465,7 +465,11 @@ export const v12Verifier: Check = (s) => [
     ),
   ),
   ...s.trustRows
-    .filter((r) => r.state === "reported" && r.by === "capsulectl")
+    // "signed" is a badge's aggregate row (V6 reads it against its badge); the verifier answers per check, not per badge.
+    .filter(
+      (r) =>
+        r.state === "reported" && r.by === "capsulectl" && r.id !== "signed",
+    )
     .flatMap((r) => {
       const answer = s.verifierRan.find((v) => v.id === r.id);
       return answer?.status === "pass"
