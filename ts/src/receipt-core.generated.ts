@@ -1892,10 +1892,6 @@ const root = {};
     });
     return pairs;
   }
-  function opening(v) {
-    if (!isMap(v)) throw new Unavailable("the x-deal-v1 extension's book opening is not an object");
-    return v;
-  }
   function dealBook(extension) {
     Object.keys(extension).forEach(function (k) {
       if (k !== "sealed_report" && k !== "book") throw new Unavailable("the x-deal-v1 extension has a member section 9 does not: " + k);
@@ -1911,8 +1907,9 @@ const root = {};
       relied: bookPairs(get(book, "relied_on"), "relied_on"),
       offer: own(book, "offer") ? bookPair(get(book, "offer")) : null,
       // The buyer's opening intent and the seller's name openings (evidencebook#1174): present only on a buyer's
-      // stand-alone keep copy. Read by sellerOf, which draws a name only once this page has checked it.
-      opening: own(book, "opening") ? opening(get(book, "opening")) : null,
+      // stand-alone keep copy. Read by sellerOf, which draws a name only once this page has checked it; a member that is
+      // not an object is no opening, so the page says the seller is not named instead of refusing the copy.
+      opening: own(book, "opening") && isMap(get(book, "opening")) ? get(book, "opening") : null,
       records: own(book, "records") ? bookPairs(get(book, "records"), "records") : null,
       received: null,
     };
@@ -2053,7 +2050,7 @@ const root = {};
       return keep || r === null ? r : { value: timeless(r.value), src: r.src };
     });
     var offer = holderOffer(steps, book, v.assurance.deal_offer);
-    var seller = sellerOf(steps, book);
+    var seller = sellerOf(steps, book, str(get(get(book.agreement, "record"), "capsule_id")));
     return {
       deal_id: or(str(get(content, "deal_id")), ""),
       audience: cut,
@@ -2192,9 +2189,10 @@ const root = {};
   // recomputes (sha256-jcs-nonce256) to the commitment that intent seals. Anything short of that, or an empty name,
   // draws nothing, so the line says the name is not in this copy; no name is ever filled in. A copy that carries no
   // opening (a counterparty's, an adjudicator's, any copy for another reader) draws nothing the same way.
-  function sellerOf(steps, book) {
+  function sellerOf(steps, book, agreementId) {
     if (book.opening === null) return null;
-    var agree = steps.find(function (s) { return vof(s.kind) === "agree" && s.intent_ref !== null; });
+    // The holder's own agreement (book.agreement), never another agreement the copy carries.
+    var agree = steps.find(function (s) { return s.record === agreementId && vof(s.kind) === "agree" && s.intent_ref !== null; });
     var intent = get(book.opening, "intent");
     if (!agree || !isMap(intent) || recordDigest(intent) !== agree.intent_ref) return null;
     var sealed = map(get(map(get(intent, "body")), "seller"));
@@ -6605,6 +6603,7 @@ const root = {};
     createModule: createModule,
     Unavailable: Unavailable,
     checkOpening: checkOpening,
+    sellerOf: sellerOf,
     recordDigest: recordDigest,
     sha256Hex: sha256Hex,
     utf8: utf8,
@@ -6718,7 +6717,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "fbd68449ebd4001ef8b4247947dbad5e46b1281bdf949ba671499866d4a42d85",
+      "script_sha256": "72102860924620d2954d08338c6a7b544a9095a7947c75c9fb811d0a15228721",
       "style_sha256": [
         "1b600ce6847453be63fd2613dbd07a9f6edc9ec9fe3ac6386ffece284c5ec73c",
         "1393b3ffc8c2702f79a9d2565201509560bc6008d34d325de8994b8d9ecc749b",
@@ -6765,7 +6764,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "56f5c797bfc846aca84261c2b61994f1712a3c396ced81b35046a1a9c4a65591",
+      "script_sha256": "069233c23883635848aff7ff5e6bcf49e45fbf8c08b4c65218e0f2c3508ba796",
       "style_sha256": [
         "1b600ce6847453be63fd2613dbd07a9f6edc9ec9fe3ac6386ffece284c5ec73c",
         "1393b3ffc8c2702f79a9d2565201509560bc6008d34d325de8994b8d9ecc749b",
@@ -6811,7 +6810,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "089ead69b1b23773fb2d73ad0d22f0ec8f1449cb307857efa6072f3d44e2bd02",
+      "script_sha256": "d74cffefaa8cb6819ed903d125d7ffb0269115c1edc52519a1483b083ea457ef",
       "style_sha256": [
         "1b600ce6847453be63fd2613dbd07a9f6edc9ec9fe3ac6386ffece284c5ec73c",
         "1393b3ffc8c2702f79a9d2565201509560bc6008d34d325de8994b8d9ecc749b",
@@ -6859,7 +6858,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "3f534ed9b0c78eaf9d56cd222fe5009f9af2fe8180d24ebe03e3883c6b55c3f1",
+      "script_sha256": "83877e035c8e011b08d53db22787d4bac4b49d611113ac7becb300ffdc166f2e",
       "style_sha256": [
         "1b600ce6847453be63fd2613dbd07a9f6edc9ec9fe3ac6386ffece284c5ec73c",
         "1393b3ffc8c2702f79a9d2565201509560bc6008d34d325de8994b8d9ecc749b",
@@ -6901,7 +6900,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "453edd09ef8921e87a77f0865bd49e088983584c3d9a0869fc2d3ed1b42e1fbf",
+      "script_sha256": "c35ab245f77f40a291f9e14b737551abeca8506e1df1a53774c31456fe6b76e2",
       "style_sha256": [
         "1b600ce6847453be63fd2613dbd07a9f6edc9ec9fe3ac6386ffece284c5ec73c",
         "1393b3ffc8c2702f79a9d2565201509560bc6008d34d325de8994b8d9ecc749b",

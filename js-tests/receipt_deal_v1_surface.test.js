@@ -1045,6 +1045,27 @@ describe("#461: the seller's name from the keep copy's opening", () => {
     expect((await draw(edited)).model.seller).toBeNull();
   });
 
+  it("an opening that is no object is no opening: the copy still draws, saying the seller is not named", async () => {
+    for (const value of [null, [], "text", 7]) {
+      const b = await copy();
+      b.extensions["x-deal-v1"].book.opening = value;
+      const { host, model } = await draw(b);
+      expect(model.seller).toBeNull();
+      expect(party(host)).toBe("Seller: not named in this copy");
+    }
+  });
+
+  it("the intent must be the one the holder's own agreement cites, not another agreement's in the steps", async () => {
+    const { lib } = await draw(structuredClone(KEEP));
+    const digest = lib.api.recordDigest;
+    const intent = { body: { seller: { name_commitment: digest({ nonce: NONCE_N, text: "Other seller" }) } } };
+    const book = { opening: { intent, seller: { name: { nonce: NONCE_N, text: "Other seller" } } } };
+    const step = (record, intentRef) => ({ record, kind: { value: "agree" }, intent_ref: intentRef });
+    // Only another agreement cites the intent: the holder's own (own-id) names none, so no name.
+    expect(lib.api.sellerOf([step("own-id", null), step("other-id", digest(intent))], book, "own-id")).toBeNull();
+    expect(lib.api.sellerOf([step("own-id", digest(intent))], book, "own-id").name.value).toBe("Other seller");
+  });
+
   it("a domain opening the intent has no commitment for is not drawn", async () => {
     const { host } = await draw(await copy({ editOpening: (o) => { o.seller.domain = { nonce: NONCE_D, text: "alder.example" }; } }));
     expect(party(host)).toBe("Seller: Alder Goods");
