@@ -683,6 +683,7 @@
     "deal.not_proven.who": "Who made the records. The signing key is on your agent's machine.",
     "deal.not_proven.who.report": "Who made the records. The signing key is on the holder's agent's machine.",
     "deal.not_proven.goods": "That the goods shipped or arrived.",
+    "deal.not_proven.paid": "That the payment was made. The amount and \"settled\" are as recorded; this page checks no payment proof.",
     "deal.not_proven.outside": "Anything outside this deal.",
     "deal.section.else": "What else is in this receipt",
     "deal.else.problems": "Problems spotted",
