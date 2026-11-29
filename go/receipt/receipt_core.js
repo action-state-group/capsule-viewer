@@ -2184,7 +2184,9 @@
   // checked it: the intent's JCS-SHA-256 is the intent digest the copy's sealed agreement cites, and each opening
   // recomputes (sha256-jcs-nonce256) to the commitment that intent seals. Anything short of that, or an empty name,
   // draws nothing, so the line says the name is not in this copy; no name is ever filled in. A copy that carries no
-  // opening (a counterparty's, an adjudicator's, any copy for another reader) draws nothing the same way.
+  // opening (a counterparty's, an adjudicator's, any copy for another reader) draws nothing the same way. That the
+  // intent's seller key is the agreement's counterparty is checked by capsulectl before it writes the page (xdealv1
+  // VerifyReportBundle), not here; the line says the name is as the buyer recorded it (Sherlock2, #669).
   function sellerOf(steps, book, agreementId) {
     if (book.opening === null) return null;
     // The holder's own agreement (book.agreement), never another agreement the copy carries.

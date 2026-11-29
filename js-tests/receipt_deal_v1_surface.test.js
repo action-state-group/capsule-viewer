@@ -1007,18 +1007,18 @@ describe("#461: the seller's name from the keep copy's opening", () => {
   it("names the seller above the fold when the opening recomputes to the sealed commitment", async () => {
     const { host, model } = await draw(await copy());
     expect(model.seller.name.value).toBe("Alder Goods");
-    expect(party(host)).toBe("Seller: Alder Goods");
+    expect(party(host)).toBe("Seller: Alder Goods (as you recorded it)");
     expect(q(host.L0, '[data-surface="party"] [data-src="field"]').getAttribute("data-ptr")).toBe("checked:seller_opening#/name");
   });
 
   it("says the domain too when the intent seals one and its opening recomputes", async () => {
     const { host } = await draw(await copy({ domain: true }));
-    expect(party(host)).toBe("Seller: Alder Goods (alder.example)");
+    expect(party(host)).toBe("Seller: Alder Goods (alder.example), as you recorded them");
   });
 
   it("leaves a domain out when its opening does not recompute, and keeps the name", async () => {
     const { host } = await draw(await copy({ domain: true, editOpening: (o) => { o.seller.domain.text = "other.example"; } }));
-    expect(party(host)).toBe("Seller: Alder Goods");
+    expect(party(host)).toBe("Seller: Alder Goods (as you recorded it)");
   });
 
   it("a copy with no opening says the seller is not named, and fills nothing in", async () => {
@@ -1068,7 +1068,7 @@ describe("#461: the seller's name from the keep copy's opening", () => {
 
   it("a domain opening the intent has no commitment for is not drawn", async () => {
     const { host } = await draw(await copy({ editOpening: (o) => { o.seller.domain = { nonce: NONCE_D, text: "alder.example" }; } }));
-    expect(party(host)).toBe("Seller: Alder Goods");
+    expect(party(host)).toBe("Seller: Alder Goods (as you recorded it)");
   });
 
   it("on the holder's own page only: a shared copy or a carried copy names no seller", async () => {
