@@ -5,8 +5,15 @@
 # committed as one new commit on HEAD's first parent's history (what a squash
 # merge keeps), so pageruntime.Commit is no longer an ancestor, and the check
 # must still pass. It must fail once ts/ differs from pageruntime.TsTree.
-# Run it on a commit where scripts/pageruntime.sh passes.
+# The first half applies only while ts/ is still the recorded tree; a ts/ that
+# changed after the record is the ancestor path's case (pageruntime.sh checks
+# it), so that half is skipped. Run it on a commit where scripts/pageruntime.sh
+# passes.
 set -euo pipefail
+
+# commit-tree and the commit below need an identity a CI runner lacks.
+export GIT_AUTHOR_NAME=test GIT_AUTHOR_EMAIL=test@example.invalid
+export GIT_COMMITTER_NAME=test GIT_COMMITTER_EMAIL=test@example.invalid
 
 root="$(git rev-parse --show-toplevel)"
 work="$(mktemp -d)"
@@ -27,14 +34,19 @@ if git -C "$root" merge-base --is-ancestor "$commit" "$squash"; then
 fi
 
 git -C "$root" worktree add --detach --quiet "$work/tree" "$squash"
-if ! (cd "$work/tree" && scripts/pageruntime.sh); then
-  echo "pageruntime-squash-test: the check failed on a squash of a good tree" >&2
-  exit 1
+tree="$(sed -n 's/^const TsTree = "\([0-9a-f]\{40\}\)"$/\1/p' "$root/go/pageruntime/pageruntime.go")"
+if [ "$(git -C "$root" rev-parse HEAD:ts)" = "$tree" ]; then
+  if ! (cd "$work/tree" && scripts/pageruntime.sh); then
+    echo "pageruntime-squash-test: the check failed on a squash of a good tree" >&2
+    exit 1
+  fi
+else
+  echo "pageruntime-squash-test: ts/ changed since the record; skipping the passing half"
 fi
 
 # A ts/ change that main made meanwhile must fail closed.
 echo "// changed" >> "$work/tree/ts/src/browser.ts"
-git -C "$work/tree" -c user.name=t -c user.email=t@example.invalid commit -q --no-gpg-sign -am "change ts"
+git -C "$work/tree" commit -q --no-gpg-sign -am "change ts"
 if (cd "$work/tree" && scripts/pageruntime.sh) 2>"$work/err"; then
   echo "pageruntime-squash-test: the check passed with ts/ changed after the record" >&2
   exit 1
