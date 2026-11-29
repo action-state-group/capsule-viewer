@@ -426,4 +426,34 @@ describe.each([
         : above.join(" ").slice(Math.max(0, m.index - 120), m.index + 30),
     ).toBe("");
   });
+
+  it("with a host verifier hint, 'For checkers' sits in the 'Check it yourself' row: tool line, then the command, then who ran the checks; the core draws no second copy (#600)", async () => {
+    const { bundle } = await sealEvidenceBundle(fixture(file));
+    const root = document.createElement("main");
+    const hint = "capsulectl verify --bundle <file>";
+    await renderEvidenceGraph(bundle, root, undefined, { verifierHint: hint });
+    const blocks = root.querySelectorAll('[data-section="for-checkers"]');
+    expect(blocks).toHaveLength(1);
+    const block = blocks[0]!;
+    expect(block.closest('[data-trust-extra="yourself"]')).not.toBeNull();
+    expect(
+      [...block.children].slice(0, 3).map((c) => [c.tagName, c.textContent]),
+    ).toEqual([
+      ["H4", "For checkers"],
+      ["P", "The verifier is capsulectl, the command that checks this file."],
+      ["PRE", hint],
+    ]);
+    expect(root.querySelectorAll("[data-verifier-hint]")).toHaveLength(1);
+    // Nothing in the trust section before "For checkers" names a tool.
+    const trust = root.querySelector('[data-section="trust"]')!;
+    const before: string[] = [];
+    const walker = document.createTreeWalker(trust, NodeFilter.SHOW_TEXT);
+    for (let n = walker.nextNode(); n !== null; n = walker.nextNode()) {
+      if (block.contains(n)) break;
+      before.push(n.textContent ?? "");
+    }
+    expect(before.join(" ")).not.toMatch(
+      /capsulectl|agent-action-capsule|capsule-viewer/u,
+    );
+  });
 });

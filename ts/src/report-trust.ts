@@ -21,6 +21,11 @@ import type {
   ResultClaim,
 } from "@action-state-group/agent-action-capsule";
 import type { Words } from "./contract-report-wording.js";
+import {
+  FOR_CHECKERS_HEADING,
+  forCheckersToolLine,
+  toolOfHint,
+} from "./for-checkers.js";
 import { renderCheckYourself } from "./report-front.js";
 import { levelToggle, withheldCitations } from "./report-levels.js";
 import type { ProvenanceLine } from "./report-provenance.js";
@@ -65,6 +70,11 @@ export interface TrustCheck {
 export interface TrustOptions {
   readonly checkedAt?: Date;
   readonly copy?: "private" | "shared";
+  /**
+   * The host's command that re-checks the page (`RenderEvidenceGraphOptions.verifierHint`):
+   * drawn under "For checkers" in the "Check it yourself" row (#600).
+   */
+  readonly verifierHint?: string;
 }
 
 /**
@@ -292,12 +302,7 @@ export function renderTrustSection(
             text.dataset.witness = check.prov.witness;
         }
         body.append(text);
-        if (check.ran !== undefined) {
-          const ran = el("p", "trust-text", check.ran.text);
-          ran.dataset.prov = check.ran.key;
-          ran.dataset.state = check.ran.state;
-          body.append(ran);
-        }
+        // The line that names who ran the check names the tool, so it is drawn under "For checkers", not here.
         return body;
       },
       { className: "trust-row", eager: true },
@@ -319,6 +324,8 @@ export function renderTrustSection(
           // The digests a withheld claim cites: a hash is printed here only.
           const cites = withheldCitations(claims, w);
           if (cites !== undefined) body.append(cites);
+          const checkers = forCheckers(checks, options, w);
+          if (checkers !== undefined) body.append(checkers);
           return body;
         },
         { className: "trust-row", eager: true },
@@ -329,6 +336,40 @@ export function renderTrustSection(
   );
   section.append(list);
   return section;
+}
+
+/**
+ * "For checkers", the one place a contract report names a tool (#600; one-viewer.md
+ * 2.2 point 1): the heading, the line that names the tool, the host's command, then
+ * who ran each check (the code and verifier versions).
+ */
+function forCheckers(
+  checks: readonly TrustCheck[],
+  options: TrustOptions,
+  w: Words,
+): HTMLElement | undefined {
+  const hint = options.verifierHint;
+  const tool = hint === undefined ? undefined : toolOfHint(hint);
+  const ran = checks.flatMap((check) =>
+    check.ran === undefined ? [] : [check.ran],
+  );
+  if (tool === undefined && ran.length === 0) return undefined;
+  const block = el("section", "for-checkers");
+  block.dataset.section = "for-checkers";
+  block.append(el("h4", "", FOR_CHECKERS_HEADING));
+  if (tool !== undefined && hint !== undefined) {
+    block.append(el("p", "trust-text", forCheckersToolLine(tool)));
+    const pre = el("pre", "", hint);
+    pre.dataset.verifierHint = "";
+    block.append(pre);
+  }
+  for (const line of ran) {
+    const p = el("p", "trust-text", line.text);
+    p.dataset.prov = line.key;
+    p.dataset.state = line.state;
+    block.append(p);
+  }
+  return block;
 }
 
 /**

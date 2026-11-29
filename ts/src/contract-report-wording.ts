@@ -893,6 +893,7 @@ export const LOCKED_ENTRIES: ReadonlySet<string> = new Set([
   "card.vd.uncomputable",
   "card.vd.absent",
   "chat.absent",
+  "chat.absent.unstated",
   "chat.record.not-stated",
   "chat.not-shown",
   "chat.not-shown.default-reason",
@@ -1502,9 +1503,9 @@ export interface WordingSource {
 export const DEFAULT_PACK_SHA256: Readonly<
   Record<ContractReportGrouping, string>
 > = Object.freeze({
-  lines: "da9a3a32612fd13cca185b51656736c21c8229fb36d5bd94033f363983a9b863",
-  groups: "8dfac55c968c7fd6858db21bf5af8057d096080142f081ae5714c80f04a284c2",
-  generic: "fc1a3b542f17655c7342eeebf9e2e5d77d3bbb53702d100de3aea9e322b079f6",
+  lines: "d0662581bb3f8ad6c3f680f40ec9276fd9f439f8e6cb2de9231742a19d577010",
+  groups: "4c97038ca46dbfa0f8d1f3facbb48012cfadd7d20fc47422f12ce2eefa4f4aea",
+  generic: "fccda348c948ef2e7ceae11de451acee2d496248d3a1946c49a95903e811194a",
 });
 
 export interface Words {

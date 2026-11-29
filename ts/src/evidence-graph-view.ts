@@ -95,6 +95,11 @@ import {
   type ContractReportInput,
 } from "./contract-report.js";
 import type { TrustOptions } from "./report-trust.js";
+import {
+  FOR_CHECKERS_HEADING,
+  forCheckersToolLine,
+  toolOfHint,
+} from "./for-checkers.js";
 import type {
   PresentationDepth,
   WordingPackInput,
@@ -639,12 +644,6 @@ function openWithAncestors(target: Element | null): void {
 /** The folded verification section's heading. */
 export const CHECKED_SECTION_TITLE = "How this page was checked";
 
-/** The heading over the host's re-check command on a page that is not a receipt (#600). */
-export const FOR_CHECKERS_HEADING = "For checkers";
-
-/** The one line that names the tool, before the command that re-checks the page (#600). */
-export const forCheckersToolLine = (tool: string): string =>
-  `The verifier is ${tool}, the command that checks this file.`;
 /** The folded verification section's id, the banner link's target. */
 const CHECKED_SECTION_ID = "cv-checked";
 
@@ -1356,6 +1355,7 @@ function renderCheckLists(
   verdict?: string,
   reported: readonly ReportedRow[] = [],
   labelHint = false,
+  hintDrawn = false,
 ): void {
   const groups = [
     ["page", CHECKED_ON_THIS_PAGE, lists.page as readonly string[]],
@@ -1427,14 +1427,15 @@ function renderCheckLists(
   // The host's own verifier text is how a page names a command that re-checks it without the page (one-viewer.md
   // section 2.2 point 2; the neutral core names none itself, Sherlock2 2026-11-28, #532). It shows whether or not
   // anything is left unchecked: a page that checked everything still says how to re-check it.
-  if (verifierHint !== undefined && verifierHint !== "") {
+  // A contract report draws the hint in its trust section's "Check it yourself" row.
+  if (verifierHint !== undefined && verifierHint !== "" && !hintDrawn) {
     const hint = element("pre", verifierHint);
     hint.dataset.verifierHint = "";
     // On a page that is not a receipt the hint sits under its own heading
     // (#600; one-viewer.md section 2.2 point 1): the one line that names the
     // tool, taken from the host's own command, comes before the command. A
     // receipt page's module draws its own "For checkers" section.
-    const tool = /^\S+/u.exec(verifierHint.trim())?.[0];
+    const tool = toolOfHint(verifierHint);
     if (labelHint && tool !== undefined) {
       const checkers = element("section");
       checkers.dataset.section = "for-checkers";
@@ -1675,6 +1676,9 @@ async function renderVerificationPage(
     verdict,
     receipt === undefined ? [] : reportedRows(receipt, model.checkLists),
     receipt === undefined,
+    (root.getRootNode() as ParentNode).querySelector(
+      "[data-section='for-checkers']",
+    ) !== null,
   );
   page.append(element("p", model.verifyIndependentlyLine));
   // Folded into one section, closed for a bundle that verified; its summary
@@ -4778,7 +4782,13 @@ async function renderVerifiedContext(
       L2: regions.L2,
       depth,
       ...(options.wording === undefined ? {} : { wording: options.wording }),
-      trust: { ...options.trust, copy: copyOf(options) },
+      trust: {
+        ...options.trust,
+        copy: copyOf(options),
+        ...(options.verifierHint === undefined
+          ? {}
+          : { verifierHint: options.verifierHint }),
+      },
       ...(contract.checked === undefined ? {} : { contract: contract.checked }),
       ...(options.receipts === undefined
         ? {}

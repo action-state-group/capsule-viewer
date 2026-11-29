@@ -562,9 +562,9 @@ export function renderChat(
         "p",
         "absent",
         transcript.state === "absent"
-          ? w.t("chat.absent", {
-              record: caseRecord ?? w.t("chat.record.not-stated"),
-            })
+          ? caseRecord === undefined
+            ? w.t("chat.absent.unstated")
+            : w.t("chat.absent", { record: caseRecord })
           : w.t("chat.not-shown", {
               reason: transcript.reason ?? w.t("chat.not-shown.default-reason"),
             }),
