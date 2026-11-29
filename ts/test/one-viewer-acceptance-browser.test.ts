@@ -529,36 +529,6 @@ const KNOWN: {
   readonly issue: string;
 }[] = [
   {
-    issue: "https://github.com/action-state-group/capsule-viewer/issues/530",
-    violation: "1:static page says its checks ran in this browser",
-    pages: [
-      "historyViewDocument / mesh-service-history",
-      "historyViewDocument / mesh-everything-off",
-      "historyViewDocument / mesh-peers",
-      "historyViewDocument / mesh-same-second",
-      "historyViewDocument / mesh-witnessed",
-      "historyViewDocument / mesh-chain-fails",
-      "historyViewDocument / mesh-refused",
-      "historyViewDocument / mesh-unreadable",
-      "historyViewDocument / mesh-every-signature",
-      "historyViewDocument / mesh-row-signature-fails",
-      "historyViewDocument / mesh-one-setting-unstated",
-      "historyViewDocument / mesh-witness-last-unregistered",
-      "historyViewHtml / mesh-service-history",
-      "historyViewHtml / mesh-everything-off",
-      "historyViewHtml / mesh-peers",
-      "historyViewHtml / mesh-same-second",
-      "historyViewHtml / mesh-witnessed",
-      "historyViewHtml / mesh-chain-fails",
-      "historyViewHtml / mesh-refused",
-      "historyViewHtml / mesh-unreadable",
-      "historyViewHtml / mesh-every-signature",
-      "historyViewHtml / mesh-row-signature-fails",
-      "historyViewHtml / mesh-one-setting-unstated",
-      "historyViewHtml / mesh-witness-last-unregistered",
-    ],
-  },
-  {
     issue: "https://github.com/action-state-group/capsule-viewer/issues/531",
     violation: "2:no re-check line",
     pages: [
