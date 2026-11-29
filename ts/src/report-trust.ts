@@ -328,9 +328,13 @@ export function renderTrustSection(
   section.append(list);
   const records = checks.find((check) => check.key === "records");
   const recordsCheck = records?.state ?? "not-checked";
-  const closing = el("p", "trust-close", closingLine(w, options, recordsCheck));
+  const closing = el(
+    "p",
+    "trust-close",
+    closingLine(w, options, recordsCheck, records?.partial === true),
+  );
   // What the line rests on: the records row's state, and whether a time names the check.
-  closing.dataset.close = recordsCheck;
+  closing.dataset.close = records?.partial === true ? "partial" : recordsCheck;
   if (options.checkedAt !== undefined) closing.dataset.timed = "";
   section.append(closing);
   return section;

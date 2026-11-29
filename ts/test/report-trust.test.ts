@@ -299,18 +299,19 @@ describe.each([
     expect(records.getAttribute("data-state")).not.toBe("passed");
   });
 
-  it("ends on the records row's state, never on the host's say-so alone (these fixtures' records are unsigned)", async () => {
+  it("ends on the records row's state, never on the host's say-so alone (these fixtures' records are unsigned: the verifier ran and could not finish)", async () => {
     for (const trust of [
       undefined,
       { checkedAt: new Date("2026-11-28T18:30:00Z"), copy: "shared" as const },
     ]) {
       const root = await page(file, trust);
       const close = root.querySelector(".trust-close")!;
-      expect(close.getAttribute("data-close")).toBe("not-checked");
-      expect(close.textContent!.startsWith("This page did not check")).toBe(
+      expect(close.getAttribute("data-close")).toBe("partial");
+      expect(close.textContent!.startsWith("This page ran its checks")).toBe(
         true,
       );
       expect(close.textContent).not.toContain("Checked by this page");
+      expect(close.textContent).not.toContain("and signed");
     }
   });
 

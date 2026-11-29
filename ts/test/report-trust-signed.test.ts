@@ -70,3 +70,26 @@ it("a failed witness fails the witness row and leaves the records row to its own
   // Unsigned records: withheld, not checked; the witness failure is not its.
   expect(state("producer-signatures")).toBe("not-checked");
 });
+
+for (const copy of [undefined, "shared"] as const)
+  it(`a signed checkpoint over unsigned records ends on the partial closing line (${copy ?? "default copy"}): checks ran, one could not be completed, nothing promised`, async () => {
+    const { bundle } = await sealEvidenceBundle(
+      fixture("outcome-report-bundle.json"),
+      { signCheckpoint: true },
+    );
+    const root = document.createElement("main");
+    await renderEvidenceGraph(bundle, root, undefined, {
+      ...(copy === undefined
+        ? {}
+        : { trust: { checkedAt: new Date("2026-11-28T18:30:00Z"), copy } }),
+    });
+    const close = root.querySelector(".trust-close")!;
+    expect(close.getAttribute("data-close")).toBe("partial");
+    expect(close.textContent!.startsWith("This page ran its checks")).toBe(
+      true,
+    );
+    expect(close.textContent).not.toContain("and signed");
+    expect(close.textContent).not.toContain("did not check the records");
+    if (copy === "shared")
+      expect(close.textContent).toContain("leaves out names, payees");
+  });
