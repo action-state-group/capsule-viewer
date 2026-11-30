@@ -399,7 +399,7 @@
     "deals.samples.title.other": "{n} sample deals · made by the operator before this run",
     "deals.samples.line": "Not counted",
     "deals.samples.line.met": "All met · not counted",
-    "deals.trust.sub": "Every check this page ran, in plain words.",
+    "deals.trust.sub": "Every check in plain words, and who ran it.",
     "deals.trust.passed": "✓ {n} of this page's checks passed",
     "deals.trust.unchecked": "○ {n} not checked here",
     "deals.trust.failed": "{n} failed",
@@ -416,6 +416,7 @@
     "deals.records.title": "Every sealed record",
     "deals.records.sub.one": "{n} record · fingerprints",
     "deals.records.sub.other": "{n} records · fingerprints",
-    "deals.checked.builder": "These checks cover the records as of {at}."
+    "deals.checked.builder": "These checks cover the records as of {at}.",
+    "deals.trust.sub.none": "○ none"
   }
 }

@@ -290,6 +290,14 @@ describe("the owner page in the v5 layout (#681)", () => {
     expect(first.querySelector(".cvh-trust-sub")?.textContent).toBe(
       "◐ reported, not checked here · 11 of 11 · not its outcome",
     );
+    // no row carries a countersignature: nothing is left to check
+    expect(
+      page.querySelector('[data-trust-row="countersigned"] .cvh-trust-sub')
+        ?.textContent,
+    ).toBe("○ none · 0 of 11");
+    expect(page.querySelector(".cvh-trust-block .cvh-note")?.textContent).toBe(
+      "Every check in plain words, and who ran it.",
+    );
     const records = page.querySelectorAll(".cvh-records");
     expect(records).toHaveLength(1);
     expect(records[0]!.querySelector("summary")?.textContent).toContain(
