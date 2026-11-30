@@ -47,6 +47,12 @@ describe("Both sides signed on the receipt page", () => {
       const root = await drawPage(run(name), null);
       expect(rowState(root)).toBe("passed");
       expect(stampState(root)).toBe("passed");
+      // The page ran it, so the row says the page did, not capsulectl (Sherlock2 on #703).
+      expect(
+        root
+          .querySelector('[data-trust-row="counterparty_half"]')
+          ?.getAttribute("data-by"),
+      ).toBe("page");
       expect(rung(root)).toMatch(/This page checked it itself/u);
     });
   }
@@ -89,8 +95,6 @@ describe("Both sides signed on the receipt page", () => {
     const root = await drawPage(fixture, null, bundle);
     expect(rowState(root)).toBe("failed");
     expect(stampState(root)).toBe("failed");
-    expect(rung(root)).toMatch(
-      /did not check out against each other on this page/u,
-    );
+    expect(rung(root)).toMatch(/did not check out on this page/u);
   });
 });
