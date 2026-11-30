@@ -1019,7 +1019,7 @@
    },
    {
     "at": ".cv-muted",
-    "text": "Either side may challenge. A challenge is recorded beside the ruling and never replaces it; only a later ruling by the adjudicator can change the outcome."
+    "text": "Either side may challenge. A challenge is recorded beside the ruling and never replaces it; only a later ruling by the adjudicator can change the outcome. Your grounds stay with you; only their fingerprint is sealed. Send the grounds to the adjudicator yourself."
    },
    {
     "at": ".cv-muted",
@@ -1027,7 +1027,7 @@
    },
    {
     "at": "data-command=more",
-    "text": "capsulectl deal dispute --deal deal-a34da1fe7277a53b --row delivered"
+    "text": "capsulectl deal dispute --deal deal-a34da1fe7277a53b --challenge e6abc639939660cdda9781118a8d4d9ef41f4130da2ea4bded0df45b4c066a99 --grounds grounds.txt"
    },
    {
     "at": ".cv-rcpt-more-row__mark",
@@ -2784,7 +2784,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "All 6 records in this copy match their seals"
+    "text": "All 5 records in this copy match their seals"
    },
    {
     "at": ".cv-muted",
@@ -2897,7 +2897,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "6 records, none missing between the first and the last"
+    "text": "5 records, none missing between the first and the last"
    },
    {
     "at": ".cv-muted",
@@ -4719,7 +4719,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "All 6 records in this copy match their seals"
+    "text": "All 5 records in this copy match their seals"
    },
    {
     "at": ".cv-muted",
@@ -4832,7 +4832,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "6 records, none missing between the first and the last"
+    "text": "5 records, none missing between the first and the last"
    },
    {
     "at": ".cv-muted",
@@ -10478,7 +10478,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "All 5 records in this copy match their seals"
+    "text": "All 4 records in this copy match their seals"
    },
    {
     "at": ".cv-muted",
@@ -10591,7 +10591,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "5 records, none missing between the first and the last"
+    "text": "4 records, none missing between the first and the last"
    },
    {
     "at": ".cv-muted",
@@ -12261,7 +12261,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "All 5 records in this copy match their seals"
+    "text": "All 4 records in this copy match their seals"
    },
    {
     "at": ".cv-muted",
@@ -12374,7 +12374,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "5 records, none missing between the first and the last"
+    "text": "4 records, none missing between the first and the last"
    },
    {
     "at": ".cv-muted",
@@ -14044,7 +14044,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "All 5 records in this copy match their seals"
+    "text": "All 4 records in this copy match their seals"
    },
    {
     "at": ".cv-muted",
@@ -14157,7 +14157,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "5 records, none missing between the first and the last"
+    "text": "4 records, none missing between the first and the last"
    },
    {
     "at": ".cv-muted",
@@ -33905,7 +33905,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "All 4 records in this copy match their seals"
+    "text": "All 3 records in this copy match their seals"
    },
    {
     "at": ".cv-muted",
@@ -34018,7 +34018,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "4 records, none missing between the first and the last"
+    "text": "3 records, none missing between the first and the last"
    },
    {
     "at": ".cv-muted",
@@ -35542,7 +35542,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "All 4 records in this copy match their seals"
+    "text": "All 3 records in this copy match their seals"
    },
    {
     "at": ".cv-muted",
@@ -35655,7 +35655,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "4 records, none missing between the first and the last"
+    "text": "3 records, none missing between the first and the last"
    },
    {
     "at": ".cv-muted",
@@ -41280,7 +41280,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "All 3 records in this copy match their seals"
+    "text": "All 2 records in this copy match their seals"
    },
    {
     "at": ".cv-muted",
@@ -41393,7 +41393,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "3 records, none missing between the first and the last"
+    "text": "2 records, none missing between the first and the last"
    },
    {
     "at": ".cv-muted",
@@ -42733,7 +42733,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "All 3 records in this copy match their seals"
+    "text": "All 2 records in this copy match their seals"
    },
    {
     "at": ".cv-muted",
@@ -42846,7 +42846,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "3 records, none missing between the first and the last"
+    "text": "2 records, none missing between the first and the last"
    },
    {
     "at": ".cv-muted",
@@ -44186,7 +44186,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "All 3 records in this copy match their seals"
+    "text": "All 2 records in this copy match their seals"
    },
    {
     "at": ".cv-muted",
@@ -44299,7 +44299,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "3 records, none missing between the first and the last"
+    "text": "2 records, none missing between the first and the last"
    },
    {
     "at": ".cv-muted",
@@ -47415,7 +47415,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "All 4 records in this copy match their seals"
+    "text": "All 3 records in this copy match their seals"
    },
    {
     "at": ".cv-muted",
@@ -47528,7 +47528,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "4 records, none missing between the first and the last"
+    "text": "3 records, none missing between the first and the last"
    },
    {
     "at": ".cv-muted",
@@ -49044,7 +49044,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "All 4 records in this copy match their seals"
+    "text": "All 3 records in this copy match their seals"
    },
    {
     "at": ".cv-muted",
@@ -49157,7 +49157,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "4 records, none missing between the first and the last"
+    "text": "3 records, none missing between the first and the last"
    },
    {
     "at": ".cv-muted",
@@ -52425,7 +52425,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "All 4 records in this copy match their seals"
+    "text": "All 3 records in this copy match their seals"
    },
    {
     "at": ".cv-muted",
@@ -52538,7 +52538,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "4 records, none missing between the first and the last"
+    "text": "3 records, none missing between the first and the last"
    },
    {
     "at": ".cv-muted",
@@ -54054,7 +54054,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "All 4 records in this copy match their seals"
+    "text": "All 3 records in this copy match their seals"
    },
    {
     "at": ".cv-muted",
@@ -54167,7 +54167,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "4 records, none missing between the first and the last"
+    "text": "3 records, none missing between the first and the last"
    },
    {
     "at": ".cv-muted",
@@ -57435,7 +57435,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "All 4 records in this copy match their seals"
+    "text": "All 3 records in this copy match their seals"
    },
    {
     "at": ".cv-muted",
@@ -57548,7 +57548,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "4 records, none missing between the first and the last"
+    "text": "3 records, none missing between the first and the last"
    },
    {
     "at": ".cv-muted",
@@ -59064,7 +59064,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "All 4 records in this copy match their seals"
+    "text": "All 3 records in this copy match their seals"
    },
    {
     "at": ".cv-muted",
@@ -59177,7 +59177,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "4 records, none missing between the first and the last"
+    "text": "3 records, none missing between the first and the last"
    },
    {
     "at": ".cv-muted",
@@ -61071,7 +61071,7 @@
    },
    {
     "at": ".cv-muted",
-    "text": "Either side may challenge. A challenge is recorded beside the ruling and never replaces it; only a later ruling by the adjudicator can change the outcome."
+    "text": "Either side may challenge. A challenge is recorded beside the ruling and never replaces it; only a later ruling by the adjudicator can change the outcome. Your grounds stay with you; only their fingerprint is sealed. Send the grounds to the adjudicator yourself."
    },
    {
     "at": ".cv-muted",
@@ -61079,7 +61079,7 @@
    },
    {
     "at": "data-command=more",
-    "text": "capsulectl deal dispute --deal deal-dceebd17786b9274 --row paid_as_agreed"
+    "text": "capsulectl deal dispute --deal deal-dceebd17786b9274 --challenge e767b33ead9d3e01b2d26fb7bc71167d9056a3824513e9133e90b2e73b05d486 --grounds grounds.txt"
    },
    {
     "at": ".cv-rcpt-more-row__mark",
@@ -62533,7 +62533,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "All 4 records in this copy match their seals"
+    "text": "All 3 records in this copy match their seals"
    },
    {
     "at": ".cv-muted",
@@ -62646,7 +62646,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "4 records, none missing between the first and the last"
+    "text": "3 records, none missing between the first and the last"
    },
    {
     "at": ".cv-muted",
@@ -64181,7 +64181,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "All 4 records in this copy match their seals"
+    "text": "All 3 records in this copy match their seals"
    },
    {
     "at": ".cv-muted",
@@ -64294,7 +64294,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "4 records, none missing between the first and the last"
+    "text": "3 records, none missing between the first and the last"
    },
    {
     "at": ".cv-muted",
@@ -66161,7 +66161,7 @@
    },
    {
     "at": ".cv-muted",
-    "text": "Either side may challenge. A challenge is recorded beside the ruling and never replaces it; only a later ruling by the adjudicator can change the outcome."
+    "text": "Either side may challenge. A challenge is recorded beside the ruling and never replaces it; only a later ruling by the adjudicator can change the outcome. Your grounds stay with you; only their fingerprint is sealed. Send the grounds to the adjudicator yourself."
    },
    {
     "at": ".cv-muted",
@@ -66169,7 +66169,7 @@
    },
    {
     "at": "data-command=more",
-    "text": "capsulectl deal dispute --deal deal-8133aed50e2e9515 --row paid_as_agreed"
+    "text": "capsulectl deal dispute --deal deal-8133aed50e2e9515 --challenge 54cad7a8c99225ae6d68e24ae4b0a99bb0184311688f562c59f7cb2b45a5fc45 --grounds grounds.txt"
    },
    {
     "at": ".cv-rcpt-more-row__mark",
@@ -67623,7 +67623,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "All 4 records in this copy match their seals"
+    "text": "All 3 records in this copy match their seals"
    },
    {
     "at": ".cv-muted",
@@ -67736,7 +67736,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "4 records, none missing between the first and the last"
+    "text": "3 records, none missing between the first and the last"
    },
    {
     "at": ".cv-muted",
@@ -69271,7 +69271,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "All 4 records in this copy match their seals"
+    "text": "All 3 records in this copy match their seals"
    },
    {
     "at": ".cv-muted",
@@ -69384,7 +69384,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "4 records, none missing between the first and the last"
+    "text": "3 records, none missing between the first and the last"
    },
    {
     "at": ".cv-muted",
@@ -72629,7 +72629,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "All 4 records in this copy match their seals"
+    "text": "All 3 records in this copy match their seals"
    },
    {
     "at": ".cv-muted",
@@ -72742,7 +72742,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "4 records, none missing between the first and the last"
+    "text": "3 records, none missing between the first and the last"
    },
    {
     "at": ".cv-muted",
@@ -74258,7 +74258,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "All 4 records in this copy match their seals"
+    "text": "All 3 records in this copy match their seals"
    },
    {
     "at": ".cv-muted",
@@ -74371,7 +74371,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "4 records, none missing between the first and the last"
+    "text": "3 records, none missing between the first and the last"
    },
    {
     "at": ".cv-muted",
@@ -75879,7 +75879,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "All 3 records in this copy match their seals"
+    "text": "All 2 records in this copy match their seals"
    },
    {
     "at": ".cv-muted",
@@ -75992,7 +75992,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "3 records, none missing between the first and the last"
+    "text": "2 records, none missing between the first and the last"
    },
    {
     "at": ".cv-muted",
@@ -77445,7 +77445,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "All 3 records in this copy match their seals"
+    "text": "All 2 records in this copy match their seals"
    },
    {
     "at": ".cv-muted",
@@ -77558,7 +77558,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "3 records, none missing between the first and the last"
+    "text": "2 records, none missing between the first and the last"
    },
    {
     "at": ".cv-muted",
@@ -79011,7 +79011,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "All 3 records in this copy match their seals"
+    "text": "All 2 records in this copy match their seals"
    },
    {
     "at": ".cv-muted",
@@ -79124,7 +79124,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "3 records, none missing between the first and the last"
+    "text": "2 records, none missing between the first and the last"
    },
    {
     "at": ".cv-muted",
@@ -80569,7 +80569,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "All 3 records in this copy match their seals"
+    "text": "All 2 records in this copy match their seals"
    },
    {
     "at": ".cv-muted",
@@ -80682,7 +80682,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "3 records, none missing between the first and the last"
+    "text": "2 records, none missing between the first and the last"
    },
    {
     "at": ".cv-muted",
@@ -82127,7 +82127,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "All 3 records in this copy match their seals"
+    "text": "All 2 records in this copy match their seals"
    },
    {
     "at": ".cv-muted",
@@ -82240,7 +82240,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "3 records, none missing between the first and the last"
+    "text": "2 records, none missing between the first and the last"
    },
    {
     "at": ".cv-muted",
@@ -83685,7 +83685,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "All 3 records in this copy match their seals"
+    "text": "All 2 records in this copy match their seals"
    },
    {
     "at": ".cv-muted",
@@ -83798,7 +83798,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "3 records, none missing between the first and the last"
+    "text": "2 records, none missing between the first and the last"
    },
    {
     "at": ".cv-muted",
@@ -85343,7 +85343,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "All 4 records in this copy match their seals"
+    "text": "All 3 records in this copy match their seals"
    },
    {
     "at": ".cv-muted",
@@ -85456,7 +85456,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "4 records, none missing between the first and the last"
+    "text": "3 records, none missing between the first and the last"
    },
    {
     "at": ".cv-muted",
@@ -87033,7 +87033,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "All 4 records in this copy match their seals"
+    "text": "All 3 records in this copy match their seals"
    },
    {
     "at": ".cv-muted",
@@ -87146,7 +87146,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "4 records, none missing between the first and the last"
+    "text": "3 records, none missing between the first and the last"
    },
    {
     "at": ".cv-muted",
@@ -88723,7 +88723,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "All 4 records in this copy match their seals"
+    "text": "All 3 records in this copy match their seals"
    },
    {
     "at": ".cv-muted",
@@ -88836,7 +88836,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "4 records, none missing between the first and the last"
+    "text": "3 records, none missing between the first and the last"
    },
    {
     "at": ".cv-muted",

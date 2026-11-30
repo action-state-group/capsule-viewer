@@ -111,7 +111,10 @@ describe("the ruled receipt follows v14 in content", () => {
     expect(text(rowOf(root, "key_owner"))).toContain("Who owns each key");
     const challenge = root.querySelector('[data-surface="challenge"]');
     expect(text(challenge)).toContain("Challenge the ruling");
-    expect(text(challenge)).toMatch(/capsulectl deal dispute --deal deal-dde508ffeb3774bf --row delivered/u);
+    expect(text(challenge)).toMatch(
+      /capsulectl deal dispute --deal deal-dde508ffeb3774bf --challenge 78cfc3d1b660d07648979282768abf5a19525d6fc45558792754822d03faca75 --grounds grounds\.txt/u,
+    );
+    expect(text(challenge)).toContain("Send the grounds to the adjudicator yourself");
     expect(text(root.querySelector('[data-surface="share"]'))).toContain(
       "Show this deal to someone else",
     );
@@ -192,5 +195,36 @@ describe("the adjudicator and the money are disclosed only from a sealed marker 
     expect(root.querySelector('[data-disclosure="adjudicator"]')).toBeNull();
     expect(root.querySelector('[data-surface="about"]')).toBeNull();
     expect(text(root)).not.toMatch(/test money/u);
+  });
+});
+
+describe("the commands the rows give are safe to paste, and the challenge is for a ruling still open", () => {
+  it("an id from the copy is one shell argument: a command substitution in it does not run", async () => {
+    const root = await edited("kestrel-ruled", (m) => {
+      m.deal_id = "deal-x$(touch pwned)";
+    });
+    const cmd = text(root.querySelector('[data-surface="share"] [data-command]'));
+    expect(cmd).toContain("--deal 'deal-x$(touch pwned)'");
+    expect(text(root.querySelector('[data-surface="challenge"] [data-command]'))).toContain("--deal 'deal-x$(touch pwned)'");
+  });
+
+  it("an ended first ruling does not hide a later one whose window is open", async () => {
+    const root = await edited("kestrel-ruled", (m) => {
+      const ended = { ...m.rows.find((r: Obj) => r.status === "ruled") };
+      ended.id = "earlier";
+      ended.window_end = "2026-11-01T00:00:00Z";
+      ended.ruling = { ...ended.ruling, record: "ee".repeat(32) };
+      m.rows = [ended, ...m.rows];
+    });
+    const cmd = text(root.querySelector('[data-surface="challenge"] [data-command]'));
+    expect(cmd).toContain("--challenge 78cfc3d1");
+    expect(cmd).not.toContain("eeeeeeee");
+  });
+
+  it("no ruling still open: no Challenge row", async () => {
+    const root = await edited("kestrel-ruled", (m) => {
+      for (const r of m.rows) r.window_end = "2026-11-01T00:00:00Z";
+    });
+    expect(root.querySelector('[data-surface="challenge"]')).toBeNull();
   });
 });

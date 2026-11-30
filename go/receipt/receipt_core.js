@@ -1852,7 +1852,9 @@
         ? { value: or(str(get(ruling, "value")), ""), against: optionalWord(V1_SIDES, get(ruling, "against"), "ruling against"),
             // The verifier's finding that the adjudicator is run by an operator that also runs a party (capsulectl, not the
             // page's check); absent unless the producer writes it (evidencebook#1186). Nothing else is read as "independent".
-            independence: str(get(ruling, "independence")) === "shared_operator" ? "shared_operator" : null }
+            independence: str(get(ruling, "independence")) === "shared_operator" ? "shared_operator" : null,
+            // The ruling's own record (section 9), which a challenge names.
+            record: str(get(ruling, "record")) }
         : null,
       relied_on: relied.map(function (e) {
         if (!isMap(e)) throw new Unavailable("a relied_on entry of the v1 report is not an object");
@@ -3390,6 +3392,11 @@
     // A UTC instant's clock to the minute ("18:56 UTC"), said beside a deadline's local time.
     utc_minutes: function (v) { return utcClock(String(v), true); },
     // The proof file's name from the deal id ("<deal>.bundle.json"), quoted for a shell when it is not plain.
+    // A value as one shell argument: plain, or single-quoted, so an id from a copy cannot run when pasted into a terminal (#691).
+    shell: function (v) {
+      var s = String(v);
+      return /^[A-Za-z0-9._\/:=+@-]+$/.test(s) ? s : "'" + s.replace(/'/g, "'\\''") + "'";
+    },
     proof_file: function (v) {
       var name = (v || "deal") + ".bundle.json";
       return /^[A-Za-z0-9._-]+$/.test(name) ? name : "'" + name.replace(/'/g, "'\\''") + "'";
@@ -5942,7 +5949,8 @@
     // What each row says under its title and when opened (v14/v11): a line computed from the copy, what the check does, what it
     // does not prove and, where the mocks give one, the command. A row whose state is not passed or reported keeps its reason.
     var keep = this.mode(model) === "keep";
-    var recs = model.sealed_steps.filter(function (st) { return !keep || vof(st.book) === "holder"; });
+    // The counts are of the copy's own book (the holder's): the checks below cover its log, not the other side's records.
+    var recs = model.sealed_steps.filter(function (st) { return vof(st.book) === "holder"; });
     var recSrc = recs.map(function (st) { return idSrc(st.record); });
     var countOf = function (n, srcs) { return derivedNode(self.d, "count", n, srcs); };
     var nRecs = recs.length ? countOf(recs.length, recSrc) : null;
@@ -5993,8 +6001,7 @@
       var id = "cv-rcpt-tip-" + (++self.tipCount);
       var button = d.el("button", { type: "button", class: "cv-rcpt-circle__button", "aria-expanded": "false", "aria-controls": id }, [
         d.el("span", { class: "cv-rcpt-circle__disc", "aria-hidden": "true" }, [w("deal.mark." + c.state)]),
-        // The label and its "i" are one line of text: the label wraps only between words (and at the pack's soft hyphen,
-        // "Counter-signed"), never inside one, at any width (#689).
+        // The label and its "i" are one line of text: the label wraps only between words, never inside one, at any width (#689).
         d.el("span", { class: "cv-rcpt-circle__name" }, [
           d.el("span", { class: "cv-rcpt-circle__label" }, [w("deal.badge." + c.badge)]),
           d.el("span", { class: "cv-rcpt-circle__i", "aria-hidden": "true" }, [w("deal.badge.tip.mark")]),
@@ -6213,15 +6220,16 @@
         d.el("div", { class: "cv-rcpt-proof__more" }, body),
       ]);
     };
-    var challengeRow = model.rows_state === "listed" ? model.rows.find(function (r) { return r.status === "ruled" && validUtcTime(r.window_end); }) : undefined;
     var statusMs = model.as_of && validUtcTime(model.as_of) ? Date.parse(model.as_of) : NaN;
+    // The first ruled term whose window is still open at the status time: a later ruling is not hidden by an earlier, ended one.
+    var challengeRow = model.rows_state === "listed" ? model.rows.find(function (r) { return r.status === "ruled" && r.ruling !== null && r.ruling.record && validUtcTime(r.window_end) && !isNaN(statusMs) && Date.parse(r.window_end) > statusMs; }) : undefined;
     var model_ok = this.mode(model) === "keep" && model.deal_id;
-    if (model_ok && challengeRow !== undefined && !isNaN(statusMs) && Date.parse(challengeRow.window_end) > statusMs) {
+    if (model_ok && challengeRow !== undefined) {
       out.push(row(w("deal.mark.challenge"), w("deal.challenge.title"), w("deal.challenge.until", { when: this.timeEl(challengeRow.window_end, at(challengeRow.src, "/window_end")) }),
-        [this.note(w("deal.challenge.sub"))].concat(cmd("deal.challenge.note", w("deal.challenge.cmd", { deal: this.val(model.deal_id, model.sources.deal_id), row: this.val(challengeRow.id, at(challengeRow.src, "/id")) }))), { "data-surface": "challenge" }));
+        [this.note(w("deal.challenge.sub"))].concat(cmd("deal.challenge.note", w("deal.challenge.cmd", { deal: this.val(model.deal_id, model.sources.deal_id, "shell"), ruling: this.val(challengeRow.ruling.record, at(challengeRow.src, "/ruling/record"), "shell") }))), { "data-surface": "challenge" }));
     }
     if (model_ok) {
-      out.push(row(w("deal.mark.share"), w("deal.share.title"), w("deal.share.sub"), cmd("deal.share.note", w("deal.share.cmd", { deal: this.val(model.deal_id, model.sources.deal_id) })), { "data-surface": "share" }));
+      out.push(row(w("deal.mark.share"), w("deal.share.title"), w("deal.share.sub"), cmd("deal.share.note", w("deal.share.cmd", { deal: this.val(model.deal_id, model.sources.deal_id, "shell") })), { "data-surface": "share" }));
     }
     if (steps.length) {
       var table = this.recordTable(model, true)[0];

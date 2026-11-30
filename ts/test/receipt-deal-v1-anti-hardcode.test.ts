@@ -283,6 +283,13 @@ describe("the formatters a value's text comes from", () => {
     expect(f["proof_file"]!("")).toBe("deal.bundle.json");
     expect(f["proof_file"]!("it's")).toBe("'it'\\''s.bundle.json'");
   });
+  it("shell quotes an id so it is one argument (#691)", () => {
+    expect(f["shell"]!("deal-a34da1fe7277a53b")).toBe("deal-a34da1fe7277a53b");
+    expect(f["shell"]!("a b")).toBe("'a b'");
+    expect(f["shell"]!("x$(touch y)")).toBe("'x$(touch y)'");
+    expect(f["shell"]!("it's")).toBe("'it'\\''s'");
+    expect(f["shell"]!("`id`;rm")).toBe("'`id`;rm'");
+  });
   it("is the closed list the check knows", () => {
     expect(Object.keys(f).sort()).toEqual([
       "amount",
@@ -299,6 +306,7 @@ describe("the formatters a value's text comes from", () => {
       "price",
       "proof_file",
       "second",
+      "shell",
       "short",
       "tail",
       "text",
