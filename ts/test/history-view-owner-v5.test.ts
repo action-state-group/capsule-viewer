@@ -1,0 +1,239 @@
+// SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
+// The owner's History page against Steven's v5 mock (capsule-viewer#692): the seller card, the Disputes open tile, the
+// other side's statement on a row, the link to a card to share, and the trust counts of a check the builder ran and
+// named. Each member is optional: without it the page draws exactly what it drew before.
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+import { buildHistoryView, historyViewHtml } from "../src/history-view.js";
+import { unmarkHtml } from "./helpers/unmark-html.js";
+
+type Json = Record<string, unknown>;
+const here = dirname(fileURLToPath(import.meta.url));
+const cases = (
+  JSON.parse(
+    readFileSync(join(here, "../../vectors/history-view/cases.json"), "utf8"),
+  ) as { cases: Record<string, Json> }
+).cases;
+const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
+const v5 = (): Json => clone(cases["owner-deals-v5"] as Json);
+const old = (): Json => clone(cases["owner-deals-run"] as Json);
+const rowsOf = (input: Json): Json[] => input["rows"] as Json[];
+const checksOf = (input: Json): Json[] => input["checks"] as Json[];
+
+const pageOf = (input: Json): HTMLElement => {
+  const div = document.createElement("div");
+  div.innerHTML = unmarkHtml(historyViewHtml(input));
+  return div;
+};
+// Tags count as a space, so blocks read as a person sees them.
+const textOf = (el: Element | null | undefined): string =>
+  (el?.innerHTML ?? "")
+    .replace(/<[^>]*>/gu, " ")
+    .replace(/\s+/gu, " ")
+    .trim();
+const trustText = (page: HTMLElement): string =>
+  textOf(page.querySelector('[data-section="trust"]'));
+
+describe("the owner page against the v5 mock (#692)", () => {
+  it("draws the seller card, the Disputes open tile, the other side's line and the share button", () => {
+    const page = pageOf(v5());
+    expect(textOf(page.querySelector('[data-history="seller"]'))).toBe(
+      "Kestrel Print (you) kestrel.ard-demo.test · demo site, nothing proves who runs it",
+    );
+    const tiles = [...page.querySelectorAll("[data-tile]")].map((t) =>
+      t.getAttribute("data-tile"),
+    );
+    expect(tiles).toEqual(["run", "ruled", "disputes", "sample"]);
+    expect(textOf(page.querySelector('[data-tile="disputes"]'))).toBe(
+      "Disputes open 0 1 decided",
+    );
+    const side = page.querySelector("[data-other-side]");
+    expect(textOf(side)).toBe("Buyer's side: not met");
+    expect(side?.getAttribute("data-other-side")).toBe("not_met");
+    const share = page.querySelector('[data-history="share"] a');
+    expect(textOf(share)).toBe("Make a card you can share");
+    expect(share?.getAttribute("href")).toBe("kestrel-card.html");
+    expect(textOf(page.querySelector('[data-history="share"] p'))).toBe(
+      "A separate copy with no names, items or prices. Don't send this page.",
+    );
+    // the seller card sits in the outcome card, before the headline
+    expect(
+      page
+        .querySelector('[data-history="hero"]')
+        ?.firstElementChild?.getAttribute("data-history"),
+    ).toBe("seller");
+  });
+
+  it("says Seller's side when the holder bought, and names no side without the member", () => {
+    const input = v5();
+    rowsOf(input)[0]!["other_side"] = {
+      side: "seller",
+      result: "met",
+      record: "abc",
+    };
+    expect(textOf(pageOf(input).querySelector("[data-other-side]"))).toBe(
+      "Seller's side: met",
+    );
+    delete rowsOf(input)[0]!["other_side"];
+    const page = pageOf(input);
+    expect(page.querySelector("[data-other-side]")).toBeNull();
+    expect(page.textContent).not.toContain("Buyer's side");
+    expect(page.textContent).not.toContain("Seller's side");
+  });
+
+  it("draws a site without a note as the site and the nothing-proves line", () => {
+    const input = v5();
+    delete (input["holder"] as Json)["site_note"];
+    expect(textOf(pageOf(input).querySelector('[data-history="seller"]'))).toBe(
+      "Kestrel Print (you) kestrel.ard-demo.test · nothing proves who runs it",
+    );
+  });
+
+  it("draws an explicit zero as a tile and no members as no seller card, tile, button or line", () => {
+    const input = v5();
+    input["disputes"] = { open: 0, decided: 0 };
+    expect(textOf(pageOf(input).querySelector('[data-tile="disputes"]'))).toBe(
+      "Disputes open 0 0 decided",
+    );
+    const plain = pageOf(old());
+    for (const sel of [
+      '[data-history="seller"]',
+      '[data-tile="disputes"]',
+      '[data-history="share"]',
+      "[data-other-side]",
+    ])
+      expect(plain.querySelector(sel), sel).toBeNull();
+  });
+
+  it("refuses a script or data link, and draws an http(s) link", () => {
+    for (const href of ["javascript:alert(1)", "data:text/html,x", "a b"]) {
+      const input = v5();
+      input["share"] = { href };
+      expect(buildHistoryView(input).ok, href).toBe(false);
+    }
+    const input = v5();
+    input["share"] = { href: "https://example.test/card.html" };
+    expect(
+      pageOf(input)
+        .querySelector('[data-history="share"] a')
+        ?.getAttribute("href"),
+    ).toBe("https://example.test/card.html");
+  });
+
+  it("refuses every new member off the owner's own page", () => {
+    const input = v5();
+    input["reader"] = "recipient";
+    input["audience"] = { kind: "shared", for: "Ada" };
+    const built = buildHistoryView(input);
+    expect(built.ok).toBe(false);
+    if (!built.ok)
+      for (const m of [
+        "holder.site",
+        "disputes",
+        "share",
+        "rows[0].other_side",
+        "checks[0].by",
+      ])
+        expect(built.reasons.join("\n"), m).toContain(`input.${m}:`);
+  });
+});
+
+describe("the trust counts of a check the builder ran and named (#692)", () => {
+  it("counts the named checks as passed, says who ran them, and does not say it could not check", () => {
+    const page = pageOf(v5());
+    expect(textOf(page.querySelector(".cvh-tally"))).toBe(
+      "✓ 2 checks passed ○ 2 not checked 0 failed",
+    );
+    const trust = trustText(page);
+    expect(trust).toContain("checked by your verifier when this page was made");
+    const closing = textOf(page.querySelector('[data-history="closing"]'));
+    expect(closing).toContain(
+      "The page shows its answer; it did not re-check by itself.",
+    );
+    expect(closing).not.toContain("could not check");
+    expect(trust).not.toContain("of this page's checks");
+    const rows = [...page.querySelectorAll("[data-trust-row]")].map((r) => [
+      r.getAttribute("data-trust-row"),
+      r.getAttribute("data-state"),
+      r.getAttribute("data-by"),
+    ]);
+    expect(rows).toContainEqual([
+      "signed",
+      "passed",
+      "this party's own verifier",
+    ]);
+    expect(rows).toContainEqual([
+      "witnessed",
+      "passed",
+      "this party's own verifier",
+    ]);
+    // the badges read the same state as the rows
+    expect(
+      [...page.querySelectorAll("[data-badge]")].map((b) => [
+        b.getAttribute("data-badge"),
+        b.getAttribute("data-state"),
+      ]),
+    ).toEqual([
+      ["signed", "passed"],
+      ["witnessed", "passed"],
+      ["countersigned", "not-checked"],
+    ]);
+  });
+
+  it("a pass that names nobody stays reported and counts as not checked, as before", () => {
+    const input = v5();
+    for (const c of checksOf(input)) {
+      delete c["by"];
+      delete c["at"];
+    }
+    const page = pageOf(input);
+    expect(textOf(page.querySelector(".cvh-tally"))).toBe(
+      "0 of this page's checks passed ○ 4 not checked here 0 failed",
+    );
+    expect(trustText(page)).not.toContain("checked by your verifier");
+  });
+
+  it("counts only the checks that name who ran them", () => {
+    const input = v5();
+    delete checksOf(input)[1]!["by"];
+    delete checksOf(input)[1]!["at"];
+    const page = pageOf(input);
+    expect(textOf(page.querySelector(".cvh-tally"))).toBe(
+      "✓ 1 check passed ○ 3 not checked 0 failed",
+    );
+  });
+
+  it("a named check that failed is failed, never passed", () => {
+    const input = v5();
+    checksOf(input)[1]!["status"] = "fail";
+    const page = pageOf(input);
+    expect(
+      page
+        .querySelector(
+          '[data-trust-row="witness"], [data-trust-row="witnessed"]',
+        )
+        ?.getAttribute("data-state"),
+    ).toBe("failed");
+  });
+
+  it("names a check's runner and time together, or refuses", () => {
+    for (const drop of ["by", "at"]) {
+      const input = v5();
+      delete checksOf(input)[0]![drop];
+      expect(buildHistoryView(input).ok, drop).toBe(false);
+    }
+    const input = v5();
+    checksOf(input)[0]!["by"] = "";
+    expect(buildHistoryView(input).ok).toBe(false);
+  });
+
+  it("reads the same on the static page and the scripted page: neither ran the check", () => {
+    const input = v5();
+    const html = unmarkHtml(historyViewHtml(input));
+    expect(html).toContain("2 checks passed");
+    expect(html).not.toContain('data-checks="page"');
+  });
+});

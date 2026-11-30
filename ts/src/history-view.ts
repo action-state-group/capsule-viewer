@@ -774,6 +774,17 @@ interface ReadDeal {
   readonly sample: boolean;
   /** This holder's own side of the deal (#681); owner page only. The one source of the page's counts and order. */
   readonly result: DealResult | undefined;
+  /**
+   * What the other side's own statement in this book says about the deal (#692); owner page only. Never the ruling:
+   * `result` is this side's. `record` is the sealed record that holds the statement.
+   */
+  readonly otherSide:
+    | {
+        readonly side: "buyer" | "seller";
+        readonly result: "met" | "not_met";
+        readonly record: string;
+      }
+    | undefined;
 }
 
 /** The state of a deal from the holder's own side, as the caller says it (#681). */
@@ -843,6 +854,7 @@ function readRow(
       "second_signature",
       "sample",
       "result",
+      "other_side",
     ],
     [
       "kind",
@@ -860,14 +872,37 @@ function readRow(
     r.refuse(`${path}.kind`, "must be the page's kind, deal");
   // #681: what the owner's page says about this run and this holder's side. A node page or a copy made to send has no
   // such members; they are refused there, not ignored.
-  for (const m of ["sample", "result"])
+  for (const m of ["sample", "result", "other_side"])
     if (m in o && !ownerPage)
       r.refuse(
         `${path}.${m}`,
         "is only for the owner's own page, not a picked selection",
       );
+  let otherSide: ReadDeal["otherSide"];
+  if ("other_side" in o && ownerPage) {
+    const so = r.object(
+      o["other_side"],
+      `${path}.other_side`,
+      ["side", "result", "record"],
+      ["side", "result", "record"],
+    );
+    if (so) {
+      const side = r.oneOf(so["side"], `${path}.other_side.side`, [
+        "buyer",
+        "seller",
+      ] as const);
+      const result = r.oneOf(so["result"], `${path}.other_side.result`, [
+        "met",
+        "not_met",
+      ] as const);
+      const record = r.string(so["record"], `${path}.other_side.record`, 200);
+      if (side && result && record !== undefined)
+        otherSide = { side, result, record };
+    }
+  }
   return {
     kind: "deal",
+    otherSide,
     sample:
       "sample" in o ? r.bool(o["sample"], `${path}.sample`) === true : false,
     result:
@@ -3523,6 +3558,8 @@ const TOP = [
   "sharing",
   "signer_directory",
   "period",
+  "disputes",
+  "share",
 ] as const;
 
 /**
@@ -3581,7 +3618,12 @@ export function buildHistoryView(
     else words = readOverlay(r, overlay);
   }
 
-  const ho = r.object(o["holder"], "input.holder", ["node", "name"], []);
+  const ho = r.object(
+    o["holder"],
+    "input.holder",
+    ["node", "name", "site", "site_note"],
+    [],
+  );
   const node =
     ho && "node" in ho
       ? r.string(ho["node"], "input.holder.node", 200)
@@ -3592,6 +3634,60 @@ export function buildHistoryView(
       : undefined;
   // A node page names its node; every other page is a person's own store or a copy made from it.
   const isNode = node !== undefined;
+  // #692: what the owner's page says about the seller, the disputes and the link to a card to share. Owner page only,
+  // and only where the page draws the v5 layout; refused elsewhere, not ignored.
+  const ownerOnly = (path: string): boolean => {
+    if (reader === "owner" && !isNode) return true;
+    r.refuse(path, "is only for the owner's own page");
+    return false;
+  };
+  const site =
+    ho && "site" in ho && ownerOnly("input.holder.site")
+      ? r.string(ho["site"], "input.holder.site", 200)
+      : undefined;
+  const siteNote =
+    ho && "site_note" in ho && ownerOnly("input.holder.site_note")
+      ? r.string(ho["site_note"], "input.holder.site_note", 200)
+      : undefined;
+  if (siteNote !== undefined && site === undefined)
+    r.refuse("input.holder.site_note", "needs input.holder.site");
+  let disputes: { open: number; decided: number } | undefined;
+  if ("disputes" in o && ownerOnly("input.disputes")) {
+    const d = r.object(
+      o["disputes"],
+      "input.disputes",
+      ["open", "decided"],
+      ["open", "decided"],
+    );
+    const open = d ? r.count(d["open"], "input.disputes.open") : undefined;
+    const decided = d
+      ? r.count(d["decided"], "input.disputes.decided")
+      : undefined;
+    if (open !== undefined && decided !== undefined)
+      disputes = { open, decided };
+  }
+  let shareHref: string | undefined;
+  if ("share" in o && ownerOnly("input.share")) {
+    const sh = r.object(o["share"], "input.share", ["href"], ["href"]);
+    const href = sh
+      ? r.string(sh["href"], "input.share.href", 2000)
+      : undefined;
+    if (href !== undefined) {
+      // The page draws a link the builder gives it and nothing else: a relative path or http(s), never a script or
+      // data URL (the link is followed by a person, so it must not run anything here).
+      const scheme = /^([A-Za-z][A-Za-z0-9+.-]*):/u.exec(href)?.[1];
+      if (
+        href.trim() === "" ||
+        /[\u0000-\u001f\u007f\s]/u.test(href) ||
+        (scheme !== undefined && !/^https?$/iu.test(scheme))
+      )
+        r.refuse(
+          "input.share.href",
+          "is not a relative path or an http(s) address",
+        );
+      else shareHref = href;
+    }
+  }
 
   const au = r.object(
     o["audience"],
@@ -3711,6 +3807,9 @@ export function buildHistoryView(
   const checks: {
     id: string;
     status: CheckStatus;
+    /** Who ran this check and when, as the builder names them (#692); both or neither. Owner page only. */
+    ranBy?: string;
+    ranAt?: Instant;
   }[] = [];
   if (Array.isArray(o["checks"])) {
     o["checks"].forEach((c, i) => {
@@ -3718,7 +3817,7 @@ export function buildHistoryView(
       const co = r.object(
         c,
         path,
-        ["id", "status", "values"],
+        ["id", "status", "values", "by", "at"],
         ["id", "status"],
       );
       if (!co) return;
@@ -3738,7 +3837,25 @@ export function buildHistoryView(
       }
       if (id && checks.some((x) => x.id === id))
         r.refuse(`${path}.id`, "is listed twice");
-      if (id && status) checks.push({ id, status });
+      let ranBy: string | undefined;
+      let ranAt: Instant | undefined;
+      if ("by" in co || "at" in co) {
+        if (!("by" in co && "at" in co))
+          r.refuse(path, "names who ran the check or when, but not both");
+        else if (ownerOnly(`${path}.by`)) {
+          ranBy = r.string(co["by"], `${path}.by`, 200);
+          ranAt = r.time(co["at"], `${path}.at`);
+          if (ranBy === "") r.refuse(`${path}.by`, "is empty");
+        }
+      }
+      if (id && status)
+        checks.push({
+          id,
+          status,
+          ...(ranBy !== undefined && ranBy !== "" && ranAt !== undefined
+            ? { ranBy, ranAt }
+            : {}),
+        });
     });
     // A person's own store says whether its deals were read with their reports; a node page's rows are what the node
     // gave, so it has no such check to miss (Sherlock2, F10).
@@ -4648,12 +4765,21 @@ export function buildHistoryView(
 
   // The checks, once (#556 V6, V12): badges and trust rows are read from this one list. A check the builder ran is
   // "reported, not checked here"; "passed" is only for a check this page ran in the reader's browser, and says so.
-  const stateWord = (st: CheckStatus): string =>
+  // A check the builder ran reads "passed" only when the input names the check, who ran it and when (#692, Sherlock2:
+  // the page shows the verifier's answer and says so); a pass with no such names stays "reported".
+  const namedRun = (id: string | undefined): boolean =>
+    id !== undefined && checks.find((c) => c.id === id)?.ranBy !== undefined;
+  const CHECK_OF_BADGE_EARLY: Readonly<Record<string, string>> = {
+    signed: "both_sides_signed",
+    witnessed: "witness",
+    countersigned: "second_signature",
+  };
+  const stateWord = (st: CheckStatus, id?: string): string =>
     st === "fail"
       ? "failed"
       : st === "not_run"
         ? "not-checked"
-        : drawnWhere === "page"
+        : drawnWhere === "page" || namedRun(id)
           ? "passed"
           : "reported";
   const ranBy =
@@ -4676,7 +4802,7 @@ export function buildHistoryView(
     shown.some((x) => slotOf(x).state === "failed")
       ? "failed"
       : nRows > 0 && count === nRows && statusOf(check) === "pass"
-        ? stateWord("pass")
+        ? stateWord("pass", check)
         : "not-checked";
   const badgeStates: Record<"signed" | "witnessed" | "countersigned", string> =
     {
@@ -4743,7 +4869,8 @@ export function buildHistoryView(
           by:
             id === "signed" && statusOf("both_sides_signed") === undefined
               ? "none"
-              : ranBy,
+              : (checks.find((c) => c.id === CHECK_OF_BADGE_EARLY[id])?.ranBy ??
+                ranBy),
           // The state is shown beside the explanation, as it is on the badge (one list, V6).
           text: `${say(`trust.state.${badgeStates[id]}`)}: ${text}`,
         }))
@@ -4751,10 +4878,10 @@ export function buildHistoryView(
     ...checks.map((c) => ({
       id: c.id,
       status: c.status,
-      state: stateWord(c.status),
-      by: ranBy,
+      state: stateWord(c.status, c.id),
+      by: c.ranBy ?? ranBy,
       text: say("check.line", {
-        status: say(`trust.state.${stateWord(c.status)}`),
+        status: say(`trust.state.${stateWord(c.status, c.id)}`),
         name: say(`check.${c.id}`),
       }),
     })),
@@ -4767,7 +4894,9 @@ export function buildHistoryView(
     const chainState = links.some((id) => statusOf(id) === "fail")
       ? "failed"
       : links.every((id) => statusOf(id) === "pass")
-        ? stateWord("pass")
+        ? links.every((id) => namedRun(id))
+          ? stateWord("pass", links[0])
+          : stateWord("pass")
         : "not-checked";
     const w = chain.witness;
     // A failed witness time stamp is the chain row's own failure, never hidden behind the signature checks passing.
@@ -4844,6 +4973,12 @@ export function buildHistoryView(
   const BADGE_OF_CHECK = new Map(
     Object.entries(CHECK_OF_BADGE).map(([b, c]) => [c, b]),
   );
+  // Some check passed on the verifier's word, not this page's (#692): the count then says "checks passed", never
+  // "of this page's checks", and the footer says the page did not re-check.
+  const verifierPassed =
+    dealsMode &&
+    drawnWhere !== "page" &&
+    checks.some((c) => c.status === "pass" && c.ranBy !== undefined);
   const trustShown = dealsMode
     ? trustRows
         .filter((r) => !(r.status !== undefined && BADGE_OF_CHECK.has(r.id)))
@@ -4872,6 +5007,15 @@ export function buildHistoryView(
         { class: "cvh-pills cvh-tally", "data-history": "tally" },
         ...TALLY.map(([group, states]) => {
           const n = trustShown.filter((r) => states.includes(r.state)).length;
+          const nText = inputDerived(`tally:${group}`, [""], String(n));
+          if (verifierPassed && group !== "failed")
+            return el(
+              "li",
+              { class: "cvh-pill", "data-state": group },
+              group === "passed"
+                ? plural("deals.trust.verifier", n, {}, nText)
+                : say("deals.trust.unchecked.verifier", { n: nText }),
+            );
           return el(
             "li",
             {
@@ -4992,6 +5136,9 @@ export function buildHistoryView(
           ? [" · ", say("tile.fraction", fraction)]
           : []),
         ...(r.id === "signed" ? [" · ", say("deals.trust.sub.signed")] : []),
+        ...(r.state === "passed" && drawnWhere !== "page"
+          ? [" · ", say("deals.trust.sub.verifier")]
+          : []),
       ),
     ];
   };
@@ -5050,6 +5197,22 @@ export function buildHistoryView(
               ),
             ),
           ),
+          // What the builder named as having run each passed check, for the page checks (V12). Markup only.
+          verifierPassed
+            ? el(
+                "ul",
+                { "data-checks": "named", hidden: "" },
+                ...trustRows
+                  .filter((r) => r.state === "passed")
+                  .map((r) =>
+                    el("li", {
+                      "data-check": r.id,
+                      "data-check-status": "pass",
+                      "data-by": r.by,
+                    }),
+                  ),
+              )
+            : null,
           // What this page itself ran, for the page checks (V12). Markup only: nothing a reader sees.
           drawnWhere === "page"
             ? el(
@@ -5147,7 +5310,9 @@ export function buildHistoryView(
             "data-claims": lockChecked ? lockChecks.join(" ") : "",
           },
           say(
-            `closing.${isNode ? "node" : "deals"}${lockChecked ? "" : ".unchecked"}`,
+            `closing.${isNode ? "node" : "deals"}${
+              lockChecked ? "" : verifierPassed ? ".verifier" : ".unchecked"
+            }`,
           ),
           " ",
           say("closing.at", { at: minuteV(built) }),
@@ -5247,6 +5412,16 @@ export function buildHistoryView(
             ruledN > 0 ? say("deals.tile.ruled.note") : null,
           )
         : null,
+      disputes !== undefined
+        ? tileOf(
+            "disputes",
+            say("deals.tile.disputes"),
+            inputText("/disputes/open", String(disputes.open)),
+            say("deals.tile.disputes.note", {
+              n: inputText("/disputes/decided", String(disputes.decided)),
+            }),
+          )
+        : null,
       samples.length > 0
         ? tileOf(
             "sample",
@@ -5298,6 +5473,20 @@ export function buildHistoryView(
             : []),
         ),
         el("p", { class: "cvh-deal-what" }, mainLine(x)),
+        x.otherSide !== undefined
+          ? el(
+              "p",
+              {
+                class: "cvh-deal-side",
+                "data-other-side": x.otherSide.result,
+                "data-record": inputText(
+                  `${x.at}/other_side/record`,
+                  x.otherSide.record,
+                ),
+              },
+              say(`deals.side.${x.otherSide.side}.${x.otherSide.result}`),
+            )
+          : null,
         x.result !== undefined && x.result !== "ruled_not_met"
           ? el(
               "p",
@@ -5383,6 +5572,29 @@ export function buildHistoryView(
       el(
         "section",
         { class: "cvh-outcome", "data-history": "hero" },
+        site !== undefined
+          ? el(
+              "div",
+              { class: "cvh-seller", "data-history": "seller" },
+              el(
+                "p",
+                { class: "cvh-seller-name" },
+                say("deals.seller.you", { name: nameV }),
+              ),
+              el(
+                "p",
+                { class: "cvh-seller-site" },
+                siteNote !== undefined
+                  ? say("deals.seller.site", {
+                      site: inputText("/holder/site", site),
+                      note: inputText("/holder/site_note", siteNote),
+                    })
+                  : say("deals.seller.site.bare", {
+                      site: inputText("/holder/site", site),
+                    }),
+              ),
+            )
+          : null,
         el(
           "div",
           { class: "cvh-hero" },
@@ -5412,6 +5624,21 @@ export function buildHistoryView(
         flag,
         badges,
       ),
+      shareHref !== undefined
+        ? el(
+            "section",
+            { class: "cvh-share", "data-history": "share" },
+            el(
+              "a",
+              {
+                class: "cvh-share-button",
+                href: inputText("/share/href", shareHref),
+              },
+              say("deals.share.button"),
+            ),
+            el("p", { class: "cvh-note" }, say("deals.share.hint")),
+          )
+        : null,
       el(
         "section",
         { class: "cvh-rows-block" },
@@ -5617,6 +5844,7 @@ export const historyViewStyles = `.cv-history{--cvh-ink:#1f2733;--cvh-slate:#6b7
 .cvh-tally{list-style:none;padding:0;margin:0 0 8px;display:flex;flex-wrap:wrap;gap:8px}
 .cvh-tally .cvh-pill[data-state][data-zero]{border-color:var(--cvh-line);color:var(--cvh-slate)}
 .cvh-outcome .cvh-tile[data-tile=sample]{border-style:solid;grid-column:auto;grid-auto-flow:row;justify-content:normal;align-items:stretch;gap:2px}
+.cvh-seller{display:grid;gap:2px}.cvh-seller-name{margin:0;font-weight:700}.cvh-seller-site{margin:0;font-size:13px;color:var(--cvh-slate);overflow-wrap:anywhere}.cvh-deal-side{margin:2px 0 0;font-size:13px;color:var(--cvh-slate)}.cvh-share{display:grid;gap:6px}.cvh-share-button{display:block;text-align:center;padding:13px;border-radius:12px;background:#0066cc;color:#fff;font-weight:700;text-decoration:none}.cvh-share .cvh-note{margin:0;text-align:center}
 .cvh-deal[data-result=ruled_for_holder]{border-left-color:#d97a1e}
 .cvh-deal-samples summary{position:relative;padding-right:22px}.cvh-deal-samples summary::after{content:"\\203A";position:absolute;right:4px;top:50%;margin-top:-14px;font-size:24px;color:var(--cvh-slate);transition:transform .15s}.cvh-deal-samples details[open] summary::after{transform:rotate(90deg)}
 .cvh-trust-rows li{display:grid;gap:1px}.cvh-trust-rows li[data-status]{color:var(--cvh-ink)}.cvh-trust-title{font-weight:600}.cvh-trust-sub{font-size:13px;color:var(--cvh-slate)}.cvh-trust-rows li[data-state=passed] .cvh-trust-sub{color:var(--cvh-ok)}.cvh-trust-rows li[data-state=failed] .cvh-trust-sub{color:var(--cvh-bad)}
