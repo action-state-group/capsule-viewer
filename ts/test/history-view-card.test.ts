@@ -1135,6 +1135,7 @@ describe("round 1 of the review", () => {
           item: "Badges",
           receipt: "r.html",
           recorded: { state: "none" },
+          settle: { record: "settle-301", digest: "ab".repeat(32) },
         },
       },
     };

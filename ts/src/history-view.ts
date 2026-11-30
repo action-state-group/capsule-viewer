@@ -210,6 +210,11 @@ export interface HistoryCardInput {
         readonly countersigned?: HistorySlot;
         /** A plain `.html` file name: that deal's receipt page beside this one. */
         readonly receipt?: string;
+        /**
+         * The holder's settle record for this deal, by its capsule id and the SHA-256 of that record (lower-case
+         * hex): with every term agreed and met, the Done seal rests on it (#677).
+         */
+        readonly settle?: { readonly record: string; readonly digest: string };
       }
     >
   >;
