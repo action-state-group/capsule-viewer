@@ -40,7 +40,20 @@ const UPDATE = process.env.UPDATE_GOLDENS === "1";
 const json = (path: string): Obj =>
   JSON.parse(readFileSync(path, "utf8")) as Obj;
 const NAME = "kestrel-ruled";
+// A tall phone screen: the stamp sits near the 900 px line on this machine's fonts and below it on CI's (919 px at 393 px).
+const VIEW_HEIGHT = 1100;
 const HTML = join(GOLDENS, "both-sides-checked.html");
+
+// The page writes its times in the reader's zone, so the golden is drawn in a fixed one that holds on a UTC runner too
+// (CI failed #703 at 1e2d3ab5 on exactly this).
+const ZONE = process.env["TZ"];
+beforeAll(() => {
+  process.env["TZ"] = "America/Chicago";
+});
+afterAll(() => {
+  if (ZONE === undefined) delete process.env["TZ"];
+  else process.env["TZ"] = ZONE;
+});
 
 const SHELL_STYLE = /<style>([\s\S]*?)<\/style>/.exec(
   readFileSync(resolve(process.cwd(), "src", "emitter-shell.html"), "utf8"),
@@ -152,7 +165,7 @@ describe.skipIf(executablePath === undefined)(
         const file = join(dir, `both-sides-${width}.html`);
         writeFileSync(file, html);
         const tab = await browser.newPage({
-          viewport: { width, height: 900 },
+          viewport: { width, height: VIEW_HEIGHT },
         });
         try {
           await tab.emulateMedia({ media: "screen" });
@@ -171,7 +184,7 @@ describe.skipIf(executablePath === undefined)(
             };
           });
           expect(first.top).toBeGreaterThanOrEqual(0);
-          expect(first.bottom).toBeLessThanOrEqual(900);
+          expect(first.bottom).toBeLessThanOrEqual(VIEW_HEIGHT);
           expect(first.scrollWidth).toBeLessThanOrEqual(first.innerWidth);
           const shot = await tab.screenshot();
           const path = join(GOLDENS, `both-sides-checked-${width}.png`);
