@@ -253,6 +253,18 @@ describe("the trust counts of a check the builder ran and named (#692)", () => {
     expect(buildHistoryView(input).ok).toBe(false);
   });
 
+  it("refuses a value band alone on a page whose rows name no result and no sample", () => {
+    const input = old();
+    for (const r of rowsOf(input)) {
+      delete r["result"];
+      delete r["sample"];
+    }
+    const row = rowsOf(input)[0]!;
+    delete row["money"];
+    row["value_band"] = { currency: "BTC", decade: -8 };
+    expect(buildHistoryView(input).ok).toBe(false);
+  });
+
   it("refuses the new members on a page that would not draw them", () => {
     const picked = v5();
     picked["picked"] = true;

@@ -3960,13 +3960,13 @@ export function buildHistoryView(
     (site !== undefined ||
       disputes !== undefined ||
       shareHref !== undefined ||
-      rows.some((x) => x.otherSide !== undefined) ||
+      rows.some((x) => x.otherSide !== undefined || x.band !== undefined) ||
       checks.some((c) => c.ranBy !== undefined)) &&
     !rows.some((x) => x.sample || x.result !== undefined)
   )
     r.refuse(
       "input",
-      "names the seller's site, disputes, a share link, the other side or who ran a check, which only the owner's page draws when a row names its result or is a sample",
+      "names the seller's site, disputes, a share link, the other side, a value band or who ran a check, which only the owner's page draws when a row names its result or is a sample",
     );
 
   const periods: {
