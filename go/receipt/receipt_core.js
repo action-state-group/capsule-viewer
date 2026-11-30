@@ -5584,7 +5584,8 @@
     var out = [];
     // One plain line saying what kind of record this is, true of every record of its kind.
     var book = vof(step.book);
-    var explain = kind === "agree" ? "deal.drawer.explain.agree" : leg !== null ? "deal.drawer.explain.settle" : dispute !== null ? "deal.drawer.explain.dispute"
+    // "Each side sealed" only where the verifier answered that the other half matches; one record shows its own side.
+    var explain = kind === "agree" ? (model.counterparty_half === "verified" ? "deal.drawer.explain.agree" : "deal.drawer.explain.agree.one") : leg !== null ? "deal.drawer.explain.settle" : dispute !== null ? "deal.drawer.explain.dispute"
       : ruling !== null ? "deal.drawer.explain.ruling" : names !== null ? "deal.drawer.explain.names"
       : (vof(step.statements) || []).length ? (book === "holder" ? "deal.drawer.explain.statement.holder" : "deal.drawer.explain.statement.other") : null;
     if (explain !== null && step.shown) out.push(d.el("p", { class: "cv-rcpt-step__explain", "data-step-explain": "" }, [w(explain)]));
@@ -5632,7 +5633,7 @@
       return d.el("li", { class: "cv-rcpt-half", "data-half": vof(h.book) }, [d.el("strong", {}, [self.whoOf(model, h)]), w("deal.sep.dot"), d.el("span", { class: "cv-mono" }, [self.val(h.record, idSrc(h.record), "short")]), w("deal.sep.dot"), self.bookWord(model, h)]);
     });
     var checks = state === null ? [] : ["deal.drawer.half.same", "deal.drawer.half.keys"].map(function (k) {
-      return d.el("li", { class: "cv-rcpt-halfcheck", "data-check-state": state }, [d.el("span", { class: "cv-rcpt-mark cv-rcpt-mark--" + state, "aria-hidden": "true" }, [w("deal.mark." + state)]), w(k)]);
+      return d.el("li", { class: "cv-rcpt-halfcheck", "data-check-state": state }, [d.el("span", { class: "cv-rcpt-mark cv-rcpt-mark--" + state, "aria-hidden": "true" }, [w("deal.mark." + state)]), srWord("deal.trust.state." + state), w(k)]);
     });
     return [d.el("ul", { class: "cv-rcpt-halves", "data-surface": "halves" }, lines.concat(checks))];
   };

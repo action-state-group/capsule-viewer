@@ -285,6 +285,10 @@
     "text": "◐"
    },
    {
+    "at": ".cv-rcpt-sr",
+    "text": "◐ reported, not checked here"
+   },
+   {
     "at": ".cv-rcpt-halfcheck data-check-state=reported",
     "text": "Same offer and same terms"
    },
@@ -298,6 +302,10 @@
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--reported",
     "text": "◐"
+   },
+   {
+    "at": ".cv-rcpt-sr",
+    "text": "◐ reported, not checked here"
    },
    {
     "at": ".cv-rcpt-halfcheck data-check-state=reported",
@@ -2514,6 +2522,10 @@
     "text": "◐"
    },
    {
+    "at": ".cv-rcpt-sr",
+    "text": "◐ reported, not checked here"
+   },
+   {
     "at": ".cv-rcpt-halfcheck data-check-state=reported",
     "text": "Same offer and same terms"
    },
@@ -2527,6 +2539,10 @@
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--reported",
     "text": "◐"
+   },
+   {
+    "at": ".cv-rcpt-sr",
+    "text": "◐ reported, not checked here"
    },
    {
     "at": ".cv-rcpt-halfcheck data-check-state=reported",
@@ -4575,6 +4591,10 @@
     "text": "◐"
    },
    {
+    "at": ".cv-rcpt-sr",
+    "text": "◐ reported, not checked here"
+   },
+   {
     "at": ".cv-rcpt-halfcheck data-check-state=reported",
     "text": "Same offer and same terms"
    },
@@ -4588,6 +4608,10 @@
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--reported",
     "text": "◐"
+   },
+   {
+    "at": ".cv-rcpt-sr",
+    "text": "◐ reported, not checked here"
    },
    {
     "at": ".cv-rcpt-halfcheck data-check-state=reported",
@@ -6615,7 +6639,7 @@
    },
    {
     "at": ".cv-rcpt-step__explain data-step-explain=",
-    "text": "Each side sealed the agreement in its own book."
+    "text": "A sealed agreement, in the book of the side that made it."
    },
    {
     "at": ".cv-rcpt-sealed__label",
@@ -7968,7 +7992,7 @@
    },
    {
     "at": ".cv-rcpt-step__explain data-step-explain=",
-    "text": "Each side sealed the agreement in its own book."
+    "text": "A sealed agreement, in the book of the side that made it."
    },
    {
     "at": ".cv-rcpt-sealed__label",
@@ -9275,7 +9299,7 @@
    },
    {
     "at": ".cv-rcpt-step__explain data-step-explain=",
-    "text": "Each side sealed the agreement in its own book."
+    "text": "A sealed agreement, in the book of the side that made it."
    },
    {
     "at": ".cv-rcpt-sealed__label",
@@ -10609,7 +10633,7 @@
    },
    {
     "at": ".cv-rcpt-step__explain data-step-explain=",
-    "text": "Each side sealed the agreement in its own book."
+    "text": "A sealed agreement, in the book of the side that made it."
    },
    {
     "at": ".cv-rcpt-sealed__label",
@@ -12472,7 +12496,7 @@
    },
    {
     "at": ".cv-rcpt-step__explain data-step-explain=",
-    "text": "Each side sealed the agreement in its own book."
+    "text": "A sealed agreement, in the book of the side that made it."
    },
    {
     "at": ".cv-rcpt-sealed__label",
@@ -14335,7 +14359,7 @@
    },
    {
     "at": ".cv-rcpt-step__explain data-step-explain=",
-    "text": "Each side sealed the agreement in its own book."
+    "text": "A sealed agreement, in the book of the side that made it."
    },
    {
     "at": ".cv-rcpt-sealed__label",
@@ -16205,6 +16229,10 @@
     "text": "◐"
    },
    {
+    "at": ".cv-rcpt-sr",
+    "text": "◐ reported, not checked here"
+   },
+   {
     "at": ".cv-rcpt-halfcheck data-check-state=reported",
     "text": "Same offer and same terms"
    },
@@ -16218,6 +16246,10 @@
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--reported",
     "text": "◐"
+   },
+   {
+    "at": ".cv-rcpt-sr",
+    "text": "◐ reported, not checked here"
    },
    {
     "at": ".cv-rcpt-halfcheck data-check-state=reported",
@@ -17616,6 +17648,10 @@
     "text": "◐"
    },
    {
+    "at": ".cv-rcpt-sr",
+    "text": "◐ reported, not checked here"
+   },
+   {
     "at": ".cv-rcpt-halfcheck data-check-state=reported",
     "text": "Same offer and same terms"
    },
@@ -17629,6 +17665,10 @@
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--reported",
     "text": "◐"
+   },
+   {
+    "at": ".cv-rcpt-sr",
+    "text": "◐ reported, not checked here"
    },
    {
     "at": ".cv-rcpt-halfcheck data-check-state=reported",
@@ -18981,6 +19021,10 @@
     "text": "◐"
    },
    {
+    "at": ".cv-rcpt-sr",
+    "text": "◐ reported, not checked here"
+   },
+   {
     "at": ".cv-rcpt-halfcheck data-check-state=reported",
     "text": "Same offer and same terms"
    },
@@ -18994,6 +19038,10 @@
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--reported",
     "text": "◐"
+   },
+   {
+    "at": ".cv-rcpt-sr",
+    "text": "◐ reported, not checked here"
    },
    {
     "at": ".cv-rcpt-halfcheck data-check-state=reported",
@@ -20378,6 +20426,10 @@
     "text": "◐"
    },
    {
+    "at": ".cv-rcpt-sr",
+    "text": "◐ reported, not checked here"
+   },
+   {
     "at": ".cv-rcpt-halfcheck data-check-state=reported",
     "text": "Same offer and same terms"
    },
@@ -20391,6 +20443,10 @@
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--reported",
     "text": "◐"
+   },
+   {
+    "at": ".cv-rcpt-sr",
+    "text": "◐ reported, not checked here"
    },
    {
     "at": ".cv-rcpt-halfcheck data-check-state=reported",
@@ -21797,6 +21853,10 @@
     "text": "◐"
    },
    {
+    "at": ".cv-rcpt-sr",
+    "text": "◐ reported, not checked here"
+   },
+   {
     "at": ".cv-rcpt-halfcheck data-check-state=reported",
     "text": "Same offer and same terms"
    },
@@ -21810,6 +21870,10 @@
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--reported",
     "text": "◐"
+   },
+   {
+    "at": ".cv-rcpt-sr",
+    "text": "◐ reported, not checked here"
    },
    {
     "at": ".cv-rcpt-halfcheck data-check-state=reported",
@@ -23162,6 +23226,10 @@
     "text": "◐"
    },
    {
+    "at": ".cv-rcpt-sr",
+    "text": "◐ reported, not checked here"
+   },
+   {
     "at": ".cv-rcpt-halfcheck data-check-state=reported",
     "text": "Same offer and same terms"
    },
@@ -23175,6 +23243,10 @@
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--reported",
     "text": "◐"
+   },
+   {
+    "at": ".cv-rcpt-sr",
+    "text": "◐ reported, not checked here"
    },
    {
     "at": ".cv-rcpt-halfcheck data-check-state=reported",
@@ -24547,6 +24619,10 @@
     "text": "◐"
    },
    {
+    "at": ".cv-rcpt-sr",
+    "text": "◐ reported, not checked here"
+   },
+   {
     "at": ".cv-rcpt-halfcheck data-check-state=reported",
     "text": "Same offer and same terms"
    },
@@ -24560,6 +24636,10 @@
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--reported",
     "text": "◐"
+   },
+   {
+    "at": ".cv-rcpt-sr",
+    "text": "◐ reported, not checked here"
    },
    {
     "at": ".cv-rcpt-halfcheck data-check-state=reported",
@@ -25958,6 +26038,10 @@
     "text": "◐"
    },
    {
+    "at": ".cv-rcpt-sr",
+    "text": "◐ reported, not checked here"
+   },
+   {
     "at": ".cv-rcpt-halfcheck data-check-state=reported",
     "text": "Same offer and same terms"
    },
@@ -25971,6 +26055,10 @@
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--reported",
     "text": "◐"
+   },
+   {
+    "at": ".cv-rcpt-sr",
+    "text": "◐ reported, not checked here"
    },
    {
     "at": ".cv-rcpt-halfcheck data-check-state=reported",
@@ -27323,6 +27411,10 @@
     "text": "◐"
    },
    {
+    "at": ".cv-rcpt-sr",
+    "text": "◐ reported, not checked here"
+   },
+   {
     "at": ".cv-rcpt-halfcheck data-check-state=reported",
     "text": "Same offer and same terms"
    },
@@ -27336,6 +27428,10 @@
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--reported",
     "text": "◐"
+   },
+   {
+    "at": ".cv-rcpt-sr",
+    "text": "◐ reported, not checked here"
    },
    {
     "at": ".cv-rcpt-halfcheck data-check-state=reported",
@@ -28700,6 +28796,10 @@
     "text": "◐"
    },
    {
+    "at": ".cv-rcpt-sr",
+    "text": "◐ reported, not checked here"
+   },
+   {
     "at": ".cv-rcpt-halfcheck data-check-state=reported",
     "text": "Same offer and same terms"
    },
@@ -28713,6 +28813,10 @@
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--reported",
     "text": "◐"
+   },
+   {
+    "at": ".cv-rcpt-sr",
+    "text": "◐ reported, not checked here"
    },
    {
     "at": ".cv-rcpt-halfcheck data-check-state=reported",
@@ -30240,6 +30344,10 @@
     "text": "◐"
    },
    {
+    "at": ".cv-rcpt-sr",
+    "text": "◐ reported, not checked here"
+   },
+   {
     "at": ".cv-rcpt-halfcheck data-check-state=reported",
     "text": "Same offer and same terms"
    },
@@ -30253,6 +30361,10 @@
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--reported",
     "text": "◐"
+   },
+   {
+    "at": ".cv-rcpt-sr",
+    "text": "◐ reported, not checked here"
    },
    {
     "at": ".cv-rcpt-halfcheck data-check-state=reported",
@@ -31722,6 +31834,10 @@
     "text": "◐"
    },
    {
+    "at": ".cv-rcpt-sr",
+    "text": "◐ reported, not checked here"
+   },
+   {
     "at": ".cv-rcpt-halfcheck data-check-state=reported",
     "text": "Same offer and same terms"
    },
@@ -31735,6 +31851,10 @@
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--reported",
     "text": "◐"
+   },
+   {
+    "at": ".cv-rcpt-sr",
+    "text": "◐ reported, not checked here"
    },
    {
     "at": ".cv-rcpt-halfcheck data-check-state=reported",
@@ -33263,6 +33383,10 @@
     "text": "◐"
    },
    {
+    "at": ".cv-rcpt-sr",
+    "text": "◐ reported, not checked here"
+   },
+   {
     "at": ".cv-rcpt-halfcheck data-check-state=reported",
     "text": "Same offer and same terms"
    },
@@ -33276,6 +33400,10 @@
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--reported",
     "text": "◐"
+   },
+   {
+    "at": ".cv-rcpt-sr",
+    "text": "◐ reported, not checked here"
    },
    {
     "at": ".cv-rcpt-halfcheck data-check-state=reported",
@@ -35072,6 +35200,10 @@
     "text": "◐"
    },
    {
+    "at": ".cv-rcpt-sr",
+    "text": "◐ reported, not checked here"
+   },
+   {
     "at": ".cv-rcpt-halfcheck data-check-state=reported",
     "text": "Same offer and same terms"
    },
@@ -35085,6 +35217,10 @@
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--reported",
     "text": "◐"
+   },
+   {
+    "at": ".cv-rcpt-sr",
+    "text": "◐ reported, not checked here"
    },
    {
     "at": ".cv-rcpt-halfcheck data-check-state=reported",
@@ -36803,6 +36939,10 @@
     "text": "◐"
    },
    {
+    "at": ".cv-rcpt-sr",
+    "text": "◐ reported, not checked here"
+   },
+   {
     "at": ".cv-rcpt-halfcheck data-check-state=reported",
     "text": "Same offer and same terms"
    },
@@ -36816,6 +36956,10 @@
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--reported",
     "text": "◐"
+   },
+   {
+    "at": ".cv-rcpt-sr",
+    "text": "◐ reported, not checked here"
    },
    {
     "at": ".cv-rcpt-halfcheck data-check-state=reported",
@@ -38515,7 +38659,7 @@
    },
    {
     "at": ".cv-rcpt-step__explain data-step-explain=",
-    "text": "Each side sealed the agreement in its own book."
+    "text": "A sealed agreement, in the book of the side that made it."
    },
    {
     "at": ".cv-rcpt-sealed__label",
@@ -39922,7 +40066,7 @@
    },
    {
     "at": ".cv-rcpt-step__explain data-step-explain=",
-    "text": "Each side sealed the agreement in its own book."
+    "text": "A sealed agreement, in the book of the side that made it."
    },
    {
     "at": ".cv-rcpt-sealed__label",
@@ -41329,7 +41473,7 @@
    },
    {
     "at": ".cv-rcpt-step__explain data-step-explain=",
-    "text": "Each side sealed the agreement in its own book."
+    "text": "A sealed agreement, in the book of the side that made it."
    },
    {
     "at": ".cv-rcpt-sealed__label",
@@ -42736,7 +42880,7 @@
    },
    {
     "at": ".cv-rcpt-step__explain data-step-explain=",
-    "text": "Each side sealed the agreement in its own book."
+    "text": "A sealed agreement, in the book of the side that made it."
    },
    {
     "at": ".cv-rcpt-sealed__label",
@@ -42783,7 +42927,7 @@
    },
    {
     "at": ".cv-rcpt-step__explain data-step-explain=",
-    "text": "Each side sealed the agreement in its own book."
+    "text": "A sealed agreement, in the book of the side that made it."
    },
    {
     "at": ".cv-rcpt-sealed__label",
@@ -44237,7 +44381,7 @@
    },
    {
     "at": ".cv-rcpt-step__explain data-step-explain=",
-    "text": "Each side sealed the agreement in its own book."
+    "text": "A sealed agreement, in the book of the side that made it."
    },
    {
     "at": ".cv-rcpt-sealed__label",
@@ -44284,7 +44428,7 @@
    },
    {
     "at": ".cv-rcpt-step__explain data-step-explain=",
-    "text": "Each side sealed the agreement in its own book."
+    "text": "A sealed agreement, in the book of the side that made it."
    },
    {
     "at": ".cv-rcpt-sealed__label",
@@ -45738,7 +45882,7 @@
    },
    {
     "at": ".cv-rcpt-step__explain data-step-explain=",
-    "text": "Each side sealed the agreement in its own book."
+    "text": "A sealed agreement, in the book of the side that made it."
    },
    {
     "at": ".cv-rcpt-sealed__label",
@@ -45785,7 +45929,7 @@
    },
    {
     "at": ".cv-rcpt-step__explain data-step-explain=",
-    "text": "Each side sealed the agreement in its own book."
+    "text": "A sealed agreement, in the book of the side that made it."
    },
    {
     "at": ".cv-rcpt-sealed__label",
@@ -47294,6 +47438,10 @@
     "text": "◐"
    },
    {
+    "at": ".cv-rcpt-sr",
+    "text": "◐ reported, not checked here"
+   },
+   {
     "at": ".cv-rcpt-halfcheck data-check-state=reported",
     "text": "Same offer and same terms"
    },
@@ -47307,6 +47455,10 @@
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--reported",
     "text": "◐"
+   },
+   {
+    "at": ".cv-rcpt-sr",
+    "text": "◐ reported, not checked here"
    },
    {
     "at": ".cv-rcpt-halfcheck data-check-state=reported",
@@ -49095,6 +49247,10 @@
     "text": "◐"
    },
    {
+    "at": ".cv-rcpt-sr",
+    "text": "◐ reported, not checked here"
+   },
+   {
     "at": ".cv-rcpt-halfcheck data-check-state=reported",
     "text": "Same offer and same terms"
    },
@@ -49108,6 +49264,10 @@
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--reported",
     "text": "◐"
+   },
+   {
+    "at": ".cv-rcpt-sr",
+    "text": "◐ reported, not checked here"
    },
    {
     "at": ".cv-rcpt-halfcheck data-check-state=reported",
@@ -50818,6 +50978,10 @@
     "text": "◐"
    },
    {
+    "at": ".cv-rcpt-sr",
+    "text": "◐ reported, not checked here"
+   },
+   {
     "at": ".cv-rcpt-halfcheck data-check-state=reported",
     "text": "Same offer and same terms"
    },
@@ -50831,6 +50995,10 @@
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--reported",
     "text": "◐"
+   },
+   {
+    "at": ".cv-rcpt-sr",
+    "text": "◐ reported, not checked here"
    },
    {
     "at": ".cv-rcpt-halfcheck data-check-state=reported",
@@ -52577,6 +52745,10 @@
     "text": "◐"
    },
    {
+    "at": ".cv-rcpt-sr",
+    "text": "◐ reported, not checked here"
+   },
+   {
     "at": ".cv-rcpt-halfcheck data-check-state=reported",
     "text": "Same offer and same terms"
    },
@@ -52590,6 +52762,10 @@
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--reported",
     "text": "◐"
+   },
+   {
+    "at": ".cv-rcpt-sr",
+    "text": "◐ reported, not checked here"
    },
    {
     "at": ".cv-rcpt-halfcheck data-check-state=reported",
@@ -54378,6 +54554,10 @@
     "text": "◐"
    },
    {
+    "at": ".cv-rcpt-sr",
+    "text": "◐ reported, not checked here"
+   },
+   {
     "at": ".cv-rcpt-halfcheck data-check-state=reported",
     "text": "Same offer and same terms"
    },
@@ -54391,6 +54571,10 @@
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--reported",
     "text": "◐"
+   },
+   {
+    "at": ".cv-rcpt-sr",
+    "text": "◐ reported, not checked here"
    },
    {
     "at": ".cv-rcpt-halfcheck data-check-state=reported",
@@ -56101,6 +56285,10 @@
     "text": "◐"
    },
    {
+    "at": ".cv-rcpt-sr",
+    "text": "◐ reported, not checked here"
+   },
+   {
     "at": ".cv-rcpt-halfcheck data-check-state=reported",
     "text": "Same offer and same terms"
    },
@@ -56114,6 +56302,10 @@
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--reported",
     "text": "◐"
+   },
+   {
+    "at": ".cv-rcpt-sr",
+    "text": "◐ reported, not checked here"
    },
    {
     "at": ".cv-rcpt-halfcheck data-check-state=reported",
@@ -57860,6 +58052,10 @@
     "text": "◐"
    },
    {
+    "at": ".cv-rcpt-sr",
+    "text": "◐ reported, not checked here"
+   },
+   {
     "at": ".cv-rcpt-halfcheck data-check-state=reported",
     "text": "Same offer and same terms"
    },
@@ -57873,6 +58069,10 @@
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--reported",
     "text": "◐"
+   },
+   {
+    "at": ".cv-rcpt-sr",
+    "text": "◐ reported, not checked here"
    },
    {
     "at": ".cv-rcpt-halfcheck data-check-state=reported",
@@ -59661,6 +59861,10 @@
     "text": "◐"
    },
    {
+    "at": ".cv-rcpt-sr",
+    "text": "◐ reported, not checked here"
+   },
+   {
     "at": ".cv-rcpt-halfcheck data-check-state=reported",
     "text": "Same offer and same terms"
    },
@@ -59674,6 +59878,10 @@
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--reported",
     "text": "◐"
+   },
+   {
+    "at": ".cv-rcpt-sr",
+    "text": "◐ reported, not checked here"
    },
    {
     "at": ".cv-rcpt-halfcheck data-check-state=reported",
@@ -61384,6 +61592,10 @@
     "text": "◐"
    },
    {
+    "at": ".cv-rcpt-sr",
+    "text": "◐ reported, not checked here"
+   },
+   {
     "at": ".cv-rcpt-halfcheck data-check-state=reported",
     "text": "Same offer and same terms"
    },
@@ -61397,6 +61609,10 @@
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--reported",
     "text": "◐"
+   },
+   {
+    "at": ".cv-rcpt-sr",
+    "text": "◐ reported, not checked here"
    },
    {
     "at": ".cv-rcpt-halfcheck data-check-state=reported",
@@ -63119,6 +63335,10 @@
     "text": "◐"
    },
    {
+    "at": ".cv-rcpt-sr",
+    "text": "◐ reported, not checked here"
+   },
+   {
     "at": ".cv-rcpt-halfcheck data-check-state=reported",
     "text": "Same offer and same terms"
    },
@@ -63132,6 +63352,10 @@
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--reported",
     "text": "◐"
+   },
+   {
+    "at": ".cv-rcpt-sr",
+    "text": "◐ reported, not checked here"
    },
    {
     "at": ".cv-rcpt-halfcheck data-check-state=reported",
@@ -64970,6 +65194,10 @@
     "text": "◐"
    },
    {
+    "at": ".cv-rcpt-sr",
+    "text": "◐ reported, not checked here"
+   },
+   {
     "at": ".cv-rcpt-halfcheck data-check-state=reported",
     "text": "Same offer and same terms"
    },
@@ -64983,6 +65211,10 @@
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--reported",
     "text": "◐"
+   },
+   {
+    "at": ".cv-rcpt-sr",
+    "text": "◐ reported, not checked here"
    },
    {
     "at": ".cv-rcpt-halfcheck data-check-state=reported",
@@ -66712,6 +66944,10 @@
     "text": "◐"
    },
    {
+    "at": ".cv-rcpt-sr",
+    "text": "◐ reported, not checked here"
+   },
+   {
     "at": ".cv-rcpt-halfcheck data-check-state=reported",
     "text": "Same offer and same terms"
    },
@@ -66725,6 +66961,10 @@
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--reported",
     "text": "◐"
+   },
+   {
+    "at": ".cv-rcpt-sr",
+    "text": "◐ reported, not checked here"
    },
    {
     "at": ".cv-rcpt-halfcheck data-check-state=reported",
@@ -68478,6 +68718,10 @@
     "text": "◐"
    },
    {
+    "at": ".cv-rcpt-sr",
+    "text": "◐ reported, not checked here"
+   },
+   {
     "at": ".cv-rcpt-halfcheck data-check-state=reported",
     "text": "Same offer and same terms"
    },
@@ -68491,6 +68735,10 @@
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--reported",
     "text": "◐"
+   },
+   {
+    "at": ".cv-rcpt-sr",
+    "text": "◐ reported, not checked here"
    },
    {
     "at": ".cv-rcpt-halfcheck data-check-state=reported",
@@ -70329,6 +70577,10 @@
     "text": "◐"
    },
    {
+    "at": ".cv-rcpt-sr",
+    "text": "◐ reported, not checked here"
+   },
+   {
     "at": ".cv-rcpt-halfcheck data-check-state=reported",
     "text": "Same offer and same terms"
    },
@@ -70342,6 +70594,10 @@
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--reported",
     "text": "◐"
+   },
+   {
+    "at": ".cv-rcpt-sr",
+    "text": "◐ reported, not checked here"
    },
    {
     "at": ".cv-rcpt-halfcheck data-check-state=reported",
@@ -72071,6 +72327,10 @@
     "text": "◐"
    },
    {
+    "at": ".cv-rcpt-sr",
+    "text": "◐ reported, not checked here"
+   },
+   {
     "at": ".cv-rcpt-halfcheck data-check-state=reported",
     "text": "Same offer and same terms"
    },
@@ -72084,6 +72344,10 @@
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--reported",
     "text": "◐"
+   },
+   {
+    "at": ".cv-rcpt-sr",
+    "text": "◐ reported, not checked here"
    },
    {
     "at": ".cv-rcpt-halfcheck data-check-state=reported",
@@ -73865,6 +74129,10 @@
     "text": "◐"
    },
    {
+    "at": ".cv-rcpt-sr",
+    "text": "◐ reported, not checked here"
+   },
+   {
     "at": ".cv-rcpt-halfcheck data-check-state=reported",
     "text": "Same offer and same terms"
    },
@@ -73878,6 +74146,10 @@
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--reported",
     "text": "◐"
+   },
+   {
+    "at": ".cv-rcpt-sr",
+    "text": "◐ reported, not checked here"
    },
    {
     "at": ".cv-rcpt-halfcheck data-check-state=reported",
@@ -75670,6 +75942,10 @@
     "text": "◐"
    },
    {
+    "at": ".cv-rcpt-sr",
+    "text": "◐ reported, not checked here"
+   },
+   {
     "at": ".cv-rcpt-halfcheck data-check-state=reported",
     "text": "Same offer and same terms"
    },
@@ -75683,6 +75959,10 @@
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--reported",
     "text": "◐"
+   },
+   {
+    "at": ".cv-rcpt-sr",
+    "text": "◐ reported, not checked here"
    },
    {
     "at": ".cv-rcpt-halfcheck data-check-state=reported",
@@ -77393,6 +77673,10 @@
     "text": "◐"
    },
    {
+    "at": ".cv-rcpt-sr",
+    "text": "◐ reported, not checked here"
+   },
+   {
     "at": ".cv-rcpt-halfcheck data-check-state=reported",
     "text": "Same offer and same terms"
    },
@@ -77406,6 +77690,10 @@
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--reported",
     "text": "◐"
+   },
+   {
+    "at": ".cv-rcpt-sr",
+    "text": "◐ reported, not checked here"
    },
    {
     "at": ".cv-rcpt-halfcheck data-check-state=reported",
@@ -79129,7 +79417,7 @@
    },
    {
     "at": ".cv-rcpt-step__explain data-step-explain=",
-    "text": "Each side sealed the agreement in its own book."
+    "text": "A sealed agreement, in the book of the side that made it."
    },
    {
     "at": ".cv-rcpt-sealed__label",
@@ -80751,7 +81039,7 @@
    },
    {
     "at": ".cv-rcpt-step__explain data-step-explain=",
-    "text": "Each side sealed the agreement in its own book."
+    "text": "A sealed agreement, in the book of the side that made it."
    },
    {
     "at": ".cv-rcpt-sealed__label",
@@ -82373,7 +82661,7 @@
    },
    {
     "at": ".cv-rcpt-step__explain data-step-explain=",
-    "text": "Each side sealed the agreement in its own book."
+    "text": "A sealed agreement, in the book of the side that made it."
    },
    {
     "at": ".cv-rcpt-sealed__label",
@@ -83987,7 +84275,7 @@
    },
    {
     "at": ".cv-rcpt-step__explain data-step-explain=",
-    "text": "Each side sealed the agreement in its own book."
+    "text": "A sealed agreement, in the book of the side that made it."
    },
    {
     "at": ".cv-rcpt-sealed__label",
@@ -85593,7 +85881,7 @@
    },
    {
     "at": ".cv-rcpt-step__explain data-step-explain=",
-    "text": "Each side sealed the agreement in its own book."
+    "text": "A sealed agreement, in the book of the side that made it."
    },
    {
     "at": ".cv-rcpt-sealed__label",
@@ -87199,7 +87487,7 @@
    },
    {
     "at": ".cv-rcpt-step__explain data-step-explain=",
-    "text": "Each side sealed the agreement in its own book."
+    "text": "A sealed agreement, in the book of the side that made it."
    },
    {
     "at": ".cv-rcpt-sealed__label",
@@ -88820,7 +89108,7 @@
    },
    {
     "at": ".cv-rcpt-step__explain data-step-explain=",
-    "text": "Each side sealed the agreement in its own book."
+    "text": "A sealed agreement, in the book of the side that made it."
    },
    {
     "at": ".cv-rcpt-sealed__label",
@@ -90578,7 +90866,7 @@
    },
    {
     "at": ".cv-rcpt-step__explain data-step-explain=",
-    "text": "Each side sealed the agreement in its own book."
+    "text": "A sealed agreement, in the book of the side that made it."
    },
    {
     "at": ".cv-rcpt-sealed__label",
@@ -92336,7 +92624,7 @@
    },
    {
     "at": ".cv-rcpt-step__explain data-step-explain=",
-    "text": "Each side sealed the agreement in its own book."
+    "text": "A sealed agreement, in the book of the side that made it."
    },
    {
     "at": ".cv-rcpt-sealed__label",
@@ -94075,6 +94363,10 @@
     "text": "◐"
    },
    {
+    "at": ".cv-rcpt-sr",
+    "text": "◐ reported, not checked here"
+   },
+   {
     "at": ".cv-rcpt-halfcheck data-check-state=reported",
     "text": "Same offer and same terms"
    },
@@ -94088,6 +94380,10 @@
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--reported",
     "text": "◐"
+   },
+   {
+    "at": ".cv-rcpt-sr",
+    "text": "◐ reported, not checked here"
    },
    {
     "at": ".cv-rcpt-halfcheck data-check-state=reported",
@@ -95502,6 +95798,10 @@
     "text": "◐"
    },
    {
+    "at": ".cv-rcpt-sr",
+    "text": "◐ reported, not checked here"
+   },
+   {
     "at": ".cv-rcpt-halfcheck data-check-state=reported",
     "text": "Same offer and same terms"
    },
@@ -95515,6 +95815,10 @@
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--reported",
     "text": "◐"
+   },
+   {
+    "at": ".cv-rcpt-sr",
+    "text": "◐ reported, not checked here"
    },
    {
     "at": ".cv-rcpt-halfcheck data-check-state=reported",
@@ -96883,6 +97187,10 @@
     "text": "◐"
    },
    {
+    "at": ".cv-rcpt-sr",
+    "text": "◐ reported, not checked here"
+   },
+   {
     "at": ".cv-rcpt-halfcheck data-check-state=reported",
     "text": "Same offer and same terms"
    },
@@ -96896,6 +97204,10 @@
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--reported",
     "text": "◐"
+   },
+   {
+    "at": ".cv-rcpt-sr",
+    "text": "◐ reported, not checked here"
    },
    {
     "at": ".cv-rcpt-halfcheck data-check-state=reported",

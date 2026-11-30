@@ -281,4 +281,34 @@ describe("an opened step shows what v14 and v11 show (#691 item 5)", () => {
     expect(shipped).toContain("150 of 200");
     expect(shipped).toContain("not met");
   });
+
+  it("one side's agreement does not say both sealed it, and the half checks say their state to a screen reader", async () => {
+    const without = await edited("kestrel-ruled", (m) => {
+      m.counterparty_half = "not_checked";
+    });
+    const one = text(without.querySelector('li.cv-rcpt-step[data-step="1"]'));
+    expect(one).toContain(
+      "A sealed agreement, in the book of the side that made it.",
+    );
+    expect(one).not.toContain("Each side sealed");
+    expect(one).not.toContain("Same offer and same terms");
+    const failed = await edited("kestrel-ruled", (m) => {
+      m.counterparty_half = "failed";
+    });
+    const check = failed.querySelector(
+      'li.cv-rcpt-step[data-step="1"] .cv-rcpt-halfcheck',
+    );
+    expect(check?.getAttribute("data-check-state")).toBe("failed");
+    expect(text(check)).toContain("✗ failed");
+    const reported = await edited("kestrel-ruled", (m) => {
+      m.counterparty_half = "verified";
+    });
+    expect(
+      text(
+        reported.querySelector(
+          'li.cv-rcpt-step[data-step="1"] .cv-rcpt-halfcheck',
+        ),
+      ),
+    ).toContain("reported, not checked here");
+  });
 });
