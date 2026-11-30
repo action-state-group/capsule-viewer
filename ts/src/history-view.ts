@@ -880,6 +880,9 @@ function readRow(
       );
   let otherSide: ReadDeal["otherSide"];
   if ("other_side" in o && ownerPage) {
+    // A sample deal's expanded line draws no side, so a member for it would be dropped, not shown.
+    if ("sample" in o && o["sample"] === true)
+      r.refuse(`${path}.other_side`, "is not for a sample deal");
     const so = r.object(
       o["other_side"],
       `${path}.other_side`,
@@ -4798,8 +4801,12 @@ export function buildHistoryView(
   // "reported, not checked here"; "passed" is only for a check this page ran in the reader's browser, and says so.
   // A check the builder ran reads "passed" only when the input names the check, who ran it and when (#692, Sherlock2:
   // the page shows the verifier's answer and says so); a pass with no such names stays "reported".
+  // Only where the owner's layout draws the attribution and lists the named answers: a failed page draws neither, so
+  // its named passes stay "reported" instead of claiming a pass nothing on the page backs.
   const namedRun = (id: string | undefined): boolean =>
-    id !== undefined && checks.find((c) => c.id === id)?.ranBy !== undefined;
+    dealsMode &&
+    id !== undefined &&
+    checks.find((c) => c.id === id)?.ranBy !== undefined;
   const CHECK_OF_BADGE_EARLY: Readonly<Record<string, string>> = {
     signed: "both_sides_signed",
     witnessed: "witness",
@@ -5148,10 +5155,28 @@ export function buildHistoryView(
       r.id === "deal_report"
         ? say(`deals.trust.title.${key}`)
         : undefined;
+    const verifiedAt = (): HistoryElement[] => {
+      const ranAt =
+        r.state === "passed" && drawnWhere !== "page"
+          ? checks.find((c) => c.id === (CHECK_OF_BADGE[r.id] ?? r.id))?.ranAt
+          : undefined;
+      return ranAt === undefined
+        ? []
+        : [
+            el(
+              "span",
+              { class: "cvh-trust-sub" },
+              say("deals.trust.sub.verifier", { at: minuteV(ranAt) }),
+            ),
+          ];
+    };
     if (words === undefined)
-      return [typeof r.text === "string" ? r.text : r.text.join("")].map((t) =>
-        el("span", { class: "cvh-trust-title" }, t),
-      );
+      return [
+        ...[typeof r.text === "string" ? r.text : r.text.join("")].map((t) =>
+          el("span", { class: "cvh-trust-title" }, t),
+        ),
+        ...verifiedAt(),
+      ];
     const fraction = TRUST_FRACTION[r.id];
     return [
       el("span", { class: "cvh-trust-title" }, words),

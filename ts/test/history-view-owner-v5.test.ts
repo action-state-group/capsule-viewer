@@ -199,6 +199,39 @@ describe("the trust counts of a check the builder ran and named (#692)", () => {
     );
   });
 
+  it("says who ran any passed check, a generic one included", () => {
+    const input = v5();
+    checksOf(input).push({
+      id: "artifact_digest",
+      status: "pass",
+      by: "this party's own verifier",
+      at: "2026-11-30T02:31:00Z",
+    });
+    const row = pageOf(input).querySelector(
+      '[data-trust-row="artifact_digest"]',
+    );
+    expect(textOf(row)).toContain(
+      "checked by your verifier at Nov 30, 2026, 02:31 UTC",
+    );
+  });
+
+  it("a failed page keeps its named passes reported: nothing on it backs a pass", () => {
+    const input = v5();
+    checksOf(input).push({ id: "artifact_digest", status: "fail" });
+    const page = pageOf(input);
+    expect(
+      page.querySelector('[data-trust-row][data-state="passed"]'),
+    ).toBeNull();
+    expect(trustText(page)).not.toContain("checked by your verifier");
+  });
+
+  it("refuses other_side on a sample deal, which would draw none", () => {
+    const input = v5();
+    const sample = rowsOf(input).find((r) => r["sample"] === true)!;
+    sample["other_side"] = { side: "buyer", result: "met", record: "abc" };
+    expect(buildHistoryView(input).ok).toBe(false);
+  });
+
   it("refuses the new members on a page that would not draw them", () => {
     const picked = v5();
     picked["picked"] = true;
