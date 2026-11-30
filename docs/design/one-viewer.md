@@ -11,7 +11,7 @@ repository's root; `muse:` is actionstate-muse, `cli:` capsule-cli, `site:` acti
 **The ruling.** Steven, 2026-11-28 02:37Z
 (buzz://message?channel=0d760ea3-529d-4dec-b309-24184967f8e0&id=332ec08ecc51706d6917b7e2c74579315f5f48d52c7769a0a6444b6e1e302fef&thread=b13883f9076d402ad5d762ea66c9052103c03560cc906f9d0c9890235775f48e):
 yes to simplifying the viewer, and anyone who wants to use the code may change the look. It
-supersedes the earlier seams ruling 8 (2026-10-21), which placed the kit, tokens and the
+supersedes the earlier decision (2026-10-21), which placed the kit, tokens and the
 contract-report module in capsule-viewer (basic, donatable) and our pages, logo and wording packs
 in the Action State plugin built on the kit. It answers the proposal Steven said yes to
 (Sherlock2, same thread, 02:15Z): one viewer, one look,
@@ -307,9 +307,9 @@ what #473 already deletes.
   they are brought to the three points there. (c) They move once their records are neutral kinds
   (for example the rules comparison as a contract-report Result, which capsule-viewer already
   draws). The trade: under (a) the donatable viewer carries `actionstate.*` record kinds, one
-  organisation's namespace in the neutral viewer; (c) avoids that. The ruling puts
-  enterprise paid-product content out of scope for public surfaces, which is why this is asked
-  rather than assumed; the ruling is silent on whether these pages are paid-product content. Sherlock2's
+  organisation's namespace in the neutral viewer; (c) avoids that. The ruling does not say
+  whether these pages belong in the donatable viewer, which is why this is asked rather than
+  assumed. Sherlock2's
   recommendation (buzz://message?channel=0d760ea3-529d-4dec-b309-24184967f8e0&id=89359656979f63be123699822b7c4d49f4dc654923b9a6f40556f02fa85fe1be&thread=a8986d8504abf9570be2ec5cc320eeec9ba50f98412e8ddc1222d0d64168b6e5): (c) for My Rules, (b) for Checkup, Statement and the UCP/ACP views
   until each has a neutral kind.
 - **Q2. Is the whole-sale page still wanted?** `receipt page --sale` is the only page of an
