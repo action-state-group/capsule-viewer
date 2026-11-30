@@ -168,3 +168,5 @@
 [data-receipt-module] .cv-rcpt-command { margin: 0.25rem 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 /* A key's tail ("…ebd4") is one word: the line breaks before it, never between the ellipsis and its digits. */
 [data-receipt-module] .cv-rcpt-chip [data-fmt="tail"] { white-space: nowrap; }
+/* The witness's name carries its domain: "(witness.agentactioncapsule.org)" stays whole, sized to fit a 320 px window (#689). */
+[data-receipt-module] [data-witness-mention] { font-size: min(1em, 3.6vw); overflow-wrap: normal; word-break: normal; }
