@@ -61,6 +61,23 @@ describe("Both sides signed on the receipt page", () => {
     expect(rung(root)).toMatch(/this page did not check it itself/u);
   });
 
+  it("a page finding written into capsulectl's report is ignored: only this page's own check counts", async () => {
+    const { fixture, bundle } = await edited("kestrel-ruled", (b) => {
+      delete (b["extensions"] as Obj)[HALF];
+    });
+    const given = fixture.report() as Obj;
+    for (const e of given["extensions"] as Obj[])
+      if (e["kind"] === "x-deal-v1")
+        e["counterparty_half"] = { status: "verified", page: "pass" };
+    const root = await drawPage(
+      { ...fixture, report: () => given },
+      null,
+      bundle,
+    );
+    expect(rowState(root)).toBe("reported");
+    expect(stampState(root)).toBe("reported");
+  });
+
   it("a half whose signature was changed is failed, though capsulectl reported it verified", async () => {
     const { fixture, bundle } = await edited("kestrel-ruled", (b) => {
       const records = (
@@ -72,6 +89,8 @@ describe("Both sides signed on the receipt page", () => {
     const root = await drawPage(fixture, null, bundle);
     expect(rowState(root)).toBe("failed");
     expect(stampState(root)).toBe("failed");
-    expect(rung(root)).toMatch(/did not check out on this page/u);
+    expect(rung(root)).toMatch(
+      /did not check out against each other on this page/u,
+    );
   });
 });

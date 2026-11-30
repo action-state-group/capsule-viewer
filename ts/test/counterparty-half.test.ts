@@ -97,22 +97,37 @@ describe("checkCounterpartyHalf", () => {
 describe("agree", () => {
   const A = "a".repeat(64);
   const B = "b".repeat(64);
+  // The holder (key A) is the offerer and saw the half's record (the acceptor's, key B).
   const pair = (): [HalfAgreement, HalfAgreement] => [
     {
       capsuleId: "1".repeat(64),
       keyId: A,
-      body: { counterparty_key: B, offer: { digest: "o" }, rows_digest: "r" },
+      body: {
+        counterparty_key: B,
+        offer: { digest: "o" },
+        rows_digest: "r",
+        side: "offerer",
+      },
       block: { deal_id: "d", seen: "2".repeat(64) },
     },
     {
       capsuleId: "2".repeat(64),
       keyId: B,
-      body: { counterparty_key: A, offer: { digest: "o" }, rows_digest: "r" },
+      body: {
+        counterparty_key: A,
+        offer: { digest: "o" },
+        rows_digest: "r",
+        side: "acceptor",
+      },
       block: { deal_id: "d", seen: null },
     },
   ];
-  it("holds for a matching pair", () => {
-    expect(agree(...pair())).toBe(true);
+  it("holds for a matching pair, the holder the offerer", () => {
+    expect(agree(...pair())).toBe("pass");
+  });
+  it("holds for a matching pair, the holder the acceptor (the half is the offerer's)", () => {
+    const [m, t] = pair();
+    expect(agree(t, m)).toBe("pass");
   });
   const cases: [string, (m: HalfAgreement, t: HalfAgreement) => void][] = [
     [
@@ -130,10 +145,9 @@ describe("agree", () => {
     ],
     ["the terms digest differs", (_m, t) => (t.body["rows_digest"] = "x")],
     [
-      "the holder saw another record",
+      "the offerer saw another record",
       (m) => (m.block["seen"] = "3".repeat(64)),
     ],
-    ["the holder saw none", (m) => (m.block["seen"] = null)],
     [
       "the terms are missing on both sides",
       (m, t) => {
@@ -141,12 +155,24 @@ describe("agree", () => {
         delete t.body["rows_digest"];
       },
     ],
+    ["both are offerers", (_m, t) => (t.body["side"] = "offerer")],
+    ["both are acceptors", (m) => (m.body["side"] = "acceptor")],
   ];
   for (const [name, edit] of cases)
     it(`fails when ${name}`, () => {
       const [m, t] = pair();
       edit(m, t);
-      expect(agree(m, t)).toBe(false);
+      expect(agree(m, t)).toBe("fail");
+    });
+  const unknown: [string, (m: HalfAgreement, t: HalfAgreement) => void][] = [
+    ["the offerer's seen is not carried", (m) => (m.block["seen"] = null)],
+    ["the sides are not named", (m) => delete m.body["side"]],
+  ];
+  for (const [name, edit] of unknown)
+    it(`is unknown, not failed, when ${name}`, () => {
+      const [m, t] = pair();
+      edit(m, t);
+      expect(agree(m, t)).toBe("unknown");
     });
 });
 
@@ -160,5 +186,28 @@ describe("checkCounterpartyHalf, the holder's own side", () => {
     b["extensions"]["x-deal-v1"]["book"]["agreement"]["record"]["signature"] =
       rec["signature"];
     expect(await check(b)).toBe("fail");
+  });
+});
+
+describe("checkCounterpartyHalf, what the copy does not carry is not a failure", () => {
+  const agreement = (b: Obj): Obj =>
+    b["extensions"]["x-deal-v1"]["book"]["agreement"];
+  it("is null when the holder's agreement payload is not carried", async () => {
+    const b = load(PAID);
+    delete agreement(b)["payload"];
+    expect(await check(b)).toBeNull();
+  });
+  it("is null when the holder's agreement header is not carried", async () => {
+    const b = load(PAID);
+    delete agreement(b)["header"];
+    expect(await check(b)).toBeNull();
+  });
+  it("is null when the half's sealed payload is not carried", async () => {
+    const b = load(PAID);
+    const payloads = b["extensions"][HALF]["bundle"]["extensions"][
+      "evidencebook/payloads"
+    ] as Record<string, string>;
+    for (const k of Object.keys(payloads)) delete payloads[k];
+    expect(await check(b)).toBeNull();
   });
 });
