@@ -289,6 +289,8 @@ describe("the formatters a value's text comes from", () => {
     expect(f["shell"]!("x$(touch y)")).toBe("'x$(touch y)'");
     expect(f["shell"]!("it's")).toBe("'it'\\''s'");
     expect(f["shell"]!("`id`;rm")).toBe("'`id`;rm'");
+    expect(f["shell"]!("=ls")).toBe("'=ls'");
+    expect(f["shell"]!("a=b")).toBe("a=b");
   });
   it("is the closed list the check knows", () => {
     expect(Object.keys(f).sort()).toEqual([

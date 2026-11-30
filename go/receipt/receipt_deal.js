@@ -3395,7 +3395,8 @@
     // A value as one shell argument: plain, or single-quoted, so an id from a copy cannot run when pasted into a terminal (#691).
     shell: function (v) {
       var s = String(v);
-      return /^[A-Za-z0-9._\/:=+@-]+$/.test(s) ? s : "'" + s.replace(/'/g, "'\\''") + "'";
+      // No leading "=": zsh expands a word that starts with it ("=ls" is "/bin/ls").
+      return /^[A-Za-z0-9._\/:+@-][A-Za-z0-9._\/:=+@-]*$/.test(s) ? s : "'" + s.replace(/'/g, "'\\''") + "'";
     },
     proof_file: function (v) {
       var name = (v || "deal") + ".bundle.json";
