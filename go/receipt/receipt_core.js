@@ -5532,15 +5532,16 @@
     var kind = vof(step.kind), leg = vof(step.leg);
     // Human-readable rows only: the record kind, the payment's leg token and reference and the record's id and place are
     // a checker's and live under the trust section's records (recordTable and paymentTechnical; V5, #556).
+    // The rows are the "Sealed words" box (v14/v11): what the record says. Where it sits (its book and entry) is the record line
+    // under the box, and its time is in the step's summary.
     var rows = [];
-    if (vof(step.book) !== null) rows.push([w("deal.drawer.book"), this.bookWord(model, step)]);
-    if (vof(step.time) !== null && this.ownPage(model)) rows.push([w("deal.drawer.time"), this.v1Time(vof(step.time), step.time.src)]);
     if (leg !== null) {
       leg.money.forEach(function (m) {
         var money = self.rawMoney(step, m[0]), src = at(leg.src, "/" + m[0]);
         rows.push([derivedNode(d, "key", m[0], [src]), money !== null ? self.val(money.value, money.src, "amount") : self.val(m[2], src, "asset")]);
       });
     }
+    if (step.observed && vof(step.observed) !== null) rows.push([w("deal.drawer.observed"), this.val(vof(step.observed), step.observed.src, "observed")]);
     (vof(step.statements) || []).forEach(function (st) {
       var src = at(step.statements.src, "/" + st.i);
       rows.push([self.termName(st.row, at(src, "/row")), st.value !== null ? self.token("deal.value", st.value, at(src, "/value")) : self.dash()]);
@@ -5579,7 +5580,61 @@
       derivedNode(d, "named", shortText(names.record), [at(step.names.src, "/digest"), idSrc(names.record)]),
     ]) : w("deal.drawer.names.unread")]);
     if (kind === "agree" && vof(step.role) !== null) rows.push([w("deal.drawer.role"), this.sideWord(vof(step.role), step.role.src)]);
-    return [d.el("dl", { class: "cv-rcpt-fields" }, rows.map(function (r) { return d.el("div", { class: "cv-rcpt-field" }, [d.el("dt", {}, [r[0]]), d.el("dd", {}, [r[1]])]); }))];
+    var fields = function (list) { return d.el("dl", { class: "cv-rcpt-fields" }, list.map(function (r) { return d.el("div", { class: "cv-rcpt-field" }, [d.el("dt", {}, [r[0]]), d.el("dd", {}, [r[1]])]); })); };
+    var out = [];
+    // One plain line saying what kind of record this is, true of every record of its kind.
+    var book = vof(step.book);
+    var explain = kind === "agree" ? "deal.drawer.explain.agree" : leg !== null ? "deal.drawer.explain.settle" : dispute !== null ? "deal.drawer.explain.dispute"
+      : ruling !== null ? "deal.drawer.explain.ruling" : names !== null ? "deal.drawer.explain.names"
+      : (vof(step.statements) || []).length ? (book === "holder" ? "deal.drawer.explain.statement.holder" : "deal.drawer.explain.statement.other") : null;
+    if (explain !== null && step.shown) out.push(d.el("p", { class: "cv-rcpt-step__explain", "data-step-explain": "" }, [w(explain)]));
+    // The agreement: both halves, and the checks of one against the other as the verifier reported them.
+    if (kind === "agree") out = out.concat(this.halves(model));
+    if (kind === "agree") rows = this.agreementTerms(model).concat(rows);
+    if (rows.length) out.push(d.el("div", { class: "cv-rcpt-sealed", "data-sealed-words": "" }, [d.el("div", { class: "cv-rcpt-sealed__label" }, [w("deal.drawer.sealed")]), fields(rows)]));
+    out.push(this.recordLine(model, step));
+    return out;
+  };
+  // The record line of an opened step: its fingerprint, its book and its place in that book (v14/v11: "Record 1a26f81d…5a44 ·
+  // your book, entry 1"), and whether its full words are in this copy.
+  P.recordLine = function (model, step) {
+    var d = this.d;
+    var parts = [d.el("span", { class: "cv-rcpt-record__label" }, [w("deal.drawer.record.line")]), d.el("span", { class: "cv-mono", "data-step-digest": step.record }, [this.val(step.record, idSrc(step.record), "short")])];
+    if (vof(step.book) !== null) {
+      var place = [this.bookWord(model, step)];
+      if (step.seq !== null && vof(step.seq) !== null) place.push(w("deal.drawer.entry", { n: this.val(vof(step.seq), step.seq.src) }));
+      parts.push(w("deal.sep.dot"), this.joined(place, "comma"));
+    }
+    parts.push(w("deal.sep.dot"), w(step.shown ? "deal.drawer.words.here" : "deal.drawer.words.absent"));
+    return d.el("p", { class: "cv-rcpt-record", "data-step-record-line": "" }, parts);
+  };
+  // The agreement's own terms for its Sealed words box, where the copy states them: what was agreed, the price, when each term
+  // falls due and until when it can be challenged. Only what the tiles already show from the same sources.
+  P.agreementTerms = function (model) {
+    var self = this, rows = [];
+    if (this.offerShown(model, model.item)) rows.push([w("deal.drawer.item"), this.val(model.item.value, model.item.src, "trim")]);
+    if (this.offerShown(model, model.price)) rows.push([w("deal.drawer.price"), this.val({ price_minor: model.price.value.minor, currency: model.price.value.currency }, model.price.src, "price")]);
+    var listed = model.rows_state === "listed" ? model.rows : [];
+    // A term's due time is drawn only on the holder's own page: a shared copy shows no time in a step (Sherlock2, u239).
+    if (this.ownPage(model)) listed.forEach(function (r) { if (validUtcTime(r.due)) rows.push([w("deal.drawer.due"), self.joined([self.termName(r.id, at(r.src, "/id")), self.timeEl(r.due, at(r.src, "/due"))], "comma")]); });
+    return rows;
+  };
+  // Both halves of the agreement, the other side's first, and the verifier's two checks of one against the other.
+  P.halves = function (model) {
+    var d = this.d, self = this;
+    var halves = model.sealed_steps.filter(function (s) { return vof(s.kind) === "agree" && (vof(s.book) === "other" || vof(s.book) === "holder"); });
+    if (!halves.length || model.counterparty_half === null || model.counterparty_half === "not_checked") return [];
+    // The other half is a step only where the copy carries that record among its steps; otherwise its checks stand alone.
+    if (halves.length < 2) halves = [];
+    halves.sort(function (a, b) { return (vof(a.book) === "other" ? 0 : 1) - (vof(b.book) === "other" ? 0 : 1); });
+    var state = model.counterparty_half === "verified" ? "reported" : model.counterparty_half === "failed" ? "failed" : null;
+    var lines = halves.map(function (h) {
+      return d.el("li", { class: "cv-rcpt-half", "data-half": vof(h.book) }, [d.el("strong", {}, [self.whoOf(model, h)]), w("deal.sep.dot"), d.el("span", { class: "cv-mono" }, [self.val(h.record, idSrc(h.record), "short")]), w("deal.sep.dot"), self.bookWord(model, h)]);
+    });
+    var checks = state === null ? [] : ["deal.drawer.half.same", "deal.drawer.half.keys"].map(function (k) {
+      return d.el("li", { class: "cv-rcpt-halfcheck", "data-check-state": state }, [d.el("span", { class: "cv-rcpt-mark cv-rcpt-mark--" + state, "aria-hidden": "true" }, [w("deal.mark." + state)]), w(k)]);
+    });
+    return [d.el("ul", { class: "cv-rcpt-halves", "data-surface": "halves" }, lines.concat(checks))];
   };
   // The technical fields of each payment step, as a checker reads them: the record, the leg and its status and the
   // payment reference. They moved here from the step's drawer so nothing above the trust section names them (V5).

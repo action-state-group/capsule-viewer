@@ -1314,8 +1314,8 @@ describe("#556 step 2: the R1 template, one page with four modes", () => {
     expect(steps.length).toBeGreaterThan(0);
     const said = steps.map((e) => e.textContent).join(" ");
     expect(said).not.toMatch(/\bholder\b|other side/i);
-    // The drawer's "Book" row says whose book a record is in, by role.
-    const books = [...adj.host.L0.querySelectorAll(".cv-rcpt-step__drawer .cv-rcpt-field")].filter((f) => /^Recorded in/.test(f.textContent)).map((f) => f.textContent);
+    // The drawer's record line says whose book a record is in, by role.
+    const books = [...adj.host.L0.querySelectorAll(".cv-rcpt-step__drawer [data-step-record-line]")].map((f) => f.textContent);
     expect(books.length).toBeGreaterThan(0);
     for (const b of books) expect(b).toMatch(/the (buyer|seller)'s book|the adjudicator's book/);
     // The witness note names the History card by role too: no holder left on the adjudicator's page (the technical details keep their own words).

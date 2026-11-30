@@ -255,3 +255,30 @@ describe("the commands the rows give are safe to paste, and the challenge is for
     expect(root.querySelector('[data-surface="challenge"]')).toBeNull();
   });
 });
+
+describe("an opened step shows what v14 and v11 show (#691 item 5)", () => {
+  it("every step of the ruled copy has its sealed-words box and its record line, the agreement both halves", async () => {
+    const root = await drawPage(run("kestrel-ruled"), null);
+    const steps = [...root.querySelectorAll("li.cv-rcpt-step")];
+    expect(steps).toHaveLength(7);
+    for (const s of steps) {
+      expect(
+        s.querySelector("[data-sealed-words]"),
+        `step ${s.getAttribute("data-step")}`,
+      ).not.toBeNull();
+      expect(text(s.querySelector("[data-step-record-line]"))).toMatch(
+        /^Record ?[0-9a-f]{8}…[0-9a-f]{4} · .+, entry \d+ · full words in your copy$/u,
+      );
+      expect(s.querySelector("[data-step-explain]")).not.toBeNull();
+    }
+    expect(root.querySelectorAll("[data-sealed-words]")).toHaveLength(7);
+    const agree = text(steps[0]!);
+    expect(agree).toContain("Each side sealed the agreement in its own book.");
+    expect(agree).toContain("Same offer and same terms");
+    expect(agree).toContain("Each names the other's key");
+    const shipped = text(steps[2]!.querySelector("[data-sealed-words]"));
+    expect(shipped).toContain("Observed");
+    expect(shipped).toContain("150 of 200");
+    expect(shipped).toContain("not met");
+  });
+});

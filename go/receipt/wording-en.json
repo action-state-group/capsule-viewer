@@ -707,6 +707,7 @@
     "deal.sep.list": "; ",
     "deal.sep.dot": " · ",
     "deal.sep.comma": ", ",
+    "deal.sep.comma": ", ",
     "deal.dash": "-",
     "deal.term_value": "{term}: {value}",
     "deal.problem.ruled": "{term}: ruled not met, against the {side}",
@@ -1144,6 +1145,24 @@
     "deal.mark.share": "↗",
     "deal.mark.every": "≡",
     "deal.row.witnesses.more": "A witness reported a time stamp on this book. This copy doesn't carry the witness's receipt, so this page can't check it. A stamp shows the book existed by the stamp's time.",
-    "deal.row.witnesses.cmd": "agent-action-capsule verify --transparent STATEMENT --issuer-key PEM --log-key PEM"
+    "deal.row.witnesses.cmd": "agent-action-capsule verify --transparent STATEMENT --issuer-key PEM --log-key PEM",
+    "deal.drawer.sealed": "Sealed words",
+    "deal.drawer.record.line": "Record",
+    "deal.drawer.entry": "entry {n}",
+    "deal.drawer.words.here": "full words in your copy",
+    "deal.drawer.words.absent": "not in your copy",
+    "deal.drawer.observed": "Observed",
+    "deal.drawer.item": "Item",
+    "deal.drawer.price": "Price",
+    "deal.drawer.half.same": "Same offer and same terms",
+    "deal.drawer.half.keys": "Each names the other's key",
+    "deal.drawer.explain.agree": "Each side sealed the agreement in its own book.",
+    "deal.drawer.explain.settle": "A payment record, sealed in the book of the side that made it.",
+    "deal.drawer.explain.dispute": "A dispute, sealed in the book of the side that raised it.",
+    "deal.drawer.explain.ruling": "The adjudicator's ruling, sealed in its own case book.",
+    "deal.drawer.explain.names": "This record names another record, shown by its fingerprint.",
+    "deal.drawer.explain.statement.holder": "A sealed statement of the side whose copy this is.",
+    "deal.drawer.explain.statement.other": "A sealed statement of the other side, held in this copy.",
+    "deal.drawer.due": "Due"
   }
 }
