@@ -780,7 +780,8 @@ interface ReadDeal {
    */
   /** The deal's value band as the book records it (#692): the tier the row draws; owner page only. */
   readonly band:
-    { readonly currency: string; readonly decade: number } | undefined;
+    | { readonly currency: string; readonly decade: number }
+    | undefined;
   readonly otherSide:
     | {
         readonly side: "buyer" | "seller";
@@ -1128,7 +1129,8 @@ interface DealExtra {
    * Done seal rests on. Muse supplies it on the owner's own page; no sent card carries one.
    */
   readonly settle:
-    { readonly record: string; readonly digest: string } | undefined;
+    | { readonly record: string; readonly digest: string }
+    | undefined;
 }
 
 /** The page checks' words for a check's state (#556 markup contract), by this view's own. */
@@ -1887,7 +1889,11 @@ interface MachineFrame {
 /** What the module's page shows beside the card: the checks this page ran on it (history-view-module.ts). */
 export interface ModuleFrame {
   readonly state:
-    "card" | "refused" | "unreadable" | "unverified" | "signature_failed";
+    | "card"
+    | "refused"
+    | "unreadable"
+    | "unverified"
+    | "signature_failed";
   readonly signature: {
     readonly status: "PASS" | "FAIL" | "NOT_PRESENT" | "NOT_CHECKED";
     readonly key: string | null;
@@ -5929,7 +5935,8 @@ function localTimes(container: Element, overlay: unknown): void {
   );
   if (times.length === 0) return;
   const view = container.ownerDocument.defaultView as
-    (Window & { Intl?: typeof Intl }) | null;
+    | (Window & { Intl?: typeof Intl })
+    | null;
   const I = view?.Intl ?? Intl;
   const fmt = new I.DateTimeFormat(undefined, {
     year: "numeric",
