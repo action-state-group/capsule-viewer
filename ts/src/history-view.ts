@@ -3569,12 +3569,20 @@ export function historyModuleCardParts(mc: ModuleCard): {
           ),
           mc.keyId === ""
             ? null
-            : el(
+            : // "Signed by" only where this page's own check of the signature passed; any other state says the card names the
+              // key, which claims nothing (a failed or unchecked signature is never a signer).
+              el(
                 "span",
                 { class: "cvh-signer", "data-history": "signer" },
                 markedWord(
-                  "card.module.signer",
-                  BASE["card.module.signer"]!,
+                  mc.frame.signature.status === "PASS"
+                    ? "card.module.signer"
+                    : "card.module.signer.named",
+                  BASE[
+                    mc.frame.signature.status === "PASS"
+                      ? "card.module.signer"
+                      : "card.module.signer.named"
+                  ]!,
                   { key: `\u2026${mc.keyId.slice(-4)}` },
                   PLACEHOLDER,
                 ),
