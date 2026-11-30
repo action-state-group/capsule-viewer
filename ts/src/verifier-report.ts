@@ -510,7 +510,8 @@ export function withVerifierReport(
       // `page` is this page's own check of the half the copy carries
       // (counterparty-half.ts), present only when the page ran it.
       ...(reading.counterpartyHalf === undefined &&
-      counterpartyHalfPage === undefined
+      counterpartyHalfPage === undefined &&
+      counterpartyHalfLines === undefined
         ? {}
         : {
             counterparty_half: {
