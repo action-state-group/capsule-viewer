@@ -99,6 +99,15 @@ describe("the other side's half as its own page (#708)", () => {
     }
   });
 
+  it("the holder's own page and a page made to show others never share an id for the same half", async () => {
+    const own = page(await drawPage(run("kestrel-ruled"), null))!;
+    for (const carrier of ["page", "report"] as const) {
+      const shared = page(await drawPage(run("kestrel-ruled"), carrier));
+      if (shared !== null) expect(shared.id, carrier).not.toBe(own.id);
+    }
+    expect(own.id).toMatch(/^cv-half-[A-Za-z0-9_-]+-pass-own$/u);
+  });
+
   it("two receipts in one document do not share a page id", async () => {
     const a = page(await drawPage(run("kestrel-ruled"), null))!;
     const b = page(await drawPage(run("alder-clean"), null))!;

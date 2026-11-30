@@ -5891,9 +5891,12 @@ const root = {};
     // a half in the copy.
     var rec = model.counterparty_half_record;
     if (model.counterparty_half_page === null || rec === null || rec === undefined) return null;
-    // The half's whole record id and the page's finding on it: two receipts that hold different findings on the same
-    // half (an intact copy and an edited one) never share an id, and two that hold the same say the same.
-    var id = "cv-half-" + String(rec.record.value).replace(/[^A-Za-z0-9]/g, "") + "-" + model.counterparty_half_page;
+    // The half's whole record id, the page's finding on it and whether this is the holder's own page: receipts that would
+    // draw different things for the same half (an intact copy and an edited one, the own page and one made to show others)
+    // never share an id, and ones that draw the same say the same.
+    // (an id-safe, lossless form of the record id: each character that is not a letter or digit is written "_" and its code).
+    var safe = String(rec.record.value).replace(/[^A-Za-z0-9]/g, function (ch) { return "_" + ch.charCodeAt(0).toString(16) + "_"; });
+    var id = "cv-half-" + safe + "-" + model.counterparty_half_page + (this.ownPage(model) ? "-own" : "-shared");
     var who = this.whoOf(model, { book: { value: "other" } });
     var line = [d.el("strong", {}, [who]), w("deal.sep.dot"), d.el("span", { class: "cv-mono" }, [this.val(rec.record.value, rec.record.src, "short")])];
     // The record's time only on the holder's own page: a copy made to send, or a page shown to others, never says it (R6, D1).
@@ -7329,7 +7332,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "bbb3dfcbe3f99d2f0c0fa34c5e5f4117486d2638fd6d40cb7ac3d96a30b7278b",
+      "script_sha256": "d461d2a92fc6b70aa2d60f5a6ce68cf7de325c78b00b18c228c1c5d8e385c75b",
       "style_sha256": [
         "1b600ce6847453be63fd2613dbd07a9f6edc9ec9fe3ac6386ffece284c5ec73c",
         "1393b3ffc8c2702f79a9d2565201509560bc6008d34d325de8994b8d9ecc749b",
@@ -7376,7 +7379,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "94bb6a91e8c7af07fee8f620a5d4af95da1b42b39a9ba917abeb20b90a2ef5a5",
+      "script_sha256": "9dc039feeed57e74699e2bdf291dd697e8a3b3ac1885bce0fdb14b750dc6e989",
       "style_sha256": [
         "1b600ce6847453be63fd2613dbd07a9f6edc9ec9fe3ac6386ffece284c5ec73c",
         "1393b3ffc8c2702f79a9d2565201509560bc6008d34d325de8994b8d9ecc749b",
@@ -7422,7 +7425,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "8b3e608f0ab49693478eb9d0360f1de1e1687b66416c52849ee0f636609559e1",
+      "script_sha256": "db12fbe15fcf83d4fd367a301518bdfe570f3eeb7debdab5a5d6e29825736f86",
       "style_sha256": [
         "1b600ce6847453be63fd2613dbd07a9f6edc9ec9fe3ac6386ffece284c5ec73c",
         "1393b3ffc8c2702f79a9d2565201509560bc6008d34d325de8994b8d9ecc749b",
@@ -7470,7 +7473,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "05a31aa11ef244c6854aba2cfa9666223125783d8dec5ff0ed88926a4efac4ae",
+      "script_sha256": "9f713fbc8036f30e542f168c5a1bd5524d5eacde5d8e3922558764a79a4e1d56",
       "style_sha256": [
         "1b600ce6847453be63fd2613dbd07a9f6edc9ec9fe3ac6386ffece284c5ec73c",
         "1393b3ffc8c2702f79a9d2565201509560bc6008d34d325de8994b8d9ecc749b",
@@ -7512,7 +7515,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "6650ed1e68f83b367e935fa7cc9b02216f45b910030922f35bd088d1eed932f3",
+      "script_sha256": "8138245d755b8fd670e6572ed774717401d222fa9fcb72de57ebb6c776338386",
       "style_sha256": [
         "1b600ce6847453be63fd2613dbd07a9f6edc9ec9fe3ac6386ffece284c5ec73c",
         "1393b3ffc8c2702f79a9d2565201509560bc6008d34d325de8994b8d9ecc749b",

@@ -5887,9 +5887,12 @@
     // a half in the copy.
     var rec = model.counterparty_half_record;
     if (model.counterparty_half_page === null || rec === null || rec === undefined) return null;
-    // The half's whole record id and the page's finding on it: two receipts that hold different findings on the same
-    // half (an intact copy and an edited one) never share an id, and two that hold the same say the same.
-    var id = "cv-half-" + String(rec.record.value).replace(/[^A-Za-z0-9]/g, "") + "-" + model.counterparty_half_page;
+    // The half's whole record id, the page's finding on it and whether this is the holder's own page: receipts that would
+    // draw different things for the same half (an intact copy and an edited one, the own page and one made to show others)
+    // never share an id, and ones that draw the same say the same.
+    // (an id-safe, lossless form of the record id: each character that is not a letter or digit is written "_" and its code).
+    var safe = String(rec.record.value).replace(/[^A-Za-z0-9]/g, function (ch) { return "_" + ch.charCodeAt(0).toString(16) + "_"; });
+    var id = "cv-half-" + safe + "-" + model.counterparty_half_page + (this.ownPage(model) ? "-own" : "-shared");
     var who = this.whoOf(model, { book: { value: "other" } });
     var line = [d.el("strong", {}, [who]), w("deal.sep.dot"), d.el("span", { class: "cv-mono" }, [this.val(rec.record.value, rec.record.src, "short")])];
     // The record's time only on the holder's own page: a copy made to send, or a page shown to others, never says it (R6, D1).
