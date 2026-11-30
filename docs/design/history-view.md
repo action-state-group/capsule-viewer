@@ -274,7 +274,7 @@ A check state reads `✓ passed` when the page ran the check in the reader's
 browser (the row says `by page` and the page lists it), or when the builder ran
 it and the input names who ran it and when (`checks[].by` and `checks[].at`, both
 or neither, owner page only; the row says `by` that name, the page lists it, and
-the sub line says "checked by your verifier when this page was made", #692).
+the sub line says "checked by your verifier at <that time>", #692; every new member is refused where the page would not draw it: off the owner's own page, on a picked selection, or when no row names its `result` or is a sample).
 A check the builder ran with no such names is `◐ reported, not checked here`, `○ not checked here` and `✗ failed`. "Both sides
 signed" is about an agreement's two signatures: it fills from the rows'
 `both_sides_signed` slots and the `both_sides_signed` check together, and a page

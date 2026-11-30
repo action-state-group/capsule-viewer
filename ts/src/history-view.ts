@@ -3637,8 +3637,14 @@ export function buildHistoryView(
   // #692: what the owner's page says about the seller, the disputes and the link to a card to share. Owner page only,
   // and only where the page draws the v5 layout; refused elsewhere, not ignored.
   const ownerOnly = (path: string): boolean => {
-    if (reader === "owner" && !isNode) return true;
-    r.refuse(path, "is only for the owner's own page");
+    if (reader === "owner" && !isNode && !("picked" in o)) return true;
+    r.refuse(path, "is only for the owner's own page, not a picked selection");
+    return false;
+  };
+  // A value that lands in a page attribute holds none of the characters an attribute cannot carry (see ATTR_VALUE).
+  const attrOk = (path: string, v: string | undefined): boolean => {
+    if (v === undefined || ATTR_VALUE.test(v)) return true;
+    r.refuse(path, "holds a <, >, double quote or no-break space");
     return false;
   };
   const site =
@@ -3676,16 +3682,18 @@ export function buildHistoryView(
       // The page draws a link the builder gives it and nothing else: a relative path or http(s), never a script or
       // data URL (the link is followed by a person, so it must not run anything here).
       const scheme = /^([A-Za-z][A-Za-z0-9+.-]*):/u.exec(href)?.[1];
-      if (
-        href.trim() === "" ||
-        /[\u0000-\u001f\u007f\s]/u.test(href) ||
-        (scheme !== undefined && !/^https?$/iu.test(scheme))
-      )
-        r.refuse(
-          "input.share.href",
-          "is not a relative path or an http(s) address",
-        );
-      else shareHref = href;
+      if (attrOk("input.share.href", href)) {
+        if (
+          href.trim() === "" ||
+          /[\u0000-\u001f\u007f\s]/u.test(href) ||
+          (scheme !== undefined && !/^https?$/iu.test(scheme))
+        )
+          r.refuse(
+            "input.share.href",
+            "is not a relative path or an http(s) address",
+          );
+        else shareHref = href;
+      }
     }
   }
 
@@ -3725,6 +3733,13 @@ export function buildHistoryView(
   const checkedBy = ck
     ? (r.string(ck["by"], "input.checked.by", 200) ?? "")
     : "";
+  // The name lands in a `data-by` attribute on the trust rows, so it holds none of the characters an attribute cannot
+  // carry (it threw at draw time before this).
+  if (!ATTR_VALUE.test(checkedBy))
+    r.refuse(
+      "input.checked.by",
+      "holds a <, >, double quote or no-break space",
+    );
   // `page` says the caller's script ran the checks when the page opened. A
   // static page has no script, so it draws the builder line instead: the
   // checks are the caller's, named by `checked.by`, and none ran here.
@@ -3846,6 +3861,7 @@ export function buildHistoryView(
           ranBy = r.string(co["by"], `${path}.by`, 200);
           ranAt = r.time(co["at"], `${path}.at`);
           if (ranBy === "") r.refuse(`${path}.by`, "is empty");
+          else attrOk(`${path}.by`, ranBy);
         }
       }
       if (id && status)
@@ -3862,6 +3878,21 @@ export function buildHistoryView(
     if (!isNode && !checks.some((x) => x.id === "deal_report"))
       checks.push({ id: "deal_report", status: "not_run" });
   } else r.refuse("input.checks", "is not a list");
+  // The seller card, the Disputes tile, the share button, the other side's line and a named verifier are drawn by the
+  // owner's v5 layout only; a page whose rows name neither a result nor a sample draws none of it, so it is refused
+  // rather than silently dropping what the builder sent (#692).
+  if (
+    (site !== undefined ||
+      disputes !== undefined ||
+      shareHref !== undefined ||
+      rows.some((x) => x.otherSide !== undefined) ||
+      checks.some((c) => c.ranBy !== undefined)) &&
+    !rows.some((x) => x.sample || x.result !== undefined)
+  )
+    r.refuse(
+      "input",
+      "names the seller's site, disputes, a share link, the other side or who ran a check, which only the owner's page draws when a row names its result or is a sample",
+    );
 
   const periods: {
     from: Instant;
@@ -5137,7 +5168,17 @@ export function buildHistoryView(
           : []),
         ...(r.id === "signed" ? [" · ", say("deals.trust.sub.signed")] : []),
         ...(r.state === "passed" && drawnWhere !== "page"
-          ? [" · ", say("deals.trust.sub.verifier")]
+          ? (() => {
+              const ranAt = checks.find(
+                (c) => c.id === (CHECK_OF_BADGE[r.id] ?? r.id),
+              )?.ranAt;
+              return ranAt === undefined
+                ? []
+                : [
+                    " · ",
+                    say("deals.trust.sub.verifier", { at: minuteV(ranAt) }),
+                  ];
+            })()
           : []),
       ),
     ];
@@ -5479,10 +5520,6 @@ export function buildHistoryView(
               {
                 class: "cvh-deal-side",
                 "data-other-side": x.otherSide.result,
-                "data-record": inputText(
-                  `${x.at}/other_side/record`,
-                  x.otherSide.record,
-                ),
               },
               say(`deals.side.${x.otherSide.side}.${x.otherSide.result}`),
             )

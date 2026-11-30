@@ -421,7 +421,7 @@
     "deals.trust.verifier.one": "✓ {n} check passed",
     "deals.trust.verifier.other": "✓ {n} checks passed",
     "deals.trust.unchecked.verifier": "○ {n} not checked",
-    "deals.trust.sub.verifier": "checked by your verifier when this page was made",
+    "deals.trust.sub.verifier": "checked by your verifier at {at}",
     "closing.deals.verifier": "The page shows its answer; it did not re-check by itself. It does not show that the other side agrees.",
     "deals.seller.you": "{name} (you)",
     "deals.seller.site": "{site} · {note}, nothing proves who runs it",

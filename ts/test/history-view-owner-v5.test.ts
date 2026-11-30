@@ -148,7 +148,9 @@ describe("the trust counts of a check the builder ran and named (#692)", () => {
       "✓ 2 checks passed ○ 2 not checked 0 failed",
     );
     const trust = trustText(page);
-    expect(trust).toContain("checked by your verifier when this page was made");
+    expect(trust).toContain(
+      "checked by your verifier at Nov 30, 2026, 02:30 UTC",
+    );
     const closing = textOf(page.querySelector('[data-history="closing"]'));
     expect(closing).toContain(
       "The page shows its answer; it did not re-check by itself.",
@@ -181,6 +183,39 @@ describe("the trust counts of a check the builder ran and named (#692)", () => {
       ["witnessed", "passed"],
       ["countersigned", "not-checked"],
     ]);
+  });
+
+  it("says when each check ran, from its own time, not the page's", () => {
+    const input = v5();
+    checksOf(input)[1]!["at"] = "2026-11-29T20:15:00Z";
+    const rows = [...pageOf(input).querySelectorAll("[data-trust-row]")].map(
+      (r) => [r.getAttribute("data-trust-row"), textOf(r)],
+    );
+    expect(rows.find(([id]) => id === "signed")![1]).toContain(
+      "checked by your verifier at Nov 30, 2026, 02:30 UTC",
+    );
+    expect(rows.find(([id]) => id === "witnessed")![1]).toContain(
+      "checked by your verifier at Nov 29, 2026, 20:15 UTC",
+    );
+  });
+
+  it("refuses the new members on a page that would not draw them", () => {
+    const picked = v5();
+    picked["picked"] = true;
+    expect(buildHistoryView(picked).ok).toBe(false);
+    const plain = v5();
+    for (const r of rowsOf(plain)) {
+      delete r["result"];
+      delete r["sample"];
+      delete r["other_side"];
+    }
+    const built = buildHistoryView(plain);
+    expect(built.ok).toBe(false);
+    for (const bad of ['a"b', "a<b", "a>b"]) {
+      const input = v5();
+      checksOf(input)[0]!["by"] = bad;
+      expect(buildHistoryView(input).ok, bad).toBe(false);
+    }
   });
 
   it("a pass that names nobody stays reported and counts as not checked, as before", () => {
