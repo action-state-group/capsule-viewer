@@ -137,7 +137,7 @@ describe("the anti-hardcode check refuses text that is not the pack's or the cop
   });
   it("a source that names another value than the one shown", async () => {
     const p = await ruledPage();
-    const id = p.regions[2]!.querySelector(
+    const id = p.regions[0]!.querySelector(
       "[data-inventory-record] [data-ptr]",
     )!;
     id.setAttribute(

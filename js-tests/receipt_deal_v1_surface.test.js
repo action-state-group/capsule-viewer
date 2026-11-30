@@ -260,7 +260,7 @@ describe("the tiles and the badges", () => {
     const witnessed = { book_witnessed: { status: "verified", witness: "Action State's witness", at: "2026-11-25T14:31:31Z" } };
     const { host } = await draw(bundleOf(SELLER, asKeep), { assurance: witnessed });
     expect([...host.L0.querySelectorAll("[data-badge]")].map((b) => [q(b, ".cv-rcpt-circle__label").textContent, b.getAttribute("data-badge-state")])).toEqual([
-      ["Both sides signed", "reported"], ["Witnessed", "reported"], ["Countersigned", "not_checked"],
+      ["Both sides signed", "reported"], ["Witnessed", "reported"], ["Counter\u00adsigned", "not_checked"],
     ]);
     // Each circle opens its tip, one at a time (#682): the tip is the row's own sentence.
     const witness = q(host.L0, '[data-badge="witnesses"] button');
@@ -358,7 +358,9 @@ describe("what happened, step by step", () => {
     // listed once under "For checkers" (#548, #550).
     expect(q(settle, "[data-record-id]")).toBeNull();
     expect(q(settle, ".cv-rcpt-fullid")).toBeNull();
-    expect(q(host.L2, `[data-inventory-record="${SELLER.records[1].capsule_id}"]`).textContent).toBe(SELLER.records[1].capsule_id);
+    // The inventory is one table, the row "Every sealed record" on the first layer (the v14 and v11 mocks, #691), its ids short.
+    const shortId = SELLER.records[1].capsule_id;
+    expect(q(host.L0, `[data-inventory-record="${shortId}"]`).textContent).toBe(shortId.slice(0, 8) + "…" + shortId.slice(-4));
     expect(settle.querySelector(":scope > details details")).toBeNull();
     expect(settle.textContent).not.toContain("payee_observed");
     expect(host.L2.textContent).toContain("payee_observed");
@@ -419,7 +421,10 @@ describe("is this record intact, and check it yourself", () => {
     const tool = checkers.textContent.indexOf("The verifier is capsulectl verify, the command that checks this file.");
     expect(tool).toBeGreaterThanOrEqual(0);
     expect(checkers.textContent.indexOf("capsulectl deal verify")).toBeGreaterThan(tool);
-    const above = host.L0.textContent + host.L2.textContent.slice(0, host.L2.textContent.indexOf(checkers.textContent));
+    // A command a row gives (the v14 and v11 mocks, #691) is that row's own, closed: not a tool named above the fold.
+    const l0 = host.L0.cloneNode(true);
+    l0.querySelectorAll("[data-command]").forEach((e) => e.remove());
+    const above = l0.textContent + host.L2.textContent.slice(0, host.L2.textContent.indexOf(checkers.textContent));
     const hit = above.match(/.{60}capsulectl.{60}/i);
     expect(hit && hit[0]).toBeNull();
     expect(q(host.L0, '[data-surface="check"]')).toBeNull();
@@ -430,19 +435,22 @@ describe("is this record intact, and check it yourself", () => {
     const shown = [...host.L0.querySelectorAll('[data-surface="trust"] [data-trust-row]')].map((r) => [r.getAttribute("data-trust-row"), r.getAttribute("data-check-state")]);
     expect(shown).toEqual([
       ["counterparty_half", "reported"], ["witnesses", "not_checked"], ["countersigned", "not_checked"], ["checkpoint", "reported"],
-      ["producer_signatures", "reported"], ["interval_coverage", "reported"], ["graph_closure", "reported"], ["per_record_membership", "reported"],
+      ["words_sealed", "passed"], ["producer_signatures", "reported"], ["interval_coverage", "reported"], ["graph_closure", "reported"],
+      ["per_record_membership", "reported"], ["history", "not_checked"], ["key_owner", "not_checked"],
     ]);
     expect(q(host.L0, "[data-proof]").textContent).toBe("The verifier passed every test when this page was made. The page shows its answer; it did not re-check by itself.");
     expect(host.L0.textContent).not.toMatch(/\bVerified\b/);
     // The pills count the rows by state, never an unrun check as passed (#542).
-    expect([...host.L0.querySelectorAll(".cv-rcpt-pill")].map((p) => p.textContent)).toEqual(["◐ 6 reported, not checked here", "○ 2 not checked here", "✗ 0 failed"]);
+    expect([...host.L0.querySelectorAll(".cv-rcpt-pill")].map((p) => p.textContent)).toEqual(["✓ 1 passed", "◐ 6 reported, not checked here", "○ 4 not checked here", "✗ 0 failed"]);
   });
 
   it("no answer from capsulectl: every row is not checked here and the page says so; a failed check says no", async () => {
     const none = await draw(bundleOf(SELLER, asKeep), { assurance: { checks: null, counterparty_half: null } });
-    expect([...none.host.L0.querySelectorAll("[data-check-state]")].every((r) => r.getAttribute("data-check-state") === "not_checked")).toBe(true);
+    expect([...none.host.L0.querySelectorAll("[data-check-state]:not([data-page-ran])")].every((r) => r.getAttribute("data-check-state") === "not_checked")).toBe(true);
     expect(q(none.host.L0, "[data-proof]").getAttribute("data-proof")).toBe("none");
-    expect(q(none.host.L0, ".cv-rcpt-pill--passed, .cv-rcpt-pill--reported")).toBeNull();
+    // Only what the page ran itself is passed (the words sealed, #691); nothing capsulectl said is.
+    expect(q(none.host.L0, ".cv-rcpt-pill--reported")).toBeNull();
+    expect([...none.host.L0.querySelectorAll(".cv-rcpt-pill--passed")].map((p) => p.textContent)).toEqual(["✓ 1 passed"]);
     const failed = await draw(bundleOf(SELLER, asKeep), { assurance: { checks: { ...ALL_PASS, graph_closure: { status: "fail", findings: ["x"] } } } });
     expect(q(failed.host.L0, "[data-proof]").getAttribute("data-proof")).toBe("failed");
   });
@@ -601,7 +609,7 @@ describe("the technical layer stays, under For checkers and Technical details", 
     expect(q(host.L2, "summary").textContent).toBe("Technical details");
     expect(host.L1.textContent).toBe("");
     expect(host.L2.textContent).toContain("For checkers: every sealed record");
-    const ids = [...host.L2.querySelectorAll("[data-inventory-record]")].map((e) => e.getAttribute("data-inventory-record"));
+    const ids = [...host.L0.querySelectorAll("[data-inventory-record]")].map((e) => e.getAttribute("data-inventory-record"));
     // The bundle's records in their order, with the relied-on record the copy carries only in its book (#476).
     const bundled = SELLER.records.map((r) => r.capsule_id);
     expect(ids.filter((id) => bundled.includes(id))).toEqual(bundled);
@@ -672,6 +680,7 @@ describe("#461: who and what, and capsulectl said once", () => {
   // "capsulectl" in L0 outside "Check it yourself", whose commands stay (item 3).
   const attributions = (host) => {
     const l0 = host.L0.cloneNode(true);
+    l0.querySelectorAll("[data-command]").forEach((e) => e.remove());
     return (l0.textContent.match(/capsulectl/g) || []).length;
   };
 
@@ -795,6 +804,18 @@ const GOLDEN_PAGES = [
       deal_offer: JSON.parse(readFileSync(join(DATA, "buyer-paid", "keep-copy.offer.json"), "utf8")),
       book_witnessed: { status: "failed", witness: "Action State's witness", independent: null },
     },
+  },
+  // The two receipts Steven's v14 (ruled) and v11 (clean) mocks are drawn from, as the ARD run's own pages carried them
+  // (tests/testdata/ard-run, capsule-viewer#691): Maya's ruled Kestrel deal and Alder's clean deal, both her keep copies.
+  {
+    name: "ard-ruled",
+    bundle: () => JSON.parse(readFileSync(join(ROOT, "tests", "testdata", "ard-run", "kestrel-ruled.bundle.json"), "utf8")),
+    assurance: {},
+  },
+  {
+    name: "ard-clean",
+    bundle: () => JSON.parse(readFileSync(join(ROOT, "tests", "testdata", "ard-run", "alder-clean.bundle.json"), "utf8")),
+    assurance: {},
   },
   // The adjudicator copy the buyer cut of a disputed deal (view-model/adjudicator-copy, capsule-viewer#556): the
   // rows are withheld, so no term, name or payee is on the page.
@@ -1188,7 +1209,7 @@ describe("#556 step 2: the R1 template, one page with four modes", () => {
     const top = ["header", "asof", "party", "top", "tiles", "badges", "action", "steps", "trust", "payment-note", "closing"];
     expect(surfaces(host).filter((n) => top.includes(n))).toEqual(top);
     expect([...host.L0.querySelector(".cv-rcpt").children].map((e) => e.getAttribute("data-surface") || e.className.split(" ")[1])).toEqual(
-      ["header", "asof", "cv-rcpt-card-top", "action", "steps", "trust", "payment-note", "closing"]);
+      ["header", "asof", "cv-rcpt-card-top", "action", "steps", "trust", "share", "every-record", "payment-note", "closing"]);
     // The card holds the seller, the verdict, the tiles and the three circles, in that order (the v14 and v11 mocks, #682).
     expect([...host.L0.querySelector(".cv-rcpt-card-top").children].map((e) => e.getAttribute("data-surface") || e.className.split(" ")[1])).toEqual(["party", "cv-rcpt-hero", "tiles", "badges"]);
     expect(q(host.L0, '[data-surface="trust"] h3').textContent).toBe("How you can trust this receipt");
