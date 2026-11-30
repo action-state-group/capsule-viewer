@@ -353,3 +353,79 @@ describe("the trust counts of a check the builder ran and named (#692)", () => {
     expect(html).not.toContain('data-checks="page"');
   });
 });
+
+// The class of defect rounds 1, 2, 4 and 5 of the review kept finding one member at a time: a member accepted and then
+// not drawn. Each new member is tried alone, in each place the page would not draw it, and must be refused there.
+describe("no new member is accepted where the page would not draw it (#692)", () => {
+  const MEMBERS: readonly [string, (x: Json) => void][] = [
+    ["holder.site", (x) => ((x["holder"] as Json)["site"] = "a.test")],
+    ["disputes", (x) => (x["disputes"] = { open: 0, decided: 1 })],
+    ["share", (x) => (x["share"] = { href: "card.html" })],
+    [
+      "rows[].value_band",
+      (x) => {
+        const row = rowsOf(x)[0]!;
+        delete row["money"];
+        row["value_band"] = { currency: "BTC", decade: -8 };
+      },
+    ],
+    [
+      "rows[].other_side",
+      (x) =>
+        (rowsOf(x)[0]!["other_side"] = {
+          side: "buyer",
+          result: "not_met",
+          record: rowsOf(x)[0]!["record"],
+        }),
+    ],
+    [
+      "checks[].by",
+      (x) => {
+        checksOf(x)[0]!["by"] = "capsulectl";
+        checksOf(x)[0]!["at"] = "2026-11-30T02:30:05Z";
+      },
+    ],
+  ];
+  const PLACES: readonly [string, (x: Json) => void][] = [
+    [
+      "rows that name no result and no sample",
+      (x) => {
+        for (const r of rowsOf(x)) {
+          delete r["result"];
+          delete r["sample"];
+        }
+      },
+    ],
+    [
+      "a picked selection",
+      (x) => {
+        for (const r of rowsOf(x)) {
+          delete r["result"];
+          delete r["sample"];
+        }
+        x["picked"] = true;
+      },
+    ],
+    [
+      "a page for someone else",
+      (x) => {
+        x["reader"] = "recipient";
+        x["audience"] = { kind: "shared", for: "Ada" };
+      },
+    ],
+  ];
+  for (const [member, add] of MEMBERS)
+    for (const [place, move] of PLACES)
+      it(`${member} is refused on ${place}`, () => {
+        const input = old();
+        move(input);
+        add(input);
+        expect(buildHistoryView(input).ok).toBe(false);
+      });
+  for (const [member, add] of MEMBERS)
+    it(`${member} alone is drawn on the owner's page`, () => {
+      const input = old();
+      add(input);
+      expect(buildHistoryView(input).ok).toBe(true);
+    });
+});
