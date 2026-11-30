@@ -842,6 +842,7 @@
     "deal.happened.chip.mine": "{n} records · your key {key}",
     "deal.happened.chip.mine.one": "1 record · your key {key}",
     "deal.happened.chip.other": "{n} of its {total} records are in your copy · key {key}",
+    "deal.happened.chip.other.one": "{n} of its {total} records is in your copy · key {key}",
     "deal.happened.chip.other.nototal": "{n} records are in your copy · key {key}",
     "deal.who.holder.buyer": "You (buyer)",
     "deal.who.holder.seller": "You (seller)",

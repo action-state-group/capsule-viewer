@@ -5629,7 +5629,7 @@
         d.el("span", { class: "cv-rcpt-sub" }, [book === "holder"
           ? w(mine.length === 1 ? "deal.happened.chip.mine.one" : "deal.happened.chip.mine", { n: count, key: keyNode })
           : model.rests_on.counterparty !== null && model.rests_on.counterparty.counted !== null
-            ? w("deal.happened.chip.other", { n: count, total: self.val(model.rests_on.counterparty.counted, model.sources.counted), key: keyNode })
+            ? w(mine.length === 1 ? "deal.happened.chip.other.one" : "deal.happened.chip.other", { n: count, total: self.val(model.rests_on.counterparty.counted, model.sources.counted), key: keyNode })
             : w("deal.happened.chip.other.nototal", { n: count, key: keyNode })]),
       ]);
     };
