@@ -478,6 +478,22 @@
     };
   }
 
+  // The agreement record of the half the copy carries (x-deal-v1-counterparty-half): its capsule id, key and time, each with
+  // where the bundle holds it, else null (#708). Read only for drawing the half's own page; the page's check of the half is
+  // counterpartyHalfPage.
+  function carriedHalfRecord(bundle) {
+    var half = map(map(map(bundle).extensions)["x-deal-v1-counterparty-half"]).bundle;
+    var records = seq(map(half).records);
+    var rec = records.length === 1 ? map(records[0]) : null;
+    if (rec === null || typeof rec.capsule_id !== "string") return null;
+    var base = "/extensions/x-deal-v1-counterparty-half/bundle/records/0";
+    return {
+      record: sourced(rec.capsule_id, { bundle: base + "/capsule_id" }),
+      key: typeof rec.key_id === "string" ? sourced(rec.key_id, { bundle: base + "/key_id" }) : null,
+      at: typeof rec.timestamp === "string" ? sourced(rec.timestamp, { bundle: base + "/timestamp" }) : null,
+    };
+  }
+
   function pageAssurance(context, extension) {
     var c = map(context);
     var v = map(c.verification);
@@ -501,6 +517,7 @@
     if (extension === EXTENSION_V1) {
       out.counterparty_half = counterpartyHalf(v);
       out.counterparty_half_page = counterpartyHalfPage(v);
+      out.counterparty_half_record = carriedHalfRecord(c.bundle);
       out.book_witnessed = bookWitnessed(v, extension);
       out.checks = reportedChecks(v);
       out.verify_command = reportedCommand(v);
@@ -2094,6 +2111,8 @@
       counterparty_half: or(str(v.assurance.counterparty_half), null),
       // This page's own check of that half (counterpartyHalfPage), null where the page did not run it.
       counterparty_half_page: v.assurance.counterparty_half_page === "pass" || v.assurance.counterparty_half_page === "fail" ? v.assurance.counterparty_half_page : null,
+      // The carried half's own record (carriedHalfRecord), for its page; null where the copy carries none.
+      counterparty_half_record: v.assurance.counterparty_half_record || null,
       // capsulectl's report of the holder's own book's witness time: the keep copy's only (u219).
       book_witnessed: keep ? v.assurance.book_witnessed || null : null,
       verification: v.verification,
@@ -5843,12 +5862,42 @@
       { key: "whose", label: w("deal.else.whose"), text: this.say(model, "deal.else.whose.text") },
     ];
     if (model.counterparty_half === "verified") tiles.push({ key: "half", label: w("deal.else.half"), text: this.sideSay(model, "deal.else.half.checked") });
+    var half = this.halfPage(model);
     return d.el("section", { class: "cv-rcpt-panel", "data-surface": "else" }, [
       d.el("h3", { class: "cv-rcpt-h" }, [w("deal.section.else")]),
       d.el("div", { class: "cv-rcpt-tiles" }, tiles.map(function (t) {
         return d.el("div", { class: "cv-rcpt-tile", "data-else": t.key }, [d.el("div", { class: "cv-rcpt-tile__label" }, [t.label]), d.el("div", {}, [t.text])]);
       })),
+    ].concat(half === null ? [] : [half.link, half.page]));
+  };
+  // The other side's half as a page of its own (capsule-viewer#708): a link to a section of this document that fills the
+  // screen while it is the link's target (no script, so it works offline), holding the half's agreement, whose book it is and
+  // the checks drawn for the half: each passed only where this page ran it, failed where the page found the half wrong
+  // (a half for another deal, a bad signature), and as the verifier reported otherwise. Only where the copy carries the
+  // half among its steps, so a copy without one has no link; the id follows the half's own record, so two receipts in
+  // one document never share one.
+  P.halfPage = function (model) {
+    var d = this.d, self = this;
+    // The half is carried exactly when this page ran its own check on it (pass or fail); capsulectl's word alone is not
+    // a half in the copy.
+    var rec = model.counterparty_half_record;
+    if (model.counterparty_half_page === null || rec === null || rec === undefined) return null;
+    var id = "cv-half-" + String(rec.record.value).replace(/[^A-Za-z0-9]/g, "").slice(0, 24);
+    var state = this.halfState(model) === "not_checked" ? null : this.halfState(model);
+    var checks = state === null ? [] : ["deal.drawer.half.same", "deal.drawer.half.keys"].map(function (k) {
+      return d.el("li", { class: "cv-rcpt-halfcheck", "data-check-state": state }, [d.el("span", { class: "cv-rcpt-mark cv-rcpt-mark--" + state, "aria-hidden": "true" }, [w("deal.mark." + state)]), srWord("deal.trust.state." + state), w(k)]);
+    });
+    var who = this.whoOf(model, { book: { value: "other" } });
+    var line = [d.el("strong", {}, [who]), w("deal.sep.dot"), d.el("span", { class: "cv-mono" }, [this.val(rec.record.value, rec.record.src, "short")])];
+    if (rec.at !== null) line.push(w("deal.sep.dot"), this.val(rec.at.value, rec.at.src, "second"));
+    var link = d.el("a", { class: "cv-rcpt-halflink", href: "#" + id, "data-half-link": "" }, [w("deal.half.open")]);
+    var page = d.el("section", { class: "cv-rcpt-halfpage", id: id, "data-surface": "half-page" }, [
+      d.el("a", { class: "cv-rcpt-halfback", href: "#" }, [w("deal.half.back")]),
+      d.el("h3", { class: "cv-rcpt-h" }, [w("deal.else.half")]),
+      this.p(this.sideSay(model, "deal.else.half.checked"), {}),
+      d.el("ul", { class: "cv-rcpt-halves", "data-surface": "half-agreement" }, [d.el("li", { class: "cv-rcpt-half", "data-half": "other" }, line)].concat(checks)),
     ]);
+    return { link: link, page: page };
   };
   // An audit copy's own lines (evidencebook#1058 items 2 and 3): that it is one, its parties by role and short key, what
   // it leaves out and the limit on what it hides. Drawn on an audit copy only.
