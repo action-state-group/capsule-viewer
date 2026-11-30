@@ -84,17 +84,18 @@ export const KINDS: readonly Kind[] = [
  * is the height measured on the hosted runner's Chrome plus a margin, per
  * viewport; raising one needs the reason in the PR that raises it. #682 raised the closed limits (CI's Chrome drew the audit copy at 393 px
  * at more than the 2.5 screens the local run measured): the check list is one visible row per check with its counts and the timeline one list across both
- * books (the v14 and v11 mocks), so the first layer is taller; the open limits did not move. #691 raised the ruled dispute's closed limits (3.4 to 3.6 at 393 px, 2.4 to 2.6 at 1440 px): the
- * v14 mock's added rows (the words sealed, History, who owns each key, Challenge the ruling, Show this deal, Every sealed record) sit in the first layer, closed.
+ * books (the v14 and v11 mocks), so the first layer is taller; the open limits did not move. #691 raised the ruled dispute's closed limits (3.4 to 3.9 at 393 px, 2.4 to 2.6 at 1440 px) and the counterparty's and audit copy's at 393 px (2.9 to 3.3 and to 3.2):
+ * the v14 and v11 layout puts more rows in the first layer, closed (the words sealed, History, who owns each key, Challenge or Raise a problem, the copy row, Every sealed record), a chevron and an
+ * icon on each row and step, and a legend; the hosted runner's Chrome measured 3.6, 3.1 and 3.0 screens against the earlier limits.
  */
 export const LIMITS: Limits = {
   "keep copy|393": { closed: 2.9, open: 16 },
   "keep copy|1440": { closed: 2.1, open: 8 },
-  "counterparty copy|393": { closed: 2.9, open: 24 },
+  "counterparty copy|393": { closed: 3.3, open: 24 },
   "counterparty copy|1440": { closed: 2.3, open: 12 },
-  "ruled dispute|393": { closed: 3.6, open: 27 },
+  "ruled dispute|393": { closed: 3.9, open: 27 },
   "ruled dispute|1440": { closed: 2.6, open: 13 },
-  "audit copy|393": { closed: 2.9, open: 21 },
+  "audit copy|393": { closed: 3.2, open: 21 },
   "audit copy|1440": { closed: 2.3, open: 11 },
   "countersigned copy|393": { closed: 2.9, open: 17 },
   "countersigned copy|1440": { closed: 2.1, open: 9 },

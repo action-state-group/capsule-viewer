@@ -1236,7 +1236,7 @@
    },
    {
     "at": ".cv-muted",
-    "text": "To make a copy for someone else:"
+    "text": "To make their copy:"
    },
    {
     "at": "data-command=more",
@@ -2527,7 +2527,7 @@
    },
    {
     "at": ".cv-rcpt-sub",
-    "text": "No History card from the holder is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If the holder has one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card from the holder is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -3344,7 +3344,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "No History card from the holder is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If the holder has one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card from the holder is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -4684,7 +4684,7 @@
    },
    {
     "at": ".cv-rcpt-sub",
-    "text": "No History card from the holder is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If the holder has one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card from the holder is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -5501,7 +5501,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "No History card from the holder is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If the holder has one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card from the holder is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -6822,7 +6822,7 @@
    },
    {
     "at": ".cv-rcpt-sub",
-    "text": "No History card of yours is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If you have one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card of yours is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -7216,7 +7216,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "No History card of yours is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If you have one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card of yours is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -7359,7 +7359,7 @@
    },
    {
     "at": ".cv-muted",
-    "text": "To make a copy for someone else:"
+    "text": "To make their copy:"
    },
    {
     "at": "data-command=more",
@@ -8242,7 +8242,7 @@
    },
    {
     "at": ".cv-rcpt-sub",
-    "text": "No History card from the holder is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If the holder has one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card from the holder is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -8616,7 +8616,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "No History card from the holder is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If the holder has one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card from the holder is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -9580,7 +9580,7 @@
    },
    {
     "at": ".cv-rcpt-sub",
-    "text": "No History card from the holder is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If the holder has one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card from the holder is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -9954,7 +9954,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "No History card from the holder is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If the holder has one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card from the holder is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -10945,7 +10945,7 @@
    },
    {
     "at": ".cv-rcpt-sub",
-    "text": "No History card from the holder is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If the holder has one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card from the holder is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -11613,7 +11613,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "No History card from the holder is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If the holder has one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card from the holder is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -12905,7 +12905,7 @@
    },
    {
     "at": ".cv-rcpt-sub",
-    "text": "No History card from the holder is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If the holder has one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card from the holder is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -13573,7 +13573,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "No History card from the holder is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If the holder has one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card from the holder is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -14865,7 +14865,7 @@
    },
    {
     "at": ".cv-rcpt-sub",
-    "text": "No History card from the holder is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If the holder has one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card from the holder is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -15533,7 +15533,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "No History card from the holder is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If the holder has one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card from the holder is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -16806,7 +16806,7 @@
    },
    {
     "at": ".cv-rcpt-sub",
-    "text": "No History card of yours is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If you have one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card of yours is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -17242,7 +17242,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "No History card of yours is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If you have one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card of yours is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -17385,7 +17385,7 @@
    },
    {
     "at": ".cv-muted",
-    "text": "To make a copy for someone else:"
+    "text": "To make their copy:"
    },
    {
     "at": "data-command=more",
@@ -18288,7 +18288,7 @@
    },
    {
     "at": ".cv-rcpt-sub",
-    "text": "No History card from the holder is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If the holder has one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card from the holder is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -18704,7 +18704,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "No History card from the holder is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If the holder has one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card from the holder is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -19688,7 +19688,7 @@
    },
    {
     "at": ".cv-rcpt-sub",
-    "text": "No History card from the holder is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If the holder has one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card from the holder is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -20104,7 +20104,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "No History card from the holder is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If the holder has one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card from the holder is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -21108,7 +21108,7 @@
    },
    {
     "at": ".cv-rcpt-sub",
-    "text": "No History card of yours is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If you have one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card of yours is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -21552,7 +21552,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "No History card of yours is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If you have one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card of yours is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -21695,7 +21695,7 @@
    },
    {
     "at": ".cv-muted",
-    "text": "To make a copy for someone else:"
+    "text": "To make their copy:"
    },
    {
     "at": "data-command=more",
@@ -22598,7 +22598,7 @@
    },
    {
     "at": ".cv-rcpt-sub",
-    "text": "No History card from the holder is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If the holder has one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card from the holder is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -23014,7 +23014,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "No History card from the holder is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If the holder has one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card from the holder is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -23998,7 +23998,7 @@
    },
    {
     "at": ".cv-rcpt-sub",
-    "text": "No History card from the holder is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If the holder has one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card from the holder is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -24414,7 +24414,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "No History card from the holder is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If the holder has one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card from the holder is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -25406,7 +25406,7 @@
    },
    {
     "at": ".cv-rcpt-sub",
-    "text": "No History card of yours is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If you have one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card of yours is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -25842,7 +25842,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "No History card of yours is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If you have one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card of yours is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -25985,7 +25985,7 @@
    },
    {
     "at": ".cv-muted",
-    "text": "To make a copy for someone else:"
+    "text": "To make their copy:"
    },
    {
     "at": "data-command=more",
@@ -26888,7 +26888,7 @@
    },
    {
     "at": ".cv-rcpt-sub",
-    "text": "No History card from the holder is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If the holder has one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card from the holder is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -27304,7 +27304,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "No History card from the holder is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If the holder has one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card from the holder is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -28288,7 +28288,7 @@
    },
    {
     "at": ".cv-rcpt-sub",
-    "text": "No History card from the holder is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If the holder has one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card from the holder is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -28704,7 +28704,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "No History card from the holder is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If the holder has one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card from the holder is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -29688,7 +29688,7 @@
    },
    {
     "at": ".cv-rcpt-sub",
-    "text": "No History card of yours is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If you have one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card of yours is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -30193,7 +30193,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "No History card of yours is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If you have one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card of yours is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -30336,7 +30336,7 @@
    },
    {
     "at": ".cv-muted",
-    "text": "To make a copy for someone else:"
+    "text": "To make their copy:"
    },
    {
     "at": "data-command=more",
@@ -31310,7 +31310,7 @@
    },
    {
     "at": ".cv-rcpt-sub",
-    "text": "No History card from the holder is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If the holder has one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card from the holder is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -31791,7 +31791,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "No History card from the holder is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If the holder has one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card from the holder is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -32838,7 +32838,7 @@
    },
    {
     "at": ".cv-rcpt-sub",
-    "text": "No History card from the holder is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If the holder has one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card from the holder is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -33319,7 +33319,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "No History card from the holder is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If the holder has one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card from the holder is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -34405,7 +34405,7 @@
    },
    {
     "at": ".cv-rcpt-sub",
-    "text": "No History card of yours is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If you have one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card of yours is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -35071,7 +35071,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "No History card of yours is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If you have one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card of yours is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -35179,7 +35179,7 @@
    },
    {
     "at": ".cv-muted",
-    "text": "To make a copy for someone else:"
+    "text": "To make their copy:"
    },
    {
     "at": "data-command=more",
@@ -36313,7 +36313,7 @@
    },
    {
     "at": ".cv-rcpt-sub",
-    "text": "No History card from the holder is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If the holder has one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card from the holder is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -36935,7 +36935,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "No History card from the holder is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If the holder has one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card from the holder is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -38134,7 +38134,7 @@
    },
    {
     "at": ".cv-rcpt-sub",
-    "text": "No History card from the holder is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If the holder has one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card from the holder is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -38756,7 +38756,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "No History card from the holder is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If the holder has one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card from the holder is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -39950,7 +39950,7 @@
    },
    {
     "at": ".cv-rcpt-sub",
-    "text": "No History card from the buyer is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If the buyer has one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card from the buyer is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -40404,7 +40404,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "No History card from the buyer is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If the buyer has one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card from the buyer is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -41391,7 +41391,7 @@
    },
    {
     "at": ".cv-rcpt-sub",
-    "text": "No History card from the buyer is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If the buyer has one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card from the buyer is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -41845,7 +41845,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "No History card from the buyer is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If the buyer has one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card from the buyer is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -42832,7 +42832,7 @@
    },
    {
     "at": ".cv-rcpt-sub",
-    "text": "No History card from the buyer is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If the buyer has one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card from the buyer is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -43286,7 +43286,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "No History card from the buyer is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If the buyer has one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card from the buyer is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -44273,7 +44273,7 @@
    },
    {
     "at": ".cv-rcpt-sub",
-    "text": "No History card from the buyer is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If the buyer has one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card from the buyer is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -44807,7 +44807,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "No History card from the buyer is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If the buyer has one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card from the buyer is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -45841,7 +45841,7 @@
    },
    {
     "at": ".cv-rcpt-sub",
-    "text": "No History card from the buyer is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If the buyer has one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card from the buyer is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -46375,7 +46375,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "No History card from the buyer is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If the buyer has one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card from the buyer is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -47409,7 +47409,7 @@
    },
    {
     "at": ".cv-rcpt-sub",
-    "text": "No History card from the buyer is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If the buyer has one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card from the buyer is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -47943,7 +47943,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "No History card from the buyer is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If the buyer has one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card from the buyer is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -48998,7 +48998,7 @@
    },
    {
     "at": ".cv-rcpt-sub",
-    "text": "No History card of yours is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If you have one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card of yours is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -49664,7 +49664,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "No History card of yours is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If you have one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card of yours is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -49772,7 +49772,7 @@
    },
    {
     "at": ".cv-muted",
-    "text": "To make a copy for someone else:"
+    "text": "To make their copy:"
    },
    {
     "at": "data-command=more",
@@ -50898,7 +50898,7 @@
    },
    {
     "at": ".cv-rcpt-sub",
-    "text": "No History card from the holder is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If the holder has one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card from the holder is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -51520,7 +51520,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "No History card from the holder is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If the holder has one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card from the holder is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -52711,7 +52711,7 @@
    },
    {
     "at": ".cv-rcpt-sub",
-    "text": "No History card from the holder is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If the holder has one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card from the holder is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -53333,7 +53333,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "No History card from the holder is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If the holder has one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card from the holder is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -54540,7 +54540,7 @@
    },
    {
     "at": ".cv-rcpt-sub",
-    "text": "No History card of yours is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If you have one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card of yours is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -55206,7 +55206,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "No History card of yours is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If you have one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card of yours is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -55314,7 +55314,7 @@
    },
    {
     "at": ".cv-muted",
-    "text": "To make a copy for someone else:"
+    "text": "To make their copy:"
    },
    {
     "at": "data-command=more",
@@ -56440,7 +56440,7 @@
    },
    {
     "at": ".cv-rcpt-sub",
-    "text": "No History card from the holder is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If the holder has one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card from the holder is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -57062,7 +57062,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "No History card from the holder is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If the holder has one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card from the holder is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -58253,7 +58253,7 @@
    },
    {
     "at": ".cv-rcpt-sub",
-    "text": "No History card from the holder is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If the holder has one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card from the holder is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -58875,7 +58875,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "No History card from the holder is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If the holder has one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card from the holder is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -60082,7 +60082,7 @@
    },
    {
     "at": ".cv-rcpt-sub",
-    "text": "No History card of yours is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If you have one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card of yours is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -60748,7 +60748,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "No History card of yours is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If you have one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card of yours is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -60856,7 +60856,7 @@
    },
    {
     "at": ".cv-muted",
-    "text": "To make a copy for someone else:"
+    "text": "To make their copy:"
    },
    {
     "at": "data-command=more",
@@ -61982,7 +61982,7 @@
    },
    {
     "at": ".cv-rcpt-sub",
-    "text": "No History card from the holder is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If the holder has one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card from the holder is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -62604,7 +62604,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "No History card from the holder is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If the holder has one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card from the holder is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -63795,7 +63795,7 @@
    },
    {
     "at": ".cv-rcpt-sub",
-    "text": "No History card from the holder is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If the holder has one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card from the holder is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -64417,7 +64417,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "No History card from the holder is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If the holder has one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card from the holder is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -65608,7 +65608,7 @@
    },
    {
     "at": ".cv-rcpt-sub",
-    "text": "No History card of yours is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If you have one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card of yours is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -66304,7 +66304,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "No History card of yours is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If you have one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card of yours is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -66447,7 +66447,7 @@
    },
    {
     "at": ".cv-muted",
-    "text": "To make a copy for someone else:"
+    "text": "To make their copy:"
    },
    {
     "at": "data-command=more",
@@ -67534,7 +67534,7 @@
    },
    {
     "at": ".cv-rcpt-sub",
-    "text": "No History card from the holder is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If the holder has one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card from the holder is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -68198,7 +68198,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "No History card from the holder is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If the holder has one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card from the holder is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -69350,7 +69350,7 @@
    },
    {
     "at": ".cv-rcpt-sub",
-    "text": "No History card from the holder is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If the holder has one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card from the holder is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -70014,7 +70014,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "No History card from the holder is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If the holder has one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card from the holder is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -71178,7 +71178,7 @@
    },
    {
     "at": ".cv-rcpt-sub",
-    "text": "No History card of yours is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If you have one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card of yours is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -71874,7 +71874,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "No History card of yours is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If you have one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card of yours is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -72017,7 +72017,7 @@
    },
    {
     "at": ".cv-muted",
-    "text": "To make a copy for someone else:"
+    "text": "To make their copy:"
    },
    {
     "at": "data-command=more",
@@ -73104,7 +73104,7 @@
    },
    {
     "at": ".cv-rcpt-sub",
-    "text": "No History card from the holder is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If the holder has one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card from the holder is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -73768,7 +73768,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "No History card from the holder is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If the holder has one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card from the holder is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -74920,7 +74920,7 @@
    },
    {
     "at": ".cv-rcpt-sub",
-    "text": "No History card from the holder is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If the holder has one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card from the holder is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -75584,7 +75584,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "No History card from the holder is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If the holder has one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card from the holder is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -76768,7 +76768,7 @@
    },
    {
     "at": ".cv-rcpt-sub",
-    "text": "No History card of yours is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If you have one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card of yours is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -77438,7 +77438,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "No History card of yours is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If you have one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card of yours is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -77546,7 +77546,7 @@
    },
    {
     "at": ".cv-muted",
-    "text": "To make a copy for someone else:"
+    "text": "To make their copy:"
    },
    {
     "at": "data-command=more",
@@ -78672,7 +78672,7 @@
    },
    {
     "at": ".cv-rcpt-sub",
-    "text": "No History card from the holder is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If the holder has one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card from the holder is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -79294,7 +79294,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "No History card from the holder is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If the holder has one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card from the holder is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -80485,7 +80485,7 @@
    },
    {
     "at": ".cv-rcpt-sub",
-    "text": "No History card from the holder is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If the holder has one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card from the holder is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -81107,7 +81107,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "No History card from the holder is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If the holder has one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card from the holder is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -97901,7 +97901,7 @@
    },
    {
     "at": ".cv-rcpt-sub",
-    "text": "No History card of yours is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If you have one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card of yours is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -98376,7 +98376,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "No History card of yours is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If you have one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card of yours is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -98488,7 +98488,7 @@
    },
    {
     "at": ".cv-muted",
-    "text": "To make a copy for someone else:"
+    "text": "To make their copy:"
    },
    {
     "at": "data-command=more",
@@ -99399,7 +99399,7 @@
    },
    {
     "at": ".cv-rcpt-sub",
-    "text": "No History card from the holder is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If the holder has one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card from the holder is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -99854,7 +99854,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "No History card from the holder is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If the holder has one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card from the holder is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -100815,7 +100815,7 @@
    },
    {
     "at": ".cv-rcpt-sub",
-    "text": "No History card from the holder is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If the holder has one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card from the holder is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -101270,7 +101270,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "No History card from the holder is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If the holder has one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+    "text": "No History card from the holder is attached to this copy, so no witness time stamp from one is shown."
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
