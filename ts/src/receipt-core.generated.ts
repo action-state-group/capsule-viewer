@@ -4997,18 +4997,24 @@ const root = {};
       if (leg === null || leg.status !== "settled") return;
       var money = own(s.money, "amount") ? s.money.amount.value : own(s.money, "received") ? s.money.received.value : null;
       if (money === null || !isMap(money)) return;
-      payments[leg.payment_ref !== null ? leg.payment_ref.type + ":" + leg.payment_ref.value : "record:" + s.record] = { value: String(get(money, "value")), unit: str(get(money, "assetCode")) };
+      payments[leg.payment_ref !== null ? leg.payment_ref.type + ":" + leg.payment_ref.value : "record:" + s.record] = { value: String(get(money, "value")), unit: str(get(money, "assetCode")), scale: int(get(money, "assetScale")) };
     });
-    var left = Object.keys(payments).map(function (k) { return payments[k]; });
-    // A term is settled when a distinct payment of the amount it owes is in the copy; a term with no amount of its own, or whose
-    // amount no remaining payment matches, is not (a payment is never assumed to be for a term whose amount it is not).
+    // The scale the report's `owed.amount_minor` counts in: BTC in msat (scale 11, formatAmount); another currency's own exponent.
+    var minorScale = function (currency) { return currency === "BTC" ? 11 : own(EXPONENT, currency) ? EXPONENT[currency] : currency === null ? null : 2; };
+    var list = Object.keys(payments).map(function (k) { return payments[k]; });
+    var candidates = rows.map(function (r) {
+      if (r.owed_by !== "buyer" || r.owed.amount_minor === null || r.owed.currency === null) return [];
+      var want = String(r.owed.amount_minor), scale = minorScale(r.owed.currency);
+      return list.filter(function (p) { return p.value === want && p.unit === r.owed.currency && p.scale === scale; });
+    });
+    // A term is settled only when the match is unambiguous both ways: exactly one payment fits its amount and unit, and that payment
+    // fits no other term. Equal amounts owed twice leave both open: the copy does not say which term a payment is for, and the answer
+    // never depends on the order of the rows.
     var settled = [];
-    rows.forEach(function (r) {
-      if (r.owed_by !== "buyer" || r.owed.amount_minor === null) return;
-      var at = left.findIndex(function (p) { return p.value === String(r.owed.amount_minor) && p.unit === r.owed.currency; });
-      if (at < 0) return;
-      left.splice(at, 1);
-      settled.push(r.id);
+    rows.forEach(function (r, i) {
+      if (candidates[i].length !== 1) return;
+      var shared = candidates.some(function (c, j) { return j !== i && c.indexOf(candidates[i][0]) >= 0; });
+      if (!shared) settled.push(r.id);
     });
     return settled;
   }
@@ -6933,7 +6939,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "4aebafa695e542855475784d5f7d6bef758ecca1932c8b37fda6e6c3dd931838",
+      "script_sha256": "0334098043f4ad3b3695adc64121d6f2bb8725780318c6ac93076faa09a58060",
       "style_sha256": [
         "1b600ce6847453be63fd2613dbd07a9f6edc9ec9fe3ac6386ffece284c5ec73c",
         "1393b3ffc8c2702f79a9d2565201509560bc6008d34d325de8994b8d9ecc749b",
@@ -6980,7 +6986,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "f77a3773993b60fec511a53c9dd5fd18ca7d248ce9f855f56be6e16197c57200",
+      "script_sha256": "c007513ecfa2305242d413ad1b56467fe30026f9815923e434c80ddce8f3170f",
       "style_sha256": [
         "1b600ce6847453be63fd2613dbd07a9f6edc9ec9fe3ac6386ffece284c5ec73c",
         "1393b3ffc8c2702f79a9d2565201509560bc6008d34d325de8994b8d9ecc749b",
@@ -7026,7 +7032,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "22c09c37f58bb702b96dabc1634e2ce71105c04ffcc2a5c94f9013b4d4a2d757",
+      "script_sha256": "11df61428a1f26b3e417e2e5050a9c3f211ab6139b358fcd78990048476d6cd9",
       "style_sha256": [
         "1b600ce6847453be63fd2613dbd07a9f6edc9ec9fe3ac6386ffece284c5ec73c",
         "1393b3ffc8c2702f79a9d2565201509560bc6008d34d325de8994b8d9ecc749b",
@@ -7074,7 +7080,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "e0d594bb7daa1d2d58d32f6ef1ebacae3723802cf31bc64ffe95d139aa6c0ebf",
+      "script_sha256": "3a6a19d0283d9941bd5f0dd585895478b156469d8a001b61de2b56de9b023e16",
       "style_sha256": [
         "1b600ce6847453be63fd2613dbd07a9f6edc9ec9fe3ac6386ffece284c5ec73c",
         "1393b3ffc8c2702f79a9d2565201509560bc6008d34d325de8994b8d9ecc749b",
@@ -7116,7 +7122,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "fcbecb9e33fda82f8e92571b2d777a1f1088d62045b91f00e400421feea32110",
+      "script_sha256": "9b1672650a54126c85af2186174a4d96b58213334c0e31149865c326ed2f49e0",
       "style_sha256": [
         "1b600ce6847453be63fd2613dbd07a9f6edc9ec9fe3ac6386ffece284c5ec73c",
         "1393b3ffc8c2702f79a9d2565201509560bc6008d34d325de8994b8d9ecc749b",

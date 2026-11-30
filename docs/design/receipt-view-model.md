@@ -324,10 +324,11 @@ headline). The cause was the state the headline is built from, not its words:
   carries (a statement record or a "performed" record). The report's row status stays capsulectl's; the page words it against
   the records (`shownStatus`): a `waiting` row the other side has said and the holder has not reads "Waiting for you".
 - **Settled obligations.** `settledTerms(model)` names the terms whose obligation the copy records as settled: each distinct settled,
-  non-refund payment (a payer's and a payee's leg of one payment are one payment) is matched to a term the buyer owes by the
-  amount and unit the term states (`owed.amount_minor`, `owed.currency`); a payment is never assumed for a term whose amount it is
-  not. Such a term reads "Payment recorded", never "Not due", in the headline, the terms table and "Where it stands", and the Due
-  tile skips it (and any term a side has already said).
+  non-refund payment (a payer's and a payee's leg of one payment are one payment) is matched to a term the buyer owes by the exact
+  amount, unit and scale the term states (`owed.amount_minor` in the currency's minor unit, BTC in msat at scale 11). The match
+  must be unambiguous both ways: exactly one payment fits the term and that payment fits no other term, so equal amounts owed twice
+  leave both open and the answer never depends on the order of the rows. Such a term reads "Payment recorded", never "Not due", in
+  the headline, the terms table and "Where it stands", and the Due tile skips it (and any term a side has already said).
 - **One sentence.** The headline is one of: the ruling, "Going as agreed so far" (every term agreed and met), what the other side
   has said, what the holder has said (waiting for the other side), "Neither side has said yet", or "Still open". Never a tally
   or a "Terms:" prefix; the tally stays in Technical details' "Where it stands" (#654).

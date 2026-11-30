@@ -4993,18 +4993,24 @@
       if (leg === null || leg.status !== "settled") return;
       var money = own(s.money, "amount") ? s.money.amount.value : own(s.money, "received") ? s.money.received.value : null;
       if (money === null || !isMap(money)) return;
-      payments[leg.payment_ref !== null ? leg.payment_ref.type + ":" + leg.payment_ref.value : "record:" + s.record] = { value: String(get(money, "value")), unit: str(get(money, "assetCode")) };
+      payments[leg.payment_ref !== null ? leg.payment_ref.type + ":" + leg.payment_ref.value : "record:" + s.record] = { value: String(get(money, "value")), unit: str(get(money, "assetCode")), scale: int(get(money, "assetScale")) };
     });
-    var left = Object.keys(payments).map(function (k) { return payments[k]; });
-    // A term is settled when a distinct payment of the amount it owes is in the copy; a term with no amount of its own, or whose
-    // amount no remaining payment matches, is not (a payment is never assumed to be for a term whose amount it is not).
+    // The scale the report's `owed.amount_minor` counts in: BTC in msat (scale 11, formatAmount); another currency's own exponent.
+    var minorScale = function (currency) { return currency === "BTC" ? 11 : own(EXPONENT, currency) ? EXPONENT[currency] : currency === null ? null : 2; };
+    var list = Object.keys(payments).map(function (k) { return payments[k]; });
+    var candidates = rows.map(function (r) {
+      if (r.owed_by !== "buyer" || r.owed.amount_minor === null || r.owed.currency === null) return [];
+      var want = String(r.owed.amount_minor), scale = minorScale(r.owed.currency);
+      return list.filter(function (p) { return p.value === want && p.unit === r.owed.currency && p.scale === scale; });
+    });
+    // A term is settled only when the match is unambiguous both ways: exactly one payment fits its amount and unit, and that payment
+    // fits no other term. Equal amounts owed twice leave both open: the copy does not say which term a payment is for, and the answer
+    // never depends on the order of the rows.
     var settled = [];
-    rows.forEach(function (r) {
-      if (r.owed_by !== "buyer" || r.owed.amount_minor === null) return;
-      var at = left.findIndex(function (p) { return p.value === String(r.owed.amount_minor) && p.unit === r.owed.currency; });
-      if (at < 0) return;
-      left.splice(at, 1);
-      settled.push(r.id);
+    rows.forEach(function (r, i) {
+      if (candidates[i].length !== 1) return;
+      var shared = candidates.some(function (c, j) { return j !== i && c.indexOf(candidates[i][0]) >= 0; });
+      if (!shared) settled.push(r.id);
     });
     return settled;
   }

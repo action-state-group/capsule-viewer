@@ -119,17 +119,43 @@ describe("settlement and agreement are read per term, not by count", () => {
     });
   };
 
-  it("one payment seen by both its payer and its payee settles one term, never a second", async () => {
-    const root = await edited("alder-clean", (m) => {
-      // A second term owed by the buyer for the same amount: the one payment is for one of them.
+  it("two terms owing the same amount and one payment: the copy does not say which it is for, so neither reads as paid, in any row order", async () => {
+    const equal = (m: Obj) => {
       m.rows = m.rows.map((r: Obj) =>
         r.id === "delivered"
           ? { ...r, owed_by: "buyer", owed: owes(2000), status: "not_due" }
           : r,
       );
       payeeLegOfTheSamePayment(m);
-    });
-    expect(rowWords(root)).toEqual(["Payment recorded", "Not due"]);
+    };
+    const words = async (reverse: boolean) =>
+      rowWords(
+        await edited("alder-clean", (m) => {
+          equal(m);
+          if (reverse) m.rows.reverse();
+        }),
+      );
+    // The payer's and the payee's legs of one payment are one payment; two owing terms of one amount leave it ambiguous.
+    expect(await words(false)).toEqual(["Waiting for you", "Not due"]);
+    expect(await words(true)).toEqual(["Not due", "Waiting for you"]);
+  });
+
+  it("a payment settles a term only in the unit and scale the term counts in", async () => {
+    const withScale = async (value: string, scale: number) =>
+      rowWords(
+        await edited("alder-clean", (m) => {
+          for (const s of m.sealed_steps)
+            if (s.leg !== null)
+              s.money.amount = {
+                ...s.money.amount,
+                value: { assetCode: "BTC", assetScale: scale, value },
+              };
+        }),
+      );
+    // 2,000 msat is scale 11 and value 2000; the same quantity at scale 8 or another quantity at scale 12 is not recognised.
+    expect((await withScale("2000", 11))[0]).toBe("Payment recorded");
+    expect((await withScale("2", 8))[0]).toBe("Waiting for you");
+    expect((await withScale("2000", 12))[0]).toBe("Waiting for you");
   });
 
   it("a payment is never assumed for a term whose amount it is not", async () => {
@@ -153,7 +179,8 @@ describe("settlement and agreement are read per term, not by count", () => {
         },
       });
     });
-    expect(rowWords(root)).toEqual(["Payment recorded", "Not due"]);
+    // Two distinct payments of the first term's amount: which one is for it is not said, and none fits the 3000 term.
+    expect(rowWords(root)).toEqual(["Waiting for you", "Not due"]);
   });
 
   it("the payment is the only term and nobody has said: the headline says the payment, not 'nothing is due'", async () => {
