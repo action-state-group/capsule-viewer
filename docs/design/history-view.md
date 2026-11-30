@@ -756,7 +756,9 @@ history"; the closing line; the zone line.
 - **Badges** read the slots as before: `both_sides_signed` is the other party's
   signature on the agreement; `second_signature` is a real countersigner
   (`by`, `at`), and where none signed the badge reads "○ not checked here",
-  never a count of rows. A check the builder ran is "◐ reported, not checked
+  never a count of rows. A book countersigned for some deals only (evidencebook-skills#641) reads "✓ passed" when the
+  check passes, the line beside it saying how many rows carry it ("1 of 2 rows carry it"); the badge never ticks for a
+  book where none is. A check the builder ran is "◐ reported, not checked
   here", never a tick.
 - **Coverage**: the layout draws no per-row stamps, so a slot that covers only
   part of a deal's steps ("Witnessed through step 2 of 4") or failed is said

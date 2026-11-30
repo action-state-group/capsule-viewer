@@ -4914,11 +4914,16 @@ export function buildHistoryView(
     check: string,
     count: number,
     slotOf: (x: ReadDeal) => Slot,
+    // A check that covers only some deals (a book partly countersigned, evidencebook-skills#641) reads passed for the
+    // deals that carry it, the line beside it saying how many ("1 of 2 rows carry it").
+    partial = false,
   ): string =>
     statusOf(check) === "fail" ||
     shown.some((x) => slotOf(x).state === "failed")
       ? "failed"
-      : nRows > 0 && count === nRows && statusOf(check) === "pass"
+      : nRows > 0 &&
+          (count === nRows || (partial && count > 0)) &&
+          statusOf(check) === "pass"
         ? stateWord("pass", check)
         : "not-checked";
   const badgeStates: Record<"signed" | "witnessed" | "countersigned", string> =
@@ -4929,6 +4934,7 @@ export function buildHistoryView(
         "second_signature",
         countersigned,
         (x) => x.second,
+        true,
       ),
     };
   const nShown = inputDerived(

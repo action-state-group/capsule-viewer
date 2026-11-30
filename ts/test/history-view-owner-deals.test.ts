@@ -122,6 +122,40 @@ describe("the owner page in the v5 layout (#681)", () => {
     ).toBe("reported");
   });
 
+  it("draws a partly countersigned book as passed for the deals that are (evidencebook-skills#641)", () => {
+    const input = run();
+    const row = rowsOf(input).filter((r) => r["sample"] !== true)[0]!;
+    row["second_signature"] = {
+      state: "passed",
+      by: "the countersigner",
+      at: "2026-11-30T02:20:00Z",
+    };
+    const check = (input["checks"] as Json[]).find(
+      (c) => c["id"] === "second_signature",
+    )!;
+    check["status"] = "pass";
+    check["by"] = "capsulectl";
+    check["at"] = "2026-11-30T02:30:05Z";
+    const page = pageOf(input);
+    const n = rowsOf(input).length;
+    expect(
+      page
+        .querySelector('[data-badge="countersigned"]')
+        ?.getAttribute("data-state"),
+    ).toBe("passed");
+    expect(
+      page.querySelector('[data-trust-row="countersigned"] .cvh-trust-sub')
+        ?.textContent,
+    ).toContain(`1 of ${n}`);
+    // none countersigned stays not checked
+    const none = run();
+    expect(
+      pageOf(none)
+        .querySelector('[data-badge="countersigned"]')
+        ?.getAttribute("data-state"),
+    ).toBe("not-checked");
+  });
+
   it("a check the builder ran never ticks, and counts under not checked here", () => {
     const page = pageOf(run());
     const states = [...page.querySelectorAll(".cvh-trust-rows > li")].map(
