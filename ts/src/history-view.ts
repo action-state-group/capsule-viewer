@@ -781,6 +781,7 @@ const DEAL_RESULTS = [
   "met",
   "not_met",
   "ruled_not_met",
+  "ruled_for_holder",
   "open",
   "not_evaluable",
 ] as const;
@@ -4869,21 +4870,24 @@ export function buildHistoryView(
     ? el(
         "ul",
         { class: "cvh-pills cvh-tally", "data-history": "tally" },
-        ...TALLY.map(([group, states]) =>
-          el(
+        ...TALLY.map(([group, states]) => {
+          const n = trustShown.filter((r) => states.includes(r.state)).length;
+          return el(
             "li",
-            { class: "cvh-pill", "data-state": group },
-            say(`deals.trust.${group}`, {
-              n: inputDerived(
-                `tally:${group}`,
-                [""],
-                String(
-                  trustShown.filter((r) => states.includes(r.state)).length,
-                ),
-              ),
-            }),
-          ),
-        ),
+            {
+              class: "cvh-pill",
+              "data-state": group,
+              ...(n === 0 ? { "data-zero": "" } : {}),
+            },
+            // A tick beside zero would contradict itself.
+            say(
+              group === "passed" && n === 0
+                ? "deals.trust.passed.zero"
+                : `deals.trust.${group}`,
+              { n: inputDerived(`tally:${group}`, [""], String(n)) },
+            ),
+          );
+        }),
       )
     : null;
   const coverage = dealsMode
@@ -4953,6 +4957,40 @@ export function buildHistoryView(
       : []),
     ...shown.map((x) => proof("proof.record", x.record, `${x.at}/record`)),
   ];
+  // The owner layout's checklist line (#681, Sherlock2): a title, then a small grey line with the state and what it
+  // covers, as the mock draws it; the state's own mark leads the grey line, and only a passed check reads green.
+  const TRUST_FRACTION: Readonly<Record<string, typeof kSigned>> = {
+    signed: kSigned,
+    witnessed: kStamped,
+    countersigned: kCounter,
+  };
+  const dealsTrustLine = (r: (typeof trustRows)[number]): HistoryElement[] => {
+    const key = r.id === "deal_report" ? "deal_report" : r.id;
+    const words =
+      r.id === "signed" ||
+      r.id === "witnessed" ||
+      r.id === "countersigned" ||
+      r.id === "deal_report"
+        ? say(`deals.trust.title.${key}`)
+        : undefined;
+    if (words === undefined)
+      return [typeof r.text === "string" ? r.text : r.text.join("")].map((t) =>
+        el("span", { class: "cvh-trust-title" }, t),
+      );
+    const fraction = TRUST_FRACTION[r.id];
+    return [
+      el("span", { class: "cvh-trust-title" }, words),
+      el(
+        "span",
+        { class: "cvh-trust-sub" },
+        say(`trust.state.${r.state}`),
+        ...(fraction !== undefined
+          ? [" · ", say("tile.fraction", fraction)]
+          : []),
+        ...(r.id === "signed" ? [" · ", say("deals.trust.sub.signed")] : []),
+      ),
+    ];
+  };
   const trust =
     trustRows.length === 0 && records.length === 0
       ? null
@@ -5000,7 +5038,11 @@ export function buildHistoryView(
                   "data-state": r.state,
                   "data-by": r.by,
                 },
-                ...(typeof r.text === "string" ? [r.text] : r.text),
+                ...(dealsMode
+                  ? dealsTrustLine(r)
+                  : typeof r.text === "string"
+                    ? [r.text]
+                    : r.text),
               ),
             ),
           ),
@@ -5033,10 +5075,12 @@ export function buildHistoryView(
                   ? say("checked.where.page", {
                       by: inputText("/checked/by", checkedBy),
                     })
-                  : say("checked.where.builder", {
-                      at: minuteV(built),
-                      by: inputText("/checked/by", checkedBy),
-                    }),
+                  : dealsMode
+                    ? say("deals.checked.builder", { at: minuteV(built) })
+                    : say("checked.where.builder", {
+                        at: minuteV(built),
+                        by: inputText("/checked/by", checkedBy),
+                      }),
               )
             : null,
           outcome === "refused" && refusedReason !== undefined
@@ -5057,7 +5101,34 @@ export function buildHistoryView(
                 }),
               )
             : null,
-          ...records,
+          ...(dealsMode && records.length > 0
+            ? [
+                el(
+                  "details",
+                  { class: "cvh-records", "data-history": "records" },
+                  el(
+                    "summary",
+                    null,
+                    el(
+                      "span",
+                      { class: "cvh-trust-title" },
+                      say("deals.records.title"),
+                    ),
+                    el(
+                      "span",
+                      { class: "cvh-trust-sub" },
+                      plural(
+                        "deals.records.sub",
+                        records.length,
+                        {},
+                        inputDerived("len", ["/rows"], String(records.length)),
+                      ),
+                    ),
+                  ),
+                  ...records,
+                ),
+              ]
+            : records),
         );
   // What the page proves and what it does not. The positive half is only said when the checks behind it ran (the
   // ones that unlock "Locked as it happened"); otherwise the line says the page could not check how the records were
@@ -5169,7 +5240,7 @@ export function buildHistoryView(
             "ruled",
             say("deals.tile.ruled"),
             cnt("real", "ruled_not_met", ruledN),
-            null,
+            ruledN > 0 ? say("deals.tile.ruled.note") : null,
           )
         : null,
       samples.length > 0
@@ -5197,6 +5268,12 @@ export function buildHistoryView(
       x.result === undefined
         ? inputText(`${x.at}/outcome`, x.outcome)
         : say(`deals.result.${x.result}`);
+    // A deal ruled against the holder is one red line, the caller's own words ("Delivery ruled not met"); every other
+    // deal says its result and keeps the caller's words beneath.
+    const mainLine = (x: ReadDeal): string =>
+      x.result === "ruled_not_met" && x.outcome !== ""
+        ? inputText(`${x.at}/outcome`, x.outcome)
+        : resultLine(x);
     const dealRow = (x: ReadDeal): HistoryElement =>
       el(
         "li",
@@ -5216,8 +5293,8 @@ export function buildHistoryView(
             ? [" · ", inputText(`${x.at}/money`, x.money)]
             : []),
         ),
-        el("p", { class: "cvh-deal-what" }, resultLine(x)),
-        x.result !== undefined
+        el("p", { class: "cvh-deal-what" }, mainLine(x)),
+        x.result !== undefined && x.result !== "ruled_not_met"
           ? el(
               "p",
               { class: "cvh-deal-detail" },
@@ -5225,7 +5302,9 @@ export function buildHistoryView(
             )
           : null,
         // The last step, when it is not the opening: said in the reader's zone like every time here.
-        x.last.ms !== x.opened.ms
+        x.last.ms !== x.opened.ms &&
+          x.result !== "ruled_not_met" &&
+          x.result !== "ruled_for_holder"
           ? el(
               "p",
               { class: "cvh-deal-detail" },
@@ -5233,8 +5312,14 @@ export function buildHistoryView(
             )
           : null,
       );
-    const ruledRows = real.filter((x) => x.result === "ruled_not_met");
-    const otherRows = real.filter((x) => x.result !== "ruled_not_met");
+    // Ruled deals first, the ones ruled against the holder before those ruled for them.
+    const isRuled = (x: ReadDeal): boolean =>
+      x.result === "ruled_not_met" || x.result === "ruled_for_holder";
+    const ruledRows = [
+      ...real.filter((x) => x.result === "ruled_not_met"),
+      ...real.filter((x) => x.result === "ruled_for_holder"),
+    ];
+    const otherRows = real.filter((x) => !isRuled(x));
     const sampleRow =
       samples.length > 0
         ? el(
@@ -5525,7 +5610,13 @@ export const historyViewStyles = `.cv-history{--cvh-ink:#1f2733;--cvh-slate:#6b7
 .cvh-deals .cvh-deal{border:1px solid var(--cvh-line);border-left-width:4px;border-radius:10px;padding:10px 12px;margin:0 0 10px;background:#fff}.cvh-deal[data-result=ruled_not_met],.cvh-deal[data-result=not_met]{border-left-color:var(--cvh-bad)}.cvh-deal[data-result=met]{border-left-color:var(--cvh-ok)}
 .cvh-deal-meta{margin:0;font-size:13px;color:var(--cvh-slate)}.cvh-deal-what{margin:2px 0 0;font-weight:700}.cvh-deal[data-result=ruled_not_met] .cvh-deal-what,.cvh-deal[data-result=not_met] .cvh-deal-what{color:var(--cvh-bad)}.cvh-deal-detail{margin:2px 0 0;font-size:14px;color:var(--cvh-slate)}
 .cvh-deal-samples summary{cursor:pointer;display:grid;gap:2px;list-style:none}.cvh-deal-samples summary::-webkit-details-marker{display:none}.cvh-sample-list{margin:8px 0 0;padding-left:18px;font-size:14px;color:var(--cvh-slate)}
-.cvh-tally{list-style:none;padding:0;margin:0 0 8px;display:flex;flex-wrap:wrap;gap:8px}.cvh-tally .cvh-pill[data-state=passed]{color:var(--cvh-ok)}.cv-history{overflow-wrap:break-word}.cv-history,.cvh-main{min-width:0}
+.cvh-tally{list-style:none;padding:0;margin:0 0 8px;display:flex;flex-wrap:wrap;gap:8px}
+.cvh-tally .cvh-pill[data-zero]{border-color:var(--cvh-line);color:var(--cvh-slate)}
+.cvh-outcome .cvh-tile[data-tile=sample]{border-style:solid;grid-column:auto;grid-auto-flow:row;justify-content:normal;align-items:stretch;gap:2px}
+.cvh-deal[data-result=ruled_for_holder]{border-left-color:#d97a1e}
+.cvh-deal-samples summary{position:relative;padding-right:22px}.cvh-deal-samples summary::after{content:"\\203A";position:absolute;right:4px;top:50%;margin-top:-14px;font-size:24px;color:var(--cvh-slate);transition:transform .15s}.cvh-deal-samples details[open] summary::after{transform:rotate(90deg)}
+.cvh-trust-rows li{display:grid;gap:1px}.cvh-trust-rows li[data-status]{color:var(--cvh-ink)}.cvh-trust-title{font-weight:600}.cvh-trust-sub{font-size:13px;color:var(--cvh-slate)}.cvh-trust-rows li[data-state=passed] .cvh-trust-sub{color:var(--cvh-ok)}.cvh-trust-rows li[data-state=failed] .cvh-trust-sub{color:var(--cvh-bad)}
+.cvh-records{margin-top:8px}.cvh-records summary{cursor:pointer;position:relative;display:grid;gap:1px;list-style:none;padding-right:22px}.cvh-records summary::-webkit-details-marker{display:none}.cvh-records summary::after{content:"\\203A";position:absolute;right:4px;top:50%;margin-top:-14px;font-size:24px;color:var(--cvh-slate)}.cvh-records[open] summary::after{transform:rotate(90deg)}.cvh-tally .cvh-pill[data-state=passed]{color:var(--cvh-ok)}.cv-history{overflow-wrap:break-word}.cv-history,.cvh-main{min-width:0}
 @media screen and (prefers-color-scheme:dark){.cv-history{--cvh-ink:#e8eaee;--cvh-slate:#a3a9b3;--cvh-line:#33373e;--cvh-cream:#22262d;--cvh-navy:#c3d0e8;--cvh-ok:#5fcf90;--cvh-bad:#ff8f84;background:#16181c;color-scheme:dark}.cvh-badge[data-audience=private]{background:#3a2f1a;border-color:#e6b85c}.cvh-card .cvh-hero,.cvh-panel,.cvh-card .cvh-row,.cvh-tile{background:#1d2026}.cvh-outcome,.cvh-deals .cvh-deal{background:#1d2026}.cvh-outcome .cvh-callout{background:#3a2f1a;color:#f2d8a7}.cvh-tag,.cvh-button{background:#2a2f38;color:#dfe5f2}.cvh-tag[data-audience=private]{background:#3a2f1a;color:#f2d8a7}.cvh-stamp[data-shape=filled] .cvh-stamp-disc{background:#173325}.cvh-stamp[data-shape=failed] .cvh-stamp-disc{background:#3a1d1d}}
 @media (min-width:900px){.cv-history{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}.cvh-header{grid-column:1/-1}.cvh-wide{grid-column:1/-1}}
 @media print{.cv-history{max-width:none;grid-template-columns:1fr}.cvh-proof code{display:block}}

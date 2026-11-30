@@ -132,7 +132,7 @@ describe("the owner page in the v5 layout (#681)", () => {
       (li) => li.textContent,
     );
     expect(tally).toEqual([
-      "✓ 0 of this page's checks passed",
+      "0 of this page's checks passed",
       "○ 4 not checked here",
       "0 failed",
     ]);
@@ -211,11 +211,20 @@ describe("the owner page in the v5 layout (#681)", () => {
     container.remove();
   });
 
-  it("keeps the last step and a sample deal's own words, which the layout would otherwise drop", () => {
-    const page = pageOf(run());
+  it("keeps the last step of an open deal, drops it on a ruled one, and keeps a sample deal's own words", () => {
+    const ruled = pageOf(run());
+    expect(ruled.querySelector("[data-row]")?.textContent).not.toContain(
+      "Last step",
+    );
     expect(
-      page.querySelector("[data-row] .cvh-deal-detail:last-child")?.textContent,
-    ).toContain("Last step");
+      pageOf(cases["owner-deals-buyer"] as Json).querySelector("[data-row]")
+        ?.textContent,
+    ).not.toContain("Last step");
+    const open = run();
+    rowsOf(open)[0]!["result"] = "open";
+    expect(pageOf(open).querySelector("[data-row]")?.textContent).toContain(
+      "Last step",
+    );
     const input = run();
     const sample = rowsOf(input)[1]!;
     delete sample["result"];
@@ -223,6 +232,70 @@ describe("the owner page in the v5 layout (#681)", () => {
     expect(
       pageOf(input).querySelector(".cvh-sample-list li")?.textContent,
     ).toContain("Paid in full");
+  });
+
+  it("draws a deal ruled against the holder as one red line, and a deal ruled for them as 'Ruled for you'", () => {
+    const against = pageOf(run()).querySelector("[data-row]")!;
+    expect(against.querySelector(".cvh-deal-what")?.textContent).toBe(
+      "Delivery ruled not met",
+    );
+    expect(against.querySelector(".cvh-deal-detail")).toBeNull();
+    const buyer = pageOf(cases["owner-deals-buyer"] as Json);
+    expect(buyer.querySelector("[data-headline]")?.textContent).toBe(
+      "2 deals this run: 1 ruled for you, 1 still open",
+    );
+    const first = buyer.querySelector("[data-row]")!;
+    expect(first.getAttribute("data-result")).toBe("ruled_for_holder");
+    expect(first.querySelector(".cvh-deal-what")?.textContent).toBe(
+      "Ruled for you",
+    );
+    // no frown for a ruling in the holder's favour, and no tile for it
+    expect(buyer.querySelector(".cvh-seal-art")).toBeNull();
+    expect(
+      [...buyer.querySelectorAll("[data-tile]")].map((t) =>
+        t.getAttribute("data-tile"),
+      ),
+    ).toEqual(["run", "ruled"]);
+    expect(
+      buyer.querySelector('[data-tile="ruled"] .cvh-tile-n')?.textContent,
+    ).toBe("0");
+  });
+
+  it("orders ruled deals first, against the holder before those for them", () => {
+    const input = run();
+    const rows = rowsOf(input);
+    rows[0]!["result"] = "ruled_for_holder";
+    rows[1]!["sample"] = false;
+    rows[1]!["result"] = "ruled_not_met";
+    const order = [...pageOf(input).querySelectorAll("[data-row]")].map((r) =>
+      r.getAttribute("data-result"),
+    );
+    expect(order.slice(0, 2)).toEqual(["ruled_not_met", "ruled_for_holder"]);
+  });
+
+  it("shows no tick beside zero passed, and zero failed in the neutral colour", () => {
+    const page = pageOf(run());
+    const pills = [...page.querySelectorAll(".cvh-tally li")];
+    expect(pills[0]!.textContent).toBe("0 of this page's checks passed");
+    expect(pills[0]!.hasAttribute("data-zero")).toBe(true);
+    expect(pills[2]!.hasAttribute("data-zero")).toBe(true);
+  });
+
+  it("lists the checks as a title and a grey line, and folds the sealed records into one row", () => {
+    const page = pageOf(run());
+    const first = page.querySelector(".cvh-trust-rows > li")!;
+    expect(first.querySelector(".cvh-trust-title")?.textContent).toBe(
+      "Other side signed each deal's agreement",
+    );
+    expect(first.querySelector(".cvh-trust-sub")?.textContent).toBe(
+      "◐ reported, not checked here · 11 of 11 · not its outcome",
+    );
+    const records = page.querySelectorAll(".cvh-records");
+    expect(records).toHaveLength(1);
+    expect(records[0]!.querySelector("summary")?.textContent).toContain(
+      "Every sealed record11 records · fingerprints",
+    );
+    expect(page.textContent).not.toContain("capsulectl");
   });
 
   it("says a part-covered or failed slot row by row, which the badge counts whole", () => {

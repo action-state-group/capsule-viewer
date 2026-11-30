@@ -182,7 +182,7 @@ caller passes is drawn as text, never parsed as HTML.
   optional members (capsule-viewer#681; refused on a node page or a copy made
   to send): `sample: true` (the operator made this deal before this run; it is
   not counted) and `result`, one of `met`, `not_met`, `ruled_not_met`, `open`,
-  `not_evaluable`, the deal's state from this holder's side only. They are the
+  `ruled_for_holder`, `not_evaluable`, the deal's state from this holder's side only (`ruled_for_holder`: an adjudicator ruled for the holder; the row says "Ruled for you", the deal is not counted "against you", and the seal does not frown). They are the
   one source of the owner page's headline, tiles and order (section 13).
 - `rows_shared` (node pages, optional, default `true`): `false` says the node
   did not show this reader its exchanges. A node gives anyone who asks nothing
@@ -727,8 +727,9 @@ history"; the closing line; the zone line.
   made"), never "all met". The seal frowns when any real row is `ruled_not_met`
   or `not_met`. The mock's "Disputes open" tile and its seller-domain line have
   no member behind them and are not drawn.
-- **Deals**: rows that are `ruled_not_met` first and marked, then the rest in
-  the caller's order; every sample row folds into one row that opens to its
+- **Deals**: rows that are `ruled_not_met` first and marked red, then those that
+  are `ruled_for_holder` (amber, not green: the deal still did not go as
+  agreed), then the rest in the caller's order; every sample row folds into one row that opens to its
   list. A row's own line is its `result` in the page's words (the row's
   `outcome` stays beneath it as the caller's plain words). The page never says
   "on both sides" or "Buyer's side": `result` is this side's row only.
@@ -742,7 +743,9 @@ history"; the closing line; the zone line.
   row by row above the checklist; the badge still counts it whole. A row's last
   step is drawn when it differs from its opening. A `picked` selection keeps its
   own page (the two members are refused there).
-- **Checklist**: "How you can trust this history" counts each check once (the
+- **Checklist**: "How you can trust this history" lists each check as a title
+  with a small grey line (state, how many rows, what it does not prove), folds
+  the sealed records into one row, names no tool, and counts each check once (the
   badge rows stand for the checks they read) as "✓ N of this page's checks
   passed · ○ N not checked here · N failed"; a reported check counts under not
   checked here.

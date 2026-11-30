@@ -402,6 +402,20 @@
     "deals.trust.sub": "Every check this page ran, in plain words.",
     "deals.trust.passed": "✓ {n} of this page's checks passed",
     "deals.trust.unchecked": "○ {n} not checked here",
-    "deals.trust.failed": "{n} failed"
+    "deals.trust.failed": "{n} failed",
+    "deals.count.ruled_for_holder": "{n} ruled for you",
+    "deals.all.ruled_for_holder": "ruled for you",
+    "deals.result.ruled_for_holder": "Ruled for you",
+    "deals.tile.ruled.note": "ruled not met",
+    "deals.trust.passed.zero": "{n} of this page's checks passed",
+    "deals.trust.title.signed": "Other side signed each deal's agreement",
+    "deals.trust.title.witnessed": "Covered by the witness's time stamp",
+    "deals.trust.title.countersigned": "Another key also signed these records",
+    "deals.trust.title.deal_report": "Each deal's own report",
+    "deals.trust.sub.signed": "not its outcome",
+    "deals.records.title": "Every sealed record",
+    "deals.records.sub.one": "{n} record · fingerprints",
+    "deals.records.sub.other": "{n} records · fingerprints",
+    "deals.checked.builder": "These checks cover the records as of {at}."
   }
 }

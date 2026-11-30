@@ -2741,7 +2741,7 @@
         ]
       },
       "reasons": [
-        "input.rows[0].result: is not one of met, not_met, ruled_not_met, open, not_evaluable"
+        "input.rows[0].result: is not one of met, not_met, ruled_not_met, ruled_for_holder, open, not_evaluable"
       ]
     }
   ]
