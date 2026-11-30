@@ -250,7 +250,7 @@ describe("the tiles and the badges", () => {
     const own = await draw(bundleOf(SELLER, asKeep));
     expect(tile(own.host, "item")).toBeNull();
     expect(tile(own.host, "challenge")).not.toBeNull();
-    expect(q(tile(own.host, "challenge"), ".cv-rcpt-card__label").textContent).toBe("Challenge window ended");
+    expect(q(tile(own.host, "challenge"), ".cv-rcpt-card__label").textContent).toBe("Problems window ended");
     expect(q(tile(own.host, "challenge"), ".cv-rcpt-card__note").textContent).toBe("either side");
     const shared = await draw(bundleOf(SELLER));
     expect(tile(shared.host, "state")).toBeNull();
@@ -434,14 +434,15 @@ describe("is this record intact, and check it yourself", () => {
     const { host } = await draw(bundleOf(SELLER, asKeep));
     const shown = [...host.L0.querySelectorAll('[data-surface="trust"] [data-trust-row]')].map((r) => [r.getAttribute("data-trust-row"), r.getAttribute("data-check-state")]);
     expect(shown).toEqual([
-      ["counterparty_half", "reported"], ["witnesses", "not_checked"], ["countersigned", "not_checked"], ["checkpoint", "reported"],
+      ["counterparty_half", "reported"], ["checkpoint", "reported"],
       ["words_sealed", "passed"], ["producer_signatures", "reported"], ["interval_coverage", "reported"], ["graph_closure", "reported"],
-      ["per_record_membership", "reported"], ["history", "not_checked"], ["key_owner", "not_checked"],
+      ["per_record_membership", "reported"], ["witnesses", "not_checked"], ["countersigned", "not_checked"], ["history", "not_checked"], ["key_owner", "not_checked"],
     ]);
-    expect(q(host.L0, "[data-proof]").textContent).toBe("The verifier passed every test when this page was made. The page shows its answer; it did not re-check by itself.");
+    // The long sentence is kept for the cases that need it; here the chips and the one line say it (Sherlock2 on #699).
+    expect(q(host.L0, "[data-proof]").hasAttribute("hidden")).toBe(true);
     expect(host.L0.textContent).not.toMatch(/\bVerified\b/);
     // The pills count the rows by state, never an unrun check as passed (#542).
-    expect([...host.L0.querySelectorAll(".cv-rcpt-pill")].map((p) => p.textContent)).toEqual(["✓ 1 passed", "◐ 6 reported, not checked here", "○ 4 not checked here", "✗ 0 failed"]);
+    expect([...host.L0.querySelectorAll(".cv-rcpt-pill")].map((p) => p.textContent)).toEqual(["✓ 1 passed ◐ 6 reported, not checked here", "○ 4 not checked here", "✗ 0 failed"]);
   });
 
   it("no answer from capsulectl: every row is not checked here and the page says so; a failed check says no", async () => {
@@ -1209,7 +1210,7 @@ describe("#556 step 2: the R1 template, one page with four modes", () => {
     const top = ["header", "asof", "party", "top", "tiles", "badges", "action", "steps", "trust", "payment-note", "closing"];
     expect(surfaces(host).filter((n) => top.includes(n))).toEqual(top);
     expect([...host.L0.querySelector(".cv-rcpt").children].map((e) => e.getAttribute("data-surface") || e.className.split(" ")[1])).toEqual(
-      ["header", "asof", "cv-rcpt-card-top", "action", "steps", "trust", "share", "every-record", "payment-note", "closing"]);
+      ["header", "asof", "cv-rcpt-card-top", "action", "steps", "trust", "payment-note", "closing"]);
     // The card holds the seller, the verdict, the tiles and the three circles, in that order (the v14 and v11 mocks, #682).
     expect([...host.L0.querySelector(".cv-rcpt-card-top").children].map((e) => e.getAttribute("data-surface") || e.className.split(" ")[1])).toEqual(["party", "cv-rcpt-hero", "tiles", "badges"]);
     expect(q(host.L0, '[data-surface="trust"] h3').textContent).toBe("How you can trust this receipt");
@@ -1278,9 +1279,9 @@ describe("#556 step 2: the R1 template, one page with four modes", () => {
 
   it("each mode's tiles: keep has the state tile, a shared copy and an adjudicator's do not; the amount's label follows the side", async () => {
     const labels = (host) => [...host.L0.querySelectorAll('[data-surface="tiles"] .cv-rcpt-card__label')].map((e) => e.textContent);
-    expect(labels((await draw(bundleOf(SELLER, asKeep))).host)).toEqual(["Received", "Met", "Challenge window ended"]);
-    expect(labels((await draw(BUYER_PAID(), { assurance: BUYER_OFFER() })).host)).toEqual(["Item", "Payment", "Met", "Challenge window ended"]);
-    expect(labels((await draw(bundleOf(SELLER))).host)).toEqual(["Amount", "Challenge window ended"]);
+    expect(labels((await draw(bundleOf(SELLER, asKeep))).host)).toEqual(["Received", "Met", "Problems window ended"]);
+    expect(labels((await draw(BUYER_PAID(), { assurance: BUYER_OFFER() })).host)).toEqual(["Item", "Payment", "Met", "Problems window ended"]);
+    expect(labels((await draw(bundleOf(SELLER))).host)).toEqual(["Amount", "Problems window ended"]);
   });
 
   it("the main action is 'Save proof' in the main column, with the mode's line under it", async () => {
@@ -1516,11 +1517,11 @@ describe("#564: the challenge window tile reads against the status time", () => 
     const host = renderInto(lib, module, model, "L0");
     return q(host.L0, '[data-tile="challenge"] .cv-rcpt-card__label').textContent;
   };
-  it("says 'Challenge until' while the window is open at the status time and 'Challenge window ended' once it closed", async () => {
+  it("says 'Problems until' while the window is open at the status time and 'Problems window ended' once it closed (nothing ruled; a ruled copy says Challenge)", async () => {
     // The fixture's window closed (2026-11-25T14:36:25Z) before its status time (17:49:56Z).
-    expect(await tileOf(() => {})).toBe("Challenge window ended");
-    expect(await tileOf((m) => { m.as_of = "2026-11-25T14:00:00Z"; })).toBe("Challenge until");
-    expect(await tileOf((m) => { m.as_of = "2026-11-25T14:36:25Z"; })).toBe("Challenge window ended");
+    expect(await tileOf(() => {})).toBe("Problems window ended");
+    expect(await tileOf((m) => { m.as_of = "2026-11-25T14:00:00Z"; })).toBe("Problems until");
+    expect(await tileOf((m) => { m.as_of = "2026-11-25T14:36:25Z"; })).toBe("Problems window ended");
   });
 });
 

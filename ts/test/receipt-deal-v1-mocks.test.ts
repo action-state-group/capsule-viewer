@@ -117,7 +117,7 @@ describe("the ruled receipt follows v14 in content", () => {
       "Send the grounds to the adjudicator yourself",
     );
     expect(text(root.querySelector('[data-surface="share"]'))).toContain(
-      "Show this deal to someone else",
+      "Send Kestrel Print a copy",
     );
     const every = root.querySelector('[data-surface="every-record"]')!;
     expect(text(every)).toContain("Every sealed record");
@@ -310,5 +310,111 @@ describe("an opened step shows what v14 and v11 show (#691 item 5)", () => {
         ),
       ),
     ).toContain("reported, not checked here");
+  });
+});
+
+describe("the layout and the rows Sherlock2 named against v14 and v11 (#691)", () => {
+  it("every row opens to words of its own, the not-checked ones included", async () => {
+    for (const name of ["kestrel-ruled", "alder-clean", "kestrel-paid-short"]) {
+      const root = await drawPage(run(name), null);
+      for (const row of root.querySelectorAll("[data-trust-row]")) {
+        const more = text(row.querySelector(".cv-rcpt-proof__more"));
+        const state = text(row.querySelector(".cv-rcpt-sr"));
+        expect(
+          more.length,
+          `${name} ${row.getAttribute("data-trust-row")}`,
+        ).toBeGreaterThan(0);
+        // More than its own state word again.
+        expect(more).not.toBe(text(row.querySelector(".cv-rcpt-proof__note")));
+        expect(
+          more,
+          `${name} ${row.getAttribute("data-trust-row")}`,
+        ).not.toMatch(
+          /^(✓ passed|◐ reported, not checked here|○ not checked here)$/u,
+        );
+        expect(state.length).toBeGreaterThanOrEqual(0);
+      }
+    }
+  });
+
+  it("the rows that held come first and the not-checked ones last, all inside the trust card", async () => {
+    const root = await drawPage(run("kestrel-ruled"), null);
+    const states = [...root.querySelectorAll("[data-trust-row]")].map((r) =>
+      r.getAttribute("data-check-state"),
+    );
+    const firstNot = states.indexOf("not_checked");
+    expect(firstNot).toBeGreaterThan(0);
+    expect(states.slice(firstNot).every((s) => s === "not_checked")).toBe(true);
+    const card = root.querySelector('[data-surface="trust"]')!;
+    for (const surface of ["challenge", "share", "every-record"]) {
+      expect(
+        card.querySelector(`[data-surface="${surface}"]`),
+        surface,
+      ).not.toBeNull();
+    }
+  });
+
+  it("one chip for what held and what was reported, one line under the chips", async () => {
+    const root = await drawPage(run("kestrel-ruled"), null);
+    expect(root.querySelectorAll(".cv-rcpt-pill")).toHaveLength(3);
+    expect(text(root.querySelector(".cv-rcpt-pill--passed"))).toMatch(
+      /^✓ \d+ passed ◐ \d+ reported, not checked here$/u,
+    );
+    const lede = root.querySelector(".cv-rcpt-lede");
+    expect(lede?.hasAttribute("hidden")).toBe(true);
+  });
+
+  it("the clean copy says Problems until and has Raise a problem with a real command", async () => {
+    const root = await drawPage(run("alder-clean"), null);
+    expect(
+      text(root.querySelector('[data-tile="challenge"] .cv-rcpt-card__label')),
+    ).toBe("Problems until");
+    const row = root.querySelector('[data-surface="problem"]');
+    expect(text(row)).toContain("Raise a problem");
+    expect(text(row?.querySelector("[data-command]") ?? null)).toMatch(
+      /^capsulectl deal dispute --deal deal-[0-9a-f]{16} --row \S+$/u,
+    );
+    expect(root.querySelector('[data-surface="challenge"]')).toBeNull();
+    // A ruled copy keeps Challenge the ruling and the tile's word.
+    const ruled = await drawPage(run("kestrel-ruled"), null);
+    expect(
+      text(ruled.querySelector('[data-tile="challenge"] .cv-rcpt-card__label')),
+    ).toBe("Challenge until");
+    expect(ruled.querySelector('[data-surface="problem"]')).toBeNull();
+  });
+
+  it("steps carry an icon, the legend names each book, and the ruling's step is tinted", async () => {
+    const root = await drawPage(run("kestrel-ruled"), null);
+    const icons = [...root.querySelectorAll(".cv-rcpt-step__icon")].map(
+      (e) => e.textContent,
+    );
+    expect(icons).toHaveLength(7);
+    expect(new Set(icons).size).toBeGreaterThan(3);
+    expect(root.querySelectorAll("[data-legend]")).toHaveLength(3);
+    expect(root.querySelectorAll(".cv-rcpt-step--ruling")).toHaveLength(1);
+  });
+
+  it("the opened steps say no raw token: no forum, no lowercase amount, each Due names its term", async () => {
+    const root = await drawPage(run("kestrel-ruled"), null);
+    const boxes = text(root.querySelector(".cv-rcpt-steps"));
+    expect(boxes).not.toContain("external:ard-demo");
+    expect(boxes).not.toMatch(/\bamount\b/u);
+    const dues = [...root.querySelectorAll("[data-sealed-words] dt")]
+      .map((e) => text(e))
+      .filter((t) => t.startsWith("Due"));
+    expect(dues.length).toBe(2);
+    expect(new Set(dues).size).toBe(2);
+  });
+
+  it("the share row names who gets the copy, and the statement lines say whose they are", async () => {
+    const root = await drawPage(run("kestrel-ruled"), null);
+    expect(
+      text(root.querySelector('[data-surface="share"] summary')),
+    ).toContain("Send Kestrel Print a copy");
+    const lines = [...root.querySelectorAll("[data-step-explain]")].map((e) =>
+      text(e),
+    );
+    expect(lines).toContain("Your own sealed statement.");
+    expect(lines).toContain("The other side's own sealed statement.");
   });
 });

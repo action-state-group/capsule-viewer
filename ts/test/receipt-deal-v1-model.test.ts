@@ -181,12 +181,9 @@ describe("the ARD run's ruled deal, the holder's keep copy on a page", () => {
         "Rulednot met",
         "Againstseller",
         "Finalyes",
-        "Forumexternal:ard-demo",
       ]),
     );
-    expect(fields(DISPUTE)).toEqual(
-      expect.arrayContaining(["TermDelivery", "Forumexternal:ard-demo"]),
-    );
+    expect(fields(DISPUTE)).toEqual(expect.arrayContaining(["TermDelivery"]));
     // Where each record sits is the record line under the box (#691).
     const line = (record: string): string =>
       root.querySelector(
