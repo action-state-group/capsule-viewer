@@ -1786,9 +1786,11 @@ async function renderVerificationPage(
   // The banner repeats this line on the first screen. The Outcomes report's
   // first screen keeps only its scope line: the record count stays here, in
   // the Verify layer (#650).
-  // A receipt page's first screen leaves the count out too (#682): "N top-level records" is verifier vocabulary a buyer
-  // does not read; the section's own line keeps it.
-  return styled || receipt?.dealV1 === true
+  // A deal receipt's first screen carries no count at all (#682): its check list counts what ran, by who ran it, and the banner's
+  // pill says only that the file is unchanged; a number here would be a second count that the list does not show. The
+  // section's own line keeps the full count.
+  if (receipt?.dealV1 === true) return "";
+  return styled
     ? checkedSummaryLine(passed, { ...summaryModel, omitRecords: true })
     : line;
 }

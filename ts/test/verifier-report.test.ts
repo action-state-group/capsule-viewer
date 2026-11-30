@@ -489,7 +489,7 @@ describe("capsulectl's report of an x-deal-v1 copy, on a receipt page (#405)", (
     const own = document.createElement("div");
     await renderReceipt(bundle(), own, { verifierReport: r, depth: "L2" });
     // The proof row names the witness first (#607); the page core's line sits in Technical details, not above the headline (#682).
-    expect(own.textContent).toContain("Witness time stamp: W at ");
+    expect(own.textContent).toContain("Time-stamped by W");
     expect(own.querySelector("[data-witness-notice]")).toBeNull();
   });
 

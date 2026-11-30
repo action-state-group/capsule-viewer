@@ -330,7 +330,7 @@ headline). The cause was the state the headline is built from, not its words:
   leave both open and the answer never depends on the order of the rows. Such a term reads "Payment recorded", never "Not due", in
   the headline, the terms table and "Where it stands", and the Due tile skips it (and any term a side has already said).
 - **One sentence.** The headline is one of: the ruling, "Going as agreed so far" (every term agreed and met), what the other side
-  has said, what the holder has said (waiting for the other side), "Neither side has said yet", or "Still open". Never a tally
+  has said, what the holder has said (waiting for the other side), "Neither side has said yet", "Payment recorded" (the payment is every term there is), or "Still open". Never a tally
   or a "Terms:" prefix; the tally stays in Technical details' "Where it stands" (#654).
 - **The page check.** `headlineContradictions` (ts/test/helpers/receipt-page-checks.ts, run on every page by `violations`) fails a
   receipt whose headline says the other side is to speak while a term waits for the holder, or the reverse, a Due tile for the

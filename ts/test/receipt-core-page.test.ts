@@ -101,9 +101,10 @@ describe("one check list, drawn by the core, on a receipt page", () => {
     expect(root.querySelector("[data-proof]")?.getAttribute("data-proof")).toBe(
       "passed",
     );
-    // The banner leaves "top-level records" out of a receipt's first screen (#682); the section's own line keeps it.
+    // A deal receipt's banner carries no count (#682): the check list counts what ran and who ran it; the section's own line keeps the
+    // full count, "top-level records" included.
     const summary = root.querySelector("[data-verify-summary]")?.textContent;
-    expect(summary).toBe("10 of 10 checks passed");
+    expect(summary).toBe("");
     expect(
       root.querySelector("[data-checked] > summary, [data-checked] > h4")
         ?.textContent,

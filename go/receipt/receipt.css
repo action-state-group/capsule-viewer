@@ -149,3 +149,4 @@
 [data-receipt-module] .cv-rcpt-proof__more { padding: 0.25rem 0 0 1.75rem; }
 [data-receipt-module] .cv-rcpt-proof__row { border-top: 1px solid var(--cv-color-border); padding-top: 0.5rem; }
 [data-receipt-module] .cv-rcpt-proof__row { display: block; }
+[data-receipt-module] .cv-rcpt-pill--zero { background: var(--cv-color-neutral-bg); color: var(--cv-color-text-muted); }

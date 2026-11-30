@@ -300,6 +300,7 @@ describe("the formatters a value's text comes from", () => {
       "proof_file",
       "second",
       "short",
+      "tail",
       "text",
       "token",
       "trim",

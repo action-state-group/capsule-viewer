@@ -92,7 +92,7 @@ describe("the header and the top line", () => {
     expect(model.role).toBe(null);
     expect(q(host.L0, "[data-receipt-title]").textContent).toBe("Deal receipt");
     // A verified half shows the other party's agreement, not its role: the neutral words (#461, Codex round 1).
-    expect(q(host.L0, '[data-trust-row="counterparty_half"] .cv-rcpt-proof__label').textContent).toBe("The other side's signed agreement");
+    expect(q(host.L0, '[data-trust-row="counterparty_half"] .cv-rcpt-proof__label').textContent).toBe("The other side's half matches the holder's");
     expect(q(host.L2, '[data-else="half"]').textContent).toContain("This copy carries the other side's signed agreement.");
   });
 
@@ -233,9 +233,9 @@ describe("the tiles and the badges", () => {
     expect(host.L0.textContent).not.toMatch(/Seller's side|Buyer's side/);
   });
 
-  it("a buyer's tile says Paid, a shared copy and an adjudicator's say Amount", async () => {
+  it("a buyer's tile says Payment, a shared copy and an adjudicator's say Amount", async () => {
     const buyer = await draw(bundleOf(JSON.parse(readFileSync(join(DATA, "buyer-paid", "keep-copy.bundle.json"), "utf8"))), { assurance: { deal_offer: JSON.parse(readFileSync(join(DATA, "buyer-paid", "keep-copy.offer.json"), "utf8")) } });
-    expect(q(tile(buyer.host, "amount"), ".cv-rcpt-card__label").textContent).toBe("Paid");
+    expect(q(tile(buyer.host, "amount"), ".cv-rcpt-card__label").textContent).toBe("Payment");
     expect(q(tile(buyer.host, "amount"), ".cv-rcpt-card__value").textContent).toBe("45.00 USD");
     const shared = await draw(bundleOf(SELLER));
     expect(q(tile(shared.host, "amount"), ".cv-rcpt-card__label").textContent).toBe("Amount");
@@ -296,7 +296,7 @@ describe("the tiles and the badges", () => {
     const own = await draw(bundleOf(SELLER, asKeep), { assurance: witnessed });
     expect(row(own.host, "witnesses")).toBe("reported");
     expect(badge(own.host, "witnesses")).toBe("reported");
-    expect(q(own.host.L0, '[data-trust-row="witnesses"] .cv-rcpt-proof__label').textContent).toMatch(/^Witness time stamp: Action State's witness at .+, on your own book$/);
+    expect(q(own.host.L0, '[data-trust-row="witnesses"]').textContent).toMatch(/Time-stamped by Action State's witness.*, on your own book/);
     // The carrier is the page's, known only when it draws (#556 plan review, P1): the same model drawn on a shared page shows no witness time.
     for (const carrier of ["report", "page"]) {
       const shown = await draw(bundleOf(SELLER, asKeep), { assurance: witnessed, carrier });
@@ -346,7 +346,7 @@ describe("what happened, step by step", () => {
     expect(steps.map((s) => s.getAttribute("data-step-kind"))).toEqual(["agree", "settle", "perform", "statement", "statement"]);
     expect(steps.map((s) => q(s, ".cv-rcpt-step__title").textContent)).toEqual([
       "Deal agreed", "Payment recorded as received: 2,000 msat · 2 sats", "Recorded as done: delivered",
-      "You said: Delivery: met; Payment as agreed: met", "The other side said: Delivery: met; Payment as agreed: met",
+      "You said delivery and payment as agreed were met", "Said delivery and payment as agreed were met",
     ]);
     // Each step names who did it, under its book's colour.
     expect(steps.map((s) => s.getAttribute("data-step-book"))).toEqual(["holder", "holder", "holder", "holder", "other"]);
@@ -404,7 +404,7 @@ describe("what happened, step by step", () => {
 
   it("a shared copy says the holder's words, never 'your'", async () => {
     const { host } = await draw(bundleOf(SELLER));
-    expect(q(host.L0, '[data-step="4"] .cv-rcpt-step__title').textContent).toBe("The holder said: Delivery: met; Payment as agreed: met");
+    expect(q(host.L0, '[data-step="4"] .cv-rcpt-step__title').textContent).toBe("The holder said delivery and payment as agreed were met");
     expect(q(host.L0, "[data-top-line]").textContent).toBe("Sale settled, as the holder's records show");
     expect(host.L0.textContent).not.toMatch(/\byour\b/i.test(host.L0.textContent) ? /^$/ : /\byour\b/i);
     expect(q(host.L0, '[data-banner="private"]')).toBeNull();
@@ -432,7 +432,7 @@ describe("is this record intact, and check it yourself", () => {
       ["counterparty_half", "reported"], ["witnesses", "not_checked"], ["countersigned", "not_checked"], ["checkpoint", "reported"],
       ["producer_signatures", "reported"], ["interval_coverage", "reported"], ["graph_closure", "reported"], ["per_record_membership", "reported"],
     ]);
-    expect(q(host.L0, "[data-proof]").textContent).toBe("Yes. The verifier passed every test when this page was made. The page shows its answer; it did not re-check by itself.");
+    expect(q(host.L0, "[data-proof]").textContent).toBe("The verifier passed every test when this page was made. The page shows its answer; it did not re-check by itself.");
     expect(host.L0.textContent).not.toMatch(/\bVerified\b/);
     // The pills count the rows by state, never an unrun check as passed (#542).
     expect([...host.L0.querySelectorAll(".cv-rcpt-pill")].map((p) => p.textContent)).toEqual(["◐ 6 reported, not checked here", "○ 2 not checked here", "✗ 0 failed"]);
@@ -700,14 +700,14 @@ describe("#461: who and what, and capsulectl said once", () => {
 
   it("item 2: the row, badge and tile say what was checked", async () => {
     const { host } = await draw(bundleOf(SELLER, asKeep), { assurance: witnessed });
-    expect(q(host.L0, '[data-trust-row="counterparty_half"] .cv-rcpt-proof__label').textContent).toBe("The buyer's signed agreement");
-    expect(q(host.L0, '[data-trust-row="witnesses"] .cv-rcpt-proof__label').textContent).toMatch(/^Witness time stamp: Action State's witness at .+, on your own book$/);
+    expect(q(host.L0, '[data-trust-row="counterparty_half"] .cv-rcpt-proof__label').textContent).toBe("The buyer's half matches yours");
+    expect(q(host.L0, '[data-trust-row="witnesses"]').textContent).toMatch(/Time-stamped by Action State's witness.*, on your own book/);
     expect(q(host.L2, '[data-else="half"]').textContent).toContain("This copy carries the buyer's signed agreement. It covers their agreement only, not anything after it.");
     const shared = await draw(bundleOf(SELLER));
     expect(q(shared.host.L2, '[data-else="half"]').textContent).toContain("This copy carries the other side's signed agreement.");
-    expect(q(shared.host.L0, '[data-trust-row="counterparty_half"] .cv-rcpt-proof__label').textContent).toBe("The other side's signed agreement");
+    expect(q(shared.host.L0, '[data-trust-row="counterparty_half"] .cv-rcpt-proof__label').textContent).toBe("The other side's half matches the holder's");
     const buyer = await draw(bundleOf(BUYER, asKeep));
-    expect(q(buyer.host.L0, '[data-trust-row="counterparty_half"] .cv-rcpt-proof__label').textContent).toBe("The seller's signed agreement");
+    expect(q(buyer.host.L0, '[data-trust-row="counterparty_half"] .cv-rcpt-proof__label').textContent).toBe("The seller's half matches yours");
   });
 
   it("item 2: the other side's agreement is a trust row as capsulectl reported it, and a failed one makes the summary say no", async () => {
@@ -858,12 +858,12 @@ describe("the paid buyer's own receipt (#512)", () => {
     expect(item.querySelector(".cv-rcpt-card__value").textContent).toBe("Oak desk lamp");
     expect(item.querySelector(".cv-rcpt-card__note").textContent).toBe("Quantity: 1 · Total: 45.00 USD");
     const paid = q(host.L0, '[data-tile="amount"]');
-    expect(paid.querySelector(".cv-rcpt-card__label").textContent).toBe("Paid");
+    expect(paid.querySelector(".cv-rcpt-card__label").textContent).toBe("Payment");
     expect(paid.querySelector(".cv-rcpt-card__value").textContent).toBe("45.00 USD");
     expect(paid.querySelector(".cv-rcpt-card__note").textContent).toBe("Recorded as settled");
     // The seller is named only from a sealed record (u659 rec 1, evidencebook#1031): none seals it yet.
     expect(q(host.L0, '[data-surface="party"]').textContent).toBe("Seller: not named in this copy");
-    expect(q(host.L0, '[data-trust-row="counterparty_half"] .cv-rcpt-proof__label').textContent).toBe("The seller's signed agreement");
+    expect(q(host.L0, '[data-trust-row="counterparty_half"] .cv-rcpt-proof__label').textContent).toBe("The seller's half matches yours");
   });
 });
 
@@ -1258,7 +1258,7 @@ describe("#556 step 2: the R1 template, one page with four modes", () => {
   it("each mode's tiles: keep has the state tile, a shared copy and an adjudicator's do not; the amount's label follows the side", async () => {
     const labels = (host) => [...host.L0.querySelectorAll('[data-surface="tiles"] .cv-rcpt-card__label')].map((e) => e.textContent);
     expect(labels((await draw(bundleOf(SELLER, asKeep))).host)).toEqual(["Received", "Met", "Challenge window ended"]);
-    expect(labels((await draw(BUYER_PAID(), { assurance: BUYER_OFFER() })).host)).toEqual(["Item", "Paid", "Met", "Challenge window ended"]);
+    expect(labels((await draw(BUYER_PAID(), { assurance: BUYER_OFFER() })).host)).toEqual(["Item", "Payment", "Met", "Challenge window ended"]);
     expect(labels((await draw(bundleOf(SELLER))).host)).toEqual(["Amount", "Challenge window ended"]);
   });
 

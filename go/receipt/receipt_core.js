@@ -385,7 +385,14 @@
     // The page's own check ran in full only when the runtime has a strict
     // result: without Ed25519 a producer selection is read on its plain
     // checks alone (agent-action-capsule's buildVerifiedBundleContext).
-    return { verifier: VERIFIER, outcome: outcome, checks: checks, here: map(context).strict !== undefined };
+    // What the strict (Ed25519) checks found, read from their own claims: the producer signatures and the checkpoint signature passed
+    // here only when the strict result says "pass" for that claim, never because a strict result exists (agent-action-capsule's
+    // check lists mark "producer-signatures" and "checkpoint-signature" as run by the page on exactly these).
+    var strict = map(map(context).strict);
+    var claimPassed = function (name) {
+      return strict.kindOk === true && seq(strict.claims).map(map).some(function (c) { return c.name === name && c.status === "pass"; });
+    };
+    return { verifier: VERIFIER, outcome: outcome, checks: checks, here: map(context).strict !== undefined, strict_pass: { signatures: claimPassed("signatures"), checkpoint: claimPassed("checkpoint") } };
   }
 
   function declinedMember(bundle) {
@@ -3341,6 +3348,8 @@
     other_unit: function (v) { return otherUnitOf(v); },
     // A record id, digest or key as its short form ("record.short").
     short: function (v) { return shortText(String(v)); },
+    // A key as its last four characters after an ellipsis ("…10c9"), the form the mocks give a book's key.
+    tail: function (v) { var t = String(v); return "\u2026" + t.slice(-4); },
     // A delivery record's `observed` ("partial:badges_150_of_200") as the count it states: "150 of 200"; else as it is.
     observed: function (v) { var m = /^partial:.*_(\d+)_of_(\d+)$/.exec(String(v)); return m ? m[1] + " of " + m[2] : String(v); },
     // A raw record as JSON, and the same with its time and a leg's observed time left out (timeless).
@@ -4993,7 +5002,10 @@
       if (leg === null || leg.status !== "settled") return;
       var money = own(s.money, "amount") ? s.money.amount.value : own(s.money, "received") ? s.money.received.value : null;
       if (money === null || !isMap(money)) return;
-      payments[leg.payment_ref !== null ? leg.payment_ref.type + ":" + leg.payment_ref.value : "record:" + s.record] = { value: String(get(money, "value")), unit: str(get(money, "assetCode")), scale: int(get(money, "assetScale")) };
+      // The payment's legs may state its amount in different scales (a payer's msat, a payee's sat): each is one reading of it.
+      var key = leg.payment_ref !== null ? leg.payment_ref.type + ":" + leg.payment_ref.value : "record:" + s.record;
+      if (!own(payments, key)) payments[key] = { readings: [] };
+      payments[key].readings.push({ value: String(get(money, "value")), unit: str(get(money, "assetCode")), scale: int(get(money, "assetScale")) });
     });
     // The scale the report's `owed.amount_minor` counts in: BTC in msat (scale 11, formatAmount); another currency's own exponent.
     var minorScale = function (currency) { return currency === "BTC" ? 11 : own(EXPONENT, currency) ? EXPONENT[currency] : currency === null ? null : 2; };
@@ -5001,7 +5013,7 @@
     var candidates = rows.map(function (r) {
       if (r.owed_by !== "buyer" || r.owed.amount_minor === null || r.owed.currency === null) return [];
       var want = String(r.owed.amount_minor), scale = minorScale(r.owed.currency);
-      return list.filter(function (p) { return p.value === want && p.unit === r.owed.currency && p.scale === scale; });
+      return list.filter(function (p) { return p.readings.some(function (m) { return m.value === want && m.unit === r.owed.currency && m.scale === scale; }); });
     });
     // A term is settled only when the match is unambiguous both ways: exactly one payment fits its amount and unit, and that payment
     // fits no other term. Equal amounts owed twice leave both open: the copy does not say which term a payment is for, and the answer
@@ -5419,7 +5431,26 @@
         return w("deal.term_value", { term: self.token("deal.term", st.row, at(src, "/row")), value: st.value !== null ? self.token("deal.value", st.value, at(src, "/value")) : w("deal.value.unread") });
       });
       // A statement says its terms too when it carries any, beside a ruling it names; one with neither is said so.
-      if (said.length) parts.push(this.stepSay(model, step, "deal.step.statement", { said: this.joined(said, "list") }));
+      // A statement as a sentence ("You said delivery was not met and payment as agreed was met"; the caption names the speaker) when
+      // every term it states has a word and a value; else the terms and values as the record gives them.
+      var sts = vof(step.statements) || [];
+      var sayable = sts.length > 0 && sts.every(function (st) { return st.value !== null && st.row !== "" && word("deal.term." + st.row) !== null; });
+      if (sayable) {
+        var groups = [];
+        sts.forEach(function (st) {
+          var g = groups.find(function (x) { return x.value === st.value; });
+          if (!g) { g = { value: st.value, terms: [] }; groups.push(g); }
+          g.terms.push(self.termWord(st.row, at(step.statements.src, "/" + st.i + "/row")));
+        });
+        var sentence = [];
+        groups.forEach(function (g, i) {
+          if (i) sentence.push(w("deal.sep.and"));
+          var names = [];
+          g.terms.forEach(function (t, j) { if (j) names.push(w("deal.sep.and")); names.push(t); });
+          sentence.push(w("deal.said." + g.value + (g.terms.length === 1 ? ".one" : ".many"), { terms: self.d.el("span", { "data-src": "list" }, names) }));
+        });
+        parts.push(this.stepSay(model, step, "deal.step.said", { said: this.d.el("span", { "data-src": "list" }, sentence) }));
+      } else if (said.length) parts.push(this.stepSay(model, step, "deal.step.statement", { said: this.joined(said, "list") }));
       if (!parts.length) parts.push(w("deal.step.statement.empty"));
       return this.joined(parts, "dot");
     }
@@ -5436,6 +5467,20 @@
       if (rterm === null || r.value === null) return w("deal.step.kind.ruling");
       var values = { term: rterm, value: this.token("deal.value", r.value, at(rsrc, "/value")), side: r.against !== null ? this.token("deal.side", r.against, at(rsrc, "/against")) : null };
       return w("deal.step.ruling" + (r.against !== null ? ".against" : "") + (r.final ? ".final" : ""), values);
+    }
+    if (kind === "perform") {
+      // A record that says the term was not met says it, with its count when it is a partial delivery, never "Recorded as done:
+      // delivered" (the headline and the ruling say not met, #682; Sherlock2's mock: "Shipped 150 of 200, said delivery not met").
+      var said = (vof(step.statements) || []).find(function (st) { return st.value === "not_met" && st.row !== ""; });
+      if (said) {
+        var obs = step.observed !== null ? vof(step.observed) : null;
+        var termNode = this.termWord(said.row, at(step.statements.src, "/" + said.i + "/row"));
+        if (termNode !== null) {
+          if (said.row === "delivered" && obs !== null && /^partial:.*_(\d+)_of_(\d+)$/.test(obs))
+            return w("deal.step.perform.counted", { count: this.val(obs, step.observed.src, "observed"), term: termNode });
+          return w("deal.step.perform.not_met", { term: termNode });
+        }
+      }
     }
     if (kind === "perform") return w("deal.step.perform", { act: vof(step.act) !== null ? this.val(vof(step.act), step.act.src) : this.dash() });
     var known = kind !== null ? word("deal.step.kind." + kind) : null;
@@ -5551,7 +5596,7 @@
     var chip = function (book, key, nameWords) {
       var mine = steps.filter(function (s) { return vof(s.book) === book; });
       if (!mine.length) return null;
-      var keyNode = agree && agree.keys ? self.val(agree.keys[key].value, agree.keys[key].src, "short") : null;
+      var keyNode = agree && agree.keys ? self.val(agree.keys[key].value, agree.keys[key].src, "tail") : null;
       var count = derivedNode(d, "count", mine.length, mine.map(function (s) { return idSrc(s.record); }));
       return d.el("div", { class: "cv-rcpt-chip cv-rcpt-chip--" + book, "data-book-chip": book }, [
         d.el("strong", {}, [nameWords]),
@@ -5825,7 +5870,7 @@
     var stateOf = function (status) { return status === "pass" ? "reported" : status === "fail" ? "failed" : "not_checked"; };
     var out = [];
     var half = model.counterparty_half;
-    out.push({ key: "counterparty_half", by: "capsulectl", stamp: "both_sides", detail: this.bothSides(model).state, badge: "signed", state: half === "verified" ? "reported" : half === "failed" ? "failed" : "not_checked", text: this.sideSay(model, "deal.proof.counterparty_half"), note: w("deal.badge.signed.note") });
+    out.push({ key: "counterparty_half", by: "capsulectl", stamp: "both_sides", detail: this.bothSides(model).state, badge: "signed", state: half === "verified" ? "reported" : half === "failed" ? "failed" : "not_checked", text: model.role === "buyer" && model.seller !== null && this.ownPage(model) ? w("deal.row.counterparty_half.named", { name: this.val(model.seller.name.value, model.seller.name.src, "text") }) : this.sideSay(model, "deal.row.counterparty_half"), note: w("deal.badge.signed.note") });
     var stamp = this.timeStamp(model);
     // Independence is not a check state: a witness whose directory entry does not list it as independent of the parties is still
     // a passed answer, and the row says so in the pack's own sentence (u650), as the stamp's words do.
@@ -5834,7 +5879,15 @@
     var witnessText = stamp.state === "filled" ? this.timed(stampKey, stamp.at, { witness: stamp.witness }, stamp.at_src) : w(stampKey, stamp.witness !== undefined ? { witness: stamp.witness } : {});
     // Beside the page core the one witness line is the core's, and this row cites it (#489).
     if (this.core && stamp.state !== "not_checked") witnessText = this.d.el("a", { href: "#" + this.core, "data-cites-core": "witness" }, [witnessText]);
-    out.push({ key: "witnesses", by: "capsulectl", stamp: "time_stamped", detail: stamp.state, badge: "witnessed", state: stampState, text: witnessText,
+    // A stamped witness row is titled by who stamped it; the time and the link to the core's line sit in its grey line (#682).
+    var witnessTitle = stamp.state === "filled" && stamp.witness !== undefined && model.book_witnessed ? w("deal.proof.witness.title", { witness: this.witnessMention(model.book_witnessed, at(S.book_witness, "/witness")) }) : null;
+    // The grey line under that title: the time (and the directory's note), linked to the core's line beside the page core.
+    var witnessSub = null;
+    if (witnessTitle !== null) {
+      witnessSub = this.timed("deal.proof.witness.sub" + (String(stamp.words).indexOf("not_listed") >= 0 ? ".not_listed" : ""), stamp.at, {}, stamp.at_src);
+      if (this.core) witnessSub = this.d.el("a", { href: "#" + this.core, "data-cites-core": "witness" }, [witnessSub]);
+    }
+    out.push({ key: "witnesses", by: "capsulectl", stamp: "time_stamped", detail: stamp.state, badge: "witnessed", state: stampState, text: witnessText, title: witnessTitle, sub: witnessSub,
       note: stamp.state === "filled" || stamp.words === "audit" ? null : this.say(model, "deal.proof.witness.note"),
       stated: stamp.state === "open" });
     var counter = this.countersigned(model);
@@ -5846,15 +5899,27 @@
     if (counter.signer !== undefined) counterValues.signer = counter.signer;
     if (counter.k !== undefined) { counterValues.k = counter.k; counterValues.n = counter.n; }
     out.push({ key: "countersigned", by: "page", stamp: "countersigned", detail: counter.state, badge: "countersigned", state: counterState, text: counter.at !== undefined ? this.timed(counterKey, counter.at, counterValues, counter.at_src) : w(counterKey, counterValues), note: null });
+    // The three checks this page runs itself in the browser (its verifier's graph closure, interval coverage and per-record
+    // membership) are the same tests capsulectl reports: where both passed, the row is "passed" (checked here), not only reported.
+    var PAGE_RAN = { graph_closure: "graph closure", interval_coverage: "interval coverage", per_record_membership: "per record membership" };
+    var ranHere = function (name) {
+      var ran = model.verification && Array.isArray(model.verification.checks) ? model.verification.checks : [];
+      // The record signatures and the checkpoint's signature are checked by the page too, but only where the strict (Ed25519) result's own
+      // claim for each says "pass" (pageVerification's strict_pass): a failed or withheld claim is never a ✓.
+      var strictPass = model.verification && isMap(model.verification.strict_pass) ? model.verification.strict_pass : {};
+      if (name === "producer_signatures") return strictPass.signatures === true;
+      if (name === "checkpoint") return strictPass.checkpoint === true;
+      return own(PAGE_RAN, name) && ran.some(function (c) { return c.name === PAGE_RAN[name] && c.outcome === "verified"; });
+    };
     var recorded = this.recordedState(model);
     // The checkpoint is a row of the list, no longer a stamp (#481 dropped the RECORDED stamp): the proof label, and the
     // steps it covers where it covers only some.
-    out.push({ key: "checkpoint", by: "capsulectl", badge: null, state: recorded.state === "filled" || recorded.state === "partial" ? "reported" : recorded.state === "failed" ? "failed" : "not_checked", text: w("deal.proof.checkpoint"), note: recorded.state === "partial" ? w("deal.check.checkpoint.partial", { k: recorded.k, n: recorded.n }) : recorded.state === "open" ? w("deal.proof.status.withheld") : null, stated: recorded.state === "open" });
+    out.push({ key: "checkpoint", by: "capsulectl", badge: null, state: recorded.state === "filled" && ranHere("checkpoint") ? "passed" : recorded.state === "filled" || recorded.state === "partial" ? "reported" : recorded.state === "failed" ? "failed" : "not_checked", text: w("deal.row.checkpoint"), note: recorded.state === "partial" ? w("deal.check.checkpoint.partial", { k: recorded.k, n: recorded.n }) : recorded.state === "open" ? w("deal.proof.status.withheld") : null, stated: recorded.state === "open" });
     var checks = model.checks;
     PROOF_ROWS.forEach(function (name) {
       if (name === "checkpoint") return;
       var status = checks !== null && own(checks, name) ? checks[name].status : null;
-      out.push({ key: name, by: "capsulectl", badge: null, state: stateOf(status), text: w("deal.proof." + name), note: status === "withheld" ? w("deal.proof.status.withheld") : null, stated: status === "withheld" });
+      out.push({ key: name, by: "capsulectl", badge: null, state: status === "pass" && ranHere(name) ? "passed" : stateOf(status), text: w(own(WORDS, "deal.row." + name) ? "deal.row." + name : "deal.proof." + name), note: status === "withheld" ? w("deal.proof.status.withheld") : null, stated: status === "withheld" });
     });
     return out;
   };
@@ -5903,20 +5968,20 @@
     var counts = CHECK_STATES.map(function (s) { return shown.filter(function (c) { return c.state === s; }).length; });
     var pills = CHECK_STATES.map(function (s, i) {
       // "0 failed" is said, as the mocks do: a reader sees that nothing failed, not only that nothing is listed.
-      return counts[i] || s === "failed" ? d.el("li", { class: "cv-rcpt-pill cv-rcpt-pill--" + s, "data-pill": s }, [w("deal.trust.pill." + s, { n: derivedNode(d, "tally", counts[i], [{ pack: "id" }], { "data-where": "state=" + s }) })]) : null;
+      return counts[i] || s === "failed" ? d.el("li", { class: "cv-rcpt-pill cv-rcpt-pill--" + (counts[i] ? s : "zero"), "data-pill": s }, [w("deal.trust.pill." + s, { n: derivedNode(d, "tally", counts[i], [{ pack: "id" }], { "data-where": "state=" + s }) })]) : null;
     }).filter(function (p) { return p !== null; });
     var rows = shown.map(function (c) {
       // A row opens to its note, else to its state in words ("Tap any line for more"). A row whose note is its reason for "not checked
       // here" (c.stated) shows that reason in the summary itself, so the state stays where a reader and a screen reader meet it first
       // (Sherlock2, #631, #661); its toggle opens to the state in words.
-      var inSummary = c.stated && c.note ? [d.el("span", { class: "cv-rcpt-proof__note" }, [c.note])] : [];
+      var inSummary = c.title ? [d.el("span", { class: "cv-rcpt-proof__note" }, [c.sub])] : c.stated && c.note ? [d.el("span", { class: "cv-rcpt-proof__note" }, [c.note])] : [];
       var parts = [d.el("details", { class: "cv-rcpt-proof__details" }, [
         d.el("summary", { class: "cv-rcpt-proof__summary" }, [
           d.el("span", { class: "cv-rcpt-mark cv-rcpt-mark--" + c.state, "aria-hidden": "true" }, [w("deal.mark." + c.state)]),
           d.el("span", { class: "cv-rcpt-proof__text" }, [
             // A row that gives its reason says "not checked here" itself: the hidden state word would say it twice.
             c.stated ? "" : srWord("deal.trust.state." + c.state),
-            d.el("span", { class: "cv-rcpt-proof__label" + (c.stamp ? " cv-rcpt-stamp__text" : "") }, [c.text]),
+            d.el("span", { class: "cv-rcpt-proof__label" + (c.stamp ? " cv-rcpt-stamp__text" : "") }, [c.title ? c.title : c.text]),
           ].concat(inSummary)),
         ]),
         d.el("div", { class: "cv-rcpt-proof__more" }, [!inSummary.length && c.note ? d.el("span", { class: "cv-rcpt-proof__note" }, [c.note]) : d.el("span", { class: "cv-rcpt-proof__note" }, [w("deal.trust.state." + c.state)])]),
@@ -5924,6 +5989,7 @@
       // A row that is also a stamp (the witness, the countersignature, the checkpoint) keeps its detailed state beside the contract's four.
       var attrs = { class: "cv-rcpt-proof__row", "data-check-state": c.state, "data-trust-row": c.key, "data-state": dashed(c.state), "data-by": c.by };
       if (c.stamp) { attrs["data-stamp"] = c.stamp; attrs["data-stamp-state"] = c.detail; }
+      if (c.title) attrs["data-row-titled"] = "";
       return d.el("li", attrs, parts);
     });
     // The summary names the verifier whose answers the rows show, and says the page did not re-check them (V12).
@@ -5936,6 +6002,8 @@
     var signed = byKey("counterparty_half").state, witnessed = byKey("witnesses").state;
     // Every row of the one list decides the summary: a failed countersignature or checkpoint is as much a failed test. A
     // verdict of INVALID with no failed row is still a failure: never "Yes" beside "can't be trusted" (#557).
+    // Where this page ran some of the tests itself (✓), the line says which; it never says the page re-checked nothing.
+    if (list.some(function (c) { return c.state === "passed" && PROOF_ROWS.indexOf(c.key) >= 0; }) && (lede === "deal.proof.lede.passed" || lede === "deal.proof.lede.partial")) lede += ".here";
     if (failedPage || list.some(function (c) { return c.state === "failed"; })) lede = "deal.proof.lede.failed";
     else if (lede === "deal.proof.lede.none" && (signed === "reported" || witnessed === "reported")) lede = "deal.proof.lede.answers.some";
     if (lede === "deal.proof.lede.failed") lede = "deal.proof.lede.answers.failed";
@@ -5943,7 +6011,7 @@
       d.el("h3", { class: "cv-rcpt-h" }, [w("deal.trust.title")]),
       this.note(w("deal.trust.sub"), { "data-trust-sub": "" }),
       d.el("ul", { class: "cv-rcpt-pills" }, pills),
-      this.p(w(lede), { class: "cv-rcpt-lede", "data-proof": lede.split(".").pop() }),
+      this.p(w(lede), { class: "cv-rcpt-lede", "data-proof": lede.replace(/\.here$/, "").split(".").pop() }),
     ];
     // The one disclaimer line, as the mocks have it; the core's own list ("How this page was checked") stays under Technical details.
     if (!failedPage) parts.push(this.note(w("deal.seal.short"), { "data-trust-disclaimer": "" }));

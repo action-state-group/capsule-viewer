@@ -140,6 +140,27 @@ describe("settlement and agreement are read per term, not by count", () => {
     expect(await words(true)).toEqual(["Not due", "Waiting for you"]);
   });
 
+  it("a payer's reading in msat and a payee's in sats are one payment that still settles the term", async () => {
+    const root = await edited("alder-clean", (m) => {
+      const settle = m.sealed_steps.find((s: Obj) => s.leg !== null);
+      m.sealed_steps.push({
+        ...settle,
+        record: "cc".repeat(32),
+        leg: {
+          ...settle.leg,
+          value: { ...settle.leg.value, leg: "payee_observed" },
+        },
+        money: {
+          received: {
+            ...settle.money.amount,
+            value: { assetCode: "BTC", assetScale: 8, value: "2" },
+          },
+        },
+      });
+    });
+    expect(rowWords(root)[0]).toBe("Payment recorded");
+  });
+
   it("a payment settles a term only in the unit and scale the term counts in", async () => {
     const withScale = async (value: string, scale: number) =>
       rowWords(
@@ -362,5 +383,263 @@ describe("under a ruling the seller's own record is said, with its count (Sherlo
       m.sealed_steps.push({ ...theirs, record: "ab".repeat(32) });
     });
     expect(two.querySelector("[data-ruled-line]")).toBeNull();
+  });
+});
+
+describe("the steps say what the records say", () => {
+  it("the seller's delivery record that states partial and not met says so, with its count, not 'Recorded as done: delivered'", async () => {
+    const root = await drawPage(run("kestrel-ruled"), null);
+    const titles = [...root.querySelectorAll(".cv-rcpt-step__title")].map((e) =>
+      text(e),
+    );
+    expect(titles).toContain("Shipped 150 of 200, said delivery was not met");
+    expect(titles.join("|")).not.toContain("Recorded as done");
+    // The book chips give a key's last four characters after an ellipsis, the mocks' form, not a hex run.
+    for (const chip of root.querySelectorAll("[data-book-chip]"))
+      expect(text(chip)).toMatch(/key …[0-9a-f]{4}$/u);
+  });
+});
+
+describe("the check list says who checked (Sherlock2, polish bar 3)", () => {
+  it("a test this page ran itself and the verifier passed is ✓, the rest are reported, and 0 failed is grey", async () => {
+    const root = await drawPage(run("kestrel-ruled"), null);
+    const state = (key: string) =>
+      root
+        .querySelector(`[data-trust-row="${key}"]`)
+        ?.getAttribute("data-check-state");
+    expect(state("graph_closure")).toBe("passed");
+    expect(state("interval_coverage")).toBe("passed");
+    expect(state("per_record_membership")).toBe("passed");
+    // The banner's "Unchanged since it was sealed" is the page's own check of every record's digest and signature: the list's
+    // matching rows are ✓ too, and the banner carries no number the list does not show.
+    expect(state("checkpoint")).toBe("passed");
+    expect(state("producer_signatures")).toBe("passed");
+    expect(state("counterparty_half")).toBe("reported");
+    expect(root.querySelector("[data-verify-summary]")?.textContent ?? "").toBe(
+      "",
+    );
+    const pills = [...root.querySelectorAll(".cv-rcpt-pill")].map((p) =>
+      text(p),
+    );
+    expect(pills[0]).toMatch(/^✓ \d+ passed$/u);
+    expect(pills).toContain("✗ 0 failed");
+    expect(root.querySelector(".cv-rcpt-pill--zero")).not.toBeNull();
+    // The line says which is which and does not say the page re-checked nothing.
+    const lede = text(root.querySelector("[data-proof]"));
+    expect(lede).toMatch(/A ✓ is a test this page ran itself too/u);
+    expect(lede).not.toMatch(/^Yes\.|did not re-check/u);
+  });
+
+  it("the check list's titles are the mocks' plain words, and the witness row is titled by the witness", async () => {
+    const root = await drawPage(run("kestrel-ruled"), null);
+    const title = (key: string) =>
+      text(
+        root.querySelector(
+          `[data-trust-row="${key}"] summary .cv-rcpt-proof__label`,
+        ),
+      );
+    expect(title("counterparty_half")).toMatch(/^.+'s half matches yours$/u);
+    expect(title("checkpoint")).toBe("Nothing was changed after sealing");
+    expect(title("producer_signatures")).toBe(
+      "Signed by the keys named in the deal",
+    );
+    expect(title("witnesses")).toMatch(/^Time-stamped by .+witness/iu);
+    expect(
+      text(root.querySelector('[data-trust-row="witnesses"] summary a')),
+    ).toMatch(/, on your own book$/u);
+  });
+
+  it("statements read as sentences, the caption naming the speaker", async () => {
+    const root = await drawPage(run("kestrel-ruled"), null);
+    const titles = [...root.querySelectorAll(".cv-rcpt-step__title")].map((e) =>
+      text(e),
+    );
+    expect(titles).toContain(
+      "You said delivery was not met and payment as agreed was met",
+    );
+    expect(titles.join("|")).not.toMatch(/said: /u);
+  });
+});
+
+describe("without the strict (Ed25519) result the seal rows are only reported (Sherlock2's rerun check)", () => {
+  // The module built from the run's ruled copy, given capsulectl's passing answers and a page verification with or without the
+  // strict result (`here`: the runtime has Ed25519). A runtime with no crypto at all draws no receipt (the "unable to verify"
+  // page), so the state this checks is the one with SHA-256 but no Ed25519, which the core hands the module as `here: false`.
+  async function seals(
+    signatures: boolean,
+    checkpoint: boolean,
+  ): Promise<Record<string, string | null>> {
+    const bundle = run("kestrel-ruled").bundle() as Obj;
+    const pass = { status: "pass", findings: [] };
+    const mod = core.createModule("deal", {
+      verification: () => ({
+        verifier: "test",
+        outcome: "verified",
+        here: true,
+        strict_pass: { signatures, checkpoint },
+        checks: [
+          { name: "graph closure", outcome: "verified", detail: "" },
+          { name: "interval coverage", outcome: "verified", detail: "" },
+          { name: "per record membership", outcome: "verified", detail: "" },
+        ],
+      }),
+      assurance: () => ({
+        bundle_digest: "ab".repeat(32),
+        witnesses: "withheld",
+        countersignatures: [],
+        report_checked: "pass",
+        checks: {
+          producer_signatures: pass,
+          interval_coverage: pass,
+          graph_closure: pass,
+          per_record_membership: pass,
+          checkpoint: pass,
+        },
+        counterparty_half: "verified",
+      }),
+    });
+    const m = await mod.buildModel({
+      bundle,
+      records: (bundle["records"] as Obj[]).map((r) => r["capsule_id"]),
+      resolvedDisclosures: new Map(),
+      root: null,
+      completeness: { memberships: {} },
+    });
+    const host = {
+      L0: document.createElement("div"),
+      L1: document.createElement("div"),
+      L2: document.createElement("div"),
+      depth: "L0",
+    };
+    mod.render(m, host);
+    const state = (key: string) =>
+      host.L0.querySelector(`[data-trust-row="${key}"]`)?.getAttribute(
+        "data-check-state",
+      ) ?? null;
+    return {
+      checkpoint: state("checkpoint"),
+      producer_signatures: state("producer_signatures"),
+      graph_closure: state("graph_closure"),
+    };
+  }
+
+  it("a seal row is ✓ only where the strict claim for it passed: with both, one, or none (and the page's own graph check stays ✓)", async () => {
+    expect(await seals(true, true)).toEqual({
+      checkpoint: "passed",
+      producer_signatures: "passed",
+      graph_closure: "passed",
+    });
+    // Plain checks pass and a strict claim does not (a failed or withheld signature or checkpoint): never a ✓ for it.
+    expect(await seals(false, true)).toEqual({
+      checkpoint: "passed",
+      producer_signatures: "reported",
+      graph_closure: "passed",
+    });
+    expect(await seals(true, false)).toEqual({
+      checkpoint: "reported",
+      producer_signatures: "passed",
+      graph_closure: "passed",
+    });
+    expect(await seals(false, false)).toEqual({
+      checkpoint: "reported",
+      producer_signatures: "reported",
+      graph_closure: "passed",
+    });
+  });
+});
+
+describe("the seal rows read the strict result's own claims, through the module's own page verification", () => {
+  // No `verification` in the environment: the module reads the context's page claims and strict result itself (pageVerification), the
+  // path where the defect arose. Plain checks pass in every case; only the strict claims vary.
+  async function seals(
+    strict: unknown,
+  ): Promise<Record<string, string | null>> {
+    const bundle = run("kestrel-ruled").bundle() as Obj;
+    const pass = { status: "pass", findings: [] };
+    const mod = core.createModule("deal", {
+      assurance: () => ({
+        bundle_digest: "ab".repeat(32),
+        witnesses: "withheld",
+        countersignatures: [],
+        report_checked: "pass",
+        checks: {
+          producer_signatures: pass,
+          interval_coverage: pass,
+          graph_closure: pass,
+          per_record_membership: pass,
+          checkpoint: pass,
+        },
+        counterparty_half: "verified",
+      }),
+    });
+    const m = await mod.buildModel({
+      bundle,
+      records: (bundle["records"] as Obj[]).map((r) => r["capsule_id"]),
+      resolvedDisclosures: new Map(),
+      root: null,
+      completeness: { memberships: {} },
+      verification: {
+        graphClosure: pass,
+        intervalCoverage: pass,
+        perRecordMembership: pass,
+        capsuleResults: {},
+        disclosures: [],
+      },
+      ...(strict === undefined ? {} : { strict }),
+    });
+    const host = {
+      L0: document.createElement("div"),
+      L1: document.createElement("div"),
+      L2: document.createElement("div"),
+      depth: "L0",
+    };
+    mod.render(m, host);
+    const state = (key: string) =>
+      host.L0.querySelector(`[data-trust-row="${key}"]`)?.getAttribute(
+        "data-check-state",
+      ) ?? null;
+    return {
+      checkpoint: state("checkpoint"),
+      producer_signatures: state("producer_signatures"),
+      graph_closure: state("graph_closure"),
+    };
+  }
+  const claims = (signatures: string, checkpoint: string) => ({
+    kindOk: true,
+    claims: [
+      { name: "signatures", status: signatures, findings: [] },
+      { name: "checkpoint", status: checkpoint, findings: [] },
+    ],
+  });
+
+  it("✓ only for a claim that passed: pass, fail, withheld, an unknown kind, and no strict result", async () => {
+    expect(await seals(claims("pass", "pass"))).toEqual({
+      checkpoint: "passed",
+      producer_signatures: "passed",
+      graph_closure: "passed",
+    });
+    expect(await seals(claims("fail", "pass"))).toMatchObject({
+      checkpoint: "passed",
+      producer_signatures: "reported",
+    });
+    expect(await seals(claims("pass", "withheld"))).toMatchObject({
+      checkpoint: "reported",
+      producer_signatures: "passed",
+    });
+    expect(await seals(claims("withheld", "fail"))).toMatchObject({
+      checkpoint: "reported",
+      producer_signatures: "reported",
+    });
+    // A strict result of a kind the page does not read, or none at all (no Ed25519): nothing is ticked.
+    expect(
+      await seals({ ...claims("pass", "pass"), kindOk: false }),
+    ).toMatchObject({
+      checkpoint: "reported",
+      producer_signatures: "reported",
+    });
+    // No strict result at all (no Ed25519): the module draws no check list from the page's reading, so there is no row to tick.
+    const none = await seals(undefined);
+    expect(none["checkpoint"]).not.toBe("passed");
+    expect(none["producer_signatures"]).not.toBe("passed");
   });
 });
