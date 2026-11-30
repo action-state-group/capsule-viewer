@@ -11,7 +11,11 @@ import { buildVerifiedBundleContext } from "@action-state-group/agent-action-cap
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import * as browser from "../src/browser.js";
 import { jcs } from "@action-state-group/agent-action-capsule";
-import { buildHistoryView, renderHistoryView } from "../src/history-view.js";
+import {
+  buildHistoryView,
+  renderHistoryView,
+  type HistoryCardInput,
+} from "../src/history-view.js";
 import { setReaderWitnessPolicy } from "../src/reader-witnesses.js";
 // @ts-expect-error a plain JS stand-in shared with the root js-tests
 import { standInContext } from "../../js-tests/aacContext.js";
@@ -204,6 +208,13 @@ describe("the builder's input path draws a received card with no name too (#707)
       ).toMatch(/^Signed by key [0-9a-f]{8}\u2026[0-9a-f]{4}$/u);
       expect(page.textContent).toContain("Copy made for you");
       expect(page.textContent).not.toContain("Your private copy");
+      // the footer names no one, and has no empty gap where a name would be
+      expect(
+        page.querySelector('[data-history="footer"]')?.textContent,
+      ).toContain(
+        "This page shows a card its holder sent. Only its counts are here; the holder keeps the deals.",
+      );
+      expect(page.textContent).not.toMatch(/ {2}|card {2}sent/u);
     });
 
   it("says 'Signed by' only where the signature check passed", () => {
@@ -231,6 +242,33 @@ describe("the builder's input path draws a received card with no name too (#707)
     expect(built.ok).toBe(false);
     expect(built.ok ? [] : built.reasons).toContain(
       "input.holder.name: is missing",
+    );
+  });
+
+  it("the exported input type lets a recipient card go without a holder or name, and an owner page needs one", () => {
+    const base = input(undefined) as unknown as Omit<
+      HistoryCardInput,
+      "reader" | "holder"
+    >;
+    const recipientNone: HistoryCardInput = { ...base, reader: "recipient" };
+    const recipientEmpty: HistoryCardInput = {
+      ...base,
+      reader: "recipient",
+      holder: {},
+    };
+    const owner: HistoryCardInput = {
+      ...base,
+      reader: "owner",
+      holder: { name: "Maya" },
+    };
+    // @ts-expect-error an owner page is always named
+    const unnamedOwner: HistoryCardInput = {
+      ...base,
+      reader: "owner",
+      holder: {},
+    };
+    expect([recipientNone, recipientEmpty, owner, unnamedOwner]).toHaveLength(
+      4,
     );
   });
 });

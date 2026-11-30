@@ -160,13 +160,27 @@ export interface HistoryViewInput {
 }
 
 /** The card page's input (#384, design note section 11): a deal page drawn from its signed card bundle. */
-export interface HistoryCardInput {
+export type HistoryCardInput = HistoryCardInputBase &
+  (
+    | {
+        /** `owner` draws Your History from the holder's own copy, always named. */
+        readonly reader: "owner";
+        readonly holder: { readonly name: string };
+      }
+    | {
+        /**
+         * `recipient` draws a card someone was sent. The sealed card names no one: a name is the reader's own record's
+         * (`holder.name`); without one the page says "History card" and the key that signed it (#707).
+         */
+        readonly reader: "recipient";
+        readonly holder?: { readonly name?: string };
+      }
+  );
+
+interface HistoryCardInputBase {
   readonly view: typeof HISTORY_VIEW;
   readonly kind: "deal";
   readonly surface: "neutral" | "product";
-  /** `owner` draws Your History from the holder's own copy; `recipient` draws a card someone was sent. */
-  readonly reader: "owner" | "recipient";
-  readonly holder: { readonly name: string };
   /** `private` with `owner`, `shared` with `recipient`. */
   readonly audience: { readonly kind: "private" | "shared" };
   readonly built_at: string;
@@ -3323,7 +3337,9 @@ function drawCardParts(f: CardFrame): CardParts {
           null,
           owner
             ? say("card.footer.private")
-            : say("card.footer.shared", { name: nameV }),
+            : name === undefined
+              ? say("card.footer.shared.unnamed")
+              : say("card.footer.shared", { name: nameV }),
         ),
         el(
           "p",
