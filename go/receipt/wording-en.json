@@ -709,6 +709,7 @@
     "deal.check.download.command": "capsulectl deal verify --bundle {file}",
     "deal.sep.list": "; ",
     "deal.sep.dot": " · ",
+    "deal.sep.unit": " ·\u00a0",
     "deal.sep.comma": ", ",
     "deal.sep.comma": ", ",
     "deal.dash": "-",

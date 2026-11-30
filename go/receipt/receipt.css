@@ -181,9 +181,6 @@
 /* A number and its unit stay together: "1 sat" never splits across lines (Payment tile at 393 px). */
 [data-receipt-module] .cv-rcpt-card__value [data-fmt="amount"], [data-receipt-module] .cv-rcpt-card__value [data-fmt="other_unit"] { white-space: nowrap; }
 
-/* The second unit with its separator is one atomic piece: a tile breaks before the dot, never after it (#705). */
-[data-receipt-module] .cv-rcpt-pair { display: inline-block; white-space: nowrap; }
-
 /* Layout of v14 (#691): chevrons on every opening row, an icon on each step, who each color is, the ruling's tint, one chip for what held. */
 [data-receipt-module] .cv-rcpt-proof__summary, [data-receipt-module] .cv-rcpt-more-row__summary { grid-template-columns: 1.25rem minmax(0, 1fr) auto; align-items: start; }
 [data-receipt-module] .cv-rcpt-proof__summary::after, [data-receipt-module] .cv-rcpt-more-row__summary::after, [data-receipt-module] .cv-rcpt-step > details > summary::after { content: "\203A"; color: var(--cv-color-text-muted); font-size: 1.25rem; line-height: 1; transition: transform 0.15s; }
