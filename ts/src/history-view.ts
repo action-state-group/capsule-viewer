@@ -4831,21 +4831,34 @@ export function buildHistoryView(
 
   // How you can trust this history: summary pills, one row per check, then the records (node key, anchors, record
   // ids), which V5 keeps out of everything above this section.
-  // The checklist counts each check once (#681): a badge row and the check it reads are one line, so where the input
-  // lists that check the check's own row stays (the page lists every check it was given, in the input's order) and the
-  // badge row, which says the same state, is left out. A check the builder ran ("reported") counts as not checked here.
-  const BADGE_OF_CHECK: Readonly<Record<string, string>> = {
-    both_sides_signed: "signed",
-    witness: "witnessed",
-    second_signature: "countersigned",
+  // The checklist counts each check once (#681): a badge row and the check it reads are one line. Where the input lists
+  // that check, the badge row carries the check's status (so the page lists every check it was given, in the input's
+  // order, and the badge and its row still read one state, V6) and the check's own row is left out. A check the builder
+  // ran ("reported") counts as not checked here.
+  const CHECK_OF_BADGE: Readonly<Record<string, string>> = {
+    signed: "both_sides_signed",
+    witnessed: "witness",
+    countersigned: "second_signature",
   };
-  const listedBadges = new Set(
-    checks.flatMap((c) => BADGE_OF_CHECK[c.id] ?? []),
+  const BADGE_OF_CHECK = new Map(
+    Object.entries(CHECK_OF_BADGE).map(([b, c]) => [c, b]),
   );
   const trustShown = dealsMode
-    ? trustRows.filter(
-        (r) => !(r.status === undefined && listedBadges.has(r.id)),
-      )
+    ? trustRows
+        .filter((r) => !(r.status !== undefined && BADGE_OF_CHECK.has(r.id)))
+        .map((r) => {
+          const check = CHECK_OF_BADGE[r.id];
+          const status =
+            r.status === undefined && check !== undefined
+              ? statusOf(check)
+              : undefined;
+          return status === undefined ? r : { ...r, status };
+        })
+        .sort((a, b) => {
+          const at = (r: (typeof trustRows)[number]): number =>
+            checks.findIndex((c) => c.id === (CHECK_OF_BADGE[r.id] ?? r.id));
+          return at(a) - at(b);
+        })
     : trustRows;
   const TALLY: readonly (readonly [string, readonly string[]])[] = [
     ["passed", ["passed"]],

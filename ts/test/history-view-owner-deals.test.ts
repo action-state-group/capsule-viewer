@@ -143,12 +143,17 @@ describe("the owner page in the v5 layout (#681)", () => {
     const ids = [...page.querySelectorAll(".cvh-trust-rows > li")].map((li) =>
       li.getAttribute("data-trust-row"),
     );
+    // the badge rows carry their check's status: one line per check, and the badge reads the same state
     expect(ids).toEqual([
-      "both_sides_signed",
-      "witness",
-      "second_signature",
+      "signed",
+      "witnessed",
+      "countersigned",
       "deal_report",
     ]);
+    const statuses = [...page.querySelectorAll(".cvh-trust-rows > li")].map(
+      (li) => li.getAttribute("data-status"),
+    );
+    expect(statuses).toEqual(["pass", "pass", "not_run", "not_run"]);
   });
 
   it("says every time in UTC on the static page, and says so", () => {
