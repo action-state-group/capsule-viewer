@@ -74,6 +74,31 @@ describe("the other side's half as its own page (#708)", () => {
     expect(states(page(root)!)).toEqual(["failed", "failed"]);
   });
 
+  it("an intact half and the same half with a changed signature never share a page id", async () => {
+    const intact = page(await drawPage(run("kestrel-ruled"), null))!;
+    const { fixture, bundle } = await edited("kestrel-ruled", (b) => {
+      const records = (
+        (b["extensions"] as Obj)[HALF] as { bundle: { records: Obj[] } }
+      ).bundle.records;
+      const sig = records[0]!["signature"] as string;
+      records[0]!["signature"] = (sig[0] === "0" ? "1" : "0") + sig.slice(1);
+    });
+    const broken = page(await drawPage(fixture, null, bundle))!;
+    expect(broken.id).not.toBe(intact.id);
+  });
+
+  it("says the half's record time on the holder's own page only, never on a page or report made to show others", async () => {
+    const own = page(await drawPage(run("kestrel-ruled"), null))!;
+    expect(own.querySelector(".cv-rcpt-half")?.textContent).toMatch(
+      /\d{4}-\d{2}-\d{2}T/u,
+    );
+    for (const carrier of ["page", "report"] as const) {
+      const shared = page(await drawPage(run("kestrel-ruled"), carrier));
+      if (shared !== null)
+        expect(shared.textContent, carrier).not.toMatch(/\d{4}-\d{2}-\d{2}T/u);
+    }
+  });
+
   it("two receipts in one document do not share a page id", async () => {
     const a = page(await drawPage(run("kestrel-ruled"), null))!;
     const b = page(await drawPage(run("alder-clean"), null))!;

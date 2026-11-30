@@ -5680,14 +5680,19 @@
     // The other half is a step only where the copy carries that record among its steps; otherwise its checks stand alone.
     if (halves.length < 2) halves = [];
     halves.sort(function (a, b) { return (vof(a.book) === "other" ? 0 : 1) - (vof(b.book) === "other" ? 0 : 1); });
-    var state = this.halfState(model) === "not_checked" ? null : this.halfState(model);
     var lines = halves.map(function (h) {
       return d.el("li", { class: "cv-rcpt-half", "data-half": vof(h.book) }, [d.el("strong", {}, [self.whoOf(model, h)]), w("deal.sep.dot"), d.el("span", { class: "cv-mono" }, [self.val(h.record, idSrc(h.record), "short")]), w("deal.sep.dot"), self.bookWord(model, h)]);
     });
-    var checks = state === null ? [] : ["deal.drawer.half.same", "deal.drawer.half.keys"].map(function (k) {
+    return [d.el("ul", { class: "cv-rcpt-halves", "data-surface": "halves" }, lines.concat(this.halfChecks(model)))];
+  };
+  // The verifier's two checks of one half against the other, in the state this receipt holds for them (none where the copy
+  // says nothing): drawn in the drawer and on the half's own page (#708).
+  P.halfChecks = function (model) {
+    var d = this.d;
+    var state = this.halfState(model) === "not_checked" ? null : this.halfState(model);
+    return state === null ? [] : ["deal.drawer.half.same", "deal.drawer.half.keys"].map(function (k) {
       return d.el("li", { class: "cv-rcpt-halfcheck", "data-check-state": state }, [d.el("span", { class: "cv-rcpt-mark cv-rcpt-mark--" + state, "aria-hidden": "true" }, [w("deal.mark." + state)]), srWord("deal.trust.state." + state), w(k)]);
     });
-    return [d.el("ul", { class: "cv-rcpt-halves", "data-surface": "halves" }, lines.concat(checks))];
   };
   // The technical fields of each payment step, as a checker reads them: the record, the leg and its status and the
   // payment reference. They moved here from the step's drawer so nothing above the trust section names them (V5).
@@ -5882,20 +5887,19 @@
     // a half in the copy.
     var rec = model.counterparty_half_record;
     if (model.counterparty_half_page === null || rec === null || rec === undefined) return null;
-    var id = "cv-half-" + String(rec.record.value).replace(/[^A-Za-z0-9]/g, "").slice(0, 24);
-    var state = this.halfState(model) === "not_checked" ? null : this.halfState(model);
-    var checks = state === null ? [] : ["deal.drawer.half.same", "deal.drawer.half.keys"].map(function (k) {
-      return d.el("li", { class: "cv-rcpt-halfcheck", "data-check-state": state }, [d.el("span", { class: "cv-rcpt-mark cv-rcpt-mark--" + state, "aria-hidden": "true" }, [w("deal.mark." + state)]), srWord("deal.trust.state." + state), w(k)]);
-    });
+    // The half's whole record id and the page's finding on it: two receipts that hold different findings on the same
+    // half (an intact copy and an edited one) never share an id, and two that hold the same say the same.
+    var id = "cv-half-" + String(rec.record.value).replace(/[^A-Za-z0-9]/g, "") + "-" + model.counterparty_half_page;
     var who = this.whoOf(model, { book: { value: "other" } });
     var line = [d.el("strong", {}, [who]), w("deal.sep.dot"), d.el("span", { class: "cv-mono" }, [this.val(rec.record.value, rec.record.src, "short")])];
-    if (rec.at !== null) line.push(w("deal.sep.dot"), this.val(rec.at.value, rec.at.src, "second"));
+    // The record's time only on the holder's own page: a copy made to send, or a page shown to others, never says it (R6, D1).
+    if (rec.at !== null && this.ownPage(model)) line.push(w("deal.sep.dot"), this.val(rec.at.value, rec.at.src, "second"));
     var link = d.el("a", { class: "cv-rcpt-halflink", href: "#" + id, "data-half-link": "" }, [w("deal.half.open")]);
     var page = d.el("section", { class: "cv-rcpt-halfpage", id: id, "data-surface": "half-page" }, [
       d.el("a", { class: "cv-rcpt-halfback", href: "#" }, [w("deal.half.back")]),
       d.el("h3", { class: "cv-rcpt-h" }, [w("deal.else.half")]),
       this.p(this.sideSay(model, "deal.else.half.checked"), {}),
-      d.el("ul", { class: "cv-rcpt-halves", "data-surface": "half-agreement" }, [d.el("li", { class: "cv-rcpt-half", "data-half": "other" }, line)].concat(checks)),
+      d.el("ul", { class: "cv-rcpt-halves", "data-surface": "half-agreement" }, [d.el("li", { class: "cv-rcpt-half", "data-half": "other" }, line)].concat(this.halfChecks(model))),
     ]);
     return { link: link, page: page };
   };

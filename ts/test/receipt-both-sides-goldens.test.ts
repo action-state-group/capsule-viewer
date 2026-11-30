@@ -205,7 +205,7 @@ describe.skipIf(executablePath === undefined)(
     for (const width of [393, 1280]) {
       it(`at ${width}px the other side's half opens as its own page`, async () => {
         const { html } = await draw();
-        const id = /id="(cv-half-[A-Za-z0-9]+)"/u.exec(html)?.[1];
+        const id = /id="(cv-half-[A-Za-z0-9-]+)"/u.exec(html)?.[1];
         expect(id, "the golden page carries the half's page").toBeDefined();
         const file = join(dir, `half-${width}.html`);
         writeFileSync(file, html);
