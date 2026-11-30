@@ -94,9 +94,9 @@ const stampText = (root: ParentNode): string =>
     ?.textContent ?? "";
 const checkRow = (root: ParentNode): string =>
   root.querySelector('[data-check="capsulectl-witnesses"]')?.textContent ?? "";
+// The page core no longer draws a witness line above the headline on a receipt (#682): the Witnessed circle's tip.
 const banner = (root: ParentNode): string =>
-  root.querySelector('[data-witness-notice="book-witnessed"]')?.textContent ??
-  "";
+  root.querySelector('[data-tip-for="witnesses"]')?.textContent ?? "";
 const proofRow = (root: ParentNode): string =>
   [...root.querySelectorAll(".cv-rcpt-proof li")]
     .map((n) => n.textContent ?? "")
@@ -151,7 +151,7 @@ describe("the witness's directory entry on an x-deal-v1 keep page (#508)", () =>
       const root = await fullPage(v1Report(witnessed));
       for (const [where, text, sentence] of [
         ["stamp", stampText(root), NOT_LISTED],
-        ["banner", banner(root), LINE_NOT_LISTED],
+        ["tip", banner(root), NOT_LISTED],
         ["check list", checkRow(root), LINE_NOT_LISTED],
       ] as const) {
         expect(text, `${why}: ${where}`).toMatch(NAMED);
@@ -263,7 +263,7 @@ describe("a witness the reader's directory marks as its own (u655)", () => {
       const root = await fullPage(v1Report(verified(member)));
       for (const [where, text, sentence] of [
         ["stamp", stampText(root), NOT_LISTED],
-        ["banner", banner(root), LINE_NOT_LISTED],
+        ["tip", banner(root), NOT_LISTED],
         ["check list", checkRow(root), LINE_NOT_LISTED],
       ] as const) {
         expect(text, `${why}: ${where}`).toMatch(NAMED);

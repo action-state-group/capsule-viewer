@@ -148,12 +148,12 @@ describe("the ARD run's ruled deal, the holder's keep copy on a page", () => {
     ]);
     expect(steps).toEqual([
       ["agree", "Deal agreed"],
+      // One timeline across the books, the payment step among the others in causal order (#682; it was its own part, #448).
+      ["settle", "Payment recorded as settled: 1,000 msat · 1 sat"],
       ["statement", "You said: Delivery: not met; Payment as agreed: met"],
       ["dispute", "You disputed delivery"],
       ["ruling", "Final ruling on delivery: not met, against the seller"],
       ["statement", "You recorded that the ruling on delivery reached you"],
-      // The payment steps are their own part of Technical details (#448).
-      ["settle", "Payment recorded as settled: 1,000 msat · 1 sat"],
     ]);
     // The ruling is not one of the bundle's records: its raw record is the module's, at L2.
     expect(

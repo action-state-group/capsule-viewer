@@ -75,6 +75,20 @@ export interface Measured {
   /** The three round stamps and the rows they must agree with. */
   readonly stamps: Record<string, string | null>;
   readonly rows: Record<string, string | null>;
+  /** What the headline says and what the rows below it say (#680, PAGE_VERIFICATION: no page contradicts its own rows). */
+  readonly headline: HeadlineFacts;
+}
+
+/** The headline's state, the terms' statuses as the page shows them (and as the report gave them), and the tiles. */
+export interface HeadlineFacts {
+  /** `data-top-line` of the headline: the state its sentence was built from, or null when the page has none. */
+  readonly line: string | null;
+  readonly text: string;
+  /** Each term's status as the page words it (`data-row-shown`), and as capsulectl's report gave it (`data-row-status`). */
+  readonly shown: readonly string[];
+  readonly raw: readonly string[];
+  /** The tiles' text, in order. */
+  readonly tiles: readonly string[];
 }
 
 /** Runs in the page. `wideSelector` is only for naming culprits. */
@@ -199,6 +213,24 @@ export function measure(fieldSpecs: Record<string, string>): Measured {
       )
       ?.getAttribute("data-check-status") ?? null;
 
+  const top = document.querySelector("[data-top-line]");
+  const headline: HeadlineFacts = {
+    line: top?.getAttribute("data-top-line") ?? null,
+    text: (top?.textContent ?? "").replace(/\s+/gu, " ").trim(),
+    shown: Array.from(document.querySelectorAll("[data-row-status]")).map(
+      (e) =>
+        e.getAttribute("data-row-shown") ??
+        e.getAttribute("data-row-status") ??
+        "",
+    ),
+    raw: Array.from(document.querySelectorAll("[data-row-status]")).map(
+      (e) => e.getAttribute("data-row-status") ?? "",
+    ),
+    tiles: Array.from(document.querySelectorAll("[data-tile]")).map((e) =>
+      (e.textContent ?? "").replace(/\s+/gu, " ").trim(),
+    ),
+  };
+
   return {
     width: { closed: closedWidth, open: openWidth },
     depth: { max, path },
@@ -209,7 +241,46 @@ export function measure(fieldSpecs: Record<string, string>): Measured {
     fields,
     stamps,
     rows,
+    headline,
   };
+}
+
+/**
+ * Where the headline contradicts a row below it (#680): a tally or prefix in the sentence, "waiting for the seller" with a
+ * term waiting for the holder, "the seller has said" with a term waiting for the seller, a Due tile or "not due" beside a
+ * payment recorded as settled, "Nothing is due yet" with a term in another state, a ruling the rows do not hold. Each is
+ * named; empty when the page says one thing. A page with no headline has nothing to contradict.
+ */
+export function headlineContradictions(h: HeadlineFacts): string[] {
+  if (h.line === null) return [];
+  const out: string[] = [];
+  if (/\(\d+ of \d+\)|^Terms:/u.test(h.text)) out.push("tally-or-prefix");
+  const forHolder = h.shown.some(
+    (s) => s === "waiting_for_you" || s === "waiting_for_holder",
+  );
+  if (
+    ["waiting", "paid_waiting", "holder_said", "paid_holder_said"].includes(
+      h.line,
+    ) &&
+    forHolder
+  )
+    out.push("waiting-for-the-other-side-but-a-term-waits-for-the-holder");
+  if (
+    ["other_said", "paid_other_said", "other_not_met"].includes(h.line) &&
+    h.shown.includes("waiting")
+  )
+    out.push("the-other-side-has-said-but-a-term-waits-for-the-other-side");
+  if (h.shown.includes("payment_recorded")) {
+    if (h.tiles.some((t) => /^Due(?![a-z])/u.test(t)))
+      out.push("due-tile-beside-a-payment-recorded-as-settled");
+    if (h.shown.includes("not_due"))
+      out.push("not-due-beside-a-payment-recorded-as-settled");
+  }
+  if (h.line === "all.not_due" && h.shown.some((s) => s !== "not_due"))
+    out.push("nothing-due-but-a-term-in-another-state");
+  if (h.line === "ruled_not_met" && !h.raw.includes("ruled"))
+    out.push("ruled-but-no-term-is-ruled");
+  return out;
 }
 
 /** Tool names a reader of the first screen never needs; a hex run that long is a digest or id. */
@@ -292,6 +363,8 @@ export function violations(
     const hex = LONG_HEX.exec(m.above);
     if (hex !== null) out.push(`long-hex-above-for-checkers (…${near(hex)}…)`);
   }
+  for (const c of headlineContradictions(m.headline))
+    out.push(`headline-contradicts-a-row:${c}`);
   for (const [name, state] of Object.entries(m.stamps)) {
     const row = m.rows[name] ?? null;
     if (state === null) out.push(`stamp-missing:${name}`);
