@@ -212,7 +212,7 @@ describe("the builder's input path draws a received card with no name too (#707)
       expect(
         page.querySelector('[data-history="footer"]')?.textContent,
       ).toContain(
-        "This page shows a card its holder sent. Only its counts are here; the holder keeps the deals.",
+        "Only this card's counts are here. Its holder keeps the deals.",
       );
       expect(page.textContent).not.toMatch(/ {2}|card {2}sent/u);
     });
