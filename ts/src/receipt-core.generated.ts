@@ -5692,7 +5692,9 @@ const root = {};
   P.halves = function (model) {
     var d = this.d, self = this;
     var halves = model.sealed_steps.filter(function (s) { return vof(s.kind) === "agree" && (vof(s.book) === "other" || vof(s.book) === "holder"); });
-    if (!halves.length || model.counterparty_half === null || model.counterparty_half === "not_checked") return [];
+    // The checks draw where capsulectl said something about the half or this page ran a line of its own (#708).
+    var pageRan = model.counterparty_half_page !== null || this.halfLineRan(model);
+    if (!halves.length || ((model.counterparty_half === null || model.counterparty_half === "not_checked") && !pageRan)) return [];
     // The other half is a step only where the copy carries that record among its steps; otherwise its checks stand alone.
     if (halves.length < 2) halves = [];
     halves.sort(function (a, b) { return (vof(a.book) === "other" ? 0 : 1) - (vof(b.book) === "other" ? 0 : 1); });
@@ -5703,6 +5705,11 @@ const root = {};
   };
   // The verifier's two checks of one half against the other, in the state this receipt holds for them (none where the copy
   // says nothing): drawn in the drawer and on the half's own page (#708).
+  // Whether this page ran at least one line of its own check of the half (pass or fail).
+  P.halfLineRan = function (model) {
+    var l = model.counterparty_half_lines;
+    return l !== null && l !== undefined && (l.signature !== null || l.keys !== null || l.same !== null);
+  };
   P.halfChecks = function (model) {
     var d = this.d;
     var lines = model.counterparty_half_lines || {};
@@ -5908,13 +5915,17 @@ const root = {};
     // The half is carried exactly when this page ran its own check on it (pass or fail); capsulectl's word alone is not
     // a half in the copy.
     var rec = model.counterparty_half_record;
-    if (model.counterparty_half_page === null || rec === null || rec === undefined) return null;
+    if ((model.counterparty_half_page === null && !this.halfLineRan(model)) || rec === null || rec === undefined) return null;
     // The half's whole record id, the page's finding on it and whether this is the holder's own page: receipts that would
     // draw different things for the same half (an intact copy and an edited one, the own page and one made to show others)
     // never share an id, and ones that draw the same say the same.
     // (an id-safe, lossless form of the record id: each character that is not a letter or digit is written "_" and its code).
     var safe = String(rec.record.value).replace(/[^A-Za-z0-9]/g, function (ch) { return "_" + ch.charCodeAt(0).toString(16) + "_"; });
-    var id = "cv-half-" + safe + "-" + model.counterparty_half_page + (this.ownPage(model) ? "-own" : "-shared");
+    // The page's lines are part of the id too (p, f or n for pass, fail or not run): two overall-fail pages that draw different
+    // lines never share one.
+    var L = model.counterparty_half_lines || {};
+    var code = function (v) { return v === "pass" ? "p" : v === "fail" ? "f" : "n"; };
+    var id = "cv-half-" + safe + "-" + (model.counterparty_half_page || "none") + "-" + code(L.signature) + code(L.keys) + code(L.same) + (this.ownPage(model) ? "-own" : "-shared");
     var who = this.whoOf(model, { book: { value: "other" } });
     var line = [d.el("strong", {}, [who]), w("deal.sep.dot"), d.el("span", { class: "cv-mono" }, [this.val(rec.record.value, rec.record.src, "short")])];
     // The record's time only on the holder's own page: a copy made to send, or a page shown to others, never says it (R6, D1).
@@ -7351,7 +7362,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "b79a4144a47e49124b0bf43181edc07ac580c467a65ee2e17e6978265c52abcb",
+      "script_sha256": "ec64f061de219a2b453ec3a92f7f6b42292046b6deb400c402b8804d431d3fd6",
       "style_sha256": [
         "1b600ce6847453be63fd2613dbd07a9f6edc9ec9fe3ac6386ffece284c5ec73c",
         "1393b3ffc8c2702f79a9d2565201509560bc6008d34d325de8994b8d9ecc749b",
@@ -7398,7 +7409,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "5c9e3255ab74d2e24cb2d16c5f9cb99dc1e332a68117e07b375ed879ff6bf7ea",
+      "script_sha256": "0d5a6768a96afb1fc4f251ba2e9d8105991b41cf1d3ee870ed81bf300d078339",
       "style_sha256": [
         "1b600ce6847453be63fd2613dbd07a9f6edc9ec9fe3ac6386ffece284c5ec73c",
         "1393b3ffc8c2702f79a9d2565201509560bc6008d34d325de8994b8d9ecc749b",
@@ -7444,7 +7455,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "807722fdeafbfb6342c192a193ee4c44dc708b307f04fb0f757b34072aa69b01",
+      "script_sha256": "75958f39c567de10f3f512b4348f685bdd3dd39d8bc0588471fc366560887695",
       "style_sha256": [
         "1b600ce6847453be63fd2613dbd07a9f6edc9ec9fe3ac6386ffece284c5ec73c",
         "1393b3ffc8c2702f79a9d2565201509560bc6008d34d325de8994b8d9ecc749b",
@@ -7492,7 +7503,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "cfa465479218385e357891476735191e5fb5174477a5773549258bc11c611865",
+      "script_sha256": "9762b0cfb054d041c2e263ecd8793a57fe5e7c3f526edb937e7698b14c9cc0ae",
       "style_sha256": [
         "1b600ce6847453be63fd2613dbd07a9f6edc9ec9fe3ac6386ffece284c5ec73c",
         "1393b3ffc8c2702f79a9d2565201509560bc6008d34d325de8994b8d9ecc749b",
@@ -7534,7 +7545,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "1410cd51de58c28f9ec49855cf047709d3692ca5c3cd893cb9f51486878c4625",
+      "script_sha256": "bbf2e1d2aac4e64251e2d5184542f064fd23d5caeaf9dccd9d59a08148f7ef79",
       "style_sha256": [
         "1b600ce6847453be63fd2613dbd07a9f6edc9ec9fe3ac6386ffece284c5ec73c",
         "1393b3ffc8c2702f79a9d2565201509560bc6008d34d325de8994b8d9ecc749b",

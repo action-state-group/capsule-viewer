@@ -5688,7 +5688,9 @@
   P.halves = function (model) {
     var d = this.d, self = this;
     var halves = model.sealed_steps.filter(function (s) { return vof(s.kind) === "agree" && (vof(s.book) === "other" || vof(s.book) === "holder"); });
-    if (!halves.length || model.counterparty_half === null || model.counterparty_half === "not_checked") return [];
+    // The checks draw where capsulectl said something about the half or this page ran a line of its own (#708).
+    var pageRan = model.counterparty_half_page !== null || this.halfLineRan(model);
+    if (!halves.length || ((model.counterparty_half === null || model.counterparty_half === "not_checked") && !pageRan)) return [];
     // The other half is a step only where the copy carries that record among its steps; otherwise its checks stand alone.
     if (halves.length < 2) halves = [];
     halves.sort(function (a, b) { return (vof(a.book) === "other" ? 0 : 1) - (vof(b.book) === "other" ? 0 : 1); });
@@ -5699,6 +5701,11 @@
   };
   // The verifier's two checks of one half against the other, in the state this receipt holds for them (none where the copy
   // says nothing): drawn in the drawer and on the half's own page (#708).
+  // Whether this page ran at least one line of its own check of the half (pass or fail).
+  P.halfLineRan = function (model) {
+    var l = model.counterparty_half_lines;
+    return l !== null && l !== undefined && (l.signature !== null || l.keys !== null || l.same !== null);
+  };
   P.halfChecks = function (model) {
     var d = this.d;
     var lines = model.counterparty_half_lines || {};
@@ -5904,13 +5911,17 @@
     // The half is carried exactly when this page ran its own check on it (pass or fail); capsulectl's word alone is not
     // a half in the copy.
     var rec = model.counterparty_half_record;
-    if (model.counterparty_half_page === null || rec === null || rec === undefined) return null;
+    if ((model.counterparty_half_page === null && !this.halfLineRan(model)) || rec === null || rec === undefined) return null;
     // The half's whole record id, the page's finding on it and whether this is the holder's own page: receipts that would
     // draw different things for the same half (an intact copy and an edited one, the own page and one made to show others)
     // never share an id, and ones that draw the same say the same.
     // (an id-safe, lossless form of the record id: each character that is not a letter or digit is written "_" and its code).
     var safe = String(rec.record.value).replace(/[^A-Za-z0-9]/g, function (ch) { return "_" + ch.charCodeAt(0).toString(16) + "_"; });
-    var id = "cv-half-" + safe + "-" + model.counterparty_half_page + (this.ownPage(model) ? "-own" : "-shared");
+    // The page's lines are part of the id too (p, f or n for pass, fail or not run): two overall-fail pages that draw different
+    // lines never share one.
+    var L = model.counterparty_half_lines || {};
+    var code = function (v) { return v === "pass" ? "p" : v === "fail" ? "f" : "n"; };
+    var id = "cv-half-" + safe + "-" + (model.counterparty_half_page || "none") + "-" + code(L.signature) + code(L.keys) + code(L.same) + (this.ownPage(model) ? "-own" : "-shared");
     var who = this.whoOf(model, { book: { value: "other" } });
     var line = [d.el("strong", {}, [who]), w("deal.sep.dot"), d.el("span", { class: "cv-mono" }, [this.val(rec.record.value, rec.record.src, "short")])];
     // The record's time only on the holder's own page: a copy made to send, or a page shown to others, never says it (R6, D1).

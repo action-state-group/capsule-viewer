@@ -12,6 +12,7 @@ import {
   agreeLines,
   checkCounterpartyHalf,
   checkCounterpartyHalfLines,
+  signatureLine,
   type HalfAgreement,
 } from "../src/counterparty-half.js";
 
@@ -265,26 +266,55 @@ describe("checkCounterpartyHalfLines: each condition on its own (#708)", () => {
       },
     ];
     it("says each condition apart: a half for another deal fails only 'same'", () => {
-      const [m, t] = pair();
-      t.block = { deal_id: "other", seen: null };
+      const [m, t0] = pair();
+      const t = { ...t0, block: { deal_id: "other", seen: null } };
       expect(agreeLines(m, t)).toMatchObject({ keys: true, same: false });
       expect(agree(m, t)).toBe("fail");
     });
     it("a key the other does not name fails only 'keys'", () => {
-      const [m, t] = pair();
-      t.body = { ...t.body, counterparty_key: "c".repeat(64) };
+      const [m, t0] = pair();
+      const t = {
+        ...t0,
+        body: { ...t0.body, counterparty_key: "c".repeat(64) },
+      };
       expect(agreeLines(m, t)).toMatchObject({ keys: false, same: true });
       expect(agree(m, t)).toBe("fail");
     });
     it("a matching pair holds all three, and an offerer that did not see the acceptor's record fails the relation", () => {
-      const [m, t] = pair();
+      const [m0, t] = pair();
+      const m = m0;
       expect(agreeLines(m, t)).toEqual({
         keys: true,
         same: true,
         relation: "pass",
       });
-      m.block = { deal_id: "d", seen: "9".repeat(64) };
-      expect(agreeLines(m, t).relation).toBe("fail");
+      const unseen = { ...m, block: { deal_id: "d", seen: "9".repeat(64) } };
+      expect(agreeLines(unseen, t).relation).toBe("fail");
     });
+  });
+});
+
+describe("signatureLine (#708)", () => {
+  const A = "a".repeat(64);
+  const B = "b".repeat(64);
+  const agreement = (keyId: string, counterparty: string): HalfAgreement => ({
+    capsuleId: "1".repeat(64),
+    keyId,
+    body: { counterparty_key: counterparty },
+    block: {},
+  });
+  it("passes only a half signed by the key the holder's agreement names", () => {
+    expect(signatureLine(agreement(A, B), agreement(B, A))).toBe("pass");
+  });
+  it("fails a half that verifies but is signed by another key", () => {
+    expect(signatureLine(agreement(A, B), agreement("c".repeat(64), A))).toBe(
+      "fail",
+    );
+  });
+  it("fails a half whose own agreement is not authentic, and runs nothing where a side is not carried", () => {
+    expect(signatureLine(agreement(A, B), "bad")).toBe("fail");
+    expect(signatureLine("absent", agreement(B, A))).toBeNull();
+    expect(signatureLine(agreement(A, B), "absent")).toBeNull();
+    expect(signatureLine(agreement(A, ""), agreement(B, A))).toBeNull();
   });
 });

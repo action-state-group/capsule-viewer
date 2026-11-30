@@ -229,8 +229,24 @@ export interface CounterpartyHalfLines {
 }
 
 export interface CounterpartyHalfResult {
-  readonly finding: CounterpartyHalfFinding;
+  /** The page's overall finding; null where the lines run do not settle it (the sides or `seen` are not stated). */
+  readonly finding: CounterpartyHalfFinding | null;
   readonly lines: CounterpartyHalfLines;
+}
+
+/**
+ * The half's signature line: its agreement is authenticated AND signed by the key the holder's own agreement names. `null`
+ * where either agreement is not carried in full or the holder's names no counterparty key.
+ */
+export function signatureLine(
+  mine: HalfAgreement | "absent" | "bad",
+  theirs: HalfAgreement | "absent" | "bad",
+): HalfLine {
+  if (theirs === "bad") return "fail";
+  if (theirs === "absent" || typeof mine !== "object") return null;
+  const named = mine.body["counterparty_key"];
+  if (typeof named !== "string" || named === "") return null;
+  return named === theirs.keyId ? "pass" : "fail";
 }
 
 /**
@@ -290,8 +306,7 @@ export async function checkCounterpartyHalfLines(
           await committedPayload(obj(carried), header),
         )
       : "absent";
-  const signature: HalfLine =
-    theirs === "bad" ? "fail" : theirs === "absent" ? null : "pass";
+  const signature = signatureLine(mine, theirs);
   // A half that is carried and wrong is a failure; one the copy does not carry in full cannot be checked, and says nothing.
   if (mine === "bad" || theirs === "bad")
     return {
@@ -302,7 +317,10 @@ export async function checkCounterpartyHalfLines(
         same: mine === "bad" ? "fail" : null,
       },
     };
-  if (mine === "absent" || theirs === "absent") return null;
+  if (mine === "absent" || theirs === "absent")
+    return signature === null
+      ? null
+      : { finding: null, lines: { signature, keys: null, same: null } };
   const found = agreeLines(mine, theirs);
   const lines: CounterpartyHalfLines = {
     signature,
@@ -316,7 +334,7 @@ export async function checkCounterpartyHalfLines(
           : null,
   };
   const finding = agree(mine, theirs);
-  return finding === "unknown" ? null : { finding, lines };
+  return { finding: finding === "unknown" ? null : finding, lines };
 }
 
 /**

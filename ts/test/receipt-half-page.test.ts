@@ -66,6 +66,33 @@ describe("the other side's half as its own page (#708)", () => {
     expect(page(root)).toBeNull();
   });
 
+  it("capsulectl silent: the drawer's halves list draws the page's checks too, the same three as the half's page", async () => {
+    const f = run("kestrel-ruled");
+    const given = f.report() as Obj;
+    for (const e of given["extensions"] as Obj[])
+      if (e["kind"] === "x-deal-v1") delete e["counterparty_half"];
+    const root = await drawPage({ ...f, report: () => given }, null);
+    const drawer = [
+      ...root.querySelectorAll('[data-surface="halves"] .cv-rcpt-halfcheck'),
+    ].map((c) => c.getAttribute("data-half-check"));
+    expect(drawer).toEqual(["signature", "keys", "same"]);
+  });
+
+  it("two pages that fail overall but draw different lines never share an id", async () => {
+    const { fixture, bundle } = await edited("kestrel-ruled", (b) => {
+      const records = (
+        (b["extensions"] as Obj)[HALF] as { bundle: { records: Obj[] } }
+      ).bundle.records;
+      const sig = records[0]!["signature"] as string;
+      records[0]!["signature"] = (sig[0] === "0" ? "1" : "0") + sig.slice(1);
+    });
+    const bad = page(await drawPage(fixture, null, bundle))!;
+    expect(bad.id).toMatch(/-fail-fnn-own$/u);
+    expect(bad.id).not.toBe(
+      page(await drawPage(run("kestrel-ruled"), null))!.id,
+    );
+  });
+
   it("capsulectl silent, the page ran the check: still linked, drawn from the page's result", async () => {
     const f = run("kestrel-ruled");
     const given = f.report() as Obj;
@@ -136,7 +163,7 @@ describe("the other side's half as its own page (#708)", () => {
       const shared = page(await drawPage(run("kestrel-ruled"), carrier));
       if (shared !== null) expect(shared.id, carrier).not.toBe(own.id);
     }
-    expect(own.id).toMatch(/^cv-half-[A-Za-z0-9_-]+-pass-own$/u);
+    expect(own.id).toMatch(/^cv-half-[A-Za-z0-9_-]+-pass-ppp-own$/u);
   });
 
   it("two receipts in one document do not share a page id", async () => {
