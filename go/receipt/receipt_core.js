@@ -6048,8 +6048,8 @@
       var x = own(extras, c.key) ? extras[c.key] : null;
       // A row that was not checked opens to what the check would be and why it is not here, not to its state again.
       if (c.key === "witnesses" && c.state === "not_checked") x = { detail: null, more: ["deal.row.witnesses.none.more"], cmd: null };
-      // What a countersignature is, said for the state this copy is in: present and checked, partial, or none.
-      if (c.key === "countersigned") x = { detail: null, more: [c.state === "passed" ? "deal.row.countersigned.more.passed" : c.state === "reported" ? "deal.row.countersigned.more.partial" : "deal.row.countersigned.more"], cmd: "deal.row.countersigned.cmd", always: true };
+      // What a countersignature is, said for the state this copy is in: present and checked, partial, present but not checked here, or none ("has none" only for the detailed state open).
+      if (c.key === "countersigned") x = { detail: null, more: [c.state === "passed" ? "deal.row.countersigned.more.passed" : c.state === "reported" ? "deal.row.countersigned.more.partial" : c.detail === "open" ? "deal.row.countersigned.more" : "deal.row.countersigned.more.unchecked"], cmd: "deal.row.countersigned.cmd", always: true };
       // A check the verifier gave no answer for opens to why it is not here, not to its state again.
       if (c.state === "not_checked" && (PROOF_ROWS.indexOf(c.key) >= 0 || c.key === "counterparty_half")) x = { detail: null, more: ["deal.row.proof.none.more"], cmd: null, always: true };
       if (x === null || (c.state !== "passed" && c.state !== "reported" && !(c.state === "not_checked" && x.always === true) && !(c.key === "witnesses" && c.state === "not_checked"))) return;

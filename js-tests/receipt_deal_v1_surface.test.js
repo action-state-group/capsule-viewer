@@ -577,8 +577,14 @@ describe("review round 1: payments, the summary, countersignatures and withheld 
     const badTime = await both({ countersigned_copy: { ...copy, at: "yesterday" } });
     expect(badTime.state).toBe("not_checked");
     expect(badTime.line).toMatch(/^No countersignature in this copy/);
+    // A countersignature the copy carries but this page could not check is not "has none" (Codex, round 6).
+    const present = await both({ countersignatures: ["invalid"] });
+    expect(present.state).toBe("not_checked");
+    expect(present.more).toContain("carries one that this page could not check");
+    expect(present.more).not.toContain("This copy has none");
     // Uncountersigned: unchanged.
     const none = await both({});
+    expect(none.more).toContain("This copy has none");
     expect(none.state).toBe("not_checked");
     expect(none.line).toMatch(/^No countersignature in this copy/);
   });
