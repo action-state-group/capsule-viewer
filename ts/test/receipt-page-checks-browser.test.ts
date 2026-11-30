@@ -215,38 +215,65 @@ describe.skipIf(executablePath === undefined)(
     for (const width of [320, 360, 393, 430, 1280]) {
       for (const kind of KINDS) {
         it(`${kind.name}: no circle label breaks inside a word at ${width} px`, async () => {
-          const page = await open(await htmlOf(kind), { name: String(width), width, height: 800 } as Viewport);
+          const page = await open(await htmlOf(kind), {
+            name: String(width),
+            width,
+            height: 800,
+          } as unknown as Viewport);
           try {
             const broken = await page.evaluate(() => {
               const out: string[] = [];
-              const labels = Array.from(document.querySelectorAll(".cv-rcpt-circle__label"));
+              const labels = Array.from(
+                document.querySelectorAll(".cv-rcpt-circle__label"),
+              );
               for (const label of labels) {
-                const walker = document.createTreeWalker(label, NodeFilter.SHOW_TEXT);
+                const walker = document.createTreeWalker(
+                  label,
+                  NodeFilter.SHOW_TEXT,
+                );
                 const chars: { c: string; top: number }[] = [];
-                for (let n = walker.nextNode() as Text | null; n !== null; n = walker.nextNode() as Text | null) {
+                for (
+                  let n = walker.nextNode() as Text | null;
+                  n !== null;
+                  n = walker.nextNode() as Text | null
+                ) {
                   const text = n.textContent ?? "";
                   for (let i = 0; i < text.length; i++) {
                     const r = document.createRange();
                     r.setStart(n, i);
                     r.setEnd(n, i + 1);
                     const box = r.getClientRects()[0];
-                    chars.push({ c: text[i]!, top: box ? Math.round(box.top) : -1 });
+                    chars.push({
+                      c: text[i]!,
+                      top: box ? Math.round(box.top) : -1,
+                    });
                   }
                 }
                 // A soft hyphen takes no box of its own: compare the letters either side of it too.
-                const visible = chars.filter((x) => x.top >= 0 || !/\s|\u00ad/u.test(x.c));
+                const visible = chars.filter(
+                  (x) => x.top >= 0 || !/\s|\u00ad/u.test(x.c),
+                );
                 for (let i = 1; i < visible.length; i++) {
-                  const a = visible[i - 1]!, b = visible[i]!;
-                  if (a.top !== b.top && /\p{L}/u.test(a.c) && /\p{L}/u.test(b.c)) {
+                  const a = visible[i - 1]!,
+                    b = visible[i]!;
+                  if (
+                    a.top !== b.top &&
+                    /\p{L}/u.test(a.c) &&
+                    /\p{L}/u.test(b.c)
+                  ) {
                     // Chrome gives the letter after a soft hyphen the box of the line the hyphen ends, so a break
                     // beside a soft hyphen is the allowed one.
                     const at = chars.findIndex((x) => x === a);
-                    const besideHyphen = chars[at]?.c === "\u00ad" || chars[at - 1]?.c === "\u00ad";
-                    if (!besideHyphen) out.push(`${label.textContent}: ${a.c}|${b.c}`);
+                    const besideHyphen =
+                      chars[at]?.c === "\u00ad" ||
+                      chars[at - 1]?.c === "\u00ad";
+                    if (!besideHyphen)
+                      out.push(`${label.textContent}: ${a.c}|${b.c}`);
                   }
                 }
                 const box = label.getBoundingClientRect();
-                if (box.right > innerWidth + 1) out.push(`${label.textContent}: overflows`);
+                if (box.right > innerWidth + 1)
+                  out.push(`${label.textContent}: overflows`);
               }
               return out;
             });
