@@ -3118,7 +3118,7 @@
       "holder": {
         "name": "Kestrel Print",
         "site": "kestrel.ard-demo.test",
-        "site_note": "demo site"
+        "demo": true
       },
       "audience": {
         "kind": "private"
@@ -3133,7 +3133,6 @@
           "kind": "deal",
           "asked": "Sold",
           "outcome": "Delivery ruled not met",
-          "money": "100 sat or more",
           "opened_at": "2026-11-30T02:09:22Z",
           "last_at": "2026-11-30T02:14:00Z",
           "record": "d92cca70d63f2719",
@@ -3151,10 +3150,14 @@
             "at": "2026-11-30T02:09:22Z"
           },
           "result": "ruled_not_met",
+          "value_band": {
+            "currency": "BTC",
+            "decade": -8
+          },
           "other_side": {
             "side": "buyer",
             "result": "not_met",
-            "record": "5f1c0a9be2d44a17"
+            "record": "d92cca70d63f2719"
           }
         },
         {
@@ -3402,13 +3405,13 @@
         {
           "id": "both_sides_signed",
           "status": "pass",
-          "by": "this party's own verifier",
+          "by": "capsulectl",
           "at": "2026-11-30T02:30:05Z"
         },
         {
           "id": "witness",
           "status": "pass",
-          "by": "this party's own verifier",
+          "by": "capsulectl",
           "at": "2026-11-30T02:30:05Z"
         },
         {

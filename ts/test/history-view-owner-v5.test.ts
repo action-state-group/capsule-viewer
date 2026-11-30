@@ -52,6 +52,12 @@ describe("the owner page against the v5 mock (#692)", () => {
     );
     const side = page.querySelector("[data-other-side]");
     expect(textOf(side)).toBe("Buyer's side: not met");
+    // the deal's tier, from its value band alone, with the band in the tip
+    const tier = page.querySelector(".cvh-tier");
+    expect(textOf(tier)).toBe("1 sat tier");
+    expect(tier?.getAttribute("title")).toBe(
+      "The price was at least 1 sat and under 10 sat. The card shows the tier, not the price.",
+    );
     expect(side?.getAttribute("data-other-side")).toBe("not_met");
     const share = page.querySelector('[data-history="share"] a');
     expect(textOf(share)).toBe("Make a card you can share");
@@ -72,7 +78,7 @@ describe("the owner page against the v5 mock (#692)", () => {
     rowsOf(input)[0]!["other_side"] = {
       side: "seller",
       result: "met",
-      record: "abc",
+      record: rowsOf(input)[0]!["record"],
     };
     expect(textOf(pageOf(input).querySelector("[data-other-side]"))).toBe(
       "Seller's side: met",
@@ -84,9 +90,32 @@ describe("the owner page against the v5 mock (#692)", () => {
     expect(page.textContent).not.toContain("Seller's side");
   });
 
-  it("draws a site without a note as the site and the nothing-proves line", () => {
+  it("draws the tier of each currency from its value band, and no tier without one", () => {
+    const words = (currency: string, decade: number): string => {
+      const input = v5();
+      rowsOf(input)[0]!["value_band"] = { currency, decade };
+      return textOf(pageOf(input).querySelector(".cvh-tier"));
+    };
+    expect(words("BTC", -8)).toBe("1 sat tier");
+    expect(words("BTC", -5)).toBe("1,000 sat tier");
+    expect(words("BTC", -9)).toBe("100 msat tier");
+    expect(words("USD", 1)).toBe("$10 tier");
+    expect(words("USD", -2)).toBe("$0.01 tier");
+    expect(words("EUR", 3)).toBe("1,000 EUR tier");
     const input = v5();
-    delete (input["holder"] as Json)["site_note"];
+    delete rowsOf(input)[0]!["value_band"];
+    expect(pageOf(input).querySelector(".cvh-tier")).toBeNull();
+  });
+
+  it("draws the other side's line only for a record this book holds", () => {
+    const input = v5();
+    (rowsOf(input)[0]!["other_side"] as Json)["record"] = "not-a-record";
+    expect(pageOf(input).querySelector("[data-other-side]")).toBeNull();
+  });
+
+  it("draws a site without a demo flag as the site and the nothing-proves line", () => {
+    const input = v5();
+    delete (input["holder"] as Json)["demo"];
     expect(textOf(pageOf(input).querySelector('[data-history="seller"]'))).toBe(
       "Kestrel Print (you) kestrel.ard-demo.test · nothing proves who runs it",
     );
@@ -162,16 +191,8 @@ describe("the trust counts of a check the builder ran and named (#692)", () => {
       r.getAttribute("data-state"),
       r.getAttribute("data-by"),
     ]);
-    expect(rows).toContainEqual([
-      "signed",
-      "passed",
-      "this party's own verifier",
-    ]);
-    expect(rows).toContainEqual([
-      "witnessed",
-      "passed",
-      "this party's own verifier",
-    ]);
+    expect(rows).toContainEqual(["signed", "passed", "capsulectl"]);
+    expect(rows).toContainEqual(["witnessed", "passed", "capsulectl"]);
     // the badges read the same state as the rows
     expect(
       [...page.querySelectorAll("[data-badge]")].map((b) => [
@@ -204,7 +225,7 @@ describe("the trust counts of a check the builder ran and named (#692)", () => {
     checksOf(input).push({
       id: "artifact_digest",
       status: "pass",
-      by: "this party's own verifier",
+      by: "capsulectl",
       at: "2026-11-30T02:31:00Z",
     });
     const row = pageOf(input).querySelector(

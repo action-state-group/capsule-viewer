@@ -778,6 +778,10 @@ interface ReadDeal {
    * What the other side's own statement in this book says about the deal (#692); owner page only. Never the ruling:
    * `result` is this side's. `record` is the sealed record that holds the statement.
    */
+  /** The deal's value band as the book records it (#692): the tier the row draws; owner page only. */
+  readonly band:
+    | { readonly currency: string; readonly decade: number }
+    | undefined;
   readonly otherSide:
     | {
         readonly side: "buyer" | "seller";
@@ -855,6 +859,7 @@ function readRow(
       "sample",
       "result",
       "other_side",
+      "value_band",
     ],
     [
       "kind",
@@ -872,12 +877,47 @@ function readRow(
     r.refuse(`${path}.kind`, "must be the page's kind, deal");
   // #681: what the owner's page says about this run and this holder's side. A node page or a copy made to send has no
   // such members; they are refused there, not ignored.
-  for (const m of ["sample", "result", "other_side"])
+  for (const m of ["sample", "result", "other_side", "value_band"])
     if (m in o && !ownerPage)
       r.refuse(
         `${path}.${m}`,
         "is only for the owner's own page, not a picked selection",
       );
+  let band: ReadDeal["band"];
+  if ("value_band" in o && ownerPage) {
+    // A sample deal's expanded line draws no money or tier, so a member for it would be dropped, not shown.
+    if ("sample" in o && o["sample"] === true)
+      r.refuse(`${path}.value_band`, "is not for a sample deal");
+    if ("money" in o)
+      r.refuse(`${path}.value_band`, "is given beside money; send one");
+    const bo = r.object(
+      o["value_band"],
+      `${path}.value_band`,
+      ["currency", "decade"],
+      ["currency", "decade"],
+    );
+    if (bo) {
+      const currency = r.string(
+        bo["currency"],
+        `${path}.value_band.currency`,
+        40,
+      );
+      const decade = bo["decade"];
+      if (currency !== undefined && !CURRENCY.test(currency))
+        r.refuse(`${path}.value_band.currency`, "is not an asset code");
+      else if (
+        typeof decade !== "number" ||
+        !Number.isSafeInteger(decade) ||
+        decade < (currency === "BTC" ? -11 : -30) ||
+        decade > 30
+      )
+        r.refuse(
+          `${path}.value_band.decade`,
+          "is not a whole power of ten (BTC down to -11, others -30 to 30)",
+        );
+      else if (currency !== undefined) band = { currency, decade };
+    }
+  }
   let otherSide: ReadDeal["otherSide"];
   if ("other_side" in o && ownerPage) {
     // A sample deal's expanded line draws no side, so a member for it would be dropped, not shown.
@@ -905,6 +945,7 @@ function readRow(
   }
   return {
     kind: "deal",
+    band,
     otherSide,
     sample:
       "sample" in o ? r.bool(o["sample"], `${path}.sample`) === true : false,
@@ -1199,6 +1240,27 @@ export function amountText(a: {
   const padded = a.value.padStart(a.scale + 1, "0");
   const whole = padded.slice(0, padded.length - a.scale);
   return `${grouped(whole)}.${padded.slice(padded.length - a.scale)} ${a.code}`;
+}
+
+/**
+ * A value band's floor in words (#692): `decade` is the power of ten of the band's floor in the asset's own unit
+ * (the book's `value_band`; decade -8 of BTC is 1 sat). Bitcoin as sat or msat, USD with its symbol, any other asset as
+ * its decimal and code.
+ */
+export function tierFloorText(currency: string, decade: number): string {
+  if (currency === "BTC")
+    return amountText({
+      value: "1" + "0".repeat(decade + 11),
+      code: "BTC",
+      scale: 11,
+    });
+  const power =
+    decade >= 0
+      ? "1" + "0".repeat(decade)
+      : "0." + "0".repeat(-decade - 1) + "1";
+  const [whole, frac] = power.split(".") as [string, string | undefined];
+  const num = grouped(whole) + (frac === undefined ? "" : "." + frac);
+  return currency === "USD" ? "$" + num : num + " " + currency;
 }
 
 /** The sample deals' own outcome split, as the caller states it (not read from the sealed card). */
@@ -3624,7 +3686,7 @@ export function buildHistoryView(
   const ho = r.object(
     o["holder"],
     "input.holder",
-    ["node", "name", "site", "site_note"],
+    ["node", "name", "site", "demo"],
     [],
   );
   const node =
@@ -3654,12 +3716,13 @@ export function buildHistoryView(
     ho && "site" in ho && ownerOnly("input.holder.site")
       ? r.string(ho["site"], "input.holder.site", 200)
       : undefined;
-  const siteNote =
-    ho && "site_note" in ho && ownerOnly("input.holder.site_note")
-      ? r.string(ho["site_note"], "input.holder.site_note", 200)
+  // True only when the producer says the site is a demo; the page never infers it from the address.
+  const siteDemo =
+    ho && "demo" in ho && ownerOnly("input.holder.demo")
+      ? r.bool(ho["demo"], "input.holder.demo")
       : undefined;
-  if (siteNote !== undefined && site === undefined)
-    r.refuse("input.holder.site_note", "needs input.holder.site");
+  if (siteDemo !== undefined && site === undefined)
+    r.refuse("input.holder.demo", "needs input.holder.site");
   let disputes: { open: number; decided: number } | undefined;
   if ("disputes" in o && ownerOnly("input.disputes")) {
     const d = r.object(
@@ -3861,10 +3924,19 @@ export function buildHistoryView(
         if (!("by" in co && "at" in co))
           r.refuse(path, "names who ran the check or when, but not both");
         else if (ownerOnly(`${path}.by`)) {
-          ranBy = r.string(co["by"], `${path}.by`, 200);
+          ranBy = r.string(co["by"], `${path}.by`, 32);
           ranAt = r.time(co["at"], `${path}.at`);
-          if (ranBy === "") r.refuse(`${path}.by`, "is empty");
-          else attrOk(`${path}.by`, ranBy);
+          // A short token naming the program that ran the check, never words.
+          if (
+            ranBy !== undefined &&
+            !/^[a-z0-9][a-z0-9._-]{0,31}$/u.test(ranBy)
+          )
+            r.refuse(
+              `${path}.by`,
+              "is not a token of lower-case letters, digits, dot, dash and underscore",
+            );
+          if (typeof co["at"] === "string" && !/Z$/u.test(co["at"]))
+            r.refuse(`${path}.at`, "is not a UTC time (ending in Z)");
         }
       }
       if (id && status)
@@ -5519,6 +5591,29 @@ export function buildHistoryView(
       x.result === "ruled_not_met" && x.outcome !== ""
         ? inputText(`${x.at}/outcome`, x.outcome)
         : resultLine(x);
+    // The tier a row's value band names (#692): the band's floor, with the band it stands for in the tip.
+    const tierOf = (x: ReadDeal): HistoryElement => {
+      const b = x.band!;
+      const at = `${x.at}/value_band`;
+      const floor = inputDerived(
+        "tier:floor",
+        [at],
+        tierFloorText(b.currency, b.decade),
+      );
+      const ceiling = inputDerived(
+        "tier:ceiling",
+        [at],
+        tierFloorText(b.currency, b.decade + 1),
+      );
+      return el(
+        "span",
+        {
+          class: "cvh-tier",
+          title: say("deals.tier.tip", { floor, ceiling }),
+        },
+        say("deals.tier", { floor }),
+      );
+    };
     const dealRow = (x: ReadDeal): HistoryElement =>
       el(
         "li",
@@ -5537,9 +5632,12 @@ export function buildHistoryView(
           ...(x.money !== undefined
             ? [" · ", inputText(`${x.at}/money`, x.money)]
             : []),
+          ...(x.band !== undefined ? [" · ", tierOf(x)] : []),
         ),
         el("p", { class: "cvh-deal-what" }, mainLine(x)),
-        x.otherSide !== undefined
+        // Drawn only when the record it cites is one of this book's own records.
+        x.otherSide !== undefined &&
+          rows.some((y) => y.record === x.otherSide?.record)
           ? el(
               "p",
               {
@@ -5646,10 +5744,9 @@ export function buildHistoryView(
               el(
                 "p",
                 { class: "cvh-seller-site" },
-                siteNote !== undefined
+                siteDemo === true
                   ? say("deals.seller.site", {
                       site: inputText("/holder/site", site),
-                      note: inputText("/holder/site_note", siteNote),
                     })
                   : say("deals.seller.site.bare", {
                       site: inputText("/holder/site", site),

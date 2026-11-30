@@ -272,9 +272,10 @@ your records" lines (Sherlock2's wording, #657).
 
 A check state reads `✓ passed` when the page ran the check in the reader's
 browser (the row says `by page` and the page lists it), or when the builder ran
-it and the input names who ran it and when (`checks[].by` and `checks[].at`, both
-or neither, owner page only; the row says `by` that name, the page lists it, and
-the sub line says "checked by your verifier at <that time>", #692; every new member is refused where the page would not draw it: off the owner's own page, on a picked selection, or when no row names its `result` or is a sample).
+it and the input names who ran it and when (`checks[].by`, a token of at most 32 lower-case
+letters, digits, dot, dash and underscore naming the program that ran it, and `checks[].at`, a UTC time; both or
+neither, owner page only; the row's `data-by` is that token, the page lists it, and the sub line says "checked by
+your verifier at <that time>", #692; every new member is refused where the page would not draw it: off the owner's own page, on a picked selection, or when no row names its `result` or is a sample).
 A check the builder ran with no such names is `◐ reported, not checked here`, `○ not checked here` and `✗ failed`. "Both sides
 signed" is about an agreement's two signatures: it fills from the rows'
 `both_sides_signed` slots and the `both_sides_signed` check together, and a page
@@ -728,15 +729,17 @@ history"; the closing line; the zone line.
   an outcome only when every row in it names its `result`; otherwise the page
   gives the count alone ("1 deal this run", "Plus 1 sample deal the operator
   made"), never "all met". The seal frowns when any real row is `ruled_not_met`
-  or `not_met`. Three further optional members of the owner page (#692, Sherlock2's
-  door confirmation; each is refused on any other page, and without it nothing is
-  drawn): `holder.site` (with `holder.site_note`) draws the seller card, "<name>
-  (you)" over "<site> · <note>, nothing proves who runs it" (the words "demo site"
-  come only from the builder's note); `disputes` (`open`, `decided`, whole
-  numbers, counted from this book's dispute records: open = no ruling yet,
-  decided = ruled) draws the "Disputes open" tile; `share.href` (a relative path
-  or an http(s) address, never a script or data link) draws "Make a card you can
-  share" and its line, the builder's own separate card page being what it opens.
+  or `not_met`. Optional members of the owner page (#692, Sherlock2's door confirmation; Ethan: the viewer writes every
+  word, so each carries raw data only; each is refused on any other page, and without it nothing is drawn):
+  `holder.site` (the site's address) with `holder.demo` (true only when the producer says it is a demo; the page
+  never infers it) draws the seller card, "<name> (you)" over "<site> · demo site, nothing proves who runs it" (without
+  `demo`, "<site> · nothing proves who runs it"); `disputes` (`open`, `decided`, whole numbers, counted from this
+  book's dispute records: open = no ruling yet, decided = ruled) draws the "Disputes open" tile; `share.href` (a
+  relative path or an http(s) address, never a script or data link) draws "Make a card you can share" and its line,
+  the builder's own separate card page being what it opens; a row's `value_band` (`currency`, `decade`: the book's
+  own band, the power of ten of the floor in the asset's own unit, BTC down to -11) draws "<floor> tier" ("1 sat
+  tier", "1,000 sat tier", "$10 tier", "100 msat tier") with the band in its tip, and is sent instead of the row's
+  `money` string, never beside it.
 - **Deals**: rows that are `ruled_not_met` first and marked red, then those that
   are `ruled_for_holder` (amber, not green: the deal still did not go as
   agreed), then the rest in the caller's order; every sample row folds into one row that opens to its
@@ -745,8 +748,8 @@ history"; the closing line; the zone line.
   side's row only, so the page never says "on both sides"; it says "Buyer's side:
   not met" (or "Seller's side", seen from the buyer) only from a row's
   `other_side` (`side`, `result` of `met` or `not_met`, `record`: the other
-  side's own statement held in this book, never the ruling), and says nothing
-  about the other side without it (#692).
+  side's own statement held in this book, never the ruling; drawn only when `record` is one of the page's rows'
+  records), and says nothing about the other side without it (#692).
 - **Badges** read the slots as before: `both_sides_signed` is the other party's
   signature on the agreement; `second_signature` is a real countersigner
   (`by`, `at`), and where none signed the badge reads "○ not checked here",
