@@ -371,7 +371,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · your book, entry 1 · full words in your copy"
+    "text": " · your book, entry 1 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -422,7 +422,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · your book, entry 2 · full words in your copy"
+    "text": " · your book, entry 2 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -495,7 +495,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · your book, entry 3 · full words in your copy"
+    "text": " · your book, entry 3 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -591,7 +591,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · your book, entry 4 · full words in your copy"
+    "text": " · your book, entry 4 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -673,7 +673,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the adjudicator's book, entry 1 · full words in your copy"
+    "text": " · the adjudicator's book, entry 1 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -731,7 +731,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · your book, entry 5 · full words in your copy"
+    "text": " · your book, entry 5 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-h",
@@ -953,7 +953,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record is signed by a key the deal names"
+    "text": "Every record in this copy is signed by a key the deal names"
    },
    {
     "at": ".cv-muted",
@@ -1023,7 +1023,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record they cite is in this copy"
+    "text": "Every reference is in this copy or listed as missing"
    },
    {
     "at": ".cv-muted",
@@ -1112,7 +1112,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "Not checked yet: the page shows which key signed, not the person or company behind it"
+    "text": "Not checked here: the page shows which key signed, not the person or company behind it"
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -2570,7 +2570,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 1 · full words in your copy"
+    "text": " · the holder's book, entry 1 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -2617,7 +2617,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 2 · full words in your copy"
+    "text": " · the holder's book, entry 2 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -2686,7 +2686,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 3 · full words in your copy"
+    "text": " · the holder's book, entry 3 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -2778,7 +2778,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 4 · full words in your copy"
+    "text": " · the holder's book, entry 4 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -2856,7 +2856,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the adjudicator's book, entry 1 · full words in your copy"
+    "text": " · the adjudicator's book, entry 1 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -2910,7 +2910,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 5 · full words in your copy"
+    "text": " · the holder's book, entry 5 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-h",
@@ -3116,7 +3116,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record is signed by a key the deal names"
+    "text": "Every record in this copy is signed by a key the deal names"
    },
    {
     "at": ".cv-muted",
@@ -3186,7 +3186,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record they cite is in this copy"
+    "text": "Every reference is in this copy or listed as missing"
    },
    {
     "at": ".cv-muted",
@@ -3275,7 +3275,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "Not checked yet: the page shows which key signed, not the person or company behind it"
+    "text": "Not checked here: the page shows which key signed, not the person or company behind it"
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -4639,7 +4639,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 1 · full words in your copy"
+    "text": " · the holder's book, entry 1 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -4686,7 +4686,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 2 · full words in your copy"
+    "text": " · the holder's book, entry 2 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -4755,7 +4755,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 3 · full words in your copy"
+    "text": " · the holder's book, entry 3 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -4847,7 +4847,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 4 · full words in your copy"
+    "text": " · the holder's book, entry 4 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -4925,7 +4925,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the adjudicator's book, entry 1 · full words in your copy"
+    "text": " · the adjudicator's book, entry 1 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -4979,7 +4979,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 5 · full words in your copy"
+    "text": " · the holder's book, entry 5 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-h",
@@ -5185,7 +5185,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record is signed by a key the deal names"
+    "text": "Every record in this copy is signed by a key the deal names"
    },
    {
     "at": ".cv-muted",
@@ -5255,7 +5255,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record they cite is in this copy"
+    "text": "Every reference is in this copy or listed as missing"
    },
    {
     "at": ".cv-muted",
@@ -5344,7 +5344,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "Not checked yet: the page shows which key signed, not the person or company behind it"
+    "text": "Not checked here: the page shows which key signed, not the person or company behind it"
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -6682,7 +6682,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · your book, entry 1 · full words in your copy"
+    "text": " · your book, entry 1 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-h",
@@ -6880,7 +6880,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record is signed by a key the deal names"
+    "text": "Every record in this copy is signed by a key the deal names"
    },
    {
     "at": ".cv-muted",
@@ -6950,7 +6950,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record they cite is in this copy"
+    "text": "Every reference is in this copy or listed as missing"
    },
    {
     "at": ".cv-muted",
@@ -7039,7 +7039,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "Not checked yet: the page shows which key signed, not the person or company behind it"
+    "text": "Not checked here: the page shows which key signed, not the person or company behind it"
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -8016,7 +8016,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 1 · full words in your copy"
+    "text": " · the holder's book, entry 1 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-h",
@@ -8214,7 +8214,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record is signed by a key the deal names"
+    "text": "Every record in this copy is signed by a key the deal names"
    },
    {
     "at": ".cv-muted",
@@ -8284,7 +8284,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record they cite is in this copy"
+    "text": "Every reference is in this copy or listed as missing"
    },
    {
     "at": ".cv-muted",
@@ -8373,7 +8373,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "Not checked yet: the page shows which key signed, not the person or company behind it"
+    "text": "Not checked here: the page shows which key signed, not the person or company behind it"
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -9323,7 +9323,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 1 · full words in your copy"
+    "text": " · the holder's book, entry 1 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-h",
@@ -9521,7 +9521,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record is signed by a key the deal names"
+    "text": "Every record in this copy is signed by a key the deal names"
    },
    {
     "at": ".cv-muted",
@@ -9591,7 +9591,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record they cite is in this copy"
+    "text": "Every reference is in this copy or listed as missing"
    },
    {
     "at": ".cv-muted",
@@ -9680,7 +9680,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "Not checked yet: the page shows which key signed, not the person or company behind it"
+    "text": "Not checked here: the page shows which key signed, not the person or company behind it"
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -10657,7 +10657,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 1 · full words in your copy"
+    "text": " · the holder's book, entry 1 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -10708,7 +10708,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 2 · full words in your copy"
+    "text": " · the holder's book, entry 2 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -10747,7 +10747,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 3 · full words in your copy"
+    "text": " · the holder's book, entry 3 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -10816,7 +10816,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 4 · full words in your copy"
+    "text": " · the holder's book, entry 4 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -10885,7 +10885,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the other side's book, entry 3 · full words in your copy"
+    "text": " · the other side's book, entry 3 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-h",
@@ -11083,7 +11083,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record is signed by a key the deal names"
+    "text": "Every record in this copy is signed by a key the deal names"
    },
    {
     "at": ".cv-muted",
@@ -11153,7 +11153,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record they cite is in this copy"
+    "text": "Every reference is in this copy or listed as missing"
    },
    {
     "at": ".cv-muted",
@@ -11242,7 +11242,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "Not checked yet: the page shows which key signed, not the person or company behind it"
+    "text": "Not checked here: the page shows which key signed, not the person or company behind it"
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -12520,7 +12520,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 1 · full words in your copy"
+    "text": " · the holder's book, entry 1 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -12571,7 +12571,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 2 · full words in your copy"
+    "text": " · the holder's book, entry 2 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -12610,7 +12610,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 3 · full words in your copy"
+    "text": " · the holder's book, entry 3 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -12679,7 +12679,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 4 · full words in your copy"
+    "text": " · the holder's book, entry 4 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -12748,7 +12748,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the other side's book, entry 3 · full words in your copy"
+    "text": " · the other side's book, entry 3 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-h",
@@ -12946,7 +12946,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record is signed by a key the deal names"
+    "text": "Every record in this copy is signed by a key the deal names"
    },
    {
     "at": ".cv-muted",
@@ -13016,7 +13016,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record they cite is in this copy"
+    "text": "Every reference is in this copy or listed as missing"
    },
    {
     "at": ".cv-muted",
@@ -13105,7 +13105,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "Not checked yet: the page shows which key signed, not the person or company behind it"
+    "text": "Not checked here: the page shows which key signed, not the person or company behind it"
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -14383,7 +14383,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 1 · full words in your copy"
+    "text": " · the holder's book, entry 1 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -14434,7 +14434,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 2 · full words in your copy"
+    "text": " · the holder's book, entry 2 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -14473,7 +14473,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 3 · full words in your copy"
+    "text": " · the holder's book, entry 3 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -14542,7 +14542,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 4 · full words in your copy"
+    "text": " · the holder's book, entry 4 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -14611,7 +14611,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the other side's book, entry 3 · full words in your copy"
+    "text": " · the other side's book, entry 3 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-h",
@@ -14809,7 +14809,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record is signed by a key the deal names"
+    "text": "Every record in this copy is signed by a key the deal names"
    },
    {
     "at": ".cv-muted",
@@ -14879,7 +14879,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record they cite is in this copy"
+    "text": "Every reference is in this copy or listed as missing"
    },
    {
     "at": ".cv-muted",
@@ -14968,7 +14968,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "Not checked yet: the page shows which key signed, not the person or company behind it"
+    "text": "Not checked here: the page shows which key signed, not the person or company behind it"
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -16296,7 +16296,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · your book, entry 1 · full words in your copy"
+    "text": " · your book, entry 1 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-h",
@@ -16502,7 +16502,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record is signed by a key the deal names"
+    "text": "Every record in this copy is signed by a key the deal names"
    },
    {
     "at": ".cv-muted",
@@ -16572,7 +16572,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record they cite is in this copy"
+    "text": "Every reference is in this copy or listed as missing"
    },
    {
     "at": ".cv-muted",
@@ -16661,7 +16661,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "Not checked yet: the page shows which key signed, not the person or company behind it"
+    "text": "Not checked here: the page shows which key signed, not the person or company behind it"
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -17696,7 +17696,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 1 · full words in your copy"
+    "text": " · the holder's book, entry 1 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-h",
@@ -17902,7 +17902,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record is signed by a key the deal names"
+    "text": "Every record in this copy is signed by a key the deal names"
    },
    {
     "at": ".cv-muted",
@@ -17972,7 +17972,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record they cite is in this copy"
+    "text": "Every reference is in this copy or listed as missing"
    },
    {
     "at": ".cv-muted",
@@ -18061,7 +18061,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "Not checked yet: the page shows which key signed, not the person or company behind it"
+    "text": "Not checked here: the page shows which key signed, not the person or company behind it"
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -19069,7 +19069,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 1 · full words in your copy"
+    "text": " · the holder's book, entry 1 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-h",
@@ -19275,7 +19275,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record is signed by a key the deal names"
+    "text": "Every record in this copy is signed by a key the deal names"
    },
    {
     "at": ".cv-muted",
@@ -19345,7 +19345,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record they cite is in this copy"
+    "text": "Every reference is in this copy or listed as missing"
    },
    {
     "at": ".cv-muted",
@@ -19434,7 +19434,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "Not checked yet: the page shows which key signed, not the person or company behind it"
+    "text": "Not checked here: the page shows which key signed, not the person or company behind it"
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -20501,7 +20501,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · your book, entry 1 · full words in your copy"
+    "text": " · your book, entry 1 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-h",
@@ -20707,7 +20707,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record is signed by a key the deal names"
+    "text": "Every record in this copy is signed by a key the deal names"
    },
    {
     "at": ".cv-muted",
@@ -20777,7 +20777,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record they cite is in this copy"
+    "text": "Every reference is in this copy or listed as missing"
    },
    {
     "at": ".cv-muted",
@@ -20866,7 +20866,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "Not checked yet: the page shows which key signed, not the person or company behind it"
+    "text": "Not checked here: the page shows which key signed, not the person or company behind it"
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -21901,7 +21901,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 1 · full words in your copy"
+    "text": " · the holder's book, entry 1 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-h",
@@ -22107,7 +22107,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record is signed by a key the deal names"
+    "text": "Every record in this copy is signed by a key the deal names"
    },
    {
     "at": ".cv-muted",
@@ -22177,7 +22177,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record they cite is in this copy"
+    "text": "Every reference is in this copy or listed as missing"
    },
    {
     "at": ".cv-muted",
@@ -22266,7 +22266,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "Not checked yet: the page shows which key signed, not the person or company behind it"
+    "text": "Not checked here: the page shows which key signed, not the person or company behind it"
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -23274,7 +23274,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 1 · full words in your copy"
+    "text": " · the holder's book, entry 1 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-h",
@@ -23480,7 +23480,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record is signed by a key the deal names"
+    "text": "Every record in this copy is signed by a key the deal names"
    },
    {
     "at": ".cv-muted",
@@ -23550,7 +23550,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record they cite is in this copy"
+    "text": "Every reference is in this copy or listed as missing"
    },
    {
     "at": ".cv-muted",
@@ -23639,7 +23639,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "Not checked yet: the page shows which key signed, not the person or company behind it"
+    "text": "Not checked here: the page shows which key signed, not the person or company behind it"
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -24686,7 +24686,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · your book, entry 1 · full words in your copy"
+    "text": " · your book, entry 1 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-h",
@@ -24892,7 +24892,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record is signed by a key the deal names"
+    "text": "Every record in this copy is signed by a key the deal names"
    },
    {
     "at": ".cv-muted",
@@ -24962,7 +24962,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record they cite is in this copy"
+    "text": "Every reference is in this copy or listed as missing"
    },
    {
     "at": ".cv-muted",
@@ -25051,7 +25051,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "Not checked yet: the page shows which key signed, not the person or company behind it"
+    "text": "Not checked here: the page shows which key signed, not the person or company behind it"
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -26086,7 +26086,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 1 · full words in your copy"
+    "text": " · the holder's book, entry 1 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-h",
@@ -26292,7 +26292,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record is signed by a key the deal names"
+    "text": "Every record in this copy is signed by a key the deal names"
    },
    {
     "at": ".cv-muted",
@@ -26362,7 +26362,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record they cite is in this copy"
+    "text": "Every reference is in this copy or listed as missing"
    },
    {
     "at": ".cv-muted",
@@ -26451,7 +26451,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "Not checked yet: the page shows which key signed, not the person or company behind it"
+    "text": "Not checked here: the page shows which key signed, not the person or company behind it"
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -27459,7 +27459,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 1 · full words in your copy"
+    "text": " · the holder's book, entry 1 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-h",
@@ -27665,7 +27665,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record is signed by a key the deal names"
+    "text": "Every record in this copy is signed by a key the deal names"
    },
    {
     "at": ".cv-muted",
@@ -27735,7 +27735,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record they cite is in this copy"
+    "text": "Every reference is in this copy or listed as missing"
    },
    {
     "at": ".cv-muted",
@@ -27824,7 +27824,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "Not checked yet: the page shows which key signed, not the person or company behind it"
+    "text": "Not checked here: the page shows which key signed, not the person or company behind it"
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -28863,7 +28863,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · your book, entry 1 · full words in your copy"
+    "text": " · your book, entry 1 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -28921,7 +28921,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · your book, entry 2 · full words in your copy"
+    "text": " · your book, entry 2 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-h",
@@ -29127,7 +29127,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record is signed by a key the deal names"
+    "text": "Every record in this copy is signed by a key the deal names"
    },
    {
     "at": ".cv-muted",
@@ -29197,7 +29197,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record they cite is in this copy"
+    "text": "Every reference is in this copy or listed as missing"
    },
    {
     "at": ".cv-muted",
@@ -29286,7 +29286,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "Not checked yet: the page shows which key signed, not the person or company behind it"
+    "text": "Not checked here: the page shows which key signed, not the person or company behind it"
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -30392,7 +30392,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 1 · full words in your copy"
+    "text": " · the holder's book, entry 1 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -30446,7 +30446,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 2 · full words in your copy"
+    "text": " · the holder's book, entry 2 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-h",
@@ -30652,7 +30652,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record is signed by a key the deal names"
+    "text": "Every record in this copy is signed by a key the deal names"
    },
    {
     "at": ".cv-muted",
@@ -30722,7 +30722,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record they cite is in this copy"
+    "text": "Every reference is in this copy or listed as missing"
    },
    {
     "at": ".cv-muted",
@@ -30811,7 +30811,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "Not checked yet: the page shows which key signed, not the person or company behind it"
+    "text": "Not checked here: the page shows which key signed, not the person or company behind it"
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -31882,7 +31882,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 1 · full words in your copy"
+    "text": " · the holder's book, entry 1 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -31936,7 +31936,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 2 · full words in your copy"
+    "text": " · the holder's book, entry 2 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-h",
@@ -32142,7 +32142,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record is signed by a key the deal names"
+    "text": "Every record in this copy is signed by a key the deal names"
    },
    {
     "at": ".cv-muted",
@@ -32212,7 +32212,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record they cite is in this copy"
+    "text": "Every reference is in this copy or listed as missing"
    },
    {
     "at": ".cv-muted",
@@ -32301,7 +32301,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "Not checked yet: the page shows which key signed, not the person or company behind it"
+    "text": "Not checked here: the page shows which key signed, not the person or company behind it"
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -33454,7 +33454,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · your book, entry 1 · full words in your copy"
+    "text": " · your book, entry 1 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -33501,7 +33501,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · your book, entry 2 · full words in your copy"
+    "text": " · your book, entry 2 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -33559,7 +33559,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · your book, entry 3 · full words in your copy"
+    "text": " · your book, entry 3 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -33617,7 +33617,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the other side's book, entry 2 · full words in your copy"
+    "text": " · the other side's book, entry 2 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-h",
@@ -33823,7 +33823,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record is signed by a key the deal names"
+    "text": "Every record in this copy is signed by a key the deal names"
    },
    {
     "at": ".cv-muted",
@@ -33893,7 +33893,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record they cite is in this copy"
+    "text": "Every reference is in this copy or listed as missing"
    },
    {
     "at": ".cv-muted",
@@ -33982,7 +33982,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "Not checked yet: the page shows which key signed, not the person or company behind it"
+    "text": "Not checked here: the page shows which key signed, not the person or company behind it"
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -35248,7 +35248,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 1 · full words in your copy"
+    "text": " · the holder's book, entry 1 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -35291,7 +35291,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 2 · full words in your copy"
+    "text": " · the holder's book, entry 2 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -35345,7 +35345,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 3 · full words in your copy"
+    "text": " · the holder's book, entry 3 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -35399,7 +35399,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the other side's book, entry 2 · full words in your copy"
+    "text": " · the other side's book, entry 2 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-h",
@@ -35605,7 +35605,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record is signed by a key the deal names"
+    "text": "Every record in this copy is signed by a key the deal names"
    },
    {
     "at": ".cv-muted",
@@ -35675,7 +35675,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record they cite is in this copy"
+    "text": "Every reference is in this copy or listed as missing"
    },
    {
     "at": ".cv-muted",
@@ -35764,7 +35764,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "Not checked yet: the page shows which key signed, not the person or company behind it"
+    "text": "Not checked here: the page shows which key signed, not the person or company behind it"
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -36987,7 +36987,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 1 · full words in your copy"
+    "text": " · the holder's book, entry 1 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -37030,7 +37030,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 2 · full words in your copy"
+    "text": " · the holder's book, entry 2 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -37084,7 +37084,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 3 · full words in your copy"
+    "text": " · the holder's book, entry 3 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -37138,7 +37138,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the other side's book, entry 2 · full words in your copy"
+    "text": " · the other side's book, entry 2 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-h",
@@ -37344,7 +37344,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record is signed by a key the deal names"
+    "text": "Every record in this copy is signed by a key the deal names"
    },
    {
     "at": ".cv-muted",
@@ -37414,7 +37414,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record they cite is in this copy"
+    "text": "Every reference is in this copy or listed as missing"
    },
    {
     "at": ".cv-muted",
@@ -37503,7 +37503,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "Not checked yet: the page shows which key signed, not the person or company behind it"
+    "text": "Not checked here: the page shows which key signed, not the person or company behind it"
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -38683,7 +38683,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the buyer's book, entry 1 · full words in your copy"
+    "text": " · the buyer's book, entry 1 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -38760,7 +38760,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the buyer's book, entry 2 · full words in your copy"
+    "text": " · the buyer's book, entry 2 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-h",
@@ -38958,7 +38958,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record is signed by a key the deal names"
+    "text": "Every record in this copy is signed by a key the deal names"
    },
    {
     "at": ".cv-muted",
@@ -39028,7 +39028,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record they cite is in this copy"
+    "text": "Every reference is in this copy or listed as missing"
    },
    {
     "at": ".cv-muted",
@@ -39117,7 +39117,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "Not checked yet: the page shows which key signed, not the person or company behind it"
+    "text": "Not checked here: the page shows which key signed, not the person or company behind it"
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -40090,7 +40090,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the buyer's book, entry 1 · full words in your copy"
+    "text": " · the buyer's book, entry 1 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -40167,7 +40167,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the buyer's book, entry 2 · full words in your copy"
+    "text": " · the buyer's book, entry 2 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-h",
@@ -40365,7 +40365,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record is signed by a key the deal names"
+    "text": "Every record in this copy is signed by a key the deal names"
    },
    {
     "at": ".cv-muted",
@@ -40435,7 +40435,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record they cite is in this copy"
+    "text": "Every reference is in this copy or listed as missing"
    },
    {
     "at": ".cv-muted",
@@ -40524,7 +40524,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "Not checked yet: the page shows which key signed, not the person or company behind it"
+    "text": "Not checked here: the page shows which key signed, not the person or company behind it"
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -41497,7 +41497,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the buyer's book, entry 1 · full words in your copy"
+    "text": " · the buyer's book, entry 1 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -41574,7 +41574,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the buyer's book, entry 2 · full words in your copy"
+    "text": " · the buyer's book, entry 2 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-h",
@@ -41772,7 +41772,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record is signed by a key the deal names"
+    "text": "Every record in this copy is signed by a key the deal names"
    },
    {
     "at": ".cv-muted",
@@ -41842,7 +41842,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record they cite is in this copy"
+    "text": "Every reference is in this copy or listed as missing"
    },
    {
     "at": ".cv-muted",
@@ -41931,7 +41931,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "Not checked yet: the page shows which key signed, not the person or company behind it"
+    "text": "Not checked here: the page shows which key signed, not the person or company behind it"
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -42904,7 +42904,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the buyer's book, entry 1 · full words in your copy"
+    "text": " · the buyer's book, entry 1 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -42951,7 +42951,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the seller's book, entry 1 · full words in your copy"
+    "text": " · the seller's book, entry 1 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -43028,7 +43028,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the buyer's book, entry 2 · full words in your copy"
+    "text": " · the buyer's book, entry 2 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-h",
@@ -43226,7 +43226,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record is signed by a key the deal names"
+    "text": "Every record in this copy is signed by a key the deal names"
    },
    {
     "at": ".cv-muted",
@@ -43296,7 +43296,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record they cite is in this copy"
+    "text": "Every reference is in this copy or listed as missing"
    },
    {
     "at": ".cv-muted",
@@ -43385,7 +43385,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "Not checked yet: the page shows which key signed, not the person or company behind it"
+    "text": "Not checked here: the page shows which key signed, not the person or company behind it"
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -44405,7 +44405,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the buyer's book, entry 1 · full words in your copy"
+    "text": " · the buyer's book, entry 1 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -44452,7 +44452,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the seller's book, entry 1 · full words in your copy"
+    "text": " · the seller's book, entry 1 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -44529,7 +44529,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the buyer's book, entry 2 · full words in your copy"
+    "text": " · the buyer's book, entry 2 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-h",
@@ -44727,7 +44727,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record is signed by a key the deal names"
+    "text": "Every record in this copy is signed by a key the deal names"
    },
    {
     "at": ".cv-muted",
@@ -44797,7 +44797,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record they cite is in this copy"
+    "text": "Every reference is in this copy or listed as missing"
    },
    {
     "at": ".cv-muted",
@@ -44886,7 +44886,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "Not checked yet: the page shows which key signed, not the person or company behind it"
+    "text": "Not checked here: the page shows which key signed, not the person or company behind it"
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -45906,7 +45906,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the buyer's book, entry 1 · full words in your copy"
+    "text": " · the buyer's book, entry 1 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -45953,7 +45953,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the seller's book, entry 1 · full words in your copy"
+    "text": " · the seller's book, entry 1 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -46030,7 +46030,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the buyer's book, entry 2 · full words in your copy"
+    "text": " · the buyer's book, entry 2 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-h",
@@ -46228,7 +46228,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record is signed by a key the deal names"
+    "text": "Every record in this copy is signed by a key the deal names"
    },
    {
     "at": ".cv-muted",
@@ -46298,7 +46298,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record they cite is in this copy"
+    "text": "Every reference is in this copy or listed as missing"
    },
    {
     "at": ".cv-muted",
@@ -46387,7 +46387,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "Not checked yet: the page shows which key signed, not the person or company behind it"
+    "text": "Not checked here: the page shows which key signed, not the person or company behind it"
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -47509,7 +47509,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · your book, entry 1 · full words in your copy"
+    "text": " · your book, entry 1 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -47556,7 +47556,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · your book, entry 2 · full words in your copy"
+    "text": " · your book, entry 2 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -47614,7 +47614,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · your book, entry 3 · full words in your copy"
+    "text": " · your book, entry 3 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -47672,7 +47672,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the other side's book, entry 2 · full words in your copy"
+    "text": " · the other side's book, entry 2 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-h",
@@ -47878,7 +47878,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record is signed by a key the deal names"
+    "text": "Every record in this copy is signed by a key the deal names"
    },
    {
     "at": ".cv-muted",
@@ -47948,7 +47948,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record they cite is in this copy"
+    "text": "Every reference is in this copy or listed as missing"
    },
    {
     "at": ".cv-muted",
@@ -48037,7 +48037,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "Not checked yet: the page shows which key signed, not the person or company behind it"
+    "text": "Not checked here: the page shows which key signed, not the person or company behind it"
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -49295,7 +49295,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 1 · full words in your copy"
+    "text": " · the holder's book, entry 1 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -49338,7 +49338,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 2 · full words in your copy"
+    "text": " · the holder's book, entry 2 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -49392,7 +49392,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 3 · full words in your copy"
+    "text": " · the holder's book, entry 3 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -49446,7 +49446,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the other side's book, entry 2 · full words in your copy"
+    "text": " · the other side's book, entry 2 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-h",
@@ -49652,7 +49652,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record is signed by a key the deal names"
+    "text": "Every record in this copy is signed by a key the deal names"
    },
    {
     "at": ".cv-muted",
@@ -49722,7 +49722,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record they cite is in this copy"
+    "text": "Every reference is in this copy or listed as missing"
    },
    {
     "at": ".cv-muted",
@@ -49811,7 +49811,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "Not checked yet: the page shows which key signed, not the person or company behind it"
+    "text": "Not checked here: the page shows which key signed, not the person or company behind it"
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -51026,7 +51026,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 1 · full words in your copy"
+    "text": " · the holder's book, entry 1 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -51069,7 +51069,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 2 · full words in your copy"
+    "text": " · the holder's book, entry 2 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -51123,7 +51123,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 3 · full words in your copy"
+    "text": " · the holder's book, entry 3 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -51177,7 +51177,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the other side's book, entry 2 · full words in your copy"
+    "text": " · the other side's book, entry 2 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-h",
@@ -51383,7 +51383,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record is signed by a key the deal names"
+    "text": "Every record in this copy is signed by a key the deal names"
    },
    {
     "at": ".cv-muted",
@@ -51453,7 +51453,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record they cite is in this copy"
+    "text": "Every reference is in this copy or listed as missing"
    },
    {
     "at": ".cv-muted",
@@ -51542,7 +51542,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "Not checked yet: the page shows which key signed, not the person or company behind it"
+    "text": "Not checked here: the page shows which key signed, not the person or company behind it"
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -52816,7 +52816,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · your book, entry 1 · full words in your copy"
+    "text": " · your book, entry 1 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -52863,7 +52863,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · your book, entry 2 · full words in your copy"
+    "text": " · your book, entry 2 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -52921,7 +52921,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · your book, entry 3 · full words in your copy"
+    "text": " · your book, entry 3 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -52979,7 +52979,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the other side's book, entry 2 · full words in your copy"
+    "text": " · the other side's book, entry 2 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-h",
@@ -53185,7 +53185,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record is signed by a key the deal names"
+    "text": "Every record in this copy is signed by a key the deal names"
    },
    {
     "at": ".cv-muted",
@@ -53255,7 +53255,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record they cite is in this copy"
+    "text": "Every reference is in this copy or listed as missing"
    },
    {
     "at": ".cv-muted",
@@ -53344,7 +53344,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "Not checked yet: the page shows which key signed, not the person or company behind it"
+    "text": "Not checked here: the page shows which key signed, not the person or company behind it"
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -54602,7 +54602,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 1 · full words in your copy"
+    "text": " · the holder's book, entry 1 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -54645,7 +54645,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 2 · full words in your copy"
+    "text": " · the holder's book, entry 2 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -54699,7 +54699,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 3 · full words in your copy"
+    "text": " · the holder's book, entry 3 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -54753,7 +54753,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the other side's book, entry 2 · full words in your copy"
+    "text": " · the other side's book, entry 2 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-h",
@@ -54959,7 +54959,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record is signed by a key the deal names"
+    "text": "Every record in this copy is signed by a key the deal names"
    },
    {
     "at": ".cv-muted",
@@ -55029,7 +55029,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record they cite is in this copy"
+    "text": "Every reference is in this copy or listed as missing"
    },
    {
     "at": ".cv-muted",
@@ -55118,7 +55118,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "Not checked yet: the page shows which key signed, not the person or company behind it"
+    "text": "Not checked here: the page shows which key signed, not the person or company behind it"
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -56333,7 +56333,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 1 · full words in your copy"
+    "text": " · the holder's book, entry 1 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -56376,7 +56376,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 2 · full words in your copy"
+    "text": " · the holder's book, entry 2 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -56430,7 +56430,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 3 · full words in your copy"
+    "text": " · the holder's book, entry 3 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -56484,7 +56484,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the other side's book, entry 2 · full words in your copy"
+    "text": " · the other side's book, entry 2 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-h",
@@ -56690,7 +56690,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record is signed by a key the deal names"
+    "text": "Every record in this copy is signed by a key the deal names"
    },
    {
     "at": ".cv-muted",
@@ -56760,7 +56760,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record they cite is in this copy"
+    "text": "Every reference is in this copy or listed as missing"
    },
    {
     "at": ".cv-muted",
@@ -56849,7 +56849,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "Not checked yet: the page shows which key signed, not the person or company behind it"
+    "text": "Not checked here: the page shows which key signed, not the person or company behind it"
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -58123,7 +58123,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · your book, entry 1 · full words in your copy"
+    "text": " · your book, entry 1 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -58170,7 +58170,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · your book, entry 2 · full words in your copy"
+    "text": " · your book, entry 2 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -58228,7 +58228,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · your book, entry 3 · full words in your copy"
+    "text": " · your book, entry 3 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -58286,7 +58286,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the other side's book, entry 2 · full words in your copy"
+    "text": " · the other side's book, entry 2 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-h",
@@ -58492,7 +58492,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record is signed by a key the deal names"
+    "text": "Every record in this copy is signed by a key the deal names"
    },
    {
     "at": ".cv-muted",
@@ -58562,7 +58562,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record they cite is in this copy"
+    "text": "Every reference is in this copy or listed as missing"
    },
    {
     "at": ".cv-muted",
@@ -58651,7 +58651,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "Not checked yet: the page shows which key signed, not the person or company behind it"
+    "text": "Not checked here: the page shows which key signed, not the person or company behind it"
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -59909,7 +59909,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 1 · full words in your copy"
+    "text": " · the holder's book, entry 1 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -59952,7 +59952,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 2 · full words in your copy"
+    "text": " · the holder's book, entry 2 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -60006,7 +60006,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 3 · full words in your copy"
+    "text": " · the holder's book, entry 3 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -60060,7 +60060,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the other side's book, entry 2 · full words in your copy"
+    "text": " · the other side's book, entry 2 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-h",
@@ -60266,7 +60266,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record is signed by a key the deal names"
+    "text": "Every record in this copy is signed by a key the deal names"
    },
    {
     "at": ".cv-muted",
@@ -60336,7 +60336,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record they cite is in this copy"
+    "text": "Every reference is in this copy or listed as missing"
    },
    {
     "at": ".cv-muted",
@@ -60425,7 +60425,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "Not checked yet: the page shows which key signed, not the person or company behind it"
+    "text": "Not checked here: the page shows which key signed, not the person or company behind it"
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -61640,7 +61640,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 1 · full words in your copy"
+    "text": " · the holder's book, entry 1 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -61683,7 +61683,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 2 · full words in your copy"
+    "text": " · the holder's book, entry 2 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -61737,7 +61737,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 3 · full words in your copy"
+    "text": " · the holder's book, entry 3 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -61791,7 +61791,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the other side's book, entry 2 · full words in your copy"
+    "text": " · the other side's book, entry 2 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-h",
@@ -61997,7 +61997,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record is signed by a key the deal names"
+    "text": "Every record in this copy is signed by a key the deal names"
    },
    {
     "at": ".cv-muted",
@@ -62067,7 +62067,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record they cite is in this copy"
+    "text": "Every reference is in this copy or listed as missing"
    },
    {
     "at": ".cv-muted",
@@ -62156,7 +62156,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "Not checked yet: the page shows which key signed, not the person or company behind it"
+    "text": "Not checked here: the page shows which key signed, not the person or company behind it"
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -63402,7 +63402,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · your book, entry 1 · full words in your copy"
+    "text": " · your book, entry 1 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -63483,7 +63483,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · your book, entry 2 · full words in your copy"
+    "text": " · your book, entry 2 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -63565,7 +63565,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the adjudicator's book, entry 1 · full words in your copy"
+    "text": " · the adjudicator's book, entry 1 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -63623,7 +63623,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · your book, entry 3 · full words in your copy"
+    "text": " · your book, entry 3 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-h",
@@ -63829,7 +63829,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record is signed by a key the deal names"
+    "text": "Every record in this copy is signed by a key the deal names"
    },
    {
     "at": ".cv-muted",
@@ -63899,7 +63899,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record they cite is in this copy"
+    "text": "Every reference is in this copy or listed as missing"
    },
    {
     "at": ".cv-muted",
@@ -63988,7 +63988,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "Not checked yet: the page shows which key signed, not the person or company behind it"
+    "text": "Not checked here: the page shows which key signed, not the person or company behind it"
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -65242,7 +65242,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 1 · full words in your copy"
+    "text": " · the holder's book, entry 1 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -65319,7 +65319,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 2 · full words in your copy"
+    "text": " · the holder's book, entry 2 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -65397,7 +65397,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the adjudicator's book, entry 1 · full words in your copy"
+    "text": " · the adjudicator's book, entry 1 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -65451,7 +65451,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 3 · full words in your copy"
+    "text": " · the holder's book, entry 3 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-h",
@@ -65657,7 +65657,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record is signed by a key the deal names"
+    "text": "Every record in this copy is signed by a key the deal names"
    },
    {
     "at": ".cv-muted",
@@ -65727,7 +65727,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record they cite is in this copy"
+    "text": "Every reference is in this copy or listed as missing"
    },
    {
     "at": ".cv-muted",
@@ -65816,7 +65816,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "Not checked yet: the page shows which key signed, not the person or company behind it"
+    "text": "Not checked here: the page shows which key signed, not the person or company behind it"
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -66992,7 +66992,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 1 · full words in your copy"
+    "text": " · the holder's book, entry 1 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -67069,7 +67069,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 2 · full words in your copy"
+    "text": " · the holder's book, entry 2 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -67147,7 +67147,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the adjudicator's book, entry 1 · full words in your copy"
+    "text": " · the adjudicator's book, entry 1 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -67201,7 +67201,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 3 · full words in your copy"
+    "text": " · the holder's book, entry 3 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-h",
@@ -67407,7 +67407,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record is signed by a key the deal names"
+    "text": "Every record in this copy is signed by a key the deal names"
    },
    {
     "at": ".cv-muted",
@@ -67477,7 +67477,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record they cite is in this copy"
+    "text": "Every reference is in this copy or listed as missing"
    },
    {
     "at": ".cv-muted",
@@ -67566,7 +67566,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "Not checked yet: the page shows which key signed, not the person or company behind it"
+    "text": "Not checked here: the page shows which key signed, not the person or company behind it"
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -68785,7 +68785,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · your book, entry 1 · full words in your copy"
+    "text": " · your book, entry 1 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -68866,7 +68866,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · your book, entry 2 · full words in your copy"
+    "text": " · your book, entry 2 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -68948,7 +68948,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the adjudicator's book, entry 1 · full words in your copy"
+    "text": " · the adjudicator's book, entry 1 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -69006,7 +69006,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · your book, entry 3 · full words in your copy"
+    "text": " · your book, entry 3 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-h",
@@ -69212,7 +69212,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record is signed by a key the deal names"
+    "text": "Every record in this copy is signed by a key the deal names"
    },
    {
     "at": ".cv-muted",
@@ -69282,7 +69282,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record they cite is in this copy"
+    "text": "Every reference is in this copy or listed as missing"
    },
    {
     "at": ".cv-muted",
@@ -69371,7 +69371,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "Not checked yet: the page shows which key signed, not the person or company behind it"
+    "text": "Not checked here: the page shows which key signed, not the person or company behind it"
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -70625,7 +70625,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 1 · full words in your copy"
+    "text": " · the holder's book, entry 1 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -70702,7 +70702,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 2 · full words in your copy"
+    "text": " · the holder's book, entry 2 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -70780,7 +70780,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the adjudicator's book, entry 1 · full words in your copy"
+    "text": " · the adjudicator's book, entry 1 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -70834,7 +70834,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 3 · full words in your copy"
+    "text": " · the holder's book, entry 3 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-h",
@@ -71040,7 +71040,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record is signed by a key the deal names"
+    "text": "Every record in this copy is signed by a key the deal names"
    },
    {
     "at": ".cv-muted",
@@ -71110,7 +71110,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record they cite is in this copy"
+    "text": "Every reference is in this copy or listed as missing"
    },
    {
     "at": ".cv-muted",
@@ -71199,7 +71199,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "Not checked yet: the page shows which key signed, not the person or company behind it"
+    "text": "Not checked here: the page shows which key signed, not the person or company behind it"
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -72375,7 +72375,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 1 · full words in your copy"
+    "text": " · the holder's book, entry 1 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -72452,7 +72452,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 2 · full words in your copy"
+    "text": " · the holder's book, entry 2 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -72530,7 +72530,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the adjudicator's book, entry 1 · full words in your copy"
+    "text": " · the adjudicator's book, entry 1 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -72584,7 +72584,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 3 · full words in your copy"
+    "text": " · the holder's book, entry 3 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-h",
@@ -72790,7 +72790,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record is signed by a key the deal names"
+    "text": "Every record in this copy is signed by a key the deal names"
    },
    {
     "at": ".cv-muted",
@@ -72860,7 +72860,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record they cite is in this copy"
+    "text": "Every reference is in this copy or listed as missing"
    },
    {
     "at": ".cv-muted",
@@ -72949,7 +72949,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "Not checked yet: the page shows which key signed, not the person or company behind it"
+    "text": "Not checked here: the page shows which key signed, not the person or company behind it"
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -74204,7 +74204,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · your book, entry 1 · full words in your copy"
+    "text": " · your book, entry 1 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -74251,7 +74251,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · your book, entry 2 · full words in your copy"
+    "text": " · your book, entry 2 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -74309,7 +74309,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · your book, entry 3 · full words in your copy"
+    "text": " · your book, entry 3 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -74367,7 +74367,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the other side's book, entry 2 · full words in your copy"
+    "text": " · the other side's book, entry 2 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-h",
@@ -74573,7 +74573,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record is signed by a key the deal names"
+    "text": "Every record in this copy is signed by a key the deal names"
    },
    {
     "at": ".cv-muted",
@@ -74643,7 +74643,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record they cite is in this copy"
+    "text": "Every reference is in this copy or listed as missing"
    },
    {
     "at": ".cv-muted",
@@ -74732,7 +74732,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "Not checked yet: the page shows which key signed, not the person or company behind it"
+    "text": "Not checked here: the page shows which key signed, not the person or company behind it"
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -75990,7 +75990,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 1 · full words in your copy"
+    "text": " · the holder's book, entry 1 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -76033,7 +76033,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 2 · full words in your copy"
+    "text": " · the holder's book, entry 2 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -76087,7 +76087,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 3 · full words in your copy"
+    "text": " · the holder's book, entry 3 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -76141,7 +76141,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the other side's book, entry 2 · full words in your copy"
+    "text": " · the other side's book, entry 2 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-h",
@@ -76347,7 +76347,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record is signed by a key the deal names"
+    "text": "Every record in this copy is signed by a key the deal names"
    },
    {
     "at": ".cv-muted",
@@ -76417,7 +76417,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record they cite is in this copy"
+    "text": "Every reference is in this copy or listed as missing"
    },
    {
     "at": ".cv-muted",
@@ -76506,7 +76506,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "Not checked yet: the page shows which key signed, not the person or company behind it"
+    "text": "Not checked here: the page shows which key signed, not the person or company behind it"
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -77721,7 +77721,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 1 · full words in your copy"
+    "text": " · the holder's book, entry 1 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -77764,7 +77764,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 2 · full words in your copy"
+    "text": " · the holder's book, entry 2 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -77818,7 +77818,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 3 · full words in your copy"
+    "text": " · the holder's book, entry 3 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -77872,7 +77872,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the other side's book, entry 2 · full words in your copy"
+    "text": " · the other side's book, entry 2 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-h",
@@ -78078,7 +78078,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record is signed by a key the deal names"
+    "text": "Every record in this copy is signed by a key the deal names"
    },
    {
     "at": ".cv-muted",
@@ -78148,7 +78148,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record they cite is in this copy"
+    "text": "Every reference is in this copy or listed as missing"
    },
    {
     "at": ".cv-muted",
@@ -78237,7 +78237,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "Not checked yet: the page shows which key signed, not the person or company behind it"
+    "text": "Not checked here: the page shows which key signed, not the person or company behind it"
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -79449,7 +79449,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 1 · full words in your copy"
+    "text": " · the holder's book, entry 1 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -79503,7 +79503,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 2 · full words in your copy"
+    "text": " · the holder's book, entry 2 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -79557,7 +79557,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the other side's book, entry 2 · full words in your copy"
+    "text": " · the other side's book, entry 2 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-h",
@@ -79755,7 +79755,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record is signed by a key the deal names"
+    "text": "Every record in this copy is signed by a key the deal names"
    },
    {
     "at": ".cv-muted",
@@ -79825,7 +79825,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record they cite is in this copy"
+    "text": "Every reference is in this copy or listed as missing"
    },
    {
     "at": ".cv-muted",
@@ -79914,7 +79914,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "Not checked yet: the page shows which key signed, not the person or company behind it"
+    "text": "Not checked here: the page shows which key signed, not the person or company behind it"
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -81071,7 +81071,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 1 · full words in your copy"
+    "text": " · the holder's book, entry 1 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -81125,7 +81125,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 2 · full words in your copy"
+    "text": " · the holder's book, entry 2 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -81179,7 +81179,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the other side's book, entry 2 · full words in your copy"
+    "text": " · the other side's book, entry 2 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-h",
@@ -81377,7 +81377,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record is signed by a key the deal names"
+    "text": "Every record in this copy is signed by a key the deal names"
    },
    {
     "at": ".cv-muted",
@@ -81447,7 +81447,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record they cite is in this copy"
+    "text": "Every reference is in this copy or listed as missing"
    },
    {
     "at": ".cv-muted",
@@ -81536,7 +81536,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "Not checked yet: the page shows which key signed, not the person or company behind it"
+    "text": "Not checked here: the page shows which key signed, not the person or company behind it"
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -82693,7 +82693,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 1 · full words in your copy"
+    "text": " · the holder's book, entry 1 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -82747,7 +82747,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 2 · full words in your copy"
+    "text": " · the holder's book, entry 2 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -82801,7 +82801,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the other side's book, entry 2 · full words in your copy"
+    "text": " · the other side's book, entry 2 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-h",
@@ -82999,7 +82999,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record is signed by a key the deal names"
+    "text": "Every record in this copy is signed by a key the deal names"
    },
    {
     "at": ".cv-muted",
@@ -83069,7 +83069,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record they cite is in this copy"
+    "text": "Every reference is in this copy or listed as missing"
    },
    {
     "at": ".cv-muted",
@@ -83158,7 +83158,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "Not checked yet: the page shows which key signed, not the person or company behind it"
+    "text": "Not checked here: the page shows which key signed, not the person or company behind it"
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -84299,7 +84299,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 1 · full words in your copy"
+    "text": " · the holder's book, entry 1 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -84353,7 +84353,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 2 · full words in your copy"
+    "text": " · the holder's book, entry 2 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -84407,7 +84407,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the other side's book, entry 2 · full words in your copy"
+    "text": " · the other side's book, entry 2 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-h",
@@ -84605,7 +84605,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record is signed by a key the deal names"
+    "text": "Every record in this copy is signed by a key the deal names"
    },
    {
     "at": ".cv-muted",
@@ -84675,7 +84675,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record they cite is in this copy"
+    "text": "Every reference is in this copy or listed as missing"
    },
    {
     "at": ".cv-muted",
@@ -84764,7 +84764,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "Not checked yet: the page shows which key signed, not the person or company behind it"
+    "text": "Not checked here: the page shows which key signed, not the person or company behind it"
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -85905,7 +85905,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 1 · full words in your copy"
+    "text": " · the holder's book, entry 1 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -85959,7 +85959,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 2 · full words in your copy"
+    "text": " · the holder's book, entry 2 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -86013,7 +86013,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the other side's book, entry 2 · full words in your copy"
+    "text": " · the other side's book, entry 2 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-h",
@@ -86211,7 +86211,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record is signed by a key the deal names"
+    "text": "Every record in this copy is signed by a key the deal names"
    },
    {
     "at": ".cv-muted",
@@ -86281,7 +86281,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record they cite is in this copy"
+    "text": "Every reference is in this copy or listed as missing"
    },
    {
     "at": ".cv-muted",
@@ -86370,7 +86370,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "Not checked yet: the page shows which key signed, not the person or company behind it"
+    "text": "Not checked here: the page shows which key signed, not the person or company behind it"
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -87511,7 +87511,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 1 · full words in your copy"
+    "text": " · the holder's book, entry 1 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -87565,7 +87565,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 2 · full words in your copy"
+    "text": " · the holder's book, entry 2 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -87619,7 +87619,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the other side's book, entry 2 · full words in your copy"
+    "text": " · the other side's book, entry 2 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-h",
@@ -87817,7 +87817,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record is signed by a key the deal names"
+    "text": "Every record in this copy is signed by a key the deal names"
    },
    {
     "at": ".cv-muted",
@@ -87887,7 +87887,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record they cite is in this copy"
+    "text": "Every reference is in this copy or listed as missing"
    },
    {
     "at": ".cv-muted",
@@ -87976,7 +87976,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "Not checked yet: the page shows which key signed, not the person or company behind it"
+    "text": "Not checked here: the page shows which key signed, not the person or company behind it"
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -89136,7 +89136,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 1 · full words in your copy"
+    "text": " · the holder's book, entry 1 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -89213,7 +89213,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 2 · full words in your copy"
+    "text": " · the holder's book, entry 2 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -89291,7 +89291,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the adjudicator's book, entry 1 · full words in your copy"
+    "text": " · the adjudicator's book, entry 1 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -89345,7 +89345,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 3 · full words in your copy"
+    "text": " · the holder's book, entry 3 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-h",
@@ -89543,7 +89543,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record is signed by a key the deal names"
+    "text": "Every record in this copy is signed by a key the deal names"
    },
    {
     "at": ".cv-muted",
@@ -89613,7 +89613,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record they cite is in this copy"
+    "text": "Every reference is in this copy or listed as missing"
    },
    {
     "at": ".cv-muted",
@@ -89702,7 +89702,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "Not checked yet: the page shows which key signed, not the person or company behind it"
+    "text": "Not checked here: the page shows which key signed, not the person or company behind it"
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -90894,7 +90894,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 1 · full words in your copy"
+    "text": " · the holder's book, entry 1 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -90971,7 +90971,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 2 · full words in your copy"
+    "text": " · the holder's book, entry 2 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -91049,7 +91049,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the adjudicator's book, entry 1 · full words in your copy"
+    "text": " · the adjudicator's book, entry 1 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -91103,7 +91103,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 3 · full words in your copy"
+    "text": " · the holder's book, entry 3 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-h",
@@ -91301,7 +91301,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record is signed by a key the deal names"
+    "text": "Every record in this copy is signed by a key the deal names"
    },
    {
     "at": ".cv-muted",
@@ -91371,7 +91371,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record they cite is in this copy"
+    "text": "Every reference is in this copy or listed as missing"
    },
    {
     "at": ".cv-muted",
@@ -91460,7 +91460,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "Not checked yet: the page shows which key signed, not the person or company behind it"
+    "text": "Not checked here: the page shows which key signed, not the person or company behind it"
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -92652,7 +92652,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 1 · full words in your copy"
+    "text": " · the holder's book, entry 1 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -92729,7 +92729,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 2 · full words in your copy"
+    "text": " · the holder's book, entry 2 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -92807,7 +92807,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the adjudicator's book, entry 1 · full words in your copy"
+    "text": " · the adjudicator's book, entry 1 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -92861,7 +92861,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 3 · full words in your copy"
+    "text": " · the holder's book, entry 3 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-h",
@@ -93059,7 +93059,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record is signed by a key the deal names"
+    "text": "Every record in this copy is signed by a key the deal names"
    },
    {
     "at": ".cv-muted",
@@ -93129,7 +93129,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record they cite is in this copy"
+    "text": "Every reference is in this copy or listed as missing"
    },
    {
     "at": ".cv-muted",
@@ -93218,7 +93218,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "Not checked yet: the page shows which key signed, not the person or company behind it"
+    "text": "Not checked here: the page shows which key signed, not the person or company behind it"
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -94430,7 +94430,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · your book, entry 1 · full words in your copy"
+    "text": " · your book, entry 1 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-h",
@@ -94640,7 +94640,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record is signed by a key the deal names"
+    "text": "Every record in this copy is signed by a key the deal names"
    },
    {
     "at": ".cv-muted",
@@ -94710,7 +94710,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record they cite is in this copy"
+    "text": "Every reference is in this copy or listed as missing"
    },
    {
     "at": ".cv-muted",
@@ -94799,7 +94799,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "Not checked yet: the page shows which key signed, not the person or company behind it"
+    "text": "Not checked here: the page shows which key signed, not the person or company behind it"
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -95846,7 +95846,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 1 · full words in your copy"
+    "text": " · the holder's book, entry 1 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-h",
@@ -96056,7 +96056,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record is signed by a key the deal names"
+    "text": "Every record in this copy is signed by a key the deal names"
    },
    {
     "at": ".cv-muted",
@@ -96126,7 +96126,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record they cite is in this copy"
+    "text": "Every reference is in this copy or listed as missing"
    },
    {
     "at": ".cv-muted",
@@ -96215,7 +96215,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "Not checked yet: the page shows which key signed, not the person or company behind it"
+    "text": "Not checked here: the page shows which key signed, not the person or company behind it"
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -97235,7 +97235,7 @@
    },
    {
     "at": ".cv-rcpt-record data-step-record-line=",
-    "text": " · the holder's book, entry 1 · full words in your copy"
+    "text": " · the holder's book, entry 1 · full words in this copy"
    },
    {
     "at": ".cv-rcpt-h",
@@ -97445,7 +97445,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record is signed by a key the deal names"
+    "text": "Every record in this copy is signed by a key the deal names"
    },
    {
     "at": ".cv-muted",
@@ -97515,7 +97515,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
-    "text": "Every record they cite is in this copy"
+    "text": "Every reference is in this copy or listed as missing"
    },
    {
     "at": ".cv-muted",
@@ -97604,7 +97604,7 @@
    },
    {
     "at": ".cv-rcpt-proof__note",
-    "text": "Not checked yet: the page shows which key signed, not the person or company behind it"
+    "text": "Not checked here: the page shows which key signed, not the person or company behind it"
    },
    {
     "at": ".cv-rcpt-proof__note",

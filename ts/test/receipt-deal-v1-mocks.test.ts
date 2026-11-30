@@ -267,7 +267,7 @@ describe("an opened step shows what v14 and v11 show (#691 item 5)", () => {
         `step ${s.getAttribute("data-step")}`,
       ).not.toBeNull();
       expect(text(s.querySelector("[data-step-record-line]"))).toMatch(
-        /^Record ?[0-9a-f]{8}…[0-9a-f]{4} · .+, entry \d+ · full words in your copy$/u,
+        /^Record ?[0-9a-f]{8}…[0-9a-f]{4} · .+, entry \d+ · full words in this copy$/u,
       );
       expect(s.querySelector("[data-step-explain]")).not.toBeNull();
     }
