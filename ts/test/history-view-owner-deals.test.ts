@@ -1,0 +1,190 @@
+// SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
+// The owner's History page in the v5 layout (capsule-viewer#681): the headline, tiles, order and sample row come from
+// each row's `result` and `sample`; Countersigned fills only from a real countersigner; a check the builder ran never
+// ticks; the checklist counts each check once; and a page whose rows name neither draws as before.
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+import {
+  buildHistoryView,
+  historyViewHtml,
+  renderHistoryView,
+} from "../src/history-view.js";
+import { unmarkHtml } from "./helpers/unmark-html.js";
+
+type Json = Record<string, unknown>;
+const here = dirname(fileURLToPath(import.meta.url));
+const cases = (
+  JSON.parse(
+    readFileSync(join(here, "../../vectors/history-view/cases.json"), "utf8"),
+  ) as { cases: Record<string, Json> }
+).cases;
+const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
+const run = (): Json => clone(cases["owner-deals-run"] as Json);
+const rowsOf = (input: Json): Json[] => input["rows"] as Json[];
+
+/** The page's text, one string, marks left out. */
+function textOf(input: Json): string {
+  const div = document.createElement("div");
+  div.innerHTML = unmarkHtml(historyViewHtml(input));
+  return (div.textContent ?? "").replace(/\s+/gu, " ");
+}
+const pageOf = (input: Json): HTMLElement => {
+  const div = document.createElement("div");
+  div.innerHTML = unmarkHtml(historyViewHtml(input));
+  return div;
+};
+
+describe("the owner page in the v5 layout (#681)", () => {
+  it("opens with the run's real result, and folds the sample deals into one row", () => {
+    const page = pageOf(run());
+    expect(page.querySelector("[data-headline]")?.textContent).toBe(
+      "1 deal this run: ruled against you",
+    );
+    expect(page.querySelector(".cvh-hero-note")?.textContent).toBe(
+      "Plus 10 sample deals the operator made, all met",
+    );
+    const tiles = [...page.querySelectorAll("[data-tile]")].map((t) =>
+      t.getAttribute("data-tile"),
+    );
+    expect(tiles).toEqual(["run", "ruled", "sample"]);
+    // the ruled deal first and marked; the ten samples are one row, not ten
+    const rows = [...page.querySelectorAll('[data-history="rows"] > li')];
+    expect(rows).toHaveLength(2);
+    expect(rows[0]!.getAttribute("data-result")).toBe("ruled_not_met");
+    expect(rows[1]!.getAttribute("data-sample")).toBe("");
+    expect(rows[1]!.querySelectorAll(".cvh-sample-list li")).toHaveLength(10);
+  });
+
+  it("says no outcome where a row names no result, and never claims all met", () => {
+    const input = run();
+    delete rowsOf(input)[3]!["result"];
+    const page = pageOf(input);
+    expect(page.querySelector(".cvh-hero-note")?.textContent).toBe(
+      "Plus 10 sample deals the operator made",
+    );
+    expect(
+      page.querySelector('[data-tile="sample"]')?.textContent,
+    ).not.toContain("all met");
+    const unknown = run();
+    delete rowsOf(unknown)[0]!["result"];
+    const p2 = pageOf(unknown);
+    expect(p2.querySelector("[data-headline]")?.textContent).toBe(
+      "1 deal this run",
+    );
+    expect(p2.querySelector('[data-tile="ruled"]')).toBeNull();
+  });
+
+  it("counts mixed results by kind, in the page's words", () => {
+    const page = pageOf(cases["owner-deals-mixed"] as Json);
+    expect(page.querySelector("[data-headline]")?.textContent).toBe(
+      "3 deals this run: 1 ruled against you, 1 still open, 1 can't be judged from the record",
+    );
+    // the one sample deal names no result, so the page counts it without an outcome
+    expect(page.querySelector(".cvh-hero-note")?.textContent).toBe(
+      "Plus 1 sample deal the operator made",
+    );
+  });
+
+  it("never says Countersigned is met where no countersigner signed", () => {
+    const text = textOf(run());
+    expect(text).toContain("Countersigned ○ not checked here");
+    expect(text).not.toContain("Countersigned ✓");
+    expect(text).not.toContain("11 of 11 Countersigned");
+    expect(text).not.toContain("Countersign ed");
+    const page = pageOf(run());
+    expect(
+      page
+        .querySelector('[data-badge="countersigned"]')
+        ?.getAttribute("data-state"),
+    ).toBe("not-checked");
+  });
+
+  it("fills Countersigned from the countersigner's own slot only", () => {
+    const input = run();
+    for (const row of rowsOf(input))
+      row["second_signature"] = {
+        state: "passed",
+        by: "the countersigner",
+        at: "2026-11-30T02:20:00Z",
+      };
+    (input["checks"] as Json[]).find((c) => c["id"] === "second_signature")![
+      "status"
+    ] = "pass";
+    const page = pageOf(input);
+    // the builder ran that check, so the badge is "reported", not a tick
+    expect(
+      page
+        .querySelector('[data-badge="countersigned"]')
+        ?.getAttribute("data-state"),
+    ).toBe("reported");
+  });
+
+  it("a check the builder ran never ticks, and counts under not checked here", () => {
+    const page = pageOf(run());
+    const states = [...page.querySelectorAll(".cvh-trust-rows > li")].map(
+      (li) => li.getAttribute("data-state"),
+    );
+    expect(states).not.toContain("passed");
+    const tally = [...page.querySelectorAll(".cvh-tally li")].map(
+      (li) => li.textContent,
+    );
+    expect(tally).toEqual([
+      "✓ 0 of this page's checks passed",
+      "○ 4 not checked here",
+      "0 failed",
+    ]);
+  });
+
+  it("lists each check once: the badge rows stand for their checks", () => {
+    const page = pageOf(run());
+    const ids = [...page.querySelectorAll(".cvh-trust-rows > li")].map((li) =>
+      li.getAttribute("data-trust-row"),
+    );
+    expect(ids).toEqual([
+      "signed",
+      "witnessed",
+      "countersigned",
+      "deal_report",
+    ]);
+  });
+
+  it("holds no time without a zone, and the static page says it is UTC", () => {
+    const text = textOf(run());
+    expect(text).toContain("Times are in UTC.");
+    expect(text).not.toMatch(/\d{1,2}:\d{2}(?! UTC)(?! [AP]M)/u);
+  });
+
+  it("puts every time, the sentences' included, in the reader's own zone on a scripted page", () => {
+    const container = document.createElement("div");
+    document.body.append(container);
+    expect(renderHistoryView(run(), container)).toBe(true);
+    const text = container.textContent ?? "";
+    expect(text).not.toContain("UTC");
+    expect(text).toContain("Times are in your time zone.");
+    container.remove();
+  });
+
+  it("draws rows that name neither result nor sample as the plain list, as before", () => {
+    const input = run();
+    for (const row of rowsOf(input)) {
+      delete row["result"];
+      delete row["sample"];
+    }
+    const page = pageOf(input);
+    expect(page.querySelector(".cvh-outcome")).toBeNull();
+    expect(page.querySelectorAll('[data-history="rows"] > li')).toHaveLength(
+      11,
+    );
+  });
+
+  it("refuses the owner-only members on a page made to send", () => {
+    const input = run();
+    input["reader"] = "recipient";
+    input["audience"] = { kind: "shared", for: "Ada" };
+    const built = buildHistoryView(input);
+    expect(built.ok).toBe(false);
+  });
+});
