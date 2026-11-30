@@ -780,8 +780,7 @@ interface ReadDeal {
    */
   /** The deal's value band as the book records it (#692): the tier the row draws; owner page only. */
   readonly band:
-    | { readonly currency: string; readonly decade: number }
-    | undefined;
+    { readonly currency: string; readonly decade: number } | undefined;
   readonly otherSide:
     | {
         readonly side: "buyer" | "seller";
@@ -1129,8 +1128,7 @@ interface DealExtra {
    * Done seal rests on. Muse supplies it on the owner's own page; no sent card carries one.
    */
   readonly settle:
-    | { readonly record: string; readonly digest: string }
-    | undefined;
+    { readonly record: string; readonly digest: string } | undefined;
 }
 
 /** The page checks' words for a check's state (#556 markup contract), by this view's own. */
@@ -1889,11 +1887,7 @@ interface MachineFrame {
 /** What the module's page shows beside the card: the checks this page ran on it (history-view-module.ts). */
 export interface ModuleFrame {
   readonly state:
-    | "card"
-    | "refused"
-    | "unreadable"
-    | "unverified"
-    | "signature_failed";
+    "card" | "refused" | "unreadable" | "unverified" | "signature_failed";
   readonly signature: {
     readonly status: "PASS" | "FAIL" | "NOT_PRESENT" | "NOT_CHECKED";
     readonly key: string | null;
@@ -5734,7 +5728,20 @@ export function buildHistoryView(
             ),
           )
         : null;
-    const mood = against ? "not_as_agreed" : "";
+    // The hero seal's mood is the page's own results for the real deals (#690; Sherlock2's rule): a deal ruled not met
+    // frowns; else a deal still open or stated not met with no ruling is Waiting (nobody has decided it); else one the
+    // caller cannot evaluate draws no seal; else every deal met or ruled for the holder is Done. `met` means closed as
+    // agreed. No real deals, or a deal whose result is not stated, draws no seal: there is nothing to read a mood from.
+    const mood =
+      !realKnown || real.length === 0
+        ? ""
+        : ruledN > 0
+          ? "not_as_agreed"
+          : real.some((x) => x.result === "open" || x.result === "not_met")
+            ? "waiting"
+            : real.some((x) => x.result === "not_evaluable")
+              ? ""
+              : "done";
     dealsLayout = [
       el(
         "section",
@@ -5765,6 +5772,9 @@ export function buildHistoryView(
           "div",
           { class: "cvh-hero" },
           mood !== "" ? sealSvg(mood) : null,
+          mood !== ""
+            ? el("p", { class: "cvh-sr" }, say(`deals.seal.${mood}`))
+            : null,
           el(
             "div",
             { class: "cvh-hero-text" },
@@ -5919,8 +5929,7 @@ function localTimes(container: Element, overlay: unknown): void {
   );
   if (times.length === 0) return;
   const view = container.ownerDocument.defaultView as
-    | (Window & { Intl?: typeof Intl })
-    | null;
+    (Window & { Intl?: typeof Intl }) | null;
   const I = view?.Intl ?? Intl;
   const fmt = new I.DateTimeFormat(undefined, {
     year: "numeric",

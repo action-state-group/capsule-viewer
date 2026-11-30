@@ -249,8 +249,10 @@ describe("the owner page in the v5 layout (#681)", () => {
     expect(first.querySelector(".cvh-deal-what")?.textContent).toBe(
       "Ruled for you",
     );
-    // no frown for a ruling in the holder's favour, and no tile for it
-    expect(buyer.querySelector(".cvh-seal-art")).toBeNull();
+    // no frown for a ruling in the holder's favour (a deal is still open, so the seal waits), and no tile for it
+    expect(
+      buyer.querySelector(".cvh-seal-art")?.getAttribute("data-seal"),
+    ).toBe("waiting");
     expect(
       [...buyer.querySelectorAll("[data-tile]")].map((t) =>
         t.getAttribute("data-tile"),
@@ -348,5 +350,57 @@ describe("the owner page in the v5 layout (#681)", () => {
     input["audience"] = { kind: "shared", for: "Ada" };
     const built = buildHistoryView(input);
     expect(built.ok).toBe(false);
+  });
+});
+
+describe("the owner page's hero seal reads the real deals' own results (#690)", () => {
+  const withResults = (...results: (string | undefined)[]): Json => {
+    const input = run();
+    const real = rowsOf(input).filter((r) => r["sample"] !== true);
+    const tpl = real[0]!;
+    const rows = rowsOf(input).filter((r) => r["sample"] === true);
+    results.forEach((result, i) => {
+      const r = clone(tpl);
+      if (result === undefined) delete r["result"];
+      else r["result"] = result;
+      r["record"] = `rec-seal-${i}`;
+      rows.push(r);
+    });
+    input["rows"] = rows;
+    return input;
+  };
+  const sealOf = (input: Json): string | null =>
+    pageOf(input)
+      .querySelector(".cvh-outcome .cvh-seal-art")
+      ?.getAttribute("data-seal") ?? null;
+  const srOf = (input: Json): string | undefined =>
+    pageOf(input).querySelector(".cvh-outcome .cvh-sr")?.textContent ??
+    undefined;
+
+  it("frowns on a deal ruled not met, whatever else is open", () => {
+    expect(sealOf(withResults("ruled_not_met"))).toBe("not_as_agreed");
+    expect(sealOf(withResults("met", "open", "ruled_not_met"))).toBe(
+      "not_as_agreed",
+    );
+  });
+  it("waits while a deal is open, or stated not met with no ruling", () => {
+    expect(sealOf(withResults("met", "open"))).toBe("waiting");
+    expect(sealOf(withResults("ruled_for_holder", "open"))).toBe("waiting");
+    expect(sealOf(withResults("not_met"))).toBe("waiting");
+    expect(srOf(withResults("open"))).toBe(
+      "Still open: not every deal is settled yet",
+    );
+  });
+  it("is Done when every real deal is met or ruled for the holder", () => {
+    expect(sealOf(withResults("met", "met", "ruled_for_holder"))).toBe("done");
+    expect(srOf(withResults("met"))).toBe("Every deal went as agreed");
+  });
+  it("draws no seal when a deal cannot be evaluated or names no result", () => {
+    expect(sealOf(withResults("met", "not_evaluable"))).toBeNull();
+    expect(sealOf(withResults("met", undefined))).toBeNull();
+  });
+  it("the sample deals never set the mood", () => {
+    // ten sample deals, all met, and one real deal still open: Waiting, never Done
+    expect(sealOf(withResults("open"))).toBe("waiting");
   });
 });
