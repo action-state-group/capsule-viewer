@@ -5260,6 +5260,12 @@ export function buildHistoryView(
                     resultLine(x),
                     " · ",
                     timeEl(x.opened),
+                    ...(x.result !== undefined
+                      ? [" · ", inputText(`${x.at}/outcome`, x.outcome)]
+                      : []),
+                    ...(x.last.ms !== x.opened.ms
+                      ? [" · ", say("row.last", { at: minuteV(x.last) })]
+                      : []),
                   ),
                 ),
               ),

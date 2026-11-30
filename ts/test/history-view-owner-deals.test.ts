@@ -157,6 +157,20 @@ describe("the owner page in the v5 layout (#681)", () => {
     expect(text).toMatch(/\d{2}:\d{2} UTC/u);
   });
 
+  it("gives a sample deal's result, outcome words and last step in its list", () => {
+    const input = run();
+    const sample = rowsOf(input)[1]!;
+    sample["result"] = "not_met";
+    sample["outcome"] = "Delivery incomplete";
+    sample["last_at"] = "2026-11-30T01:59:00Z";
+    const first = pageOf(input).querySelector(
+      ".cvh-sample-list li",
+    )?.textContent;
+    expect(first).toContain("Not met");
+    expect(first).toContain("Delivery incomplete");
+    expect(first).toContain("Last step");
+  });
+
   it("puts every time, the sentences' included, in the reader's own zone on a scripted page", () => {
     const container = document.createElement("div");
     document.body.append(container);
@@ -173,7 +187,21 @@ describe("the owner page in the v5 layout (#681)", () => {
       timeZoneName: "short",
     }).format(new Date(input["built_at"] as string));
     expect(text).toContain(local);
-    expect(text).not.toMatch(/\d{2}:\d{2} UTC/u);
+    // every <time> reads as the formatter's text for its own instant, whatever the reader's zone is
+    const fmt = new Intl.DateTimeFormat(undefined, {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+      timeZoneName: "short",
+    });
+    const times = [...container.querySelectorAll("time[datetime]")];
+    expect(times.length).toBeGreaterThan(0);
+    for (const t of times)
+      expect(t.textContent).toBe(
+        fmt.format(new Date(t.getAttribute("datetime") as string)),
+      );
     expect(text).toContain("Times are in your time zone.");
     container.remove();
   });
