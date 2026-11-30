@@ -596,7 +596,10 @@ receipt draws too; decorative and said in words) is drawn in two moods (#677, Sh
 with a final not-met ruling, as the receipt draws it, and Done ("Recorded as settled, and both sides say the same") on a
 row of the owner's own page whose terms are all agreed and met and whose deal entry in `input.deals` carries `settle`,
 the holder's settle record by its capsule id and the SHA-256 of that record (`{"record": …, "digest": …}`, optional,
-additive, supplied by Muse; a sent card carries none, so a card someone was sent never draws Done). "Waiting for you" is
+additive, supplied by Muse; a sent card carries none, so a card someone was sent never draws Done). The page checks only
+the shape of `settle` (a non-empty record id, a lower-case SHA-256 digest), never the digest against the record, so the seal
+says what the row carries, not a checked fact. The receipt's words for the same mood begin "Done:"; History's read "Recorded
+as settled, and both sides say the same" only because the T8 word ban covers History's strings. "Waiting for you" is
 in the list as the design draws it but neither page draws it (the rule gives two seals only). A page with no mood draws no
 seal, as the receipt does.
 
