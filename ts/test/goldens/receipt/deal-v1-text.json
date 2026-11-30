@@ -181,7 +181,7 @@
    },
    {
     "at": ".cv-rcpt-circle__label",
-    "text": "Counter­signed"
+    "text": "Countersigned"
    },
    {
     "at": ".cv-rcpt-circle__i",
@@ -694,6 +694,14 @@
    {
     "at": "data-cites-core=witness",
     "text": ", on your own book"
+   },
+   {
+    "at": ".cv-muted",
+    "text": "A witness reported a time stamp on this book. This copy doesn't carry the witness's receipt, so this page can't check it. A stamp shows the book existed by the stamp's time."
+   },
+   {
+    "at": "data-command=row",
+    "text": "agent-action-capsule verify --transparent STATEMENT --issuer-key PEM --log-key PEM"
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -2298,7 +2306,7 @@
    },
    {
     "at": ".cv-rcpt-circle__label",
-    "text": "Counter­signed"
+    "text": "Countersigned"
    },
    {
     "at": ".cv-rcpt-circle__i",
@@ -4233,7 +4241,7 @@
    },
    {
     "at": ".cv-rcpt-circle__label",
-    "text": "Counter­signed"
+    "text": "Countersigned"
    },
    {
     "at": ".cv-rcpt-circle__i",
@@ -6149,7 +6157,7 @@
    },
    {
     "at": ".cv-rcpt-circle__label",
-    "text": "Counter­signed"
+    "text": "Countersigned"
    },
    {
     "at": ".cv-rcpt-circle__i",
@@ -7487,7 +7495,7 @@
    },
    {
     "at": ".cv-rcpt-circle__label",
-    "text": "Counter­signed"
+    "text": "Countersigned"
    },
    {
     "at": ".cv-rcpt-circle__i",
@@ -8778,7 +8786,7 @@
    },
    {
     "at": ".cv-rcpt-circle__label",
-    "text": "Counter­signed"
+    "text": "Countersigned"
    },
    {
     "at": ".cv-rcpt-circle__i",
@@ -10096,7 +10104,7 @@
    },
    {
     "at": ".cv-rcpt-circle__label",
-    "text": "Counter­signed"
+    "text": "Countersigned"
    },
    {
     "at": ".cv-rcpt-circle__i",
@@ -11879,7 +11887,7 @@
    },
    {
     "at": ".cv-rcpt-circle__label",
-    "text": "Counter­signed"
+    "text": "Countersigned"
    },
    {
     "at": ".cv-rcpt-circle__i",
@@ -13662,7 +13670,7 @@
    },
    {
     "at": ".cv-rcpt-circle__label",
-    "text": "Counter­signed"
+    "text": "Countersigned"
    },
    {
     "at": ".cv-rcpt-circle__i",
@@ -15426,7 +15434,7 @@
    },
    {
     "at": ".cv-rcpt-circle__label",
-    "text": "Counter­signed"
+    "text": "Countersigned"
    },
    {
     "at": ".cv-rcpt-circle__i",
@@ -16792,7 +16800,7 @@
    },
    {
     "at": ".cv-rcpt-circle__label",
-    "text": "Counter­signed"
+    "text": "Countersigned"
    },
    {
     "at": ".cv-rcpt-circle__i",
@@ -18111,7 +18119,7 @@
    },
    {
     "at": ".cv-rcpt-circle__label",
-    "text": "Counter­signed"
+    "text": "Countersigned"
    },
    {
     "at": ".cv-rcpt-circle__i",
@@ -19450,7 +19458,7 @@
    },
    {
     "at": ".cv-rcpt-circle__label",
-    "text": "Counter­signed"
+    "text": "Countersigned"
    },
    {
     "at": ".cv-rcpt-circle__i",
@@ -20816,7 +20824,7 @@
    },
    {
     "at": ".cv-rcpt-circle__label",
-    "text": "Counter­signed"
+    "text": "Countersigned"
    },
    {
     "at": ".cv-rcpt-circle__i",
@@ -22135,7 +22143,7 @@
    },
    {
     "at": ".cv-rcpt-circle__label",
-    "text": "Counter­signed"
+    "text": "Countersigned"
    },
    {
     "at": ".cv-rcpt-circle__i",
@@ -23462,7 +23470,7 @@
    },
    {
     "at": ".cv-rcpt-circle__label",
-    "text": "Counter­signed"
+    "text": "Countersigned"
    },
    {
     "at": ".cv-rcpt-circle__i",
@@ -24828,7 +24836,7 @@
    },
    {
     "at": ".cv-rcpt-circle__label",
-    "text": "Counter­signed"
+    "text": "Countersigned"
    },
    {
     "at": ".cv-rcpt-circle__i",
@@ -26147,7 +26155,7 @@
    },
    {
     "at": ".cv-rcpt-circle__label",
-    "text": "Counter­signed"
+    "text": "Countersigned"
    },
    {
     "at": ".cv-rcpt-circle__i",
@@ -27466,7 +27474,7 @@
    },
    {
     "at": ".cv-rcpt-circle__label",
-    "text": "Counter­signed"
+    "text": "Countersigned"
    },
    {
     "at": ".cv-rcpt-circle__i",
@@ -28953,7 +28961,7 @@
    },
    {
     "at": ".cv-rcpt-circle__label",
-    "text": "Counter­signed"
+    "text": "Countersigned"
    },
    {
     "at": ".cv-rcpt-circle__i",
@@ -30373,7 +30381,7 @@
    },
    {
     "at": ".cv-rcpt-circle__label",
-    "text": "Counter­signed"
+    "text": "Countersigned"
    },
    {
     "at": ".cv-rcpt-circle__i",
@@ -31832,7 +31840,7 @@
    },
    {
     "at": ".cv-rcpt-circle__label",
-    "text": "Counter­signed"
+    "text": "Countersigned"
    },
    {
     "at": ".cv-rcpt-circle__i",
@@ -33576,7 +33584,7 @@
    },
    {
     "at": ".cv-rcpt-circle__label",
-    "text": "Counter­signed"
+    "text": "Countersigned"
    },
    {
     "at": ".cv-rcpt-circle__i",
@@ -35213,7 +35221,7 @@
    },
    {
     "at": ".cv-rcpt-circle__label",
-    "text": "Counter­signed"
+    "text": "Countersigned"
    },
    {
     "at": ".cv-rcpt-circle__i",
@@ -36845,7 +36853,7 @@
    },
    {
     "at": ".cv-rcpt-circle__label",
-    "text": "Counter­signed"
+    "text": "Countersigned"
    },
    {
     "at": ".cv-rcpt-circle__i",
@@ -38220,7 +38228,7 @@
    },
    {
     "at": ".cv-rcpt-circle__label",
-    "text": "Counter­signed"
+    "text": "Countersigned"
    },
    {
     "at": ".cv-rcpt-circle__i",
@@ -39595,7 +39603,7 @@
    },
    {
     "at": ".cv-rcpt-circle__label",
-    "text": "Counter­signed"
+    "text": "Countersigned"
    },
    {
     "at": ".cv-rcpt-circle__i",
@@ -40970,7 +40978,7 @@
    },
    {
     "at": ".cv-rcpt-circle__label",
-    "text": "Counter­signed"
+    "text": "Countersigned"
    },
    {
     "at": ".cv-rcpt-circle__i",
@@ -42423,7 +42431,7 @@
    },
    {
     "at": ".cv-rcpt-circle__label",
-    "text": "Counter­signed"
+    "text": "Countersigned"
    },
    {
     "at": ".cv-rcpt-circle__i",
@@ -43876,7 +43884,7 @@
    },
    {
     "at": ".cv-rcpt-circle__label",
-    "text": "Counter­signed"
+    "text": "Countersigned"
    },
    {
     "at": ".cv-rcpt-circle__i",
@@ -45350,7 +45358,7 @@
    },
    {
     "at": ".cv-rcpt-circle__label",
-    "text": "Counter­signed"
+    "text": "Countersigned"
    },
    {
     "at": ".cv-rcpt-circle__i",
@@ -47086,7 +47094,7 @@
    },
    {
     "at": ".cv-rcpt-circle__label",
-    "text": "Counter­signed"
+    "text": "Countersigned"
    },
    {
     "at": ".cv-rcpt-circle__i",
@@ -48715,7 +48723,7 @@
    },
    {
     "at": ".cv-rcpt-circle__label",
-    "text": "Counter­signed"
+    "text": "Countersigned"
    },
    {
     "at": ".cv-rcpt-circle__i",
@@ -50360,7 +50368,7 @@
    },
    {
     "at": ".cv-rcpt-circle__label",
-    "text": "Counter­signed"
+    "text": "Countersigned"
    },
    {
     "at": ".cv-rcpt-circle__i",
@@ -52096,7 +52104,7 @@
    },
    {
     "at": ".cv-rcpt-circle__label",
-    "text": "Counter­signed"
+    "text": "Countersigned"
    },
    {
     "at": ".cv-rcpt-circle__i",
@@ -53725,7 +53733,7 @@
    },
    {
     "at": ".cv-rcpt-circle__label",
-    "text": "Counter­signed"
+    "text": "Countersigned"
    },
    {
     "at": ".cv-rcpt-circle__i",
@@ -55370,7 +55378,7 @@
    },
    {
     "at": ".cv-rcpt-circle__label",
-    "text": "Counter­signed"
+    "text": "Countersigned"
    },
    {
     "at": ".cv-rcpt-circle__i",
@@ -57106,7 +57114,7 @@
    },
    {
     "at": ".cv-rcpt-circle__label",
-    "text": "Counter­signed"
+    "text": "Countersigned"
    },
    {
     "at": ".cv-rcpt-circle__i",
@@ -58735,7 +58743,7 @@
    },
    {
     "at": ".cv-rcpt-circle__label",
-    "text": "Counter­signed"
+    "text": "Countersigned"
    },
    {
     "at": ".cv-rcpt-circle__i",
@@ -60364,7 +60372,7 @@
    },
    {
     "at": ".cv-rcpt-circle__label",
-    "text": "Counter­signed"
+    "text": "Countersigned"
    },
    {
     "at": ".cv-rcpt-circle__i",
@@ -62146,7 +62154,7 @@
    },
    {
     "at": ".cv-rcpt-circle__label",
-    "text": "Counter­signed"
+    "text": "Countersigned"
    },
    {
     "at": ".cv-rcpt-circle__i",
@@ -63794,7 +63802,7 @@
    },
    {
     "at": ".cv-rcpt-circle__label",
-    "text": "Counter­signed"
+    "text": "Countersigned"
    },
    {
     "at": ".cv-rcpt-circle__i",
@@ -65454,7 +65462,7 @@
    },
    {
     "at": ".cv-rcpt-circle__label",
-    "text": "Counter­signed"
+    "text": "Countersigned"
    },
    {
     "at": ".cv-rcpt-circle__i",
@@ -67236,7 +67244,7 @@
    },
    {
     "at": ".cv-rcpt-circle__label",
-    "text": "Counter­signed"
+    "text": "Countersigned"
    },
    {
     "at": ".cv-rcpt-circle__i",
@@ -68884,7 +68892,7 @@
    },
    {
     "at": ".cv-rcpt-circle__label",
-    "text": "Counter­signed"
+    "text": "Countersigned"
    },
    {
     "at": ".cv-rcpt-circle__i",
@@ -70564,7 +70572,7 @@
    },
    {
     "at": ".cv-rcpt-circle__label",
-    "text": "Counter­signed"
+    "text": "Countersigned"
    },
    {
     "at": ".cv-rcpt-circle__i",
@@ -72300,7 +72308,7 @@
    },
    {
     "at": ".cv-rcpt-circle__label",
-    "text": "Counter­signed"
+    "text": "Countersigned"
    },
    {
     "at": ".cv-rcpt-circle__i",
@@ -73929,7 +73937,7 @@
    },
    {
     "at": ".cv-rcpt-circle__label",
-    "text": "Counter­signed"
+    "text": "Countersigned"
    },
    {
     "at": ".cv-rcpt-circle__i",
@@ -75589,7 +75597,7 @@
    },
    {
     "at": ".cv-rcpt-circle__label",
-    "text": "Counter­signed"
+    "text": "Countersigned"
    },
    {
     "at": ".cv-rcpt-circle__i",
@@ -77155,7 +77163,7 @@
    },
    {
     "at": ".cv-rcpt-circle__label",
-    "text": "Counter­signed"
+    "text": "Countersigned"
    },
    {
     "at": ".cv-rcpt-circle__i",
@@ -78721,7 +78729,7 @@
    },
    {
     "at": ".cv-rcpt-circle__label",
-    "text": "Counter­signed"
+    "text": "Countersigned"
    },
    {
     "at": ".cv-rcpt-circle__i",
@@ -80279,7 +80287,7 @@
    },
    {
     "at": ".cv-rcpt-circle__label",
-    "text": "Counter­signed"
+    "text": "Countersigned"
    },
    {
     "at": ".cv-rcpt-circle__i",
@@ -81837,7 +81845,7 @@
    },
    {
     "at": ".cv-rcpt-circle__label",
-    "text": "Counter­signed"
+    "text": "Countersigned"
    },
    {
     "at": ".cv-rcpt-circle__i",
@@ -83395,7 +83403,7 @@
    },
    {
     "at": ".cv-rcpt-circle__label",
-    "text": "Counter­signed"
+    "text": "Countersigned"
    },
    {
     "at": ".cv-rcpt-circle__i",
@@ -84968,7 +84976,7 @@
    },
    {
     "at": ".cv-rcpt-circle__label",
-    "text": "Counter­signed"
+    "text": "Countersigned"
    },
    {
     "at": ".cv-rcpt-circle__i",
@@ -86658,7 +86666,7 @@
    },
    {
     "at": ".cv-rcpt-circle__label",
-    "text": "Counter­signed"
+    "text": "Countersigned"
    },
    {
     "at": ".cv-rcpt-circle__i",
@@ -88348,7 +88356,7 @@
    },
    {
     "at": ".cv-rcpt-circle__label",
-    "text": "Counter­signed"
+    "text": "Countersigned"
    },
    {
     "at": ".cv-rcpt-circle__i",
@@ -89985,7 +89993,7 @@
    },
    {
     "at": ".cv-rcpt-circle__label",
-    "text": "Counter­signed"
+    "text": "Countersigned"
    },
    {
     "at": ".cv-rcpt-circle__i",
@@ -91367,7 +91375,7 @@
    },
    {
     "at": ".cv-rcpt-circle__label",
-    "text": "Counter­signed"
+    "text": "Countersigned"
    },
    {
     "at": ".cv-rcpt-circle__i",
@@ -92702,7 +92710,7 @@
    },
    {
     "at": ".cv-rcpt-circle__label",
-    "text": "Counter­signed"
+    "text": "Countersigned"
    },
    {
     "at": ".cv-rcpt-circle__i",

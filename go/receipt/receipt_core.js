@@ -5954,6 +5954,7 @@
       per_record_membership: { detail: w("deal.row.per_record_membership.detail"), more: ["deal.row.per_record_membership.more", "deal.row.per_record_membership.doesnt"], cmd: "deal.row.per_record_membership.cmd" },
       counterparty_half: { detail: null, more: ["deal.row.counterparty_half.more"], cmd: null },
       countersigned: { detail: null, more: [], cmd: "deal.row.countersigned.cmd" },
+      witnesses: { detail: null, more: ["deal.row.witnesses.more"], cmd: "deal.row.witnesses.cmd" },
     };
     out.forEach(function (c) {
       var x = own(extras, c.key) ? extras[c.key] : null;

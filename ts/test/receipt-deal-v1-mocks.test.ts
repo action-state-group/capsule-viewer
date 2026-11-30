@@ -3,7 +3,7 @@
 /**
  * The deal receipt follows Steven's v14 (ruled) and v11 (clean) mocks in content (capsule-viewer#689, #691): each trust row
  * says its own line, the rows the mocks have are there, the adjudicator and the money are disclosed only from a sealed
- * marker (never from a forum, a domain or a payment reference), and the third circle's label breaks only at its hyphen.
+ * marker (never from a forum, a domain or a payment reference), and the third circle's label is one whole word.
  */
 import { describe, expect, it } from "vitest";
 import { RECEIPT_CORE } from "../src/receipt-core.generated.js";
@@ -127,10 +127,10 @@ describe("the ruled receipt follows v14 in content", () => {
     expect(root.querySelector("h2.cv-rcpt-headline--against")).not.toBeNull();
   });
 
-  it("the third circle's label breaks only at its hyphen", async () => {
+  it("the third circle's label is one whole word", async () => {
     const root = await drawPage(run("kestrel-ruled"), null);
     const labels = [...root.querySelectorAll(".cv-rcpt-circle__label")].map((e) => e.textContent);
-    expect(labels).toContain("Counter­signed");
+    expect(labels).toContain("Countersigned");
     expect(root.querySelectorAll(".cv-rcpt-circle__name .cv-rcpt-circle__i").length).toBe(3);
   });
 });

@@ -260,7 +260,7 @@ describe("the tiles and the badges", () => {
     const witnessed = { book_witnessed: { status: "verified", witness: "Action State's witness", at: "2026-11-25T14:31:31Z" } };
     const { host } = await draw(bundleOf(SELLER, asKeep), { assurance: witnessed });
     expect([...host.L0.querySelectorAll("[data-badge]")].map((b) => [q(b, ".cv-rcpt-circle__label").textContent, b.getAttribute("data-badge-state")])).toEqual([
-      ["Both sides signed", "reported"], ["Witnessed", "reported"], ["Counter\u00adsigned", "not_checked"],
+      ["Both sides signed", "reported"], ["Witnessed", "reported"], ["Countersigned", "not_checked"],
     ]);
     // Each circle opens its tip, one at a time (#682): the tip is the row's own sentence.
     const witness = q(host.L0, '[data-badge="witnesses"] button');
