@@ -106,26 +106,66 @@ describe("the run's three receipts say what their rows say", () => {
 });
 
 describe("settlement and agreement are read per term, not by count", () => {
+  const owes = (amount: number) => ({ amount_minor: amount, currency: "BTC" });
+  const payeeLegOfTheSamePayment = (m: Obj) => {
+    const settle = m.sealed_steps.find((s: Obj) => s.leg !== null);
+    m.sealed_steps.push({
+      ...settle,
+      record: "dd".repeat(32),
+      leg: {
+        ...settle.leg,
+        value: { ...settle.leg.value, leg: "payee_observed" },
+      },
+    });
+  };
+
   it("one payment seen by both its payer and its payee settles one term, never a second", async () => {
     const root = await edited("alder-clean", (m) => {
-      // A second term owed by the buyer, and the same payment's payee leg beside the payer's: still one payment.
+      // A second term owed by the buyer for the same amount: the one payment is for one of them.
       m.rows = m.rows.map((r: Obj) =>
         r.id === "delivered"
-          ? { ...r, owed_by: "buyer", status: "not_due" }
+          ? { ...r, owed_by: "buyer", owed: owes(2000), status: "not_due" }
           : r,
       );
+      payeeLegOfTheSamePayment(m);
+    });
+    expect(rowWords(root)).toEqual(["Payment recorded", "Not due"]);
+  });
+
+  it("a payment is never assumed for a term whose amount it is not", async () => {
+    const root = await edited("alder-clean", (m) => {
+      m.rows = m.rows.map((r: Obj) =>
+        r.id === "delivered"
+          ? { ...r, owed_by: "buyer", owed: owes(3000), status: "not_due" }
+          : r,
+      );
+      // A second, distinct payment of the first term's amount: still nothing for the 3000 term.
       const settle = m.sealed_steps.find((s: Obj) => s.leg !== null);
       m.sealed_steps.push({
         ...settle,
-        record: "dd".repeat(32),
+        record: "ff".repeat(32),
         leg: {
           ...settle.leg,
-          value: { ...settle.leg.value, leg: "payee_observed" },
+          value: {
+            ...settle.leg.value,
+            payment_ref: { type: "ln.payment_hash", value: "00".repeat(32) },
+          },
         },
       });
     });
-    // Two terms owed by the buyer and one payment: the page cannot tell which term it is for, so neither reads as paid.
-    expect(rowWords(root)).toEqual(["Waiting for you", "Not due"]);
+    expect(rowWords(root)).toEqual(["Payment recorded", "Not due"]);
+  });
+
+  it("the payment is the only term and nobody has said: the headline says the payment, not 'nothing is due'", async () => {
+    const root = await edited("alder-clean", (m) => {
+      m.rows = m.rows
+        .filter((r: Obj) => r.id === "paid_as_agreed")
+        .map((r: Obj) => ({ ...r, status: "not_due" }));
+      for (const s of m.sealed_steps)
+        if (s.statements !== null)
+          s.statements = { ...s.statements, value: [] };
+    });
+    expect(headline(root)).toBe("Payment recorded");
   });
 
   it("'Going as agreed so far' names only the terms both sides said: a payment only the buyer said is not one", async () => {
@@ -272,5 +312,28 @@ describe("under a ruling the seller's own record is said, with its count (Sherlo
       );
     });
     expect(remedy.querySelector("[data-ruled-line]")).toBeNull();
+  });
+
+  it("a count only from a partial delivery of the delivery term, from the one statement the ruling can rest on", async () => {
+    // Not a partial delivery ("missing:..."): the generic line, never "delivered 50 of 200".
+    const missing = await edited("kestrel-ruled", (m) => {
+      for (const s of m.sealed_steps)
+        if (s.observed !== null)
+          s.observed = { ...s.observed, value: "missing:badges_50_of_200" };
+    });
+    expect(text(missing.querySelector("[data-ruled-line]"))).toMatch(
+      /own record says delivery was not met\./u,
+    );
+    // Two statements of the seller's that the term was not met: which one the ruling rests on is not said, so nothing is.
+    const two = await edited("kestrel-ruled", (m) => {
+      const theirs = m.sealed_steps.find(
+        (s: Obj) =>
+          s.statements !== null &&
+          s.book.value === "other" &&
+          s.observed !== null,
+      );
+      m.sealed_steps.push({ ...theirs, record: "ab".repeat(32) });
+    });
+    expect(two.querySelector("[data-ruled-line]")).toBeNull();
   });
 });

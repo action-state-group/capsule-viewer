@@ -1830,6 +1830,8 @@
     return {
       id: id,
       owed_by: or(str(get(r, "owed_by")), ""),
+      // What the term owes, as the report states it ({amount_minor, currency}; both null for a term that owes no money).
+      owed: { amount_minor: int(get(get(r, "owed"), "amount_minor")), currency: str(get(get(r, "owed"), "currency")) },
       due: rowDate(get(r, "due"), "due"),
       window_end: rowDate(get(r, "window_end"), "window_end"),
       status: closedWord(V1_STATUSES, get(r, "status"), "row status"),
@@ -3340,7 +3342,7 @@
     // A record id, digest or key as its short form ("record.short").
     short: function (v) { return shortText(String(v)); },
     // A delivery record's `observed` ("partial:badges_150_of_200") as the count it states: "150 of 200"; else as it is.
-    observed: function (v) { var m = /(\d+)_of_(\d+)$/.exec(String(v)); return m ? m[1] + " of " + m[2] : String(v); },
+    observed: function (v) { var m = /^partial:.*_(\d+)_of_(\d+)$/.exec(String(v)); return m ? m[1] + " of " + m[2] : String(v); },
     // A raw record as JSON, and the same with its time and a leg's observed time left out (timeless).
     json: function (v) { return JSON.stringify(v, null, 2); },
     json_timeless: function (v) { return JSON.stringify(timeless(v), null, 2); },
@@ -4983,15 +4985,28 @@
   // which one a leg is for.
   function settledTerms(model) {
     var rows = model.rows_state === "listed" ? model.rows : [];
-    var owed = rows.filter(function (r) { return r.owed_by === "buyer"; });
-    // The payer's and the payee's legs of one payment are one payment: legs are counted by their payment reference (else by
-    // record), so the two observations of a single payment never settle a second term.
+    // Each payment the copy records as settled, once: the payer's and the payee's legs of one payment share a payment reference
+    // (else the record), and each says its amount and unit.
     var payments = {};
     model.sealed_steps.forEach(function (s) {
       var leg = s.leg !== null && !s.refund ? vof(s.leg) : null;
-      if (leg !== null && leg.status === "settled") payments[leg.payment_ref !== null ? leg.payment_ref.type + ":" + leg.payment_ref.value : "record:" + s.record] = true;
+      if (leg === null || leg.status !== "settled") return;
+      var money = own(s.money, "amount") ? s.money.amount.value : own(s.money, "received") ? s.money.received.value : null;
+      if (money === null || !isMap(money)) return;
+      payments[leg.payment_ref !== null ? leg.payment_ref.type + ":" + leg.payment_ref.value : "record:" + s.record] = { value: String(get(money, "value")), unit: str(get(money, "assetCode")) };
     });
-    return owed.length > 0 && Object.keys(payments).length >= owed.length ? owed.map(function (r) { return r.id; }) : [];
+    var left = Object.keys(payments).map(function (k) { return payments[k]; });
+    // A term is settled when a distinct payment of the amount it owes is in the copy; a term with no amount of its own, or whose
+    // amount no remaining payment matches, is not (a payment is never assumed to be for a term whose amount it is not).
+    var settled = [];
+    rows.forEach(function (r) {
+      if (r.owed_by !== "buyer" || r.owed.amount_minor === null) return;
+      var at = left.findIndex(function (p) { return p.value === String(r.owed.amount_minor) && p.unit === r.owed.currency; });
+      if (at < 0) return;
+      left.splice(at, 1);
+      settled.push(r.id);
+    });
+    return settled;
   }
   // The word a row's status is shown by: "payment_recorded" for a term whose obligation is recorded as settled,
   // else the report's own status.
@@ -5072,6 +5087,8 @@
         var last = said.reduce(function (best, r) { return validUtcTime(r.window_end) && (best === null || Date.parse(r.window_end) > Date.parse(best.window_end)) ? r : best; }, null);
         return { mood: null, line: "going", terms: said.map(function (r) { return r.id; }), until: last !== null ? last.window_end : null, untilRow: last !== null ? last.id : null };
       }
+      // Every term is one the copy records as settled and none was said: the payment is all there is to say.
+      return { mood: null, line: "paid_only" };
     }
     // An adjudicator's copy withholds the terms' statuses: say so, never "Terms:" with nothing after it.
     if (model.rows_state === "withheld") return { mood: null, line: "withheld" };
@@ -5230,12 +5247,15 @@
     if (!(this.mode(model) === "keep" && model.role === "buyer")) return null;
     var row = rowOf(model, verdict.term);
     if (row === null || (row.remedy !== null && row.remedy !== "none")) return null;
-    var theirs = model.sealed_steps.find(function (s) {
+    // The seller's own statement that this term was not met: exactly one, else the page cannot say which one the ruling rests on.
+    var theirs = model.sealed_steps.filter(function (s) {
       return s.shown && vof(s.book) === "other" && (vof(s.statements) || []).some(function (st) { return st.row === verdict.term && st.value === "not_met"; });
     });
-    if (!theirs) return null;
+    if (theirs.length !== 1) return null;
+    theirs = theirs[0];
+    // A count only from a partial delivery of the delivery term ("partial:<what>_<n>_of_<m>"): any other observation says only "not met".
     var observed = theirs.observed !== null ? vof(theirs.observed) : null;
-    var counted = observed !== null ? /(\d+)_of_(\d+)$/.exec(observed) : null;
+    var counted = verdict.term === "delivered" && observed !== null ? /^partial:.*_(\d+)_of_(\d+)$/.exec(observed) : null;
     var named = model.seller !== null;
     var values = {};
     if (named) values.name = this.val(model.seller.name.value, model.seller.name.src, "text");
