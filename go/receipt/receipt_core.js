@@ -418,6 +418,15 @@
     return page === "pass" || page === "fail" ? page : null;
   }
 
+  // Each line of the page's own check of the half (signature, keys, same deal offer and terms): "pass" or "fail", else null
+  // where the page did not run it (#708). Only a result this page produced is read.
+  function counterpartyHalfLines(verification) {
+    var entry = seq(map(verification).extensions).map(map).find(function (e) { return e.kind === EXTENSION_V1 && e.report === "standalone"; });
+    var lines = entry !== undefined ? map(map(entry.counterparty_half).page_lines) : {};
+    var one = function (k) { return lines[k] === "pass" || lines[k] === "fail" ? lines[k] : null; };
+    return { signature: one("signature"), keys: one("keys"), same: one("same") };
+  }
+
   function counterpartyHalf(verification) {
     var entry = seq(map(verification).extensions).map(map).find(function (e) { return e.kind === EXTENSION_V1 && e.report === "standalone"; });
     var half = entry !== undefined ? map(entry.counterparty_half) : {};
@@ -517,6 +526,7 @@
     if (extension === EXTENSION_V1) {
       out.counterparty_half = counterpartyHalf(v);
       out.counterparty_half_page = counterpartyHalfPage(v);
+      out.counterparty_half_lines = counterpartyHalfLines(v);
       out.counterparty_half_record = carriedHalfRecord(c.bundle);
       out.book_witnessed = bookWitnessed(v, extension);
       out.checks = reportedChecks(v);
@@ -2113,6 +2123,8 @@
       counterparty_half_page: v.assurance.counterparty_half_page === "pass" || v.assurance.counterparty_half_page === "fail" ? v.assurance.counterparty_half_page : null,
       // The carried half's own record (carriedHalfRecord), for its page; null where the copy carries none.
       counterparty_half_record: v.assurance.counterparty_half_record || null,
+      // This page's own result for each line of that check (counterpartyHalfLines).
+      counterparty_half_lines: v.assurance.counterparty_half_lines || null,
       // capsulectl's report of the holder's own book's witness time: the keep copy's only (u219).
       book_witnessed: keep ? v.assurance.book_witnessed || null : null,
       verification: v.verification,
@@ -5689,10 +5701,16 @@
   // says nothing): drawn in the drawer and on the half's own page (#708).
   P.halfChecks = function (model) {
     var d = this.d;
-    var state = this.halfState(model) === "not_checked" ? null : this.halfState(model);
-    return state === null ? [] : ["deal.drawer.half.same", "deal.drawer.half.keys"].map(function (k) {
-      return d.el("li", { class: "cv-rcpt-halfcheck", "data-check-state": state }, [d.el("span", { class: "cv-rcpt-mark cv-rcpt-mark--" + state, "aria-hidden": "true" }, [w("deal.mark." + state)]), srWord("deal.trust.state." + state), w(k)]);
-    });
+    var lines = model.counterparty_half_lines || {};
+    var overall = this.halfState(model);
+    return [["signature", "deal.drawer.half.signature"], ["keys", "deal.drawer.half.keys"], ["same", "deal.drawer.half.same"]].map(function (pair) {
+      // What this page ran itself decides the line, whatever capsulectl said: passed or failed. A line the page did not
+      // run is failed where the page found the half wrong, as capsulectl reported where it did, and left out otherwise.
+      var found = lines[pair[0]];
+      var state = found === "pass" ? "passed" : found === "fail" ? "failed" : model.counterparty_half_page === "fail" ? "failed" : overall === "not_checked" ? null : overall;
+      if (state === null) return null;
+      return d.el("li", { class: "cv-rcpt-halfcheck", "data-check-state": state, "data-half-check": pair[0] }, [d.el("span", { class: "cv-rcpt-mark cv-rcpt-mark--" + state, "aria-hidden": "true" }, [w("deal.mark." + state)]), srWord("deal.trust.state." + state), w(pair[1])]);
+    }).filter(function (x) { return x !== null; });
   };
   // The technical fields of each payment step, as a checker reads them: the record, the leg and its status and the
   // payment reference. They moved here from the step's drawer so nothing above the trust section names them (V5).
@@ -5896,10 +5914,11 @@
     var who = this.whoOf(model, { book: { value: "other" } });
     var line = [d.el("strong", {}, [who]), w("deal.sep.dot"), d.el("span", { class: "cv-mono" }, [this.val(rec.record.value, rec.record.src, "short")])];
     // The record's time only on the holder's own page: a copy made to send, or a page shown to others, never says it (R6, D1).
-    if (rec.at !== null && this.ownPage(model)) line.push(w("deal.sep.dot"), this.val(rec.at.value, rec.at.src, "second"));
-    var link = d.el("a", { class: "cv-rcpt-halflink", href: "#" + id, "data-half-link": "" }, [w("deal.half.open")]);
+    if (rec.at !== null && this.ownPage(model)) line.push(w("deal.sep.dot"), this.timeEl(stepTime(null, String(rec.at.value)), rec.at.src));
+    var link = d.el("a", { class: "cv-rcpt-halflink", id: id + "-link", href: "#" + id, "data-half-link": "" }, [w("deal.half.open")]);
     var page = d.el("section", { class: "cv-rcpt-halfpage", id: id, "data-surface": "half-page" }, [
-      d.el("a", { class: "cv-rcpt-halfback", href: "#" }, [w("deal.half.back")]),
+      // Back to the place the reader tapped, not the top of the receipt.
+      d.el("a", { class: "cv-rcpt-halfback", href: "#" + id + "-link" }, [w("deal.half.back")]),
       d.el("h3", { class: "cv-rcpt-h" }, [w("deal.else.half")]),
       this.p(this.sideSay(model, "deal.else.half.checked"), {}),
       d.el("ul", { class: "cv-rcpt-halves", "data-surface": "half-agreement" }, [d.el("li", { class: "cv-rcpt-half", "data-half": "other" }, line)].concat(this.halfChecks(model))),

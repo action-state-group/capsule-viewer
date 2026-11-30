@@ -205,7 +205,9 @@ describe.skipIf(executablePath === undefined)(
     for (const width of [393, 1280]) {
       it(`at ${width}px the other side's half opens as its own page`, async () => {
         const { html } = await draw();
-        const id = /id="(cv-half-[A-Za-z0-9-]+)"/u.exec(html)?.[1];
+        const id = /<section[^>]* id="(cv-half-[A-Za-z0-9_-]+)"/u.exec(
+          html,
+        )?.[1];
         expect(id, "the golden page carries the half's page").toBeDefined();
         const file = join(dir, `half-${width}.html`);
         writeFileSync(file, html);
@@ -229,7 +231,7 @@ describe.skipIf(executablePath === undefined)(
           }, id!);
           expect(seen.display).toBe("block");
           expect(seen.width).toBeGreaterThanOrEqual(width - 1);
-          expect(seen.checks).toBe(2);
+          expect(seen.checks).toBe(3);
           expect(seen.scrollWidth).toBeLessThanOrEqual(seen.innerWidth);
           // Not the target: hidden, so the receipt reads as before.
           await tab.goto(pathToFileURL(file).href);

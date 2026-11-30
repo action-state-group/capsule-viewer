@@ -160,18 +160,36 @@ export function agree(
   mine: HalfAgreement,
   theirs: HalfAgreement,
 ): "pass" | "fail" | "unknown" {
+  const lines = agreeLines(mine, theirs);
+  if (!lines.keys || !lines.same) return "fail";
+  return lines.relation;
+}
+
+/**
+ * Each condition of `agree` on its own, so the half's page can draw each as a line of its own: `keys` (each agreement is
+ * signed by the key the other names), `same` (the deal, offer and terms digests are the same) and `relation` (the
+ * offerer's agreement saw exactly the acceptor's record; `unknown` when the sides or `seen` are not stated).
+ */
+export function agreeLines(
+  mine: HalfAgreement,
+  theirs: HalfAgreement,
+): {
+  readonly keys: boolean;
+  readonly same: boolean;
+  readonly relation: "pass" | "fail" | "unknown";
+} {
   const same = (a: unknown, b: unknown): boolean =>
     typeof a === "string" && a !== "" && a === b;
   const keys =
     same(mine.body["counterparty_key"], theirs.keyId) &&
-    same(theirs.body["counterparty_key"], mine.keyId) &&
+    same(theirs.body["counterparty_key"], mine.keyId);
+  const sameTerms =
     same(mine.block["deal_id"], theirs.block["deal_id"]) &&
     same(
       obj(mine.body["offer"])["digest"],
       obj(theirs.body["offer"])["digest"],
     ) &&
     same(mine.body["rows_digest"], theirs.body["rows_digest"]);
-  if (!keys) return "fail";
   const sides = [mine.body["side"], theirs.body["side"]];
   const [offerer, acceptor] =
     sides[0] === "offerer" && sides[1] === "acceptor"
@@ -179,24 +197,50 @@ export function agree(
       : sides[0] === "acceptor" && sides[1] === "offerer"
         ? [theirs, mine]
         : [null, null];
+  let relation: "pass" | "fail" | "unknown";
   if (offerer === null || acceptor === null)
-    return sides.every((x) => x === "offerer" || x === "acceptor")
+    relation = sides.every((x) => x === "offerer" || x === "acceptor")
       ? "fail"
       : "unknown";
-  const seen = offerer.block["seen"];
-  if (typeof seen !== "string" || seen === "") return "unknown";
-  return seen === acceptor.capsuleId ? "pass" : "fail";
+  else {
+    const seen = offerer.block["seen"];
+    relation =
+      typeof seen !== "string" || seen === ""
+        ? "unknown"
+        : seen === acceptor.capsuleId
+          ? "pass"
+          : "fail";
+  }
+  return { keys, same: sameTerms, relation };
+}
+
+/** One condition of the half's check: `null` where the page could not run it (the copy does not carry what it reads). */
+export type HalfLine = "pass" | "fail" | null;
+
+/**
+ * The half's check, line by line, the three things #703 runs (capsule-viewer#708): `signature` (the half is a bundle that
+ * verifies and its agreement is signed, bound to its header and payload), `keys` (each agreement is signed by the key the
+ * other names) and `same` (the same deal, offer and terms, and the offerer saw exactly the acceptor's record).
+ */
+export interface CounterpartyHalfLines {
+  readonly signature: HalfLine;
+  readonly keys: HalfLine;
+  readonly same: HalfLine;
+}
+
+export interface CounterpartyHalfResult {
+  readonly finding: CounterpartyHalfFinding;
+  readonly lines: CounterpartyHalfLines;
 }
 
 /**
- * The page's finding on the other side's half, or null when the page cannot
- * run the check (no half in this copy, no strict result, no Ed25519 here), so
- * the stamp reads as capsulectl reported it. A half that is carried and fails
- * any condition is `fail`, never null.
+ * The page's finding on the other side's half and each line of it, or null when the page cannot run the check (no half in
+ * this copy, no strict result, no Ed25519 here), so the stamp reads as capsulectl reported it. A half that is carried and
+ * fails any condition is `fail`, never null.
  */
-export async function checkCounterpartyHalf(
+export async function checkCounterpartyHalfLines(
   shown: VerifiedBundleContext,
-): Promise<CounterpartyHalfFinding | null> {
+): Promise<CounterpartyHalfResult | null> {
   const extensions = obj(obj(shown.bundle)["extensions"]);
   const carried = obj(extensions["x-deal-v1-counterparty-half"])["bundle"];
   if (carried === undefined || shown.strict === undefined) return null;
@@ -204,12 +248,18 @@ export async function checkCounterpartyHalf(
   try {
     half = await buildVerifiedBundleContext(carried);
   } catch {
-    return "fail";
+    return {
+      finding: "fail",
+      lines: { signature: "fail", keys: null, same: null },
+    };
   }
   // No Ed25519 for the half: nothing was checked, so nothing is claimed.
   if (half.strict === undefined) return null;
   if (!bundleVerified(half.verification) || half.strict.verdict !== "VALID")
-    return "fail";
+    return {
+      finding: "fail",
+      lines: { signature: "fail", keys: null, same: null },
+    };
 
   // The holder's own agreement, authenticated before any of its values is read.
   const pair = obj(obj(obj(extensions["x-deal-v1"])["book"])["agreement"]);
@@ -240,9 +290,41 @@ export async function checkCounterpartyHalf(
           await committedPayload(obj(carried), header),
         )
       : "absent";
+  const signature: HalfLine =
+    theirs === "bad" ? "fail" : theirs === "absent" ? null : "pass";
   // A half that is carried and wrong is a failure; one the copy does not carry in full cannot be checked, and says nothing.
-  if (mine === "bad" || theirs === "bad") return "fail";
+  if (mine === "bad" || theirs === "bad")
+    return {
+      finding: "fail",
+      lines: {
+        signature,
+        keys: mine === "bad" ? "fail" : null,
+        same: mine === "bad" ? "fail" : null,
+      },
+    };
   if (mine === "absent" || theirs === "absent") return null;
-  const found = agree(mine, theirs);
-  return found === "unknown" ? null : found;
+  const found = agreeLines(mine, theirs);
+  const lines: CounterpartyHalfLines = {
+    signature,
+    keys: found.keys ? "pass" : "fail",
+    same: !found.same
+      ? "fail"
+      : found.relation === "pass"
+        ? "pass"
+        : found.relation === "fail"
+          ? "fail"
+          : null,
+  };
+  const finding = agree(mine, theirs);
+  return finding === "unknown" ? null : { finding, lines };
+}
+
+/**
+ * The page's finding on the other side's half, or null when the page cannot run the check (see
+ * `checkCounterpartyHalfLines`, which also says each line of it).
+ */
+export async function checkCounterpartyHalf(
+  shown: VerifiedBundleContext,
+): Promise<CounterpartyHalfFinding | null> {
+  return (await checkCounterpartyHalfLines(shown))?.finding ?? null;
 }

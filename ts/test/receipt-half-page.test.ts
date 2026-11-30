@@ -45,10 +45,15 @@ describe("the other side's half as its own page (#708)", () => {
       expect(a.getAttribute("href")).toBe(`#${target.id}`);
       expect(target.querySelector('[data-half="other"]')).not.toBeNull();
       expect(target.querySelector(".cv-mono")?.textContent).toMatch(/\S/u);
-      expect(states(target)).toEqual(["passed", "passed"]);
+      expect(states(target)).toEqual(["passed", "passed", "passed"]);
+      expect(
+        [...target.querySelectorAll("[data-half-check]")].map((c) =>
+          c.getAttribute("data-half-check"),
+        ),
+      ).toEqual(["signature", "keys", "same"]);
       expect(
         target.querySelector(".cv-rcpt-halfback")?.getAttribute("href"),
-      ).toBe("#");
+      ).toBe(`#${a.id}`);
     });
   }
 
@@ -61,6 +66,30 @@ describe("the other side's half as its own page (#708)", () => {
     expect(page(root)).toBeNull();
   });
 
+  it("capsulectl silent, the page ran the check: still linked, drawn from the page's result", async () => {
+    const f = run("kestrel-ruled");
+    const given = f.report() as Obj;
+    for (const e of given["extensions"] as Obj[])
+      if (e["kind"] === "x-deal-v1") delete e["counterparty_half"];
+    const root = await drawPage({ ...f, report: () => given }, null);
+    expect(link(root)).not.toBeNull();
+    expect(states(page(root)!)).toEqual(["passed", "passed", "passed"]);
+  });
+
+  it("the way back points at the link the reader tapped", async () => {
+    const root = await drawPage(run("kestrel-ruled"), null);
+    expect(
+      page(root)!.querySelector(".cv-rcpt-halfback")?.getAttribute("href"),
+    ).toBe(`#${link(root)!.id}`);
+  });
+
+  it("the record time reads in the receipt's own format, never the raw instant", async () => {
+    const own = page(await drawPage(run("kestrel-ruled"), null))!;
+    expect(own.querySelector(".cv-rcpt-half")?.textContent).toMatch(
+      /[A-Z][a-z]{2} \d{1,2}, \d{4}, \d{1,2}:\d{2}/u,
+    );
+  });
+
   it("a half whose signature was changed is linked and its checks are failed, never reported", async () => {
     const { fixture, bundle } = await edited("kestrel-ruled", (b) => {
       const records = (
@@ -71,7 +100,7 @@ describe("the other side's half as its own page (#708)", () => {
     });
     const root = await drawPage(fixture, null, bundle);
     expect(link(root)).not.toBeNull();
-    expect(states(page(root)!)).toEqual(["failed", "failed"]);
+    expect(states(page(root)!)).toEqual(["failed", "failed", "failed"]);
   });
 
   it("an intact half and the same half with a changed signature never share a page id", async () => {
@@ -90,12 +119,14 @@ describe("the other side's half as its own page (#708)", () => {
   it("says the half's record time on the holder's own page only, never on a page or report made to show others", async () => {
     const own = page(await drawPage(run("kestrel-ruled"), null))!;
     expect(own.querySelector(".cv-rcpt-half")?.textContent).toMatch(
-      /\d{4}-\d{2}-\d{2}T/u,
+      /[A-Z][a-z]{2} \d{1,2}, \d{4}, \d{1,2}:\d{2}/u,
     );
     for (const carrier of ["page", "report"] as const) {
       const shared = page(await drawPage(run("kestrel-ruled"), carrier));
       if (shared !== null)
-        expect(shared.textContent, carrier).not.toMatch(/\d{4}-\d{2}-\d{2}T/u);
+        expect(shared.textContent, carrier).not.toMatch(
+          /[A-Z][a-z]{2} \d{1,2}, \d{4}, \d{1,2}:\d{2}/u,
+        );
     }
   });
 

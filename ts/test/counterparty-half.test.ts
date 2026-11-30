@@ -9,7 +9,9 @@ import { describe, expect, it } from "vitest";
 import { buildVerifiedBundleContext } from "@action-state-group/agent-action-capsule";
 import {
   agree,
+  agreeLines,
   checkCounterpartyHalf,
+  checkCounterpartyHalfLines,
   type HalfAgreement,
 } from "../src/counterparty-half.js";
 
@@ -209,5 +211,80 @@ describe("checkCounterpartyHalf, what the copy does not carry is not a failure",
     ] as Record<string, string>;
     for (const k of Object.keys(payloads)) delete payloads[k];
     expect(await check(b)).toBeNull();
+  });
+});
+
+describe("checkCounterpartyHalfLines: each condition on its own (#708)", () => {
+  const lines = async (bundle: Obj) =>
+    checkCounterpartyHalfLines(await buildVerifiedBundleContext(bundle));
+  it("passes all three lines for the real copy, with the same finding as checkCounterpartyHalf", async () => {
+    const r = await lines(load(PAID));
+    expect(r).toEqual({
+      finding: "pass",
+      lines: { signature: "pass", keys: "pass", same: "pass" },
+    });
+  });
+  it("fails the signature line, and leaves what it cannot compare unrun, for a half whose signature was changed", async () => {
+    const b = load(PAID);
+    const rec = b["extensions"][HALF].bundle.records[0];
+    rec.signature = flip(rec.signature);
+    const r = await lines(b);
+    expect(r?.finding).toBe("fail");
+    expect(r?.lines.signature).toBe("fail");
+  });
+  it("is null where the copy carries no half", async () => {
+    const b = load(PAID);
+    delete b["extensions"][HALF];
+    expect(await lines(b)).toBeNull();
+  });
+  describe("agreeLines", () => {
+    const A = "a".repeat(64);
+    const B = "b".repeat(64);
+    const pair = (): [HalfAgreement, HalfAgreement] => [
+      {
+        capsuleId: "1".repeat(64),
+        keyId: A,
+        body: {
+          counterparty_key: B,
+          offer: { digest: "o" },
+          rows_digest: "r",
+          side: "offerer",
+        },
+        block: { deal_id: "d", seen: "2".repeat(64) },
+      },
+      {
+        capsuleId: "2".repeat(64),
+        keyId: B,
+        body: {
+          counterparty_key: A,
+          offer: { digest: "o" },
+          rows_digest: "r",
+          side: "acceptor",
+        },
+        block: { deal_id: "d", seen: null },
+      },
+    ];
+    it("says each condition apart: a half for another deal fails only 'same'", () => {
+      const [m, t] = pair();
+      t.block = { deal_id: "other", seen: null };
+      expect(agreeLines(m, t)).toMatchObject({ keys: true, same: false });
+      expect(agree(m, t)).toBe("fail");
+    });
+    it("a key the other does not name fails only 'keys'", () => {
+      const [m, t] = pair();
+      t.body = { ...t.body, counterparty_key: "c".repeat(64) };
+      expect(agreeLines(m, t)).toMatchObject({ keys: false, same: true });
+      expect(agree(m, t)).toBe("fail");
+    });
+    it("a matching pair holds all three, and an offerer that did not see the acceptor's record fails the relation", () => {
+      const [m, t] = pair();
+      expect(agreeLines(m, t)).toEqual({
+        keys: true,
+        same: true,
+        relation: "pass",
+      });
+      m.block = { deal_id: "d", seen: "9".repeat(64) };
+      expect(agreeLines(m, t).relation).toBe("fail");
+    });
   });
 });
