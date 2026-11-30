@@ -5223,7 +5223,9 @@
     var recorded = this.val(money, src, "amount");
     if (otherUnitOf(money) === "") return recorded;
     var grey = this.val(money, src, "other_unit", { class: "cv-muted cv-rcpt-unit" });
-    return this.joined([recorded, grey], "dot");
+    // The separator travels with the second unit (an atomic inline), so a narrow tile breaks before the dot and never
+    // leaves it at the end of a line (#705).
+    return this.d.el("span", { "data-src": "list" }, [recorded, this.d.el("span", { class: "cv-rcpt-pair" }, [w("deal.sep.dot"), grey])]);
   };
   P.surfaceHeader = function (model) {
     var d = this.d;
