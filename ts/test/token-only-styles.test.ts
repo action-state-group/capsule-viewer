@@ -25,4 +25,27 @@ describe("style rules read tokens, never a colour literal (#713)", () => {
     expect(strip(rules).match(LITERAL) ?? []).toEqual([]);
     expect(HISTORY_TOKENS_CSS.match(LITERAL)?.length ?? 0).toBeGreaterThan(0);
   });
+
+  it("History's shapes read the library's tokens: pill buttons, the card radius, two tile columns and the focus ring", () => {
+    expect(historyViewStyles).toMatch(
+      /\.cvh-button\{[^}]*border-radius:var\(--cv-radius-pill\)/u,
+    );
+    expect(historyViewStyles).toMatch(
+      /\.cvh-share-button\{[^}]*border-radius:var\(--cv-radius-pill\)/u,
+    );
+    expect(historyViewStyles).toContain("border-radius:var(--cv-radius-card)");
+    expect(historyViewStyles).toContain(
+      ".cvh-tiles{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))",
+    );
+    expect(historyViewStyles).toContain(
+      ".cvh-outcome .cvh-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}",
+    );
+    expect(historyViewStyles).toMatch(
+      /\.cv-history a:focus-visible[^{]*\{[^}]*box-shadow:var\(--cv-focus-ring\)/u,
+    );
+    // no fixed pixel radius is left except the small chips
+    expect(
+      historyViewStyles.match(/border-radius:(?:1[0-9]|[2-9][0-9])px/gu) ?? [],
+    ).toEqual([]);
+  });
 });
