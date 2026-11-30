@@ -41,6 +41,7 @@ Everything merged to main after ts 0.28.1. The pull requests in this release:
 - #620 ci(deps): Dependabot version updates for pinned ASG libraries
 - #624 fix(receipt): a shared copy's receipt times read in UTC; OfflineOptions carries trust.copy (#618)
 - #625 feat(receipt): name the witness once per page, then 'the witness' (#607)
+- #626 build(pageruntime): pull requests stop committing the built runtime (#623)
 - #628 docs(readme): who it is for, install and a runnable quickstart first; drop internal planning and ops wording
 - #629 fix(pageruntime): a pull request that changes ts/ is not checked against main's runtime record (#623)
 - #632 fix(pageruntime): the refresh test starts without the refresh branch (#623)
