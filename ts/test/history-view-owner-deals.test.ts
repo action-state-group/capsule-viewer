@@ -156,6 +156,16 @@ describe("the owner page in the v5 layout (#681)", () => {
         "u",
       ),
     );
+    // a deal whose countersignature was not checked is never said to have none
+    const mixed = clone(input);
+    rowsOf(mixed).forEach((r, i) => {
+      if (i > 0) r["second_signature"] = { state: "not_checked" };
+    });
+    expect(
+      pageOf(mixed).querySelector(
+        '[data-trust-row="countersigned"] .cvh-trust-sub',
+      )?.textContent,
+    ).not.toContain("weren't signed");
     // none countersigned stays not checked
     const none = run();
     expect(

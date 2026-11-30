@@ -5281,6 +5281,8 @@ export function buildHistoryView(
         : undefined;
     if (partialCounter) {
       const ranAt = ranAtOf();
+      // Only a deal the verifier found with no second signature is said to have none; one it did not check stays unsaid.
+      const noneN = shown.filter((x) => x.second.state === "none").length;
       return [
         el("span", { class: "cvh-trust-title" }, words),
         el(
@@ -5294,17 +5296,21 @@ export function buildHistoryView(
                 ...kCounter,
                 at: minuteV(ranAt),
               }),
-          " ",
-          plural(
-            "deals.trust.sub.partial.rest",
-            nRows - countersigned,
-            {},
-            inputDerived(
-              "slotpass:second_signature_other",
-              ["/rows"],
-              String(nRows - countersigned),
-            ),
-          ),
+          ...(noneN > 0
+            ? [
+                " ",
+                plural(
+                  "deals.trust.sub.partial.rest",
+                  noneN,
+                  {},
+                  inputDerived(
+                    "slotpass:second_signature_other",
+                    ["/rows"],
+                    String(noneN),
+                  ),
+                ),
+              ]
+            : []),
         ),
       ];
     }
