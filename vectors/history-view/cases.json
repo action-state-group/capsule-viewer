@@ -2891,6 +2891,10 @@
         {
           "id": "second_signature",
           "status": "not_run"
+        },
+        {
+          "id": "deal_report",
+          "status": "not_run"
         }
       ]
     },
@@ -3015,6 +3019,10 @@
         },
         {
           "id": "second_signature",
+          "status": "not_run"
+        },
+        {
+          "id": "deal_report",
           "status": "not_run"
         }
       ]

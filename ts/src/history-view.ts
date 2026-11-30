@@ -4831,16 +4831,20 @@ export function buildHistoryView(
 
   // How you can trust this history: summary pills, one row per check, then the records (node key, anchors, record
   // ids), which V5 keeps out of everything above this section.
-  // The checklist counts each check once (#681): in the owner layout the badge rows stand for the checks they read, so
-  // those checks are not listed a second time, and a check the builder ran ("reported") counts as not checked here.
-  const BADGE_CHECKS = new Set([
-    "both_sides_signed",
-    "witness",
-    "second_signature",
-  ]);
+  // The checklist counts each check once (#681): a badge row and the check it reads are one line, so where the input
+  // lists that check the check's own row stays (the page lists every check it was given, in the input's order) and the
+  // badge row, which says the same state, is left out. A check the builder ran ("reported") counts as not checked here.
+  const BADGE_OF_CHECK: Readonly<Record<string, string>> = {
+    both_sides_signed: "signed",
+    witness: "witnessed",
+    second_signature: "countersigned",
+  };
+  const listedBadges = new Set(
+    checks.flatMap((c) => BADGE_OF_CHECK[c.id] ?? []),
+  );
   const trustShown = dealsMode
     ? trustRows.filter(
-        (r) => !(r.status !== undefined && BADGE_CHECKS.has(r.id)),
+        (r) => !(r.status === undefined && listedBadges.has(r.id)),
       )
     : trustRows;
   const TALLY: readonly (readonly [string, readonly string[]])[] = [

@@ -138,15 +138,15 @@ describe("the owner page in the v5 layout (#681)", () => {
     ]);
   });
 
-  it("lists each check once: the badge rows stand for their checks", () => {
+  it("lists each check the input gives, once and in its order, beside no duplicate badge row", () => {
     const page = pageOf(run());
     const ids = [...page.querySelectorAll(".cvh-trust-rows > li")].map((li) =>
       li.getAttribute("data-trust-row"),
     );
     expect(ids).toEqual([
-      "signed",
-      "witnessed",
-      "countersigned",
+      "both_sides_signed",
+      "witness",
+      "second_signature",
       "deal_report",
     ]);
   });
