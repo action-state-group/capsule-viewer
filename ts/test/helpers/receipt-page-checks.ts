@@ -87,8 +87,12 @@ export interface HeadlineFacts {
   /** Each term's status as the page words it (`data-row-shown`), and as capsulectl's report gave it (`data-row-status`). */
   readonly shown: readonly string[];
   readonly raw: readonly string[];
+  /** Each term's id, in the order of `shown` and `raw` (`data-row-term`). */
+  readonly terms: readonly string[];
   /** The tiles' text, in order. */
   readonly tiles: readonly string[];
+  /** The term the Due tile is for (`data-tile-term`), or null when there is no Due tile. */
+  readonly dueTerm: string | null;
 }
 
 /** Runs in the page. `wideSelector` is only for naming culprits. */
@@ -226,6 +230,13 @@ export function measure(fieldSpecs: Record<string, string>): Measured {
     raw: Array.from(document.querySelectorAll("[data-row-status]")).map(
       (e) => e.getAttribute("data-row-status") ?? "",
     ),
+    terms: Array.from(document.querySelectorAll("[data-row-status]")).map(
+      (e) => e.getAttribute("data-row-term") ?? "",
+    ),
+    dueTerm:
+      document
+        .querySelector('[data-tile="state"][data-tile-term]')
+        ?.getAttribute("data-tile-term") ?? null,
     tiles: Array.from(document.querySelectorAll("[data-tile]")).map((e) =>
       (e.textContent ?? "").replace(/\s+/gu, " ").trim(),
     ),
@@ -270,12 +281,12 @@ export function headlineContradictions(h: HeadlineFacts): string[] {
     h.shown.includes("waiting")
   )
     out.push("the-other-side-has-said-but-a-term-waits-for-the-other-side");
-  if (h.shown.includes("payment_recorded")) {
-    if (h.tiles.some((t) => /^Due(?![a-z])/u.test(t)))
+  // A Due tile or "not due" is a contradiction only for the term recorded as settled itself: another term may be due still.
+  h.shown.forEach((shown, i) => {
+    if (shown !== "payment_recorded") return;
+    if (h.dueTerm !== null && h.dueTerm === h.terms[i])
       out.push("due-tile-beside-a-payment-recorded-as-settled");
-    if (h.shown.includes("not_due"))
-      out.push("not-due-beside-a-payment-recorded-as-settled");
-  }
+  });
   if (h.line === "all.not_due" && h.shown.some((s) => s !== "not_due"))
     out.push("nothing-due-but-a-term-in-another-state");
   if (h.line === "ruled_not_met" && !h.raw.includes("ruled"))

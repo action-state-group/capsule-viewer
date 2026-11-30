@@ -70,7 +70,7 @@ const q = (root, sel) => root.querySelector(sel);
 const rows = (over) => (c) => ({ ...c, rows: c.rows.map((r) => ({ ...r, ...over })) });
 
 // The seller card's note (#682): the name and site are the sealed opening's, shown as the buyer recorded them.
-const CARD_NOTE = "As you recorded them. Nothing on this page proves who runs them.";
+const CARD_NOTE = "Name and site as this copy gives them. Nothing on this page proves who runs the site.";
 
 describe("the header and the top line", () => {
   it("names the receipt by the holder's own sealed role: a seller's copy is a sale receipt", async () => {
@@ -502,6 +502,8 @@ describe("review round 1: payments, the summary, countersignatures and withheld 
     const { host } = await draw(bundleOf(SELLER, asKeep), { assurance: { checks: { ...ALL_PASS, interval_coverage: { status: "withheld", findings: ["selection_not_checkable"] } } } });
     expect(q(host.L0, '[data-trust-row="interval_coverage"]').getAttribute("data-check-state")).toBe("not_checked");
     expect(q(host.L0, '[data-trust-row="interval_coverage"]').textContent).toContain("not checked here: the verifier did not run this test on this copy");
+    // The reason sits behind the row's toggle (#682): the row's summary, the part a reader and a screen reader meet first, still says the state.
+    expect(q(host.L0, '[data-trust-row="interval_coverage"] summary').textContent).toContain("not checked here");
     expect(q(host.L0, "[data-proof]").getAttribute("data-proof")).toBe("partial");
   });
 
@@ -1190,7 +1192,7 @@ describe("#556 step 2: the R1 template, one page with four modes", () => {
     // The card holds the seller, the verdict, the tiles and the three circles, in that order (the v14 and v11 mocks, #682).
     expect([...host.L0.querySelector(".cv-rcpt-card-top").children].map((e) => e.getAttribute("data-surface") || e.className.split(" ")[1])).toEqual(["party", "cv-rcpt-hero", "tiles", "badges"]);
     expect(q(host.L0, '[data-surface="trust"] h3').textContent).toBe("How you can trust this receipt");
-    // One level of rows: a step's drawer is the only toggle on L0, and holds none (V2).
+    // One level of rows: a step's drawer and a check list row are the toggles on L0, and each holds none (V2).
     const toggles = [...host.L0.querySelectorAll("details")];
     expect(toggles.every((d) => d.closest("details") === d && d.querySelector("details") === null)).toBe(true);
     expect(host.L1.querySelectorAll("details")).toHaveLength(0);
@@ -1322,7 +1324,7 @@ describe("#556 step 2: the R1 template, one page with four modes", () => {
     // has none (#682).
     expect(host.L0.querySelectorAll("[data-trust-gloss]")).toHaveLength(0);
     expect(q(trust, "[data-trust-disclaimer]").textContent).toBe("Intact, not true: the seal says the records are unchanged, not that what they say is true.");
-    expect(q(trust, "[data-trust-sub]").textContent).toBe("Every check this page ran, in plain words. Tap any line for more.");
+    expect(q(trust, "[data-trust-sub]").textContent).toBe("Every check in plain words, and who ran it. Tap any line for more.");
     for (const state of ["reported", "not_checked"]) {
       const n = Number(q(trust, `[data-pill="${state}"] [data-derive="tally"]`).textContent);
       expect(n).toBe(trust.querySelectorAll(`[data-check-state="${state}"]`).length);

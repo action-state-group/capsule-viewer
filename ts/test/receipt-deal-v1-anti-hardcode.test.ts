@@ -291,6 +291,7 @@ describe("the formatters a value's text comes from", () => {
       "json",
       "json_timeless",
       "kit",
+      "observed",
       "other_unit",
       "outcome",
       "outcome_lower",

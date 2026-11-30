@@ -105,6 +105,66 @@ describe("the run's three receipts say what their rows say", () => {
   });
 });
 
+describe("settlement and agreement are read per term, not by count", () => {
+  it("one payment seen by both its payer and its payee settles one term, never a second", async () => {
+    const root = await edited("alder-clean", (m) => {
+      // A second term owed by the buyer, and the same payment's payee leg beside the payer's: still one payment.
+      m.rows = m.rows.map((r: Obj) =>
+        r.id === "delivered"
+          ? { ...r, owed_by: "buyer", status: "not_due" }
+          : r,
+      );
+      const settle = m.sealed_steps.find((s: Obj) => s.leg !== null);
+      m.sealed_steps.push({
+        ...settle,
+        record: "dd".repeat(32),
+        leg: {
+          ...settle.leg,
+          value: { ...settle.leg.value, leg: "payee_observed" },
+        },
+      });
+    });
+    // Two terms owed by the buyer and one payment: the page cannot tell which term it is for, so neither reads as paid.
+    expect(rowWords(root)).toEqual(["Waiting for you", "Not due"]);
+  });
+
+  it("'Going as agreed so far' names only the terms both sides said: a payment only the buyer said is not one", async () => {
+    const root = await edited("alder-clean", (m) => {
+      m.rows = m.rows.map((r: Obj) =>
+        r.id === "delivered"
+          ? { ...r, status: "agreed_so_far", value: "met" }
+          : r,
+      );
+    });
+    expect(headline(root)).toBe("Going as agreed so far");
+    const sub = text(root.querySelector("[data-going]"));
+    expect(sub).toMatch(/^Both sides said delivery was met\./u);
+    expect(sub).not.toMatch(/payment/iu);
+    // The window's date is read from the row it belongs to (its own source), not from the list of rows.
+    expect(
+      root.querySelector('[data-going] [data-ptr$="/window_end"]'),
+    ).not.toBeNull();
+  });
+
+  it("both sides' statements in the copy while the report says waiting: the row says both have said", async () => {
+    const root = await edited("alder-clean", (m) => {
+      const theirs = m.sealed_steps.find(
+        (s: Obj) => s.statements !== null && s.book.value === "other",
+      );
+      m.sealed_steps.push({
+        ...theirs,
+        record: "ee".repeat(32),
+        book: { ...theirs.book, value: "holder" },
+      });
+    });
+    expect(rowWords(root)).toEqual([
+      "Payment recorded",
+      "Both sides have said",
+    ]);
+    expect(headline(root)).toBe("Still open: each step is below");
+  });
+});
+
 describe("the headline follows who has spoken", () => {
   // The seller's record (the other book) and the holder's, by the book each step is in.
   const flip = (book: string) => (m: Obj) => {
@@ -185,5 +245,32 @@ describe("the fixtures are the run's records", () => {
         "utf8",
       ),
     ).toContain("VALID");
+  });
+});
+
+describe("under a ruling the seller's own record is said, with its count (Sherlock2, #682)", () => {
+  it("the ruled Kestrel deal: the count read from the seller's delivery record, and that the ruling moves no money", async () => {
+    const root = await drawPage(run("kestrel-ruled"), null);
+    const line = text(root.querySelector("[data-ruled-line]"));
+    expect(line).toMatch(
+      /^.+'s own record says it delivered 150 of 200\. The ruling records that\. It doesn't move money\.$/u,
+    );
+  });
+
+  it("a record that states no count says the term was not met; a ruling that orders a remedy draws no line", async () => {
+    const noCount = await edited("kestrel-ruled", (m) => {
+      for (const s of m.sealed_steps)
+        if (s.observed !== null)
+          s.observed = { ...s.observed, value: "partial" };
+    });
+    expect(text(noCount.querySelector("[data-ruled-line]"))).toMatch(
+      /own record says delivery was not met\. The ruling records that\./u,
+    );
+    const remedy = await edited("kestrel-ruled", (m) => {
+      m.rows = m.rows.map((r: Obj) =>
+        r.status === "ruled" ? { ...r, remedy: "due" } : r,
+      );
+    });
+    expect(remedy.querySelector("[data-ruled-line]")).toBeNull();
   });
 });

@@ -324,15 +324,22 @@ headline). The cause was the state the headline is built from, not its words:
   carries (a statement record or a "performed" record). The report's row status stays capsulectl's; the page words it against
   the records (`shownStatus`): a `waiting` row the other side has said and the holder has not reads "Waiting for you".
 - **Settled obligations.** `settledTerms(model)` names the terms whose obligation the copy records as settled: the terms the
-  buyer owes, once the copy holds at least as many settled, non-refund payment legs. Such a term reads "Payment recorded", never
+  buyer owes, once the copy holds at least as many distinct settled, non-refund payments (a payer's and a payee's leg of
+  one payment are one payment). Such a term reads "Payment recorded", never
   "Not due", in the headline, the terms table and "Where it stands", and the Due tile skips it (and any term a side has already
   said).
 - **One sentence.** The headline is one of: the ruling, "Going as agreed so far" (every term agreed and met), what the other side
   has said, what the holder has said (waiting for the other side), "Neither side has said yet", or "Still open". Never a tally
   or a "Terms:" prefix; the tally stays in Technical details' "Where it stands" (#654).
 - **The page check.** `headlineContradictions` (ts/test/helpers/receipt-page-checks.ts, run on every page by `violations`) fails a
-  receipt whose headline says the other side is to speak while a term waits for the holder, or the reverse, a Due tile or "not
-  due" beside a payment recorded as settled, "Nothing is due yet" with a term in another state, or a tally.
+  receipt whose headline says the other side is to speak while a term waits for the holder, or the reverse, a Due tile for the
+  very term the copy records as settled (the tile carries its term), "Nothing is due yet" with a term in another state, a
+  ruling no term holds, or a tally. A Due tile for another term is fine: a paid deal may still await delivery.
+- **Both sides have said.** A term the report still calls `waiting` while the copy holds both sides' statements reads "Both
+  sides have said"; the page never says one side is awaited when its statement is there.
+- **Under a ruling.** On a buyer's own copy the seller's own record is said with its count ("150 of 200", read from the
+  delivery record's `observed` field) and that the ruling records it and moves no money; with no count, that the term was not
+  met; with a remedy ordered, nothing.
 
 The layout is the mocks' order: one card (the seller, the verdict, the tiles, a callout when a challenge is recorded, three
 status circles that each open their tip), "Save proof", one "What happened" timeline across both books (a chip per book, each

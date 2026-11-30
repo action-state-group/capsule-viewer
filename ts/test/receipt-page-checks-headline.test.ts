@@ -47,19 +47,19 @@ describe("the headline against the rows, on the run's receipts", () => {
         text: "Terms: Not due (1 of 2); Waiting for the other side (1 of 2)",
       }),
     ).toContain("tally-or-prefix");
-    // The Due tile beside a payment recorded as settled, and "not due" for it.
+    // The Due tile for the term recorded as settled is caught; the Due tile of another term is not.
+    const due = {
+      ...alder,
+      terms: ["paid_as_agreed", "delivered"],
+      shown: ["payment_recorded", "waiting"],
+      tiles: [...alder.tiles, "DueNov 30, 2026, 8:08 PM CST"],
+    };
     expect(
-      headlineContradictions({
-        ...alder,
-        tiles: [...alder.tiles, "DueNov 30, 2026, 8:08 PM CST"],
-        shown: ["not_due", "payment_recorded"],
-      }),
-    ).toEqual(
-      expect.arrayContaining([
-        "due-tile-beside-a-payment-recorded-as-settled",
-        "not-due-beside-a-payment-recorded-as-settled",
-      ]),
-    );
+      headlineContradictions({ ...due, dueTerm: "paid_as_agreed" }),
+    ).toContain("due-tile-beside-a-payment-recorded-as-settled");
+    expect(
+      headlineContradictions({ ...due, dueTerm: "delivered" }),
+    ).not.toContain("due-tile-beside-a-payment-recorded-as-settled");
   });
 
   it("the other side has said, yet a term waits for the other side", async () => {

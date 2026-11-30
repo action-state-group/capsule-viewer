@@ -107,9 +107,9 @@ describe("the x-deal-v1 receipt explains its dates and terms", () => {
         }
       }
     }
-    // The check list no longer carries the "Sealed / Checkpointed" gloss line (#682, the v14 mock's list has none), so a
-    // page may say neither word; where it says "Checkpointed" it still glosses it, above.
-    expect(checkpointed).toBeGreaterThanOrEqual(0);
+    // The check list no longer carries the "Sealed / Checkpointed" gloss line (#682, the v14 mock's list has none), so no page
+    // says the word without a gloss: where one does, it is glossed above, and none does today.
+    expect(checkpointed).toBe(0);
     expect(ledes).toBeGreaterThan(0);
   });
 

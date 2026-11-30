@@ -2493,6 +2493,8 @@
           forum: str(get(body, "forum")),
         }, inRecord(id, "/payload/body")) : null,
         act: shown ? sourced(str(get(body, "act")), inRecord(id, "/payload/body/act")) : null,
+        // What the record observed, as its own field says it ("partial:badges_150_of_200"): read only to say "150 of 200" (#682).
+        observed: shown ? sourced(str(get(body, "observed")), inRecord(id, "/payload/body/observed")) : null,
         // The offer the sealed agreement cites (#461): its digest, read only from the agreement's sealed payload.
         offer_ref: kind === "agree" ? str(get(map(get(body, "offer")), "digest")) : null,
         // The opening intent the sealed agreement cites (sellerOf), by digest.
@@ -3337,6 +3339,8 @@
     other_unit: function (v) { return otherUnitOf(v); },
     // A record id, digest or key as its short form ("record.short").
     short: function (v) { return shortText(String(v)); },
+    // A delivery record's `observed` ("partial:badges_150_of_200") as the count it states: "150 of 200"; else as it is.
+    observed: function (v) { var m = /(\d+)_of_(\d+)$/.exec(String(v)); return m ? m[1] + " of " + m[2] : String(v); },
     // A raw record as JSON, and the same with its time and a leg's observed time left out (timeless).
     json: function (v) { return JSON.stringify(v, null, 2); },
     json_timeless: function (v) { return JSON.stringify(timeless(v), null, 2); },
@@ -4787,7 +4791,7 @@
       return [
         self.termName(row.id, at(row.src, "/id")),
         self.sideWord(row.owed_by, at(row.src, "/owed_by")),
-        d.el("span", { "data-row-status": row.status, "data-row-shown": shownStatus(model, row) }, [self.statusLabel(model, row)]),
+        d.el("span", { "data-row-status": row.status, "data-row-shown": shownStatus(model, row), "data-row-term": row.id }, [self.statusLabel(model, row)]),
         // A term the copy records as settled has nothing still due: no due date beside it (#680).
         settledTerms(model).indexOf(row.id) >= 0 ? self.dash() : self.dateText(row.due, at(row.src, "/due")),
         self.dateText(row.window_end, at(row.src, "/window_end")),
@@ -4980,8 +4984,14 @@
   function settledTerms(model) {
     var rows = model.rows_state === "listed" ? model.rows : [];
     var owed = rows.filter(function (r) { return r.owed_by === "buyer"; });
-    var legs = model.sealed_steps.filter(function (s) { return s.leg !== null && !s.refund && vof(s.leg).status === "settled"; });
-    return owed.length > 0 && legs.length >= owed.length ? owed.map(function (r) { return r.id; }) : [];
+    // The payer's and the payee's legs of one payment are one payment: legs are counted by their payment reference (else by
+    // record), so the two observations of a single payment never settle a second term.
+    var payments = {};
+    model.sealed_steps.forEach(function (s) {
+      var leg = s.leg !== null && !s.refund ? vof(s.leg) : null;
+      if (leg !== null && leg.status === "settled") payments[leg.payment_ref !== null ? leg.payment_ref.type + ":" + leg.payment_ref.value : "record:" + s.record] = true;
+    });
+    return owed.length > 0 && Object.keys(payments).length >= owed.length ? owed.map(function (r) { return r.id; }) : [];
   }
   // The word a row's status is shown by: "payment_recorded" for a term whose obligation is recorded as settled,
   // else the report's own status.
@@ -4995,6 +5005,9 @@
     if (row.status === "waiting") {
       var said = spoken(model);
       if (own(said.other, row.id) && !own(said.holder, row.id)) return ownRows ? "waiting_for_you" : "waiting_for_holder";
+      // Both sides' statements are in the copy while the report still says "waiting": the page says that both have said,
+      // never that one side is awaited.
+      if (own(said.other, row.id) && own(said.holder, row.id)) return "both_said";
     }
     return row.status;
   }
@@ -5050,8 +5063,15 @@
       if (theirs.length && !mine.length) return { mood: null, line: leg !== null ? "paid_other_said" : "other_said" };
       if (mine.length && !theirs.length) return { mood: null, line: leg !== null ? "paid_holder_said" : "holder_said" };
       if (!mine.length && !theirs.length && leg !== null) return { mood: null, line: "paid_none_said" };
-    } else if (rows.length && !open.length && rows.every(function (r) { return settledIds.indexOf(r.id) >= 0 || r.value === "met"; })) {
-      return { mood: null, line: "going", until: rows.reduce(function (end, r) { return validUtcTime(r.window_end) && (end === null || Date.parse(r.window_end) > Date.parse(end)) ? r.window_end : end; }, null) };
+    } else if (rows.length && !open.length && rows.every(function (r) { return settledIds.indexOf(r.id) >= 0 || (r.value === "met" && (r.status === "agreed" || r.status === "agreed_so_far")); })) {
+      // "Both sides said ... were met" names only the terms both sides said: a payment the copy records as settled is not one the
+      // seller said. With no such term there is nothing to say both did.
+      var said = rows.filter(function (r) { return settledIds.indexOf(r.id) < 0; });
+      if (said.length) {
+        // The window's end is the latest of those terms', read from that term's own row (its source pointer is that row's).
+        var last = said.reduce(function (best, r) { return validUtcTime(r.window_end) && (best === null || Date.parse(r.window_end) > Date.parse(best.window_end)) ? r : best; }, null);
+        return { mood: null, line: "going", terms: said.map(function (r) { return r.id; }), until: last !== null ? last.window_end : null, untilRow: last !== null ? last.id : null };
+      }
     }
     // An adjudicator's copy withholds the terms' statuses: say so, never "Terms:" with nothing after it.
     if (model.rows_state === "withheld") return { mood: null, line: "withheld" };
@@ -5175,7 +5195,8 @@
     var row = verdict.term ? rowOf(model, verdict.term) : null;
     if (verdict.term) values.term = verdict.line === "other_not_met" ? this.termWord(verdict.term, at(row.src, "/id")) : this.token("deal.term", verdict.term, at(row.src, "/id"));
     // A window's end said once, from the sealed terms' own window (never computed): "You can dispute until {until}".
-    var untilNode = verdict.until && validUtcTime(verdict.until) ? this.dateText(verdict.until, row ? at(row.src, "/window_end") : model.sources.rows) : null;
+    var untilRow = verdict.untilRow ? rowOf(model, verdict.untilRow) : row;
+    var untilNode = verdict.until && validUtcTime(verdict.until) && untilRow ? this.dateText(verdict.until, at(untilRow.src, "/window_end")) : null;
     if (untilNode !== null) values.until = untilNode;
     // Without a window end in the sealed terms the sentence stops before it (".nodate"), never an empty "until".
     var text = this.say(model, untilNode === null && own(WORDS, key + ".nodate") ? key + ".nodate" : key, values);
@@ -5186,9 +5207,11 @@
     else if (verdict.mood === "done") headlineAttrs["data-outcome"] = "met";
     var line = [d.el("h2", headlineAttrs, [text])];
     if (verdict.mood !== null) line.push(this.p(w("deal.seal." + verdict.mood), { class: "cv-rcpt-mood", "data-mood": verdict.mood }));
+    var ruledLine = verdict.line === "ruled_not_met" ? this.ruledLine(model, verdict) : null;
+    if (ruledLine !== null) line.push(ruledLine);
     // "Going as agreed so far" says who said what under it, and until when either side can raise a problem.
     if (verdict.line === "going") {
-      var said = model.rows.map(function (r) { return self.termWord(r.id, at(r.src, "/id")); });
+      var said = verdict.terms.map(function (id) { var r = rowOf(model, id); return self.termWord(id, at(r.src, "/id")); });
       var goingKey = "deal.top.going.sub" + (said.length === 1 ? ".one" : "") + (untilNode === null ? ".nodate" : "");
       line.push(this.p(this.say(model, goingKey, { terms: this.joined(said, "list"), until: untilNode }), { class: "cv-rcpt-mood", "data-going": "" }));
     }
@@ -5197,6 +5220,29 @@
     if (verdict.mood !== null) parts.push(this.seal(verdict.mood));
     parts.push(d.el("div", { class: "cv-rcpt-topline" }, line));
     return d.el("div", { class: "cv-rcpt-top", "data-surface": "top" }, parts);
+  };
+
+  // Under a "not met" ruling on a buyer's own copy: what the seller's own record said, and that the ruling records it and moves no
+  // money (Sherlock2, #682). The count is read from the record's `observed` field ("partial:badges_150_of_200"); a record with no
+  // count says the term was not met, and with no such statement of the seller's nothing is said. A ruling that orders a remedy
+  // draws no line: "it doesn't move money" would not be true.
+  P.ruledLine = function (model, verdict) {
+    if (!(this.mode(model) === "keep" && model.role === "buyer")) return null;
+    var row = rowOf(model, verdict.term);
+    if (row === null || (row.remedy !== null && row.remedy !== "none")) return null;
+    var theirs = model.sealed_steps.find(function (s) {
+      return s.shown && vof(s.book) === "other" && (vof(s.statements) || []).some(function (st) { return st.row === verdict.term && st.value === "not_met"; });
+    });
+    if (!theirs) return null;
+    var observed = theirs.observed !== null ? vof(theirs.observed) : null;
+    var counted = observed !== null ? /(\d+)_of_(\d+)$/.exec(observed) : null;
+    var named = model.seller !== null;
+    var values = {};
+    if (named) values.name = this.val(model.seller.name.value, model.seller.name.src, "text");
+    var key = "deal.top.ruled.line" + (counted !== null ? ".count" : "") + (named ? ".named" : "");
+    if (counted !== null) values.count = this.val(observed, theirs.observed.src, "observed");
+    else values.term = this.termWord(verdict.term, at(row.src, "/id"));
+    return this.p(w(key, values), { class: "cv-rcpt-mood", "data-ruled-line": counted !== null ? "count" : "not_met" });
   };
 
   // The status card: "Settled" under the Done seal, else the ruling when a term is ruled, else the terms' one shared status, else the start state.
@@ -5507,7 +5553,8 @@
     if (!steps.length) return d.el("section", { class: "cv-rcpt-panel", "data-surface": "steps" }, head.concat([this.note(w("deal.steps.none"))]));
     var list = d.el("ol", { class: "cv-rcpt-steps" }, steps.map(function (step, i) {
       var who = self.whoOf(model, step);
-      var book = vof(step.book) || "withheld";
+      // A step whose signer matches no key of the deal has no book: "withheld" only where its contents are, else "unknown".
+      var book = vof(step.book) || (step.shown ? "unknown" : "withheld");
       return d.el("li", { class: "cv-rcpt-step cv-rcpt-step--" + book, "data-row": "", "data-step": String(i + 1), "data-step-kind": vof(step.kind) || "withheld", "data-step-book": book, "data-step-record": step.record }, [
         d.el("details", {}, [
           d.el("summary", {}, [
@@ -5833,17 +5880,20 @@
       return counts[i] || s === "failed" ? d.el("li", { class: "cv-rcpt-pill cv-rcpt-pill--" + s, "data-pill": s }, [w("deal.trust.pill." + s, { n: derivedNode(d, "tally", counts[i], [{ pack: "id" }], { "data-where": "state=" + s }) })]) : null;
     }).filter(function (p) { return p !== null; });
     var rows = shown.map(function (c) {
-      // A row opens to its note, else to its state in words ("Tap any line for more").
+      // A row opens to its note, else to its state in words ("Tap any line for more"). A row whose note is its reason for "not checked
+      // here" (c.stated) shows that reason in the summary itself, so the state stays where a reader and a screen reader meet it first
+      // (Sherlock2, #631, #661); its toggle opens to the state in words.
+      var inSummary = c.stated && c.note ? [d.el("span", { class: "cv-rcpt-proof__note" }, [c.note])] : [];
       var parts = [d.el("details", { class: "cv-rcpt-proof__details" }, [
         d.el("summary", { class: "cv-rcpt-proof__summary" }, [
           d.el("span", { class: "cv-rcpt-mark cv-rcpt-mark--" + c.state, "aria-hidden": "true" }, [w("deal.mark." + c.state)]),
           d.el("span", { class: "cv-rcpt-proof__text" }, [
-            // A row that gives its reason says "not checked here" itself (Sherlock2, #631, #661): the hidden state word would say it twice.
+            // A row that gives its reason says "not checked here" itself: the hidden state word would say it twice.
             c.stated ? "" : srWord("deal.trust.state." + c.state),
             d.el("span", { class: "cv-rcpt-proof__label" + (c.stamp ? " cv-rcpt-stamp__text" : "") }, [c.text]),
-          ]),
+          ].concat(inSummary)),
         ]),
-        d.el("div", { class: "cv-rcpt-proof__more" }, [c.note ? d.el("span", { class: "cv-rcpt-proof__note" }, [c.note]) : d.el("span", { class: "cv-rcpt-proof__note" }, [w("deal.trust.state." + c.state)])]),
+        d.el("div", { class: "cv-rcpt-proof__more" }, [!inSummary.length && c.note ? d.el("span", { class: "cv-rcpt-proof__note" }, [c.note]) : d.el("span", { class: "cv-rcpt-proof__note" }, [w("deal.trust.state." + c.state)])]),
       ])];
       // A row that is also a stamp (the witness, the countersignature, the checkpoint) keeps its detailed state beside the contract's four.
       var attrs = { class: "cv-rcpt-proof__row", "data-check-state": c.state, "data-trust-row": c.key, "data-state": dashed(c.state), "data-by": c.by };
@@ -5925,7 +5975,8 @@
     return d.el("div", { class: "cv-rcpt-tiles", "data-surface": "tiles" }, tiles.map(function (t) {
       var parts = [d.el("div", { class: "cv-rcpt-card__label" }, [t.label]), d.el("div", { class: "cv-rcpt-card__value" }, [t.value])];
       if (t.sub) parts.push(d.el("div", { class: "cv-rcpt-card__note" }, [t.sub]));
-      return d.el("div", { class: "cv-rcpt-card", "data-tile": t.key }, parts);
+      // The term a Due tile is for, so a page check can tell it from a term recorded as settled (#680).
+      return d.el("div", t.row ? { class: "cv-rcpt-card", "data-tile": t.key, "data-tile-term": t.row } : { class: "cv-rcpt-card", "data-tile": t.key }, parts);
     }));
   };
   // The state tile of a keep copy: Ruled (a final ruling), Met (every term met and agreed, settled), else Due (the
@@ -5950,9 +6001,9 @@
     var settledIds = settledTerms(model), said = spoken(model);
     rows.forEach(function (r) {
       if (settledIds.indexOf(r.id) >= 0 || own(said.holder, r.id) || own(said.other, r.id)) return;
-      if (validUtcTime(r.due) && r.status !== "agreed" && (due === null || Date.parse(r.due) < Date.parse(due.at))) due = { at: r.due, src: at(r.src, "/due") };
+      if (validUtcTime(r.due) && r.status !== "agreed" && (due === null || Date.parse(r.due) < Date.parse(due.at))) due = { at: r.due, src: at(r.src, "/due"), row: r.id };
     });
-    return due !== null ? { key: "state", label: w("deal.tile.due"), value: this.timeEl(due.at, due.src), sub: null } : null;
+    return due !== null ? { key: "state", label: w("deal.tile.due"), value: this.timeEl(due.at, due.src), sub: null, row: due.row } : null;
   };
 
   // At most one amber callout, and a failed check is never one (Sherlock2's copy). The copy has two: (a) a ruling made

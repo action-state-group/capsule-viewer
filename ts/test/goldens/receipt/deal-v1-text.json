@@ -116,7 +116,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -158,7 +158,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -200,7 +200,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=counterparty_half",
@@ -615,7 +615,7 @@
    },
    {
     "at": ".cv-muted data-trust-sub=",
-    "text": "Every check this page ran, in plain words. Tap any line for more."
+    "text": "Every check in plain words, and who ran it. Tap any line for more."
    },
    {
     "at": ".cv-rcpt-pill cv-rcpt-pill--reported data-pill=reported",
@@ -1167,7 +1167,7 @@
     "text": "buyer"
    },
    {
-    "at": "data-row-shown=payment_recorded data-row-status=waiting",
+    "at": "data-row-shown=payment_recorded data-row-status=waiting data-row-term=paid_as_agreed",
     "text": "Payment recorded"
    },
    {
@@ -1198,7 +1198,7 @@
     "text": "seller"
    },
    {
-    "at": "data-row-shown=ruled data-row-status=ruled",
+    "at": "data-row-shown=ruled data-row-status=ruled data-row-term=delivered",
     "text": "Ruled"
    },
    {
@@ -1215,7 +1215,7 @@
    },
    {
     "at": ".cv-muted",
-    "text": "Each status is the one the holder computed. Where this copy's own records show more (a payment recorded as settled, or a side that has already said), the page says that instead."
+    "text": "Each status is the one the holder's own tools worked out. Where this copy's records show more (a payment recorded as settled, or a side that has already said how it went), the page says that instead."
    },
    {
     "at": ".cv-section__title",
@@ -1991,7 +1991,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -2033,7 +2033,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -2075,7 +2075,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=counterparty_half",
@@ -2410,7 +2410,7 @@
    },
    {
     "at": ".cv-muted data-trust-sub=",
-    "text": "Every check this page ran, in plain words. Tap any line for more."
+    "text": "Every check in plain words, and who ran it. Tap any line for more."
    },
    {
     "at": ".cv-rcpt-pill cv-rcpt-pill--reported data-pill=reported",
@@ -2958,7 +2958,7 @@
     "text": "buyer"
    },
    {
-    "at": "data-row-shown=payment_recorded data-row-status=waiting",
+    "at": "data-row-shown=payment_recorded data-row-status=waiting data-row-term=paid_as_agreed",
     "text": "Payment recorded"
    },
    {
@@ -2989,7 +2989,7 @@
     "text": "seller"
    },
    {
-    "at": "data-row-shown=ruled data-row-status=ruled",
+    "at": "data-row-shown=ruled data-row-status=ruled data-row-term=delivered",
     "text": "Ruled"
    },
    {
@@ -3006,7 +3006,7 @@
    },
    {
     "at": ".cv-muted",
-    "text": "Each status is the one the holder computed. Where this copy's own records show more (a payment recorded as settled, or a side that has already said), the page says that instead."
+    "text": "Each status is the one the holder's own tools worked out. Where this copy's records show more (a payment recorded as settled, or a side that has already said how it went), the page says that instead."
    },
    {
     "at": ".cv-section__title",
@@ -3750,7 +3750,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -3792,7 +3792,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -3834,7 +3834,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=counterparty_half",
@@ -4169,7 +4169,7 @@
    },
    {
     "at": ".cv-muted data-trust-sub=",
-    "text": "Every check this page ran, in plain words. Tap any line for more."
+    "text": "Every check in plain words, and who ran it. Tap any line for more."
    },
    {
     "at": ".cv-rcpt-pill cv-rcpt-pill--reported data-pill=reported",
@@ -4717,7 +4717,7 @@
     "text": "buyer"
    },
    {
-    "at": "data-row-shown=payment_recorded data-row-status=waiting",
+    "at": "data-row-shown=payment_recorded data-row-status=waiting data-row-term=paid_as_agreed",
     "text": "Payment recorded"
    },
    {
@@ -4748,7 +4748,7 @@
     "text": "seller"
    },
    {
-    "at": "data-row-shown=ruled data-row-status=ruled",
+    "at": "data-row-shown=ruled data-row-status=ruled data-row-term=delivered",
     "text": "Ruled"
    },
    {
@@ -4765,7 +4765,7 @@
    },
    {
     "at": ".cv-muted",
-    "text": "Each status is the one the holder computed. Where this copy's own records show more (a payment recorded as settled, or a side that has already said), the page says that instead."
+    "text": "Each status is the one the holder's own tools worked out. Where this copy's records show more (a payment recorded as settled, or a side that has already said how it went), the page says that instead."
    },
    {
     "at": ".cv-section__title",
@@ -5490,7 +5490,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -5532,7 +5532,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -5574,7 +5574,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=counterparty_half",
@@ -5669,7 +5669,7 @@
    },
    {
     "at": ".cv-muted data-trust-sub=",
-    "text": "Every check this page ran, in plain words. Tap any line for more."
+    "text": "Every check in plain words, and who ran it. Tap any line for more."
    },
    {
     "at": ".cv-rcpt-pill cv-rcpt-pill--reported data-pill=reported",
@@ -6058,7 +6058,7 @@
     "text": "buyer"
    },
    {
-    "at": "data-row-shown=not_due data-row-status=not_due",
+    "at": "data-row-shown=not_due data-row-status=not_due data-row-term=paid_as_agreed",
     "text": "Not due"
    },
    {
@@ -6075,7 +6075,7 @@
    },
    {
     "at": ".cv-muted",
-    "text": "Each status is the one the holder computed. Where this copy's own records show more (a payment recorded as settled, or a side that has already said), the page says that instead."
+    "text": "Each status is the one the holder's own tools worked out. Where this copy's records show more (a payment recorded as settled, or a side that has already said how it went), the page says that instead."
    },
    {
     "at": ".cv-section__title",
@@ -6633,7 +6633,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -6675,7 +6675,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -6717,7 +6717,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=counterparty_half",
@@ -6792,7 +6792,7 @@
    },
    {
     "at": ".cv-muted data-trust-sub=",
-    "text": "Every check this page ran, in plain words. Tap any line for more."
+    "text": "Every check in plain words, and who ran it. Tap any line for more."
    },
    {
     "at": ".cv-rcpt-pill cv-rcpt-pill--reported data-pill=reported",
@@ -7181,7 +7181,7 @@
     "text": "buyer"
    },
    {
-    "at": "data-row-shown=not_due data-row-status=not_due",
+    "at": "data-row-shown=not_due data-row-status=not_due data-row-term=paid_as_agreed",
     "text": "Not due"
    },
    {
@@ -7198,7 +7198,7 @@
    },
    {
     "at": ".cv-muted",
-    "text": "Each status is the one the holder computed. Where this copy's own records show more (a payment recorded as settled, or a side that has already said), the page says that instead."
+    "text": "Each status is the one the holder's own tools worked out. Where this copy's records show more (a payment recorded as settled, or a side that has already said how it went), the page says that instead."
    },
    {
     "at": ".cv-section__title",
@@ -7756,7 +7756,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -7798,7 +7798,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -7840,7 +7840,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=counterparty_half",
@@ -7915,7 +7915,7 @@
    },
    {
     "at": ".cv-muted data-trust-sub=",
-    "text": "Every check this page ran, in plain words. Tap any line for more."
+    "text": "Every check in plain words, and who ran it. Tap any line for more."
    },
    {
     "at": ".cv-rcpt-pill cv-rcpt-pill--reported data-pill=reported",
@@ -8304,7 +8304,7 @@
     "text": "buyer"
    },
    {
-    "at": "data-row-shown=not_due data-row-status=not_due",
+    "at": "data-row-shown=not_due data-row-status=not_due data-row-term=paid_as_agreed",
     "text": "Not due"
    },
    {
@@ -8321,7 +8321,7 @@
    },
    {
     "at": ".cv-muted",
-    "text": "Each status is the one the holder computed. Where this copy's own records show more (a payment recorded as settled, or a side that has already said), the page says that instead."
+    "text": "Each status is the one the holder's own tools worked out. Where this copy's records show more (a payment recorded as settled, or a side that has already said how it went), the page says that instead."
    },
    {
     "at": ".cv-section__title",
@@ -8906,7 +8906,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -8948,7 +8948,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -8990,7 +8990,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=counterparty_half",
@@ -9229,7 +9229,7 @@
    },
    {
     "at": ".cv-muted data-trust-sub=",
-    "text": "Every check this page ran, in plain words. Tap any line for more."
+    "text": "Every check in plain words, and who ran it. Tap any line for more."
    },
    {
     "at": ".cv-rcpt-pill cv-rcpt-pill--reported data-pill=reported",
@@ -9741,7 +9741,7 @@
     "text": "buyer"
    },
    {
-    "at": "data-row-shown=agreed data-row-status=agreed",
+    "at": "data-row-shown=agreed data-row-status=agreed data-row-term=paid_as_agreed",
     "text": "Both say the same"
    },
    {
@@ -9772,7 +9772,7 @@
     "text": "seller"
    },
    {
-    "at": "data-row-shown=agreed data-row-status=agreed",
+    "at": "data-row-shown=agreed data-row-status=agreed data-row-term=delivered",
     "text": "Both say the same"
    },
    {
@@ -9789,7 +9789,7 @@
    },
    {
     "at": ".cv-muted",
-    "text": "Each status is the one the holder computed. Where this copy's own records show more (a payment recorded as settled, or a side that has already said), the page says that instead."
+    "text": "Each status is the one the holder's own tools worked out. Where this copy's records show more (a payment recorded as settled, or a side that has already said how it went), the page says that instead."
    },
    {
     "at": ".cv-section__title",
@@ -10521,7 +10521,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -10563,7 +10563,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -10605,7 +10605,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=counterparty_half",
@@ -10844,7 +10844,7 @@
    },
    {
     "at": ".cv-muted data-trust-sub=",
-    "text": "Every check this page ran, in plain words. Tap any line for more."
+    "text": "Every check in plain words, and who ran it. Tap any line for more."
    },
    {
     "at": ".cv-rcpt-pill cv-rcpt-pill--reported data-pill=reported",
@@ -11356,7 +11356,7 @@
     "text": "buyer"
    },
    {
-    "at": "data-row-shown=agreed data-row-status=agreed",
+    "at": "data-row-shown=agreed data-row-status=agreed data-row-term=paid_as_agreed",
     "text": "Both say the same"
    },
    {
@@ -11387,7 +11387,7 @@
     "text": "seller"
    },
    {
-    "at": "data-row-shown=agreed data-row-status=agreed",
+    "at": "data-row-shown=agreed data-row-status=agreed data-row-term=delivered",
     "text": "Both say the same"
    },
    {
@@ -11404,7 +11404,7 @@
    },
    {
     "at": ".cv-muted",
-    "text": "Each status is the one the holder computed. Where this copy's own records show more (a payment recorded as settled, or a side that has already said), the page says that instead."
+    "text": "Each status is the one the holder's own tools worked out. Where this copy's records show more (a payment recorded as settled, or a side that has already said how it went), the page says that instead."
    },
    {
     "at": ".cv-section__title",
@@ -12136,7 +12136,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -12178,7 +12178,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -12220,7 +12220,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=counterparty_half",
@@ -12459,7 +12459,7 @@
    },
    {
     "at": ".cv-muted data-trust-sub=",
-    "text": "Every check this page ran, in plain words. Tap any line for more."
+    "text": "Every check in plain words, and who ran it. Tap any line for more."
    },
    {
     "at": ".cv-rcpt-pill cv-rcpt-pill--reported data-pill=reported",
@@ -12971,7 +12971,7 @@
     "text": "buyer"
    },
    {
-    "at": "data-row-shown=agreed data-row-status=agreed",
+    "at": "data-row-shown=agreed data-row-status=agreed data-row-term=paid_as_agreed",
     "text": "Both say the same"
    },
    {
@@ -13002,7 +13002,7 @@
     "text": "seller"
    },
    {
-    "at": "data-row-shown=agreed data-row-status=agreed",
+    "at": "data-row-shown=agreed data-row-status=agreed data-row-term=delivered",
     "text": "Both say the same"
    },
    {
@@ -13019,7 +13019,7 @@
    },
    {
     "at": ".cv-muted",
-    "text": "Each status is the one the holder computed. Where this copy's own records show more (a payment recorded as settled, or a side that has already said), the page says that instead."
+    "text": "Each status is the one the holder's own tools worked out. Where this copy's records show more (a payment recorded as settled, or a side that has already said how it went), the page says that instead."
    },
    {
     "at": ".cv-section__title",
@@ -13732,7 +13732,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -13774,7 +13774,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -13816,7 +13816,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=counterparty_half",
@@ -13911,7 +13911,7 @@
    },
    {
     "at": ".cv-muted data-trust-sub=",
-    "text": "Every check this page ran, in plain words. Tap any line for more."
+    "text": "Every check in plain words, and who ran it. Tap any line for more."
    },
    {
     "at": ".cv-rcpt-pill cv-rcpt-pill--reported data-pill=reported",
@@ -14308,7 +14308,7 @@
     "text": "buyer"
    },
    {
-    "at": "data-row-shown=not_due data-row-status=not_due",
+    "at": "data-row-shown=not_due data-row-status=not_due data-row-term=paid_as_agreed",
     "text": "Not due"
    },
    {
@@ -14325,7 +14325,7 @@
    },
    {
     "at": ".cv-muted",
-    "text": "Each status is the one the holder computed. Where this copy's own records show more (a payment recorded as settled, or a side that has already said), the page says that instead."
+    "text": "Each status is the one the holder's own tools worked out. Where this copy's records show more (a payment recorded as settled, or a side that has already said how it went), the page says that instead."
    },
    {
     "at": ".cv-section__title",
@@ -14895,7 +14895,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -14937,7 +14937,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -14979,7 +14979,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=counterparty_half",
@@ -15054,7 +15054,7 @@
    },
    {
     "at": ".cv-muted data-trust-sub=",
-    "text": "Every check this page ran, in plain words. Tap any line for more."
+    "text": "Every check in plain words, and who ran it. Tap any line for more."
    },
    {
     "at": ".cv-rcpt-pill cv-rcpt-pill--reported data-pill=reported",
@@ -15451,7 +15451,7 @@
     "text": "buyer"
    },
    {
-    "at": "data-row-shown=not_due data-row-status=not_due",
+    "at": "data-row-shown=not_due data-row-status=not_due data-row-term=paid_as_agreed",
     "text": "Not due"
    },
    {
@@ -15468,7 +15468,7 @@
    },
    {
     "at": ".cv-muted",
-    "text": "Each status is the one the holder computed. Where this copy's own records show more (a payment recorded as settled, or a side that has already said), the page says that instead."
+    "text": "Each status is the one the holder's own tools worked out. Where this copy's records show more (a payment recorded as settled, or a side that has already said how it went), the page says that instead."
    },
    {
     "at": ".cv-section__title",
@@ -16038,7 +16038,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -16080,7 +16080,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -16122,7 +16122,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=counterparty_half",
@@ -16197,7 +16197,7 @@
    },
    {
     "at": ".cv-muted data-trust-sub=",
-    "text": "Every check this page ran, in plain words. Tap any line for more."
+    "text": "Every check in plain words, and who ran it. Tap any line for more."
    },
    {
     "at": ".cv-rcpt-pill cv-rcpt-pill--reported data-pill=reported",
@@ -16594,7 +16594,7 @@
     "text": "buyer"
    },
    {
-    "at": "data-row-shown=not_due data-row-status=not_due",
+    "at": "data-row-shown=not_due data-row-status=not_due data-row-term=paid_as_agreed",
     "text": "Not due"
    },
    {
@@ -16611,7 +16611,7 @@
    },
    {
     "at": ".cv-muted",
-    "text": "Each status is the one the holder computed. Where this copy's own records show more (a payment recorded as settled, or a side that has already said), the page says that instead."
+    "text": "Each status is the one the holder's own tools worked out. Where this copy's records show more (a payment recorded as settled, or a side that has already said how it went), the page says that instead."
    },
    {
     "at": ".cv-section__title",
@@ -17201,7 +17201,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -17243,7 +17243,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -17285,7 +17285,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=counterparty_half",
@@ -17380,7 +17380,7 @@
    },
    {
     "at": ".cv-muted data-trust-sub=",
-    "text": "Every check this page ran, in plain words. Tap any line for more."
+    "text": "Every check in plain words, and who ran it. Tap any line for more."
    },
    {
     "at": ".cv-rcpt-pill cv-rcpt-pill--reported data-pill=reported",
@@ -17777,7 +17777,7 @@
     "text": "buyer"
    },
    {
-    "at": "data-row-shown=not_due data-row-status=not_due",
+    "at": "data-row-shown=not_due data-row-status=not_due data-row-term=paid_as_agreed",
     "text": "Not due"
    },
    {
@@ -17794,7 +17794,7 @@
    },
    {
     "at": ".cv-muted",
-    "text": "Each status is the one the holder computed. Where this copy's own records show more (a payment recorded as settled, or a side that has already said), the page says that instead."
+    "text": "Each status is the one the holder's own tools worked out. Where this copy's records show more (a payment recorded as settled, or a side that has already said how it went), the page says that instead."
    },
    {
     "at": ".cv-section__title",
@@ -18364,7 +18364,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -18406,7 +18406,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -18448,7 +18448,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=counterparty_half",
@@ -18523,7 +18523,7 @@
    },
    {
     "at": ".cv-muted data-trust-sub=",
-    "text": "Every check this page ran, in plain words. Tap any line for more."
+    "text": "Every check in plain words, and who ran it. Tap any line for more."
    },
    {
     "at": ".cv-rcpt-pill cv-rcpt-pill--reported data-pill=reported",
@@ -18920,7 +18920,7 @@
     "text": "buyer"
    },
    {
-    "at": "data-row-shown=not_due data-row-status=not_due",
+    "at": "data-row-shown=not_due data-row-status=not_due data-row-term=paid_as_agreed",
     "text": "Not due"
    },
    {
@@ -18937,7 +18937,7 @@
    },
    {
     "at": ".cv-muted",
-    "text": "Each status is the one the holder computed. Where this copy's own records show more (a payment recorded as settled, or a side that has already said), the page says that instead."
+    "text": "Each status is the one the holder's own tools worked out. Where this copy's records show more (a payment recorded as settled, or a side that has already said how it went), the page says that instead."
    },
    {
     "at": ".cv-section__title",
@@ -19507,7 +19507,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -19549,7 +19549,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -19591,7 +19591,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=counterparty_half",
@@ -19666,7 +19666,7 @@
    },
    {
     "at": ".cv-muted data-trust-sub=",
-    "text": "Every check this page ran, in plain words. Tap any line for more."
+    "text": "Every check in plain words, and who ran it. Tap any line for more."
    },
    {
     "at": ".cv-rcpt-pill cv-rcpt-pill--reported data-pill=reported",
@@ -20063,7 +20063,7 @@
     "text": "buyer"
    },
    {
-    "at": "data-row-shown=not_due data-row-status=not_due",
+    "at": "data-row-shown=not_due data-row-status=not_due data-row-term=paid_as_agreed",
     "text": "Not due"
    },
    {
@@ -20080,7 +20080,7 @@
    },
    {
     "at": ".cv-muted",
-    "text": "Each status is the one the holder computed. Where this copy's own records show more (a payment recorded as settled, or a side that has already said), the page says that instead."
+    "text": "Each status is the one the holder's own tools worked out. Where this copy's records show more (a payment recorded as settled, or a side that has already said how it went), the page says that instead."
    },
    {
     "at": ".cv-section__title",
@@ -20658,7 +20658,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -20700,7 +20700,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -20742,7 +20742,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=counterparty_half",
@@ -20837,7 +20837,7 @@
    },
    {
     "at": ".cv-muted data-trust-sub=",
-    "text": "Every check this page ran, in plain words. Tap any line for more."
+    "text": "Every check in plain words, and who ran it. Tap any line for more."
    },
    {
     "at": ".cv-rcpt-pill cv-rcpt-pill--reported data-pill=reported",
@@ -21234,7 +21234,7 @@
     "text": "buyer"
    },
    {
-    "at": "data-row-shown=not_due data-row-status=not_due",
+    "at": "data-row-shown=not_due data-row-status=not_due data-row-term=paid_as_agreed",
     "text": "Not due"
    },
    {
@@ -21251,7 +21251,7 @@
    },
    {
     "at": ".cv-muted",
-    "text": "Each status is the one the holder computed. Where this copy's own records show more (a payment recorded as settled, or a side that has already said), the page says that instead."
+    "text": "Each status is the one the holder's own tools worked out. Where this copy's records show more (a payment recorded as settled, or a side that has already said how it went), the page says that instead."
    },
    {
     "at": ".cv-section__title",
@@ -21821,7 +21821,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -21863,7 +21863,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -21905,7 +21905,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=counterparty_half",
@@ -21980,7 +21980,7 @@
    },
    {
     "at": ".cv-muted data-trust-sub=",
-    "text": "Every check this page ran, in plain words. Tap any line for more."
+    "text": "Every check in plain words, and who ran it. Tap any line for more."
    },
    {
     "at": ".cv-rcpt-pill cv-rcpt-pill--reported data-pill=reported",
@@ -22377,7 +22377,7 @@
     "text": "buyer"
    },
    {
-    "at": "data-row-shown=not_due data-row-status=not_due",
+    "at": "data-row-shown=not_due data-row-status=not_due data-row-term=paid_as_agreed",
     "text": "Not due"
    },
    {
@@ -22394,7 +22394,7 @@
    },
    {
     "at": ".cv-muted",
-    "text": "Each status is the one the holder computed. Where this copy's own records show more (a payment recorded as settled, or a side that has already said), the page says that instead."
+    "text": "Each status is the one the holder's own tools worked out. Where this copy's records show more (a payment recorded as settled, or a side that has already said how it went), the page says that instead."
    },
    {
     "at": ".cv-section__title",
@@ -22964,7 +22964,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -23006,7 +23006,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -23048,7 +23048,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=counterparty_half",
@@ -23123,7 +23123,7 @@
    },
    {
     "at": ".cv-muted data-trust-sub=",
-    "text": "Every check this page ran, in plain words. Tap any line for more."
+    "text": "Every check in plain words, and who ran it. Tap any line for more."
    },
    {
     "at": ".cv-rcpt-pill cv-rcpt-pill--reported data-pill=reported",
@@ -23520,7 +23520,7 @@
     "text": "buyer"
    },
    {
-    "at": "data-row-shown=not_due data-row-status=not_due",
+    "at": "data-row-shown=not_due data-row-status=not_due data-row-term=paid_as_agreed",
     "text": "Not due"
    },
    {
@@ -23537,7 +23537,7 @@
    },
    {
     "at": ".cv-muted",
-    "text": "Each status is the one the holder computed. Where this copy's own records show more (a payment recorded as settled, or a side that has already said), the page says that instead."
+    "text": "Each status is the one the holder's own tools worked out. Where this copy's records show more (a payment recorded as settled, or a side that has already said how it went), the page says that instead."
    },
    {
     "at": ".cv-section__title",
@@ -24107,7 +24107,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -24149,7 +24149,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -24191,7 +24191,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=counterparty_half",
@@ -24336,7 +24336,7 @@
    },
    {
     "at": ".cv-muted data-trust-sub=",
-    "text": "Every check this page ran, in plain words. Tap any line for more."
+    "text": "Every check in plain words, and who ran it. Tap any line for more."
    },
    {
     "at": ".cv-rcpt-pill cv-rcpt-pill--reported data-pill=reported",
@@ -24757,7 +24757,7 @@
     "text": "buyer"
    },
    {
-    "at": "data-row-shown=waiting data-row-status=waiting",
+    "at": "data-row-shown=waiting data-row-status=waiting data-row-term=paid_as_agreed",
     "text": "Waiting for the other side"
    },
    {
@@ -24774,7 +24774,7 @@
    },
    {
     "at": ".cv-muted",
-    "text": "Each status is the one the holder computed. Where this copy's own records show more (a payment recorded as settled, or a side that has already said), the page says that instead."
+    "text": "Each status is the one the holder's own tools worked out. Where this copy's records show more (a payment recorded as settled, or a side that has already said how it went), the page says that instead."
    },
    {
     "at": ".cv-section__title",
@@ -25391,7 +25391,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -25433,7 +25433,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -25475,7 +25475,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=counterparty_half",
@@ -25588,7 +25588,7 @@
    },
    {
     "at": ".cv-muted data-trust-sub=",
-    "text": "Every check this page ran, in plain words. Tap any line for more."
+    "text": "Every check in plain words, and who ran it. Tap any line for more."
    },
    {
     "at": ".cv-rcpt-pill cv-rcpt-pill--reported data-pill=reported",
@@ -26009,7 +26009,7 @@
     "text": "buyer"
    },
    {
-    "at": "data-row-shown=waiting data-row-status=waiting",
+    "at": "data-row-shown=waiting data-row-status=waiting data-row-term=paid_as_agreed",
     "text": "Waiting for the other side"
    },
    {
@@ -26026,7 +26026,7 @@
    },
    {
     "at": ".cv-muted",
-    "text": "Each status is the one the holder computed. Where this copy's own records show more (a payment recorded as settled, or a side that has already said), the page says that instead."
+    "text": "Each status is the one the holder's own tools worked out. Where this copy's records show more (a payment recorded as settled, or a side that has already said how it went), the page says that instead."
    },
    {
     "at": ".cv-section__title",
@@ -26635,7 +26635,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -26677,7 +26677,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -26719,7 +26719,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=counterparty_half",
@@ -26832,7 +26832,7 @@
    },
    {
     "at": ".cv-muted data-trust-sub=",
-    "text": "Every check this page ran, in plain words. Tap any line for more."
+    "text": "Every check in plain words, and who ran it. Tap any line for more."
    },
    {
     "at": ".cv-rcpt-pill cv-rcpt-pill--reported data-pill=reported",
@@ -27253,7 +27253,7 @@
     "text": "buyer"
    },
    {
-    "at": "data-row-shown=waiting data-row-status=waiting",
+    "at": "data-row-shown=waiting data-row-status=waiting data-row-term=paid_as_agreed",
     "text": "Waiting for the other side"
    },
    {
@@ -27270,7 +27270,7 @@
    },
    {
     "at": ".cv-muted",
-    "text": "Each status is the one the holder computed. Where this copy's own records show more (a payment recorded as settled, or a side that has already said), the page says that instead."
+    "text": "Each status is the one the holder's own tools worked out. Where this copy's records show more (a payment recorded as settled, or a side that has already said how it went), the page says that instead."
    },
    {
     "at": ".cv-section__title",
@@ -27918,7 +27918,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -27960,7 +27960,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -28002,7 +28002,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=counterparty_half",
@@ -28054,7 +28054,7 @@
    },
    {
     "at": ".cv-rcpt-sub",
-    "text": "1 of its 2 records held in your copy · key 36de3b53…554c"
+    "text": "1 of its 2 records are in your copy · key 36de3b53…554c"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -28244,7 +28244,7 @@
    },
    {
     "at": ".cv-muted data-trust-sub=",
-    "text": "Every check this page ran, in plain words. Tap any line for more."
+    "text": "Every check in plain words, and who ran it. Tap any line for more."
    },
    {
     "at": ".cv-rcpt-pill cv-rcpt-pill--reported data-pill=reported",
@@ -28744,7 +28744,7 @@
     "text": "buyer"
    },
    {
-    "at": "data-row-shown=agreed data-row-status=agreed",
+    "at": "data-row-shown=agreed data-row-status=agreed data-row-term=paid_as_agreed",
     "text": "Both say the same"
    },
    {
@@ -28761,7 +28761,7 @@
    },
    {
     "at": ".cv-muted",
-    "text": "Each status is the one the holder computed. Where this copy's own records show more (a payment recorded as settled, or a side that has already said), the page says that instead."
+    "text": "Each status is the one the holder's own tools worked out. Where this copy's records show more (a payment recorded as settled, or a side that has already said how it went), the page says that instead."
    },
    {
     "at": ".cv-section__title",
@@ -29459,7 +29459,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -29501,7 +29501,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -29543,7 +29543,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=counterparty_half",
@@ -29721,7 +29721,7 @@
    },
    {
     "at": ".cv-muted data-trust-sub=",
-    "text": "Every check this page ran, in plain words. Tap any line for more."
+    "text": "Every check in plain words, and who ran it. Tap any line for more."
    },
    {
     "at": ".cv-rcpt-pill cv-rcpt-pill--reported data-pill=reported",
@@ -30221,7 +30221,7 @@
     "text": "buyer"
    },
    {
-    "at": "data-row-shown=agreed data-row-status=agreed",
+    "at": "data-row-shown=agreed data-row-status=agreed data-row-term=paid_as_agreed",
     "text": "Both say the same"
    },
    {
@@ -30238,7 +30238,7 @@
    },
    {
     "at": ".cv-muted",
-    "text": "Each status is the one the holder computed. Where this copy's own records show more (a payment recorded as settled, or a side that has already said), the page says that instead."
+    "text": "Each status is the one the holder's own tools worked out. Where this copy's records show more (a payment recorded as settled, or a side that has already said how it went), the page says that instead."
    },
    {
     "at": ".cv-section__title",
@@ -30920,7 +30920,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -30962,7 +30962,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -31004,7 +31004,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=counterparty_half",
@@ -31182,7 +31182,7 @@
    },
    {
     "at": ".cv-muted data-trust-sub=",
-    "text": "Every check this page ran, in plain words. Tap any line for more."
+    "text": "Every check in plain words, and who ran it. Tap any line for more."
    },
    {
     "at": ".cv-rcpt-pill cv-rcpt-pill--reported data-pill=reported",
@@ -31682,7 +31682,7 @@
     "text": "buyer"
    },
    {
-    "at": "data-row-shown=agreed data-row-status=agreed",
+    "at": "data-row-shown=agreed data-row-status=agreed data-row-term=paid_as_agreed",
     "text": "Both say the same"
    },
    {
@@ -31699,7 +31699,7 @@
    },
    {
     "at": ".cv-muted",
-    "text": "Each status is the one the holder computed. Where this copy's own records show more (a payment recorded as settled, or a side that has already said), the page says that instead."
+    "text": "Each status is the one the holder's own tools worked out. Where this copy's records show more (a payment recorded as settled, or a side that has already said how it went), the page says that instead."
    },
    {
     "at": ".cv-section__title",
@@ -32376,7 +32376,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -32418,7 +32418,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -32460,7 +32460,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=counterparty_half",
@@ -32596,7 +32596,7 @@
    },
    {
     "at": ".cv-muted data-trust-sub=",
-    "text": "Every check this page ran, in plain words. Tap any line for more."
+    "text": "Every check in plain words, and who ran it. Tap any line for more."
    },
    {
     "at": ".cv-rcpt-pill cv-rcpt-pill--reported data-pill=reported",
@@ -33583,7 +33583,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -33625,7 +33625,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -33667,7 +33667,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=counterparty_half",
@@ -33803,7 +33803,7 @@
    },
    {
     "at": ".cv-muted data-trust-sub=",
-    "text": "Every check this page ran, in plain words. Tap any line for more."
+    "text": "Every check in plain words, and who ran it. Tap any line for more."
    },
    {
     "at": ".cv-rcpt-pill cv-rcpt-pill--reported data-pill=reported",
@@ -34790,7 +34790,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -34832,7 +34832,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -34874,7 +34874,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=counterparty_half",
@@ -35010,7 +35010,7 @@
    },
    {
     "at": ".cv-muted data-trust-sub=",
-    "text": "Every check this page ran, in plain words. Tap any line for more."
+    "text": "Every check in plain words, and who ran it. Tap any line for more."
    },
    {
     "at": ".cv-rcpt-pill cv-rcpt-pill--reported data-pill=reported",
@@ -35997,7 +35997,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -36039,7 +36039,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -36081,7 +36081,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=counterparty_half",
@@ -36248,7 +36248,7 @@
    },
    {
     "at": ".cv-muted data-trust-sub=",
-    "text": "Every check this page ran, in plain words. Tap any line for more."
+    "text": "Every check in plain words, and who ran it. Tap any line for more."
    },
    {
     "at": ".cv-rcpt-pill cv-rcpt-pill--reported data-pill=reported",
@@ -37282,7 +37282,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -37324,7 +37324,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -37366,7 +37366,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=counterparty_half",
@@ -37533,7 +37533,7 @@
    },
    {
     "at": ".cv-muted data-trust-sub=",
-    "text": "Every check this page ran, in plain words. Tap any line for more."
+    "text": "Every check in plain words, and who ran it. Tap any line for more."
    },
    {
     "at": ".cv-rcpt-pill cv-rcpt-pill--reported data-pill=reported",
@@ -38567,7 +38567,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -38609,7 +38609,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -38651,7 +38651,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=counterparty_half",
@@ -38818,7 +38818,7 @@
    },
    {
     "at": ".cv-muted data-trust-sub=",
-    "text": "Every check this page ran, in plain words. Tap any line for more."
+    "text": "Every check in plain words, and who ran it. Tap any line for more."
    },
    {
     "at": ".cv-rcpt-pill cv-rcpt-pill--reported data-pill=reported",
@@ -39873,7 +39873,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -39915,7 +39915,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -39957,7 +39957,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=counterparty_half",
@@ -40009,7 +40009,7 @@
    },
    {
     "at": ".cv-rcpt-sub",
-    "text": "1 of its 2 records held in your copy · key 36de3b53…554c"
+    "text": "1 of its 2 records are in your copy · key 36de3b53…554c"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -40199,7 +40199,7 @@
    },
    {
     "at": ".cv-muted data-trust-sub=",
-    "text": "Every check this page ran, in plain words. Tap any line for more."
+    "text": "Every check in plain words, and who ran it. Tap any line for more."
    },
    {
     "at": ".cv-rcpt-pill cv-rcpt-pill--reported data-pill=reported",
@@ -40691,7 +40691,7 @@
     "text": "buyer"
    },
    {
-    "at": "data-row-shown=agreed data-row-status=agreed",
+    "at": "data-row-shown=agreed data-row-status=agreed data-row-term=paid_as_agreed",
     "text": "Both say the same"
    },
    {
@@ -40708,7 +40708,7 @@
    },
    {
     "at": ".cv-muted",
-    "text": "Each status is the one the holder computed. Where this copy's own records show more (a payment recorded as settled, or a side that has already said), the page says that instead."
+    "text": "Each status is the one the holder's own tools worked out. Where this copy's records show more (a payment recorded as settled, or a side that has already said how it went), the page says that instead."
    },
    {
     "at": ".cv-section__title",
@@ -41406,7 +41406,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -41448,7 +41448,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -41490,7 +41490,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=counterparty_half",
@@ -41668,7 +41668,7 @@
    },
    {
     "at": ".cv-muted data-trust-sub=",
-    "text": "Every check this page ran, in plain words. Tap any line for more."
+    "text": "Every check in plain words, and who ran it. Tap any line for more."
    },
    {
     "at": ".cv-rcpt-pill cv-rcpt-pill--reported data-pill=reported",
@@ -42160,7 +42160,7 @@
     "text": "buyer"
    },
    {
-    "at": "data-row-shown=agreed data-row-status=agreed",
+    "at": "data-row-shown=agreed data-row-status=agreed data-row-term=paid_as_agreed",
     "text": "Both say the same"
    },
    {
@@ -42177,7 +42177,7 @@
    },
    {
     "at": ".cv-muted",
-    "text": "Each status is the one the holder computed. Where this copy's own records show more (a payment recorded as settled, or a side that has already said), the page says that instead."
+    "text": "Each status is the one the holder's own tools worked out. Where this copy's records show more (a payment recorded as settled, or a side that has already said how it went), the page says that instead."
    },
    {
     "at": ".cv-section__title",
@@ -42859,7 +42859,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -42901,7 +42901,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -42943,7 +42943,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=counterparty_half",
@@ -43121,7 +43121,7 @@
    },
    {
     "at": ".cv-muted data-trust-sub=",
-    "text": "Every check this page ran, in plain words. Tap any line for more."
+    "text": "Every check in plain words, and who ran it. Tap any line for more."
    },
    {
     "at": ".cv-rcpt-pill cv-rcpt-pill--reported data-pill=reported",
@@ -43613,7 +43613,7 @@
     "text": "buyer"
    },
    {
-    "at": "data-row-shown=agreed data-row-status=agreed",
+    "at": "data-row-shown=agreed data-row-status=agreed data-row-term=paid_as_agreed",
     "text": "Both say the same"
    },
    {
@@ -43630,7 +43630,7 @@
    },
    {
     "at": ".cv-muted",
-    "text": "Each status is the one the holder computed. Where this copy's own records show more (a payment recorded as settled, or a side that has already said), the page says that instead."
+    "text": "Each status is the one the holder's own tools worked out. Where this copy's records show more (a payment recorded as settled, or a side that has already said how it went), the page says that instead."
    },
    {
     "at": ".cv-section__title",
@@ -44328,7 +44328,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -44370,7 +44370,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -44412,7 +44412,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=counterparty_half",
@@ -44464,7 +44464,7 @@
    },
    {
     "at": ".cv-rcpt-sub",
-    "text": "1 of its 2 records held in your copy · key c5a9f968…f898"
+    "text": "1 of its 2 records are in your copy · key c5a9f968…f898"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -44654,7 +44654,7 @@
    },
    {
     "at": ".cv-muted data-trust-sub=",
-    "text": "Every check this page ran, in plain words. Tap any line for more."
+    "text": "Every check in plain words, and who ran it. Tap any line for more."
    },
    {
     "at": ".cv-rcpt-pill cv-rcpt-pill--reported data-pill=reported",
@@ -45146,7 +45146,7 @@
     "text": "buyer"
    },
    {
-    "at": "data-row-shown=agreed data-row-status=agreed",
+    "at": "data-row-shown=agreed data-row-status=agreed data-row-term=paid_as_agreed",
     "text": "Both say the same"
    },
    {
@@ -45163,7 +45163,7 @@
    },
    {
     "at": ".cv-muted",
-    "text": "Each status is the one the holder computed. Where this copy's own records show more (a payment recorded as settled, or a side that has already said), the page says that instead."
+    "text": "Each status is the one the holder's own tools worked out. Where this copy's records show more (a payment recorded as settled, or a side that has already said how it went), the page says that instead."
    },
    {
     "at": ".cv-section__title",
@@ -45861,7 +45861,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -45903,7 +45903,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -45945,7 +45945,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=counterparty_half",
@@ -46123,7 +46123,7 @@
    },
    {
     "at": ".cv-muted data-trust-sub=",
-    "text": "Every check this page ran, in plain words. Tap any line for more."
+    "text": "Every check in plain words, and who ran it. Tap any line for more."
    },
    {
     "at": ".cv-rcpt-pill cv-rcpt-pill--reported data-pill=reported",
@@ -46615,7 +46615,7 @@
     "text": "buyer"
    },
    {
-    "at": "data-row-shown=agreed data-row-status=agreed",
+    "at": "data-row-shown=agreed data-row-status=agreed data-row-term=paid_as_agreed",
     "text": "Both say the same"
    },
    {
@@ -46632,7 +46632,7 @@
    },
    {
     "at": ".cv-muted",
-    "text": "Each status is the one the holder computed. Where this copy's own records show more (a payment recorded as settled, or a side that has already said), the page says that instead."
+    "text": "Each status is the one the holder's own tools worked out. Where this copy's records show more (a payment recorded as settled, or a side that has already said how it went), the page says that instead."
    },
    {
     "at": ".cv-section__title",
@@ -47314,7 +47314,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -47356,7 +47356,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -47398,7 +47398,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=counterparty_half",
@@ -47576,7 +47576,7 @@
    },
    {
     "at": ".cv-muted data-trust-sub=",
-    "text": "Every check this page ran, in plain words. Tap any line for more."
+    "text": "Every check in plain words, and who ran it. Tap any line for more."
    },
    {
     "at": ".cv-rcpt-pill cv-rcpt-pill--reported data-pill=reported",
@@ -48068,7 +48068,7 @@
     "text": "buyer"
    },
    {
-    "at": "data-row-shown=agreed data-row-status=agreed",
+    "at": "data-row-shown=agreed data-row-status=agreed data-row-term=paid_as_agreed",
     "text": "Both say the same"
    },
    {
@@ -48085,7 +48085,7 @@
    },
    {
     "at": ".cv-muted",
-    "text": "Each status is the one the holder computed. Where this copy's own records show more (a payment recorded as settled, or a side that has already said), the page says that instead."
+    "text": "Each status is the one the holder's own tools worked out. Where this copy's records show more (a payment recorded as settled, or a side that has already said how it went), the page says that instead."
    },
    {
     "at": ".cv-section__title",
@@ -48783,7 +48783,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -48825,7 +48825,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -48867,7 +48867,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=counterparty_half",
@@ -48919,7 +48919,7 @@
    },
    {
     "at": ".cv-rcpt-sub",
-    "text": "1 of its 2 records held in your copy · key e6aad5cb…bd33"
+    "text": "1 of its 2 records are in your copy · key e6aad5cb…bd33"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -49109,7 +49109,7 @@
    },
    {
     "at": ".cv-muted data-trust-sub=",
-    "text": "Every check this page ran, in plain words. Tap any line for more."
+    "text": "Every check in plain words, and who ran it. Tap any line for more."
    },
    {
     "at": ".cv-rcpt-pill cv-rcpt-pill--reported data-pill=reported",
@@ -49601,7 +49601,7 @@
     "text": "buyer"
    },
    {
-    "at": "data-row-shown=agreed data-row-status=agreed",
+    "at": "data-row-shown=agreed data-row-status=agreed data-row-term=paid_as_agreed",
     "text": "Both say the same"
    },
    {
@@ -49618,7 +49618,7 @@
    },
    {
     "at": ".cv-muted",
-    "text": "Each status is the one the holder computed. Where this copy's own records show more (a payment recorded as settled, or a side that has already said), the page says that instead."
+    "text": "Each status is the one the holder's own tools worked out. Where this copy's records show more (a payment recorded as settled, or a side that has already said how it went), the page says that instead."
    },
    {
     "at": ".cv-section__title",
@@ -50316,7 +50316,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -50358,7 +50358,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -50400,7 +50400,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=counterparty_half",
@@ -50578,7 +50578,7 @@
    },
    {
     "at": ".cv-muted data-trust-sub=",
-    "text": "Every check this page ran, in plain words. Tap any line for more."
+    "text": "Every check in plain words, and who ran it. Tap any line for more."
    },
    {
     "at": ".cv-rcpt-pill cv-rcpt-pill--reported data-pill=reported",
@@ -51070,7 +51070,7 @@
     "text": "buyer"
    },
    {
-    "at": "data-row-shown=agreed data-row-status=agreed",
+    "at": "data-row-shown=agreed data-row-status=agreed data-row-term=paid_as_agreed",
     "text": "Both say the same"
    },
    {
@@ -51087,7 +51087,7 @@
    },
    {
     "at": ".cv-muted",
-    "text": "Each status is the one the holder computed. Where this copy's own records show more (a payment recorded as settled, or a side that has already said), the page says that instead."
+    "text": "Each status is the one the holder's own tools worked out. Where this copy's records show more (a payment recorded as settled, or a side that has already said how it went), the page says that instead."
    },
    {
     "at": ".cv-section__title",
@@ -51769,7 +51769,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -51811,7 +51811,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -51853,7 +51853,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=counterparty_half",
@@ -52031,7 +52031,7 @@
    },
    {
     "at": ".cv-muted data-trust-sub=",
-    "text": "Every check this page ran, in plain words. Tap any line for more."
+    "text": "Every check in plain words, and who ran it. Tap any line for more."
    },
    {
     "at": ".cv-rcpt-pill cv-rcpt-pill--reported data-pill=reported",
@@ -52523,7 +52523,7 @@
     "text": "buyer"
    },
    {
-    "at": "data-row-shown=agreed data-row-status=agreed",
+    "at": "data-row-shown=agreed data-row-status=agreed data-row-term=paid_as_agreed",
     "text": "Both say the same"
    },
    {
@@ -52540,7 +52540,7 @@
    },
    {
     "at": ".cv-muted",
-    "text": "Each status is the one the holder computed. Where this copy's own records show more (a payment recorded as settled, or a side that has already said), the page says that instead."
+    "text": "Each status is the one the holder's own tools worked out. Where this copy's records show more (a payment recorded as settled, or a side that has already said how it went), the page says that instead."
    },
    {
     "at": ".cv-section__title",
@@ -53222,7 +53222,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -53264,7 +53264,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -53306,7 +53306,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=counterparty_half",
@@ -53598,7 +53598,7 @@
    },
    {
     "at": ".cv-muted data-trust-sub=",
-    "text": "Every check this page ran, in plain words. Tap any line for more."
+    "text": "Every check in plain words, and who ran it. Tap any line for more."
    },
    {
     "at": ".cv-rcpt-pill cv-rcpt-pill--reported data-pill=reported",
@@ -54063,7 +54063,7 @@
     "text": "buyer"
    },
    {
-    "at": "data-row-shown=ruled data-row-status=ruled",
+    "at": "data-row-shown=ruled data-row-status=ruled data-row-term=paid_as_agreed",
     "text": "Ruled"
    },
    {
@@ -54080,7 +54080,7 @@
    },
    {
     "at": ".cv-muted",
-    "text": "Each status is the one the holder computed. Where this copy's own records show more (a payment recorded as settled, or a side that has already said), the page says that instead."
+    "text": "Each status is the one the holder's own tools worked out. Where this copy's records show more (a payment recorded as settled, or a side that has already said how it went), the page says that instead."
    },
    {
     "at": ".cv-section__title",
@@ -54766,7 +54766,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -54808,7 +54808,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -54850,7 +54850,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=counterparty_half",
@@ -55086,7 +55086,7 @@
    },
    {
     "at": ".cv-muted data-trust-sub=",
-    "text": "Every check this page ran, in plain words. Tap any line for more."
+    "text": "Every check in plain words, and who ran it. Tap any line for more."
    },
    {
     "at": ".cv-rcpt-pill cv-rcpt-pill--reported data-pill=reported",
@@ -55551,7 +55551,7 @@
     "text": "buyer"
    },
    {
-    "at": "data-row-shown=ruled data-row-status=ruled",
+    "at": "data-row-shown=ruled data-row-status=ruled data-row-term=paid_as_agreed",
     "text": "Ruled"
    },
    {
@@ -55568,7 +55568,7 @@
    },
    {
     "at": ".cv-muted",
-    "text": "Each status is the one the holder computed. Where this copy's own records show more (a payment recorded as settled, or a side that has already said), the page says that instead."
+    "text": "Each status is the one the holder's own tools worked out. Where this copy's records show more (a payment recorded as settled, or a side that has already said how it went), the page says that instead."
    },
    {
     "at": ".cv-section__title",
@@ -56238,7 +56238,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -56280,7 +56280,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -56322,7 +56322,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=counterparty_half",
@@ -56558,7 +56558,7 @@
    },
    {
     "at": ".cv-muted data-trust-sub=",
-    "text": "Every check this page ran, in plain words. Tap any line for more."
+    "text": "Every check in plain words, and who ran it. Tap any line for more."
    },
    {
     "at": ".cv-rcpt-pill cv-rcpt-pill--reported data-pill=reported",
@@ -57023,7 +57023,7 @@
     "text": "buyer"
    },
    {
-    "at": "data-row-shown=ruled data-row-status=ruled",
+    "at": "data-row-shown=ruled data-row-status=ruled data-row-term=paid_as_agreed",
     "text": "Ruled"
    },
    {
@@ -57040,7 +57040,7 @@
    },
    {
     "at": ".cv-muted",
-    "text": "Each status is the one the holder computed. Where this copy's own records show more (a payment recorded as settled, or a side that has already said), the page says that instead."
+    "text": "Each status is the one the holder's own tools worked out. Where this copy's records show more (a payment recorded as settled, or a side that has already said how it went), the page says that instead."
    },
    {
     "at": ".cv-section__title",
@@ -57722,7 +57722,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -57764,7 +57764,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -57806,7 +57806,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=counterparty_half",
@@ -58098,7 +58098,7 @@
    },
    {
     "at": ".cv-muted data-trust-sub=",
-    "text": "Every check this page ran, in plain words. Tap any line for more."
+    "text": "Every check in plain words, and who ran it. Tap any line for more."
    },
    {
     "at": ".cv-rcpt-pill cv-rcpt-pill--reported data-pill=reported",
@@ -58563,7 +58563,7 @@
     "text": "buyer"
    },
    {
-    "at": "data-row-shown=ruled data-row-status=ruled",
+    "at": "data-row-shown=ruled data-row-status=ruled data-row-term=paid_as_agreed",
     "text": "Ruled"
    },
    {
@@ -58580,7 +58580,7 @@
    },
    {
     "at": ".cv-muted",
-    "text": "Each status is the one the holder computed. Where this copy's own records show more (a payment recorded as settled, or a side that has already said), the page says that instead."
+    "text": "Each status is the one the holder's own tools worked out. Where this copy's records show more (a payment recorded as settled, or a side that has already said how it went), the page says that instead."
    },
    {
     "at": ".cv-section__title",
@@ -59266,7 +59266,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -59308,7 +59308,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -59350,7 +59350,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=counterparty_half",
@@ -59586,7 +59586,7 @@
    },
    {
     "at": ".cv-muted data-trust-sub=",
-    "text": "Every check this page ran, in plain words. Tap any line for more."
+    "text": "Every check in plain words, and who ran it. Tap any line for more."
    },
    {
     "at": ".cv-rcpt-pill cv-rcpt-pill--reported data-pill=reported",
@@ -60051,7 +60051,7 @@
     "text": "buyer"
    },
    {
-    "at": "data-row-shown=ruled data-row-status=ruled",
+    "at": "data-row-shown=ruled data-row-status=ruled data-row-term=paid_as_agreed",
     "text": "Ruled"
    },
    {
@@ -60068,7 +60068,7 @@
    },
    {
     "at": ".cv-muted",
-    "text": "Each status is the one the holder computed. Where this copy's own records show more (a payment recorded as settled, or a side that has already said), the page says that instead."
+    "text": "Each status is the one the holder's own tools worked out. Where this copy's records show more (a payment recorded as settled, or a side that has already said how it went), the page says that instead."
    },
    {
     "at": ".cv-section__title",
@@ -60738,7 +60738,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -60780,7 +60780,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -60822,7 +60822,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=counterparty_half",
@@ -61058,7 +61058,7 @@
    },
    {
     "at": ".cv-muted data-trust-sub=",
-    "text": "Every check this page ran, in plain words. Tap any line for more."
+    "text": "Every check in plain words, and who ran it. Tap any line for more."
    },
    {
     "at": ".cv-rcpt-pill cv-rcpt-pill--reported data-pill=reported",
@@ -61523,7 +61523,7 @@
     "text": "buyer"
    },
    {
-    "at": "data-row-shown=ruled data-row-status=ruled",
+    "at": "data-row-shown=ruled data-row-status=ruled data-row-term=paid_as_agreed",
     "text": "Ruled"
    },
    {
@@ -61540,7 +61540,7 @@
    },
    {
     "at": ".cv-muted",
-    "text": "Each status is the one the holder computed. Where this copy's own records show more (a payment recorded as settled, or a side that has already said), the page says that instead."
+    "text": "Each status is the one the holder's own tools worked out. Where this copy's records show more (a payment recorded as settled, or a side that has already said how it went), the page says that instead."
    },
    {
     "at": ".cv-section__title",
@@ -62242,7 +62242,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -62284,7 +62284,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -62326,7 +62326,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=counterparty_half",
@@ -62378,7 +62378,7 @@
    },
    {
     "at": ".cv-rcpt-sub",
-    "text": "1 of its 2 records held in your copy · key e2bb14de…ce67"
+    "text": "1 of its 2 records are in your copy · key e2bb14de…ce67"
    },
    {
     "at": ".cv-rcpt-step__n",
@@ -62568,7 +62568,7 @@
    },
    {
     "at": ".cv-muted data-trust-sub=",
-    "text": "Every check this page ran, in plain words. Tap any line for more."
+    "text": "Every check in plain words, and who ran it. Tap any line for more."
    },
    {
     "at": ".cv-rcpt-pill cv-rcpt-pill--reported data-pill=reported",
@@ -63060,7 +63060,7 @@
     "text": "buyer"
    },
    {
-    "at": "data-row-shown=agreed data-row-status=agreed",
+    "at": "data-row-shown=agreed data-row-status=agreed data-row-term=paid_as_agreed",
     "text": "Both say the same"
    },
    {
@@ -63077,7 +63077,7 @@
    },
    {
     "at": ".cv-muted",
-    "text": "Each status is the one the holder computed. Where this copy's own records show more (a payment recorded as settled, or a side that has already said), the page says that instead."
+    "text": "Each status is the one the holder's own tools worked out. Where this copy's records show more (a payment recorded as settled, or a side that has already said how it went), the page says that instead."
    },
    {
     "at": ".cv-section__title",
@@ -63775,7 +63775,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -63817,7 +63817,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -63859,7 +63859,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=counterparty_half",
@@ -64037,7 +64037,7 @@
    },
    {
     "at": ".cv-muted data-trust-sub=",
-    "text": "Every check this page ran, in plain words. Tap any line for more."
+    "text": "Every check in plain words, and who ran it. Tap any line for more."
    },
    {
     "at": ".cv-rcpt-pill cv-rcpt-pill--reported data-pill=reported",
@@ -64529,7 +64529,7 @@
     "text": "buyer"
    },
    {
-    "at": "data-row-shown=agreed data-row-status=agreed",
+    "at": "data-row-shown=agreed data-row-status=agreed data-row-term=paid_as_agreed",
     "text": "Both say the same"
    },
    {
@@ -64546,7 +64546,7 @@
    },
    {
     "at": ".cv-muted",
-    "text": "Each status is the one the holder computed. Where this copy's own records show more (a payment recorded as settled, or a side that has already said), the page says that instead."
+    "text": "Each status is the one the holder's own tools worked out. Where this copy's records show more (a payment recorded as settled, or a side that has already said how it went), the page says that instead."
    },
    {
     "at": ".cv-section__title",
@@ -65228,7 +65228,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -65270,7 +65270,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -65312,7 +65312,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=counterparty_half",
@@ -65490,7 +65490,7 @@
    },
    {
     "at": ".cv-muted data-trust-sub=",
-    "text": "Every check this page ran, in plain words. Tap any line for more."
+    "text": "Every check in plain words, and who ran it. Tap any line for more."
    },
    {
     "at": ".cv-rcpt-pill cv-rcpt-pill--reported data-pill=reported",
@@ -65982,7 +65982,7 @@
     "text": "buyer"
    },
    {
-    "at": "data-row-shown=agreed data-row-status=agreed",
+    "at": "data-row-shown=agreed data-row-status=agreed data-row-term=paid_as_agreed",
     "text": "Both say the same"
    },
    {
@@ -65999,7 +65999,7 @@
    },
    {
     "at": ".cv-muted",
-    "text": "Each status is the one the holder computed. Where this copy's own records show more (a payment recorded as settled, or a side that has already said), the page says that instead."
+    "text": "Each status is the one the holder's own tools worked out. Where this copy's records show more (a payment recorded as settled, or a side that has already said how it went), the page says that instead."
    },
    {
     "at": ".cv-section__title",
@@ -66712,7 +66712,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -66754,7 +66754,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -66796,7 +66796,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=counterparty_half",
@@ -66943,7 +66943,7 @@
    },
    {
     "at": ".cv-muted data-trust-sub=",
-    "text": "Every check this page ran, in plain words. Tap any line for more."
+    "text": "Every check in plain words, and who ran it. Tap any line for more."
    },
    {
     "at": ".cv-rcpt-pill cv-rcpt-pill--reported data-pill=reported",
@@ -67376,7 +67376,7 @@
     "text": "buyer"
    },
    {
-    "at": "data-row-shown=agreed data-row-status=agreed",
+    "at": "data-row-shown=agreed data-row-status=agreed data-row-term=paid_as_agreed",
     "text": "Both say the same"
    },
    {
@@ -67393,7 +67393,7 @@
    },
    {
     "at": ".cv-muted",
-    "text": "Each status is the one the holder computed. Where this copy's own records show more (a payment recorded as settled, or a side that has already said), the page says that instead."
+    "text": "Each status is the one the holder's own tools worked out. Where this copy's records show more (a payment recorded as settled, or a side that has already said how it went), the page says that instead."
    },
    {
     "at": ".cv-section__title",
@@ -68110,7 +68110,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -68152,7 +68152,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -68194,7 +68194,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=counterparty_half",
@@ -68341,7 +68341,7 @@
    },
    {
     "at": ".cv-muted data-trust-sub=",
-    "text": "Every check this page ran, in plain words. Tap any line for more."
+    "text": "Every check in plain words, and who ran it. Tap any line for more."
    },
    {
     "at": ".cv-rcpt-pill cv-rcpt-pill--reported data-pill=reported",
@@ -68774,7 +68774,7 @@
     "text": "buyer"
    },
    {
-    "at": "data-row-shown=agreed data-row-status=agreed",
+    "at": "data-row-shown=agreed data-row-status=agreed data-row-term=paid_as_agreed",
     "text": "Both say the same"
    },
    {
@@ -68791,7 +68791,7 @@
    },
    {
     "at": ".cv-muted",
-    "text": "Each status is the one the holder computed. Where this copy's own records show more (a payment recorded as settled, or a side that has already said), the page says that instead."
+    "text": "Each status is the one the holder's own tools worked out. Where this copy's records show more (a payment recorded as settled, or a side that has already said how it went), the page says that instead."
    },
    {
     "at": ".cv-section__title",
@@ -69508,7 +69508,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -69550,7 +69550,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -69592,7 +69592,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=counterparty_half",
@@ -69739,7 +69739,7 @@
    },
    {
     "at": ".cv-muted data-trust-sub=",
-    "text": "Every check this page ran, in plain words. Tap any line for more."
+    "text": "Every check in plain words, and who ran it. Tap any line for more."
    },
    {
     "at": ".cv-rcpt-pill cv-rcpt-pill--reported data-pill=reported",
@@ -70172,7 +70172,7 @@
     "text": "buyer"
    },
    {
-    "at": "data-row-shown=agreed data-row-status=agreed",
+    "at": "data-row-shown=agreed data-row-status=agreed data-row-term=paid_as_agreed",
     "text": "Both say the same"
    },
    {
@@ -70189,7 +70189,7 @@
    },
    {
     "at": ".cv-muted",
-    "text": "Each status is the one the holder computed. Where this copy's own records show more (a payment recorded as settled, or a side that has already said), the page says that instead."
+    "text": "Each status is the one the holder's own tools worked out. Where this copy's records show more (a payment recorded as settled, or a side that has already said how it went), the page says that instead."
    },
    {
     "at": ".cv-section__title",
@@ -70898,7 +70898,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -70940,7 +70940,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -70982,7 +70982,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=counterparty_half",
@@ -71129,7 +71129,7 @@
    },
    {
     "at": ".cv-muted data-trust-sub=",
-    "text": "Every check this page ran, in plain words. Tap any line for more."
+    "text": "Every check in plain words, and who ran it. Tap any line for more."
    },
    {
     "at": ".cv-rcpt-pill cv-rcpt-pill--reported data-pill=reported",
@@ -71562,7 +71562,7 @@
     "text": "buyer"
    },
    {
-    "at": "data-row-shown=agreed data-row-status=agreed",
+    "at": "data-row-shown=agreed data-row-status=agreed data-row-term=paid_as_agreed",
     "text": "Both say the same"
    },
    {
@@ -71579,7 +71579,7 @@
    },
    {
     "at": ".cv-muted",
-    "text": "Each status is the one the holder computed. Where this copy's own records show more (a payment recorded as settled, or a side that has already said), the page says that instead."
+    "text": "Each status is the one the holder's own tools worked out. Where this copy's records show more (a payment recorded as settled, or a side that has already said how it went), the page says that instead."
    },
    {
     "at": ".cv-section__title",
@@ -72288,7 +72288,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -72330,7 +72330,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -72372,7 +72372,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=counterparty_half",
@@ -72519,7 +72519,7 @@
    },
    {
     "at": ".cv-muted data-trust-sub=",
-    "text": "Every check this page ran, in plain words. Tap any line for more."
+    "text": "Every check in plain words, and who ran it. Tap any line for more."
    },
    {
     "at": ".cv-rcpt-pill cv-rcpt-pill--reported data-pill=reported",
@@ -72952,7 +72952,7 @@
     "text": "buyer"
    },
    {
-    "at": "data-row-shown=agreed data-row-status=agreed",
+    "at": "data-row-shown=agreed data-row-status=agreed data-row-term=paid_as_agreed",
     "text": "Both say the same"
    },
    {
@@ -72969,7 +72969,7 @@
    },
    {
     "at": ".cv-muted",
-    "text": "Each status is the one the holder computed. Where this copy's own records show more (a payment recorded as settled, or a side that has already said), the page says that instead."
+    "text": "Each status is the one the holder's own tools worked out. Where this copy's records show more (a payment recorded as settled, or a side that has already said how it went), the page says that instead."
    },
    {
     "at": ".cv-section__title",
@@ -73678,7 +73678,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -73720,7 +73720,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -73762,7 +73762,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=counterparty_half",
@@ -73909,7 +73909,7 @@
    },
    {
     "at": ".cv-muted data-trust-sub=",
-    "text": "Every check this page ran, in plain words. Tap any line for more."
+    "text": "Every check in plain words, and who ran it. Tap any line for more."
    },
    {
     "at": ".cv-rcpt-pill cv-rcpt-pill--reported data-pill=reported",
@@ -74342,7 +74342,7 @@
     "text": "buyer"
    },
    {
-    "at": "data-row-shown=agreed data-row-status=agreed",
+    "at": "data-row-shown=agreed data-row-status=agreed data-row-term=paid_as_agreed",
     "text": "Both say the same"
    },
    {
@@ -74359,7 +74359,7 @@
    },
    {
     "at": ".cv-muted",
-    "text": "Each status is the one the holder computed. Where this copy's own records show more (a payment recorded as settled, or a side that has already said), the page says that instead."
+    "text": "Each status is the one the holder's own tools worked out. Where this copy's records show more (a payment recorded as settled, or a side that has already said how it went), the page says that instead."
    },
    {
     "at": ".cv-section__title",
@@ -75083,7 +75083,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -75125,7 +75125,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -75167,7 +75167,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=counterparty_half",
@@ -75399,7 +75399,7 @@
    },
    {
     "at": ".cv-muted data-trust-sub=",
-    "text": "Every check this page ran, in plain words. Tap any line for more."
+    "text": "Every check in plain words, and who ran it. Tap any line for more."
    },
    {
     "at": ".cv-rcpt-pill cv-rcpt-pill--reported data-pill=reported",
@@ -75856,7 +75856,7 @@
     "text": "buyer"
    },
    {
-    "at": "data-row-shown=ruled data-row-status=ruled",
+    "at": "data-row-shown=ruled data-row-status=ruled data-row-term=paid_as_agreed",
     "text": "Ruled"
    },
    {
@@ -75873,7 +75873,7 @@
    },
    {
     "at": ".cv-muted",
-    "text": "Each status is the one the holder computed. Where this copy's own records show more (a payment recorded as settled, or a side that has already said), the page says that instead."
+    "text": "Each status is the one the holder's own tools worked out. Where this copy's records show more (a payment recorded as settled, or a side that has already said how it went), the page says that instead."
    },
    {
     "at": ".cv-section__title",
@@ -76605,7 +76605,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -76647,7 +76647,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -76689,7 +76689,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=counterparty_half",
@@ -76921,7 +76921,7 @@
    },
    {
     "at": ".cv-muted data-trust-sub=",
-    "text": "Every check this page ran, in plain words. Tap any line for more."
+    "text": "Every check in plain words, and who ran it. Tap any line for more."
    },
    {
     "at": ".cv-rcpt-pill cv-rcpt-pill--reported data-pill=reported",
@@ -77378,7 +77378,7 @@
     "text": "buyer"
    },
    {
-    "at": "data-row-shown=ruled data-row-status=ruled",
+    "at": "data-row-shown=ruled data-row-status=ruled data-row-term=paid_as_agreed",
     "text": "Ruled"
    },
    {
@@ -77395,7 +77395,7 @@
    },
    {
     "at": ".cv-muted",
-    "text": "Each status is the one the holder computed. Where this copy's own records show more (a payment recorded as settled, or a side that has already said), the page says that instead."
+    "text": "Each status is the one the holder's own tools worked out. Where this copy's records show more (a payment recorded as settled, or a side that has already said how it went), the page says that instead."
    },
    {
     "at": ".cv-section__title",
@@ -78127,7 +78127,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -78169,7 +78169,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -78211,7 +78211,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=counterparty_half",
@@ -78443,7 +78443,7 @@
    },
    {
     "at": ".cv-muted data-trust-sub=",
-    "text": "Every check this page ran, in plain words. Tap any line for more."
+    "text": "Every check in plain words, and who ran it. Tap any line for more."
    },
    {
     "at": ".cv-rcpt-pill cv-rcpt-pill--reported data-pill=reported",
@@ -78900,7 +78900,7 @@
     "text": "buyer"
    },
    {
-    "at": "data-row-shown=ruled data-row-status=ruled",
+    "at": "data-row-shown=ruled data-row-status=ruled data-row-term=paid_as_agreed",
     "text": "Ruled"
    },
    {
@@ -78917,7 +78917,7 @@
    },
    {
     "at": ".cv-muted",
-    "text": "Each status is the one the holder computed. Where this copy's own records show more (a payment recorded as settled, or a side that has already said), the page says that instead."
+    "text": "Each status is the one the holder's own tools worked out. Where this copy's records show more (a payment recorded as settled, or a side that has already said how it went), the page says that instead."
    },
    {
     "at": ".cv-section__title",
@@ -79596,7 +79596,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -79638,7 +79638,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -79680,7 +79680,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=counterparty_half",
@@ -79779,7 +79779,7 @@
    },
    {
     "at": ".cv-muted data-trust-sub=",
-    "text": "Every check this page ran, in plain words. Tap any line for more."
+    "text": "Every check in plain words, and who ran it. Tap any line for more."
    },
    {
     "at": ".cv-rcpt-pill cv-rcpt-pill--passed data-pill=passed",
@@ -80184,7 +80184,7 @@
     "text": "buyer"
    },
    {
-    "at": "data-row-shown=not_due data-row-status=not_due",
+    "at": "data-row-shown=not_due data-row-status=not_due data-row-term=paid_as_agreed",
     "text": "Not due"
    },
    {
@@ -80201,7 +80201,7 @@
    },
    {
     "at": ".cv-muted",
-    "text": "Each status is the one the holder computed. Where this copy's own records show more (a payment recorded as settled, or a side that has already said), the page says that instead."
+    "text": "Each status is the one the holder's own tools worked out. Where this copy's records show more (a payment recorded as settled, or a side that has already said how it went), the page says that instead."
    },
    {
     "at": ".cv-section__title",
@@ -80779,7 +80779,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -80821,7 +80821,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -80863,7 +80863,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=counterparty_half",
@@ -80942,7 +80942,7 @@
    },
    {
     "at": ".cv-muted data-trust-sub=",
-    "text": "Every check this page ran, in plain words. Tap any line for more."
+    "text": "Every check in plain words, and who ran it. Tap any line for more."
    },
    {
     "at": ".cv-rcpt-pill cv-rcpt-pill--passed data-pill=passed",
@@ -81347,7 +81347,7 @@
     "text": "buyer"
    },
    {
-    "at": "data-row-shown=not_due data-row-status=not_due",
+    "at": "data-row-shown=not_due data-row-status=not_due data-row-term=paid_as_agreed",
     "text": "Not due"
    },
    {
@@ -81364,7 +81364,7 @@
    },
    {
     "at": ".cv-muted",
-    "text": "Each status is the one the holder computed. Where this copy's own records show more (a payment recorded as settled, or a side that has already said), the page says that instead."
+    "text": "Each status is the one the holder's own tools worked out. Where this copy's records show more (a payment recorded as settled, or a side that has already said how it went), the page says that instead."
    },
    {
     "at": ".cv-section__title",
@@ -81942,7 +81942,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -81984,7 +81984,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-circle__button",
@@ -82026,7 +82026,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "What this means"
+    "text": "What this check means"
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=counterparty_half",
@@ -82105,7 +82105,7 @@
    },
    {
     "at": ".cv-muted data-trust-sub=",
-    "text": "Every check this page ran, in plain words. Tap any line for more."
+    "text": "Every check in plain words, and who ran it. Tap any line for more."
    },
    {
     "at": ".cv-rcpt-pill cv-rcpt-pill--passed data-pill=passed",
@@ -82510,7 +82510,7 @@
     "text": "buyer"
    },
    {
-    "at": "data-row-shown=not_due data-row-status=not_due",
+    "at": "data-row-shown=not_due data-row-status=not_due data-row-term=paid_as_agreed",
     "text": "Not due"
    },
    {
@@ -82527,7 +82527,7 @@
    },
    {
     "at": ".cv-muted",
-    "text": "Each status is the one the holder computed. Where this copy's own records show more (a payment recorded as settled, or a side that has already said), the page says that instead."
+    "text": "Each status is the one the holder's own tools worked out. Where this copy's records show more (a payment recorded as settled, or a side that has already said how it went), the page says that instead."
    },
    {
     "at": ".cv-section__title",
