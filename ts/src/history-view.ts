@@ -62,6 +62,10 @@ export interface DealRow {
   readonly both_sides_signed?: HistorySlot;
   readonly witness: HistorySlot;
   readonly second_signature: HistorySlot;
+  /** The operator made this deal before this run (#681); the owner's own page only. */
+  readonly sample?: boolean;
+  /** The deal's state from this holder's side only (#681); the owner's own page only. */
+  readonly result?: DealResult;
 }
 
 export interface HistorySharing {
@@ -780,7 +784,7 @@ const DEAL_RESULTS = [
   "open",
   "not_evaluable",
 ] as const;
-type DealResult = (typeof DEAL_RESULTS)[number];
+export type DealResult = (typeof DEAL_RESULTS)[number];
 
 /** A node's checkpoint chain, read (#657). */
 interface ReadChain {
@@ -857,7 +861,10 @@ function readRow(
   // such members; they are refused there, not ignored.
   for (const m of ["sample", "result"])
     if (m in o && !ownerPage)
-      r.refuse(`${path}.${m}`, "is only for the owner's own page");
+      r.refuse(
+        `${path}.${m}`,
+        "is only for the owner's own page, not a picked selection",
+      );
   return {
     kind: "deal",
     sample:
@@ -3673,7 +3680,7 @@ export function buildHistoryView(
         r,
         row,
         `input.rows[${i}]`,
-        reader === "owner" && !isNode,
+        reader === "owner" && !isNode && !picked,
       );
       if (read) rows.push(read);
     });
@@ -3973,6 +3980,7 @@ export function buildHistoryView(
   const dealsMode =
     reader === "owner" &&
     !isNode &&
+    !picked &&
     !failed &&
     outcome === "answered" &&
     rows.some((x) => x.sample || x.result !== undefined);
@@ -4861,6 +4869,50 @@ export function buildHistoryView(
         ),
       )
     : null;
+  const coverage = dealsMode
+    ? (() => {
+        const items: HistoryElement[] = [];
+        for (const x of rows)
+          for (const [name, s2] of [
+            ["stamp.signed", signedOf(x)],
+            ["stamp.witnessed", x.witness],
+            ["stamp.countersigned", x.second],
+          ] as const) {
+            const part =
+              s2.state === "passed" &&
+              s2.through !== undefined &&
+              s2.through.k < s2.through.n;
+            if (!part && s2.state !== "failed") continue;
+            items.push(
+              el(
+                "li",
+                { "data-coverage": s2.state },
+                inputText(`${x.at}/asked`, x.asked),
+                " · ",
+                timeEl(x.opened),
+                ": ",
+                say(name),
+                " ",
+                ...(part
+                  ? [
+                      say("slot.part", {
+                        k: slotThrough(s2, "k"),
+                        n: slotThrough(s2, "n"),
+                      }),
+                    ]
+                  : [say("slot.failed")]),
+              ),
+            );
+          }
+        return items.length === 0
+          ? null
+          : el(
+              "ul",
+              { class: "cvh-coverage", "data-history": "coverage" },
+              ...items,
+            );
+      })()
+    : null;
   const pills = (
     ["passed", "reported", "not-checked", "failed"] as const
   ).flatMap((st) => {
@@ -4912,6 +4964,8 @@ export function buildHistoryView(
             : pills.length > 0
               ? el("ul", { class: "cvh-pills" }, ...pills)
               : null,
+          // A slot that covers only part of a deal's steps, or failed, is said row by row (the badge counts it whole).
+          dealsMode ? coverage : null,
           el(
             "ul",
             { class: "cvh-trust-rows" },
@@ -5153,6 +5207,14 @@ export function buildHistoryView(
               inputText(`${x.at}/outcome`, x.outcome),
             )
           : null,
+        // The last step, when it is not the opening: said in the reader's zone like every time here.
+        x.last.ms !== x.opened.ms
+          ? el(
+              "p",
+              { class: "cvh-deal-detail" },
+              say("row.last", { at: minuteV(x.last) }),
+            )
+          : null,
       );
     const ruledRows = real.filter((x) => x.result === "ruled_not_met");
     const otherRows = real.filter((x) => x.result !== "ruled_not_met");
@@ -5194,9 +5256,8 @@ export function buildHistoryView(
                     "li",
                     null,
                     inputText(`${x.at}/asked`, x.asked),
-                    ...(x.result !== undefined
-                      ? [" · ", say(`deals.result.${x.result}`)]
-                      : []),
+                    " · ",
+                    resultLine(x),
                     " · ",
                     timeEl(x.opened),
                   ),

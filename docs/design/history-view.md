@@ -737,6 +737,11 @@ history"; the closing line; the zone line.
   (`by`, `at`), and where none signed the badge reads "○ not checked here",
   never a count of rows. A check the builder ran is "◐ reported, not checked
   here", never a tick.
+- **Coverage**: the layout draws no per-row stamps, so a slot that covers only
+  part of a deal's steps ("Witnessed through step 2 of 4") or failed is said
+  row by row above the checklist; the badge still counts it whole. A row's last
+  step is drawn when it differs from its opening. A `picked` selection keeps its
+  own page (the two members are refused there).
 - **Checklist**: "How you can trust this history" counts each check once (the
   badge rows stand for the checks they read) as "✓ N of this page's checks
   passed · ○ N not checked here · N failed"; a reported check counts under not

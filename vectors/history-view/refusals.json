@@ -2438,8 +2438,8 @@
         ]
       },
       "reasons": [
-        "input.rows[0].sample: is only for the owner's own page",
-        "input.rows[0].result: is only for the owner's own page"
+        "input.rows[0].sample: is only for the owner's own page, not a picked selection",
+        "input.rows[0].result: is only for the owner's own page, not a picked selection"
       ]
     },
     {

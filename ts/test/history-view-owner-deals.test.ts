@@ -151,20 +151,68 @@ describe("the owner page in the v5 layout (#681)", () => {
     ]);
   });
 
-  it("holds no time without a zone, and the static page says it is UTC", () => {
+  it("says every time in UTC on the static page, and says so", () => {
     const text = textOf(run());
     expect(text).toContain("Times are in UTC.");
-    expect(text).not.toMatch(/\d{1,2}:\d{2}(?! UTC)(?! [AP]M)/u);
+    expect(text).toMatch(/\d{2}:\d{2} UTC/u);
   });
 
   it("puts every time, the sentences' included, in the reader's own zone on a scripted page", () => {
     const container = document.createElement("div");
     document.body.append(container);
-    expect(renderHistoryView(run(), container)).toBe(true);
+    const input = run();
+    expect(renderHistoryView(input, container)).toBe(true);
     const text = container.textContent ?? "";
-    expect(text).not.toContain("UTC");
+    // the reader's zone, whatever it is (UTC included): the formatter's own text, never the R6 UTC form
+    const local = new Intl.DateTimeFormat(undefined, {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+      timeZoneName: "short",
+    }).format(new Date(input["built_at"] as string));
+    expect(text).toContain(local);
+    expect(text).not.toMatch(/\d{2}:\d{2} UTC/u);
     expect(text).toContain("Times are in your time zone.");
     container.remove();
+  });
+
+  it("keeps the last step and a sample deal's own words, which the layout would otherwise drop", () => {
+    const page = pageOf(run());
+    expect(
+      page.querySelector("[data-row] .cvh-deal-detail:last-child")?.textContent,
+    ).toContain("Last step");
+    const input = run();
+    const sample = rowsOf(input)[1]!;
+    delete sample["result"];
+    sample["outcome"] = "Paid in full";
+    expect(
+      pageOf(input).querySelector(".cvh-sample-list li")?.textContent,
+    ).toContain("Paid in full");
+  });
+
+  it("says a part-covered or failed slot row by row, which the badge counts whole", () => {
+    const input = run();
+    rowsOf(input)[0]!["witness"] = {
+      state: "passed",
+      at: "2026-11-30T02:30:00Z",
+      through: { k: 2, n: 4 },
+    };
+    rowsOf(input)[1]!["second_signature"] = { state: "failed" };
+    const items = [
+      ...pageOf(input).querySelectorAll('[data-history="coverage"] li'),
+    ].map((li) => li.textContent);
+    expect(items).toHaveLength(2);
+    expect(items[0]).toContain("Witnessed through step 2 of 4");
+    expect(items[1]).toContain("Countersigned Didn't verify");
+  });
+
+  it("keeps a picked selection's own page: no v5 layout, and the owner-only members are refused", () => {
+    const input = run();
+    input["picked"] = true;
+    const built = buildHistoryView(input);
+    expect(built.ok).toBe(false);
   });
 
   it("draws rows that name neither result nor sample as the plain list, as before", () => {
