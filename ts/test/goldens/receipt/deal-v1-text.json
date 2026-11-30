@@ -7184,6 +7184,10 @@
     "text": "The seller's half matches yours"
    },
    {
+    "at": ".cv-muted",
+    "text": "The verifier gave this page no answer for this check, so it is not checked here. Download the proof file and check it yourself (see For checkers)."
+   },
+   {
     "at": ".cv-rcpt-proof__note",
     "text": "Both sides signed the agreement, not its outcome."
    },
@@ -8580,6 +8584,10 @@
     "text": "The other side's half matches the holder's"
    },
    {
+    "at": ".cv-muted",
+    "text": "The verifier gave this page no answer for this check, so it is not checked here. Download the proof file and check it yourself (see For checkers)."
+   },
+   {
     "at": ".cv-rcpt-proof__note",
     "text": "Both sides signed the agreement, not its outcome."
    },
@@ -9912,6 +9920,10 @@
    {
     "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
     "text": "The other side's half matches the holder's"
+   },
+   {
+    "at": ".cv-muted",
+    "text": "The verifier gave this page no answer for this check, so it is not checked here. Download the proof file and check it yourself (see For checkers)."
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -11567,6 +11579,10 @@
    {
     "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
     "text": "The other side's half matches the holder's"
+   },
+   {
+    "at": ".cv-muted",
+    "text": "The verifier gave this page no answer for this check, so it is not checked here. Download the proof file and check it yourself (see For checkers)."
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -13525,6 +13541,10 @@
     "text": "The other side's half matches the holder's"
    },
    {
+    "at": ".cv-muted",
+    "text": "The verifier gave this page no answer for this check, so it is not checked here. Download the proof file and check it yourself (see For checkers)."
+   },
+   {
     "at": ".cv-rcpt-proof__note",
     "text": "Both sides signed the agreement, not its outcome."
    },
@@ -15479,6 +15499,10 @@
    {
     "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
     "text": "The other side's half matches the holder's"
+   },
+   {
+    "at": ".cv-muted",
+    "text": "The verifier gave this page no answer for this check, so it is not checked here. Download the proof file and check it yourself (see For checkers)."
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -40348,6 +40372,10 @@
     "text": "The seller's half matches the buyer's"
    },
    {
+    "at": ".cv-muted",
+    "text": "The verifier gave this page no answer for this check, so it is not checked here. Download the proof file and check it yourself (see For checkers)."
+   },
+   {
     "at": ".cv-rcpt-proof__note",
     "text": "Both sides signed the agreement, not its outcome."
    },
@@ -41785,6 +41813,10 @@
     "text": "The seller's half matches the buyer's"
    },
    {
+    "at": ".cv-muted",
+    "text": "The verifier gave this page no answer for this check, so it is not checked here. Download the proof file and check it yourself (see For checkers)."
+   },
+   {
     "at": ".cv-rcpt-proof__note",
     "text": "Both sides signed the agreement, not its outcome."
    },
@@ -43220,6 +43252,10 @@
    {
     "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
     "text": "The seller's half matches the buyer's"
+   },
+   {
+    "at": ".cv-muted",
+    "text": "The verifier gave this page no answer for this check, so it is not checked here. Download the proof file and check it yourself (see For checkers)."
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -44737,6 +44773,10 @@
    {
     "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
     "text": "The seller's half matches the buyer's"
+   },
+   {
+    "at": ".cv-muted",
+    "text": "The verifier gave this page no answer for this check, so it is not checked here. Download the proof file and check it yourself (see For checkers)."
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -46303,6 +46343,10 @@
     "text": "The seller's half matches the buyer's"
    },
    {
+    "at": ".cv-muted",
+    "text": "The verifier gave this page no answer for this check, so it is not checked here. Download the proof file and check it yourself (see For checkers)."
+   },
+   {
     "at": ".cv-rcpt-proof__note",
     "text": "Both sides signed the agreement, not its outcome."
    },
@@ -47865,6 +47909,10 @@
    {
     "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
     "text": "The seller's half matches the buyer's"
+   },
+   {
+    "at": ".cv-muted",
+    "text": "The verifier gave this page no answer for this check, so it is not checked here. Download the proof file and check it yourself (see For checkers)."
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -82779,6 +82827,10 @@
     "text": "The other side's half matches the holder's"
    },
    {
+    "at": ".cv-muted",
+    "text": "The verifier gave this page no answer for this check, so it is not checked here. Download the proof file and check it yourself (see For checkers)."
+   },
+   {
     "at": ".cv-rcpt-proof__note",
     "text": "Both sides signed the agreement, not its outcome."
    },
@@ -84470,6 +84522,10 @@
    {
     "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
     "text": "The other side's half matches the holder's"
+   },
+   {
+    "at": ".cv-muted",
+    "text": "The verifier gave this page no answer for this check, so it is not checked here. Download the proof file and check it yourself (see For checkers)."
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -86165,6 +86221,10 @@
     "text": "The other side's half matches the holder's"
    },
    {
+    "at": ".cv-muted",
+    "text": "The verifier gave this page no answer for this check, so it is not checked here. Download the proof file and check it yourself (see For checkers)."
+   },
+   {
     "at": ".cv-rcpt-proof__note",
     "text": "Both sides signed the agreement, not its outcome."
    },
@@ -87840,6 +87900,10 @@
    {
     "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
     "text": "The other side's half matches the holder's"
+   },
+   {
+    "at": ".cv-muted",
+    "text": "The verifier gave this page no answer for this check, so it is not checked here. Download the proof file and check it yourself (see For checkers)."
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -89519,6 +89583,10 @@
     "text": "The other side's half matches the holder's"
    },
    {
+    "at": ".cv-muted",
+    "text": "The verifier gave this page no answer for this check, so it is not checked here. Download the proof file and check it yourself (see For checkers)."
+   },
+   {
     "at": ".cv-rcpt-proof__note",
     "text": "Both sides signed the agreement, not its outcome."
    },
@@ -91194,6 +91262,10 @@
    {
     "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
     "text": "The other side's half matches the holder's"
+   },
+   {
+    "at": ".cv-muted",
+    "text": "The verifier gave this page no answer for this check, so it is not checked here. Download the proof file and check it yourself (see For checkers)."
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -92986,6 +93058,10 @@
    {
     "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
     "text": "The other side's half matches the holder's"
+   },
+   {
+    "at": ".cv-muted",
+    "text": "The verifier gave this page no answer for this check, so it is not checked here. Download the proof file and check it yourself (see For checkers)."
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -94812,6 +94888,10 @@
     "text": "The other side's half matches the holder's"
    },
    {
+    "at": ".cv-muted",
+    "text": "The verifier gave this page no answer for this check, so it is not checked here. Download the proof file and check it yourself (see For checkers)."
+   },
+   {
     "at": ".cv-rcpt-proof__note",
     "text": "Both sides signed the agreement, not its outcome."
    },
@@ -96636,6 +96716,10 @@
     "text": "The other side's half matches the holder's"
    },
    {
+    "at": ".cv-muted",
+    "text": "The verifier gave this page no answer for this check, so it is not checked here. Download the proof file and check it yourself (see For checkers)."
+   },
+   {
     "at": ".cv-rcpt-proof__note",
     "text": "Both sides signed the agreement, not its outcome."
    },
@@ -97736,48 +97820,6 @@
    },
    {
     "at": ".cv-rcpt-circle__disc",
-    "text": "✓"
-   },
-   {
-    "at": ".cv-rcpt-circle__label",
-    "text": "Countersigned"
-   },
-   {
-    "at": ".cv-rcpt-circle__i",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-circle__i",
-    "text": "i"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "✓ passed"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "What this check means"
-   },
-   {
-    "at": ".cv-rcpt-circle__button",
-    "text": "",
-    "attrs": {
-     "aria-expanded": "false",
-     "aria-controls": "cv-rcpt-tip-3"
-    }
-   },
-   {
-    "at": ".cv-rcpt-circle__disc",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-circle__disc",
     "text": "○"
    },
    {
@@ -97804,6 +97846,48 @@
     "text": "What this check means"
    },
    {
+    "at": ".cv-rcpt-circle__button",
+    "text": "",
+    "attrs": {
+     "aria-expanded": "false",
+     "aria-controls": "cv-rcpt-tip-3"
+    }
+   },
+   {
+    "at": ".cv-rcpt-circle__disc",
+    "text": "",
+    "attrs": {
+     "aria-hidden": "true"
+    }
+   },
+   {
+    "at": ".cv-rcpt-circle__disc",
+    "text": "✓"
+   },
+   {
+    "at": ".cv-rcpt-circle__label",
+    "text": "Countersigned"
+   },
+   {
+    "at": ".cv-rcpt-circle__i",
+    "text": "",
+    "attrs": {
+     "aria-hidden": "true"
+    }
+   },
+   {
+    "at": ".cv-rcpt-circle__i",
+    "text": "i"
+   },
+   {
+    "at": ".cv-rcpt-sr",
+    "text": "✓ passed"
+   },
+   {
+    "at": ".cv-rcpt-sr",
+    "text": "What this check means"
+   },
+   {
     "at": ".cv-rcpt-tip data-tip-for=counterparty_half",
     "text": "The seller's half matches yours"
    },
@@ -97812,20 +97896,20 @@
     "text": "Both sides signed the agreement, not its outcome."
    },
    {
-    "at": ".cv-rcpt-tip data-tip-for=countersigned",
-    "text": "Countersigned by Example Countersigner at , through record 1 of 1. Its directory entry does not list it as independent of the parties."
-   },
-   {
-    "at": "data-time=2026-09-16T00:00:00Z",
-    "text": "@2026-09-16T00:00:00Z"
-   },
-   {
     "at": ".cv-rcpt-tip data-tip-for=witnesses",
     "text": "Witness time stamp: not checked here"
    },
    {
     "at": ".cv-rcpt-sub",
     "text": "No History card of yours is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If you have one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+   },
+   {
+    "at": ".cv-rcpt-tip data-tip-for=countersigned",
+    "text": "Countersigned by Example Countersigner at , through record 1 of 1. Its directory entry does not list it as independent of the parties."
+   },
+   {
+    "at": "data-time=2026-09-16T00:00:00Z",
+    "text": "@2026-09-16T00:00:00Z"
    },
    {
     "at": ".cv-rcpt-button cv-rcpt-button--primary cv-rcpt-button--block data-proof-download=deal-05f4bd43eee7ad68.bundle.json",
@@ -98043,7 +98127,7 @@
    },
    {
     "at": ".cv-muted",
-    "text": "A countersignature is a separate signature over the whole copy by an outside party. This copy has none, so no outside party has re-checked these records."
+    "text": "A countersignature is a separate signature over the whole copy by an outside party. This page checked this one."
    },
    {
     "at": "data-command=row",
@@ -99234,48 +99318,6 @@
    },
    {
     "at": ".cv-rcpt-circle__disc",
-    "text": "✓"
-   },
-   {
-    "at": ".cv-rcpt-circle__label",
-    "text": "Countersigned"
-   },
-   {
-    "at": ".cv-rcpt-circle__i",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-circle__i",
-    "text": "i"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "✓ passed"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "What this check means"
-   },
-   {
-    "at": ".cv-rcpt-circle__button",
-    "text": "",
-    "attrs": {
-     "aria-expanded": "false",
-     "aria-controls": "cv-rcpt-tip-3"
-    }
-   },
-   {
-    "at": ".cv-rcpt-circle__disc",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-circle__disc",
     "text": "○"
    },
    {
@@ -99302,6 +99344,48 @@
     "text": "What this check means"
    },
    {
+    "at": ".cv-rcpt-circle__button",
+    "text": "",
+    "attrs": {
+     "aria-expanded": "false",
+     "aria-controls": "cv-rcpt-tip-3"
+    }
+   },
+   {
+    "at": ".cv-rcpt-circle__disc",
+    "text": "",
+    "attrs": {
+     "aria-hidden": "true"
+    }
+   },
+   {
+    "at": ".cv-rcpt-circle__disc",
+    "text": "✓"
+   },
+   {
+    "at": ".cv-rcpt-circle__label",
+    "text": "Countersigned"
+   },
+   {
+    "at": ".cv-rcpt-circle__i",
+    "text": "",
+    "attrs": {
+     "aria-hidden": "true"
+    }
+   },
+   {
+    "at": ".cv-rcpt-circle__i",
+    "text": "i"
+   },
+   {
+    "at": ".cv-rcpt-sr",
+    "text": "✓ passed"
+   },
+   {
+    "at": ".cv-rcpt-sr",
+    "text": "What this check means"
+   },
+   {
     "at": ".cv-rcpt-tip data-tip-for=counterparty_half",
     "text": "The other side's half matches the holder's"
    },
@@ -99310,20 +99394,20 @@
     "text": "Both sides signed the agreement, not its outcome."
    },
    {
-    "at": ".cv-rcpt-tip data-tip-for=countersigned",
-    "text": "Countersigned by Example Countersigner at , through record 1 of 1. Its directory entry does not list it as independent of the parties."
-   },
-   {
-    "at": "data-time=2026-09-16T00:00:00Z data-zone=utc",
-    "text": "@2026-09-16T00:00:00Z"
-   },
-   {
     "at": ".cv-rcpt-tip data-tip-for=witnesses",
     "text": "Witness time stamp: not checked here"
    },
    {
     "at": ".cv-rcpt-sub",
     "text": "No History card from the holder is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If the holder has one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+   },
+   {
+    "at": ".cv-rcpt-tip data-tip-for=countersigned",
+    "text": "Countersigned by Example Countersigner at , through record 1 of 1. Its directory entry does not list it as independent of the parties."
+   },
+   {
+    "at": "data-time=2026-09-16T00:00:00Z data-zone=utc",
+    "text": "@2026-09-16T00:00:00Z"
    },
    {
     "at": ".cv-rcpt-button cv-rcpt-button--primary cv-rcpt-button--block data-proof-download=deal-05f4bd43eee7ad68.bundle.json",
@@ -99521,7 +99605,7 @@
    },
    {
     "at": ".cv-muted",
-    "text": "A countersignature is a separate signature over the whole copy by an outside party. This copy has none, so no outside party has re-checked these records."
+    "text": "A countersignature is a separate signature over the whole copy by an outside party. This page checked this one."
    },
    {
     "at": "data-command=row",
@@ -100650,48 +100734,6 @@
    },
    {
     "at": ".cv-rcpt-circle__disc",
-    "text": "✓"
-   },
-   {
-    "at": ".cv-rcpt-circle__label",
-    "text": "Countersigned"
-   },
-   {
-    "at": ".cv-rcpt-circle__i",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-circle__i",
-    "text": "i"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "✓ passed"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "What this check means"
-   },
-   {
-    "at": ".cv-rcpt-circle__button",
-    "text": "",
-    "attrs": {
-     "aria-expanded": "false",
-     "aria-controls": "cv-rcpt-tip-3"
-    }
-   },
-   {
-    "at": ".cv-rcpt-circle__disc",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-circle__disc",
     "text": "○"
    },
    {
@@ -100718,6 +100760,48 @@
     "text": "What this check means"
    },
    {
+    "at": ".cv-rcpt-circle__button",
+    "text": "",
+    "attrs": {
+     "aria-expanded": "false",
+     "aria-controls": "cv-rcpt-tip-3"
+    }
+   },
+   {
+    "at": ".cv-rcpt-circle__disc",
+    "text": "",
+    "attrs": {
+     "aria-hidden": "true"
+    }
+   },
+   {
+    "at": ".cv-rcpt-circle__disc",
+    "text": "✓"
+   },
+   {
+    "at": ".cv-rcpt-circle__label",
+    "text": "Countersigned"
+   },
+   {
+    "at": ".cv-rcpt-circle__i",
+    "text": "",
+    "attrs": {
+     "aria-hidden": "true"
+    }
+   },
+   {
+    "at": ".cv-rcpt-circle__i",
+    "text": "i"
+   },
+   {
+    "at": ".cv-rcpt-sr",
+    "text": "✓ passed"
+   },
+   {
+    "at": ".cv-rcpt-sr",
+    "text": "What this check means"
+   },
+   {
     "at": ".cv-rcpt-tip data-tip-for=counterparty_half",
     "text": "The other side's half matches the holder's"
    },
@@ -100726,20 +100810,20 @@
     "text": "Both sides signed the agreement, not its outcome."
    },
    {
-    "at": ".cv-rcpt-tip data-tip-for=countersigned",
-    "text": "Countersigned by Example Countersigner at , through record 1 of 1. Its directory entry does not list it as independent of the parties."
-   },
-   {
-    "at": "data-time=2026-09-16T00:00:00Z data-zone=utc",
-    "text": "@2026-09-16T00:00:00Z"
-   },
-   {
     "at": ".cv-rcpt-tip data-tip-for=witnesses",
     "text": "Witness time stamp: not checked here"
    },
    {
     "at": ".cv-rcpt-sub",
     "text": "No History card from the holder is attached to this copy. A History card is a signed summary that a person or business makes of its own past deals and how they ended. If the holder has one, its checkpoint (a signed summary of the log its deals are kept in) may hold a witness's time stamp."
+   },
+   {
+    "at": ".cv-rcpt-tip data-tip-for=countersigned",
+    "text": "Countersigned by Example Countersigner at , through record 1 of 1. Its directory entry does not list it as independent of the parties."
+   },
+   {
+    "at": "data-time=2026-09-16T00:00:00Z data-zone=utc",
+    "text": "@2026-09-16T00:00:00Z"
    },
    {
     "at": ".cv-rcpt-button cv-rcpt-button--primary cv-rcpt-button--block data-proof-download=deal-05f4bd43eee7ad68.bundle.json",
@@ -100937,7 +101021,7 @@
    },
    {
     "at": ".cv-muted",
-    "text": "A countersignature is a separate signature over the whole copy by an outside party. This copy has none, so no outside party has re-checked these records."
+    "text": "A countersignature is a separate signature over the whole copy by an outside party. This page checked this one."
    },
    {
     "at": "data-command=row",

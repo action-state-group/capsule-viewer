@@ -6048,6 +6048,10 @@
       var x = own(extras, c.key) ? extras[c.key] : null;
       // A row that was not checked opens to what the check would be and why it is not here, not to its state again.
       if (c.key === "witnesses" && c.state === "not_checked") x = { detail: null, more: ["deal.row.witnesses.none.more"], cmd: null };
+      // What a countersignature is, said for the state this copy is in: present and checked, partial, or none.
+      if (c.key === "countersigned") x = { detail: null, more: [c.state === "passed" ? "deal.row.countersigned.more.passed" : c.state === "reported" ? "deal.row.countersigned.more.partial" : "deal.row.countersigned.more"], cmd: "deal.row.countersigned.cmd", always: true };
+      // A check the verifier gave no answer for opens to why it is not here, not to its state again.
+      if (c.state === "not_checked" && (PROOF_ROWS.indexOf(c.key) >= 0 || c.key === "counterparty_half")) x = { detail: null, more: ["deal.row.proof.none.more"], cmd: null, always: true };
       if (x === null || (c.state !== "passed" && c.state !== "reported" && !(c.state === "not_checked" && x.always === true) && !(c.key === "witnesses" && c.state === "not_checked"))) return;
       // A line that says "all" is not drawn beside a row whose note says it covers only some (a partial checkpoint).
       if (x.detail !== null && !c.title && !c.note) c.line = x.detail;
@@ -6066,9 +6070,7 @@
     out.push({ key: "key_owner", by: "page", badge: null, state: "not_checked", text: w("deal.row.key_owner"), note: w("deal.row.key_owner.note"), stated: true });
     // The rows that explain themselves are decided now that every row is here.
     out.forEach(applyExtras);
-    // Failed first, then what was checked or reported, then what was not checked (v14 lists the rows that held first).
-    var rank = function (c) { return c.state === "failed" ? 0 : c.state === "not_checked" ? 2 : 1; };
-    return out.map(function (c, i) { return { c: c, i: i }; }).sort(function (a, b) { return rank(a.c) - rank(b.c) || a.i - b.i; }).map(function (e) { return e.c; });
+    return out;
   };
   // The markup contract of the page-structure checks (ts/test/helpers/page-structure-checks.ts, #556): a state's name
   // as the checks spell it, and who ran the check, "capsulectl" (the verifier whose answers the rows show) or "page".
@@ -6115,6 +6117,10 @@
     var shown = list;
     // A failed copy's trust section holds only what failed (#557): no answer in another state, no gloss on Sealed.
     if (failedPage) shown = shown.filter(function (c) { return c.state === "failed"; });
+    // Failed first, then what was checked or reported, then what was not checked (v14 lists the rows that held first). Only this list
+    // is ordered so: the three status circles keep their own order whatever their states.
+    var rank = function (c) { return c.state === "failed" ? 0 : c.state === "not_checked" ? 2 : 1; };
+    shown = shown.map(function (c, i) { return { c: c, i: i }; }).sort(function (a, b) { return rank(a.c) - rank(b.c) || a.i - b.i; }).map(function (e) { return e.c; });
     var counts = CHECK_STATES.map(function (s) { return shown.filter(function (c) { return c.state === s; }).length; });
     // What held and what was only reported by the verifier share one chip (v14 has three chips: passed, not checked, none failed).
     var both = counts[0] > 0 && counts[1] > 0;

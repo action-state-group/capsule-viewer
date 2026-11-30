@@ -1187,6 +1187,9 @@
     "deal.step.icon.statement": "💬",
     "deal.step.icon.dispute": "✋",
     "deal.step.icon.ruling": "⚖️",
-    "deal.step.icon.received": "📥"
+    "deal.step.icon.received": "📥",
+    "deal.row.countersigned.more.passed": "A countersignature is a separate signature over the whole copy by an outside party. This page checked this one.",
+    "deal.row.countersigned.more.partial": "A countersignature is a separate signature over the whole copy by an outside party. This one covers only some of the records.",
+    "deal.row.proof.none.more": "The verifier gave this page no answer for this check, so it is not checked here. Download the proof file and check it yourself (see For checkers)."
   }
 }

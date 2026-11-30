@@ -7,7 +7,11 @@
  */
 import { describe, expect, it } from "vitest";
 import { RECEIPT_CORE } from "../src/receipt-core.generated.js";
-import { ARD_RUN, drawPage } from "./helpers/receipt-deal-v1-pages.js";
+import {
+  ARD_RUN,
+  FIXTURES,
+  drawPage,
+} from "./helpers/receipt-deal-v1-pages.js";
 
 type Obj = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 const core = RECEIPT_CORE as {
@@ -416,5 +420,55 @@ describe("the layout and the rows Sherlock2 named against v14 and v11 (#691)", (
     );
     expect(lines).toContain("Your own sealed statement.");
     expect(lines).toContain("The other side's own sealed statement.");
+  });
+});
+
+describe("round 5: countersignature wording by state, rows with no verifier answer, circle order", () => {
+  const fixture = (name: string) => {
+    const f = FIXTURES.find((x) => x.name === name);
+    if (f === undefined) throw new Error(`no fixture ${name}`);
+    return f;
+  };
+  it("a copy with no countersignature says it has none", async () => {
+    const none = await drawPage(run("kestrel-ruled"), null);
+    expect(
+      text(
+        none.querySelector(
+          '[data-trust-row="countersigned"] .cv-rcpt-proof__more',
+        ),
+      ),
+    ).toContain("This copy has none");
+  });
+  it("the three circles keep their order whatever their states", async () => {
+    for (const name of [
+      "countersigned/same-checkpoint",
+      "countersigned/later-checkpoint",
+    ]) {
+      const root = await drawPage(fixture(name), null);
+      expect(
+        [...root.querySelectorAll("[data-badge-name]")].map((e) =>
+          e.getAttribute("data-badge-name"),
+        ),
+      ).toEqual(["signed", "witnessed", "countersigned"]);
+    }
+  });
+  it("a check the verifier gave no answer for opens to why, not to its state", async () => {
+    const root = await edited("kestrel-ruled", (m) => {
+      m.checks = null;
+    });
+    for (const key of [
+      "checkpoint",
+      "producer_signatures",
+      "interval_coverage",
+      "graph_closure",
+      "per_record_membership",
+    ]) {
+      const more = text(
+        root.querySelector(`[data-trust-row="${key}"] .cv-rcpt-proof__more`),
+      );
+      expect(more, key).toContain(
+        "The verifier gave this page no answer for this check",
+      );
+    }
   });
 });

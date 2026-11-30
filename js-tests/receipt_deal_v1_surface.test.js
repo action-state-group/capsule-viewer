@@ -548,7 +548,7 @@ describe("review round 1: payments, the summary, countersignatures and withheld 
     const both = async (assurance) => {
       const { host } = await draw(bundleOf(SELLER, asKeep), { assurance });
       const row = q(host.L0, '[data-trust-row="countersigned"]');
-      return { state: row.getAttribute("data-check-state"), top: q(row, ".cv-rcpt-proof__label").textContent, line: q(host.L2, '[data-rung="countersign"]').textContent };
+      return { state: row.getAttribute("data-check-state"), top: q(row, ".cv-rcpt-proof__label").textContent, line: q(host.L2, '[data-rung="countersign"]').textContent, more: q(row, ".cv-rcpt-proof__more").textContent };
     };
     const copy = { name: "Example Countersigner", at: "2026-11-25T15:00:00Z", k: 2, n: 2, independent: true };
     const ok = await both({ countersigned_copy: copy });
@@ -559,6 +559,10 @@ describe("review round 1: payments, the summary, countersignatures and withheld 
     expect(some.state).toBe("reported");
     expect(some.top).toMatch(/^Countersigned by Example Countersigner at .+, through record 1 of 2 only\.$/);
     expect(some.line).toBe(some.top);
+    // What a countersignature is, said for the state the copy is in; "has none" only where there is none (round 5).
+    expect(ok.more).toContain("This page checked this one.");
+    expect(some.more).toContain("covers only some of the records.");
+    expect(ok.more + some.more).not.toContain("This copy has none");
     expect(ok.line).toBe(ok.top);
     expect(ok.line).not.toContain("No countersignature");
     // A countersigner whose directory entry does not list it as independent of both parties still passed; the line says it does not (u649, u650).
