@@ -31,6 +31,12 @@ const executablePath = chromePath();
 
 const READ = `(() => {
   const out = { stamps: [], problems: [] };
+  // Really visible: shown, not transparent, not clipped away, a font size.
+  const seen = (el) => {
+    const cs = getComputedStyle(el);
+    return cs.visibility === "visible" && cs.display !== "none" && parseFloat(cs.opacity) > 0.5 && parseFloat(cs.fontSize) >= 8
+      && (cs.clipPath === "none" || cs.clipPath === "") && (cs.clip === "auto" || cs.clip === "") && !/rgba\(\d+, \d+, \d+, 0\)/u.test(cs.color);
+  };
   const lis = [...document.querySelectorAll('[data-receipt-module] .cv-rcpt-circles .cv-rcpt-circle')];
   const reached = (li) => li.classList.contains("cv-rcpt-circle--passed") || li.classList.contains("cv-rcpt-circle--reported");
   let prefix = true;
@@ -46,14 +52,17 @@ const READ = `(() => {
     const wr = word ? word.getBoundingClientRect() : null;
     const tr = tip ? tip.getBoundingClientRect() : null;
     const line = i > 0 ? getComputedStyle(li, "::before") : null;
+    const liTop = li.getBoundingClientRect().top;
+    const centreY = dr.top + dr.height / 2;
+    const lineY = line ? liTop + parseFloat(line.top) + parseFloat(line.borderTopWidth) / 2 : null;
     let dist = null;
     if (i > 0) { const pr = lis[i - 1].querySelector(".cv-rcpt-circle__disc").getBoundingClientRect(); dist = (dr.left + dr.width / 2) - (pr.left + pr.width / 2); }
     const bg = ds.backgroundColor.match(/[\\d.]+/gu).map(Number);
     out.stamps.push({
       state, joined: li.classList.contains("cv-rcpt-circle--joined"), expectJoined: i > 0 && prefix,
       disc: [Math.round(dr.width), Math.round(dr.height)], opaque: bg.length < 4 || bg[3] === 1,
-      line: line && { style: line.borderTopStyle, width: parseFloat(line.width), left: parseFloat(line.left), li: li.getBoundingClientRect().width, dist },
-      wordShown: !!wr && wr.width > 10 && wr.height > 6, tipHidden: !!tr && tr.width <= 2 && tr.height <= 2,
+      line: line && { y: lineY, centreY, style: line.borderTopStyle, width: parseFloat(line.width), left: parseFloat(line.left), li: li.getBoundingClientRect().width, dist },
+      wordShown: !!wr && wr.width > 10 && wr.height > 6 && seen(word), tipHidden: !!tr && tr.width <= 2 && tr.height <= 2,
     });
   });
   return out;
@@ -73,7 +82,22 @@ describe.skipIf(executablePath === undefined)(
       await browser?.close();
     });
 
-    for (const width of [393, 1280])
+    it("the visibility check rejects a hidden, transparent or clipped state word", async () => {
+      const tab = await browser.newPage();
+      try {
+        await tab.setContent(
+          "<!doctype html><body><p id=ok>word</p><p id=v style='visibility:hidden'>word</p><p id=o style='opacity:0'>word</p><p id=c style='clip-path:inset(100%)'>word</p><p id=t style='color:rgba(0,0,0,0)'>word</p></body>",
+        );
+        const got = (await tab.evaluate(
+          `(() => { const seen = (el) => { const cs = getComputedStyle(el); return cs.visibility === "visible" && cs.display !== "none" && parseFloat(cs.opacity) > 0.5 && parseFloat(cs.fontSize) >= 8 && (cs.clipPath === "none" || cs.clipPath === "") && (cs.clip === "auto" || cs.clip === "") && !/rgba\\(\\d+, \\d+, \\d+, 0\\)/u.test(cs.color); }; return ["ok", "v", "o", "c", "t"].map((id) => seen(document.getElementById(id))); })()`,
+        )) as boolean[];
+        expect(got).toEqual([true, false, false, false, false]);
+      } finally {
+        await tab.close();
+      }
+    });
+
+    for (const width of [320, 393, 1280])
       it(`at ${width}px every receipt page: 56px opaque discs, the line joins centre to centre and is solid exactly while every stamp so far is reached, the state word shows`, async () => {
         let stamps = 0;
         let solid = 0;
@@ -93,6 +117,8 @@ describe.skipIf(executablePath === undefined)(
                 disc: number[];
                 opaque: boolean;
                 line: {
+                  y: number;
+                  centreY: number;
                   style: string;
                   width: number;
                   left: number;
@@ -119,6 +145,11 @@ describe.skipIf(executablePath === undefined)(
                 expect(s.line.style, `${file} ${s.state} line`).toBe(
                   s.joined ? "solid" : "dashed",
                 );
+                // on the discs' horizontal centre line
+                expect(
+                  Math.abs(s.line.y - s.line.centreY),
+                  `${file} line height`,
+                ).toBeLessThan(1.2);
                 // from the previous disc's centre to this one's
                 expect(
                   Math.abs(s.line.width - s.line.dist),
