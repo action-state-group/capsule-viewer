@@ -128,6 +128,36 @@ async function committedPayload(
   }
 }
 
+/** Two authenticated agreements, as the holder's and the half's. */
+export interface HalfAgreement {
+  readonly capsuleId: string;
+  readonly keyId: string;
+  readonly body: Record<string, unknown>;
+  readonly block: Record<string, unknown>;
+}
+
+/**
+ * Whether two authenticated agreements are each other's: each is signed by the
+ * key the other names, both seal the same deal, offer and terms (rows) digests,
+ * and the holder's agreement saw exactly the half's record. Pure, so each
+ * condition is tested on its own.
+ */
+export function agree(mine: HalfAgreement, theirs: HalfAgreement): boolean {
+  const same = (a: unknown, b: unknown): boolean =>
+    typeof a === "string" && a !== "" && a === b;
+  return (
+    same(mine.body["counterparty_key"], theirs.keyId) &&
+    same(theirs.body["counterparty_key"], mine.keyId) &&
+    same(mine.block["deal_id"], theirs.block["deal_id"]) &&
+    same(
+      obj(mine.body["offer"])["digest"],
+      obj(theirs.body["offer"])["digest"],
+    ) &&
+    same(mine.body["rows_digest"], theirs.body["rows_digest"]) &&
+    same(mine.block["seen"], theirs.capsuleId)
+  );
+}
+
 /**
  * The page's finding on the other side's half, or null when the page cannot
  * run the check (no half in this copy, no strict result, no Ed25519 here), so
@@ -183,24 +213,5 @@ export async function checkCounterpartyHalf(
       : null;
   if (mine === null || theirs === null) return "fail";
 
-  const holderNames = str(mine.body["counterparty_key"]);
-  const halfNames = str(theirs.body["counterparty_key"]);
-  const same = (a: unknown, b: unknown): boolean =>
-    typeof a === "string" && a !== "" && a === b;
-  const ok =
-    // Each side's agreement is signed by the key the other names.
-    holderNames !== null &&
-    holderNames === theirs.keyId &&
-    halfNames !== null &&
-    halfNames === mine.keyId &&
-    // The same deal, offer and terms.
-    same(mine.block["deal_id"], theirs.block["deal_id"]) &&
-    same(
-      obj(mine.body["offer"])["digest"],
-      obj(theirs.body["offer"])["digest"],
-    ) &&
-    same(mine.body["rows_digest"], theirs.body["rows_digest"]) &&
-    // The holder's agreement saw this very half.
-    same(mine.block["seen"], theirs.capsuleId);
-  return ok ? "pass" : "fail";
+  return agree(mine, theirs) ? "pass" : "fail";
 }
