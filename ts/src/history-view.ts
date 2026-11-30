@@ -5076,7 +5076,12 @@ export function buildHistoryView(
             },
             say(`card.badge.${k}`),
             " ",
-            say(`trust.state.${badgeStates[k]}`),
+            // A book countersigned for some deals only reads its count, not "passed" (evidencebook-skills#641).
+            k === "countersigned" &&
+              badgeStates[k] === "passed" &&
+              countersigned < nRows
+              ? say("badge.partial", kCounter)
+              : say(`trust.state.${badgeStates[k]}`),
           ),
         ),
       )
@@ -5263,6 +5268,46 @@ export function buildHistoryView(
         ...verifiedAt(),
       ];
     const fraction = TRUST_FRACTION[r.id];
+    // A book countersigned for some deals only (evidencebook-skills#641, Sherlock2): the state stays "passed" and the
+    // count and the deals without one are said in her sentence.
+    const partialCounter =
+      r.id === "countersigned" &&
+      r.state === "passed" &&
+      countersigned > 0 &&
+      countersigned < nRows;
+    const ranAtOf = (): Instant | undefined =>
+      r.state === "passed" && drawnWhere !== "page"
+        ? checks.find((c) => c.id === (CHECK_OF_BADGE[r.id] ?? r.id))?.ranAt
+        : undefined;
+    if (partialCounter) {
+      const ranAt = ranAtOf();
+      return [
+        el("span", { class: "cvh-trust-title" }, words),
+        el(
+          "span",
+          { class: "cvh-trust-sub" },
+          say("trust.state.passed"),
+          " · ",
+          ranAt === undefined
+            ? say("deals.trust.sub.partial.signed", kCounter)
+            : say("deals.trust.sub.partial.verified", {
+                ...kCounter,
+                at: minuteV(ranAt),
+              }),
+          " ",
+          plural(
+            "deals.trust.sub.partial.rest",
+            nRows - countersigned,
+            {},
+            inputDerived(
+              "slotpass:second_signature_other",
+              ["/rows"],
+              String(nRows - countersigned),
+            ),
+          ),
+        ),
+      ];
+    }
     return [
       el("span", { class: "cvh-trust-title" }, words),
       el(
@@ -5277,19 +5322,12 @@ export function buildHistoryView(
           ? [" · ", say("tile.fraction", fraction)]
           : []),
         ...(r.id === "signed" ? [" · ", say("deals.trust.sub.signed")] : []),
-        ...(r.state === "passed" && drawnWhere !== "page"
-          ? (() => {
-              const ranAt = checks.find(
-                (c) => c.id === (CHECK_OF_BADGE[r.id] ?? r.id),
-              )?.ranAt;
-              return ranAt === undefined
-                ? []
-                : [
-                    " · ",
-                    say("deals.trust.sub.verifier", { at: minuteV(ranAt) }),
-                  ];
-            })()
-          : []),
+        ...(() => {
+          const ranAt = ranAtOf();
+          return ranAt === undefined
+            ? []
+            : [" · ", say("deals.trust.sub.verifier", { at: minuteV(ranAt) })];
+        })(),
       ),
     ];
   };

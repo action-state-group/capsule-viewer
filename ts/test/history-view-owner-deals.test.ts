@@ -143,10 +143,19 @@ describe("the owner page in the v5 layout (#681)", () => {
         .querySelector('[data-badge="countersigned"]')
         ?.getAttribute("data-state"),
     ).toBe("passed");
+    // Sherlock2's wording: the state stays passed, the count is in the badge, and the deals without one are said
+    expect(
+      page.querySelector('[data-badge="countersigned"]')?.textContent,
+    ).toBe(`Countersigned ✓ 1 of ${n}`);
     expect(
       page.querySelector('[data-trust-row="countersigned"] .cvh-trust-sub')
         ?.textContent,
-    ).toContain(`1 of ${n}`);
+    ).toMatch(
+      new RegExp(
+        `^✓ passed · Another key also signed 1 of ${n} deals: checked by your verifier at .+\\. The other ${n - 1} deals weren't signed by another key\\.$`,
+        "u",
+      ),
+    );
     // none countersigned stays not checked
     const none = run();
     expect(
