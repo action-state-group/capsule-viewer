@@ -1,6 +1,6 @@
 // Throwaway generator for tests/testdata/deal-v1/seller-named/ (capsule-viewer#461). Kept as text, not run by any
-// test. Run from the repository root, with the file copied to a .mjs path outside the tree:
-//   node <copy>.mjs
+// test. Copy it to gen.mjs at the repository root (its import is relative to the file), run it there, delete the copy:
+//   cp tests/testdata/deal-v1/seller-named/generator.mjs.txt gen.mjs && node gen.mjs; rm gen.mjs
 // It builds, from ../offer/keep-copy.bundle.json, the buyer's keep copy of evidencebook's keep-copy-opening shape
 // (evidencebook#1174, #1176): the agreement is re-sealed to cite an opening intent whose seller block holds
 // SHA-256-over-JCS commitments to the name and the domain, and book.opening carries that intent and the two

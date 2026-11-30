@@ -907,9 +907,18 @@ describe.skipIf(!chromePath)("#461 above the fold, in headless Chromium, with it
             const range = document.createRange();
             range.selectNodeContents(el);
             const tops = new Set([...range.getClientRects()].map((c) => Math.round(c.top)));
-            return { text: el.textContent, top: r.top, bottom: r.bottom, left: r.left, right: r.right, lines: tops.size, vw: document.documentElement.clientWidth, scrollWidth: document.documentElement.scrollWidth };
+            const item = document.querySelector('[data-tile="item"]').getBoundingClientRect();
+            return { text: el.textContent, visible: el.checkVisibility(), top: r.top, bottom: r.bottom, left: r.left, right: r.right, height: r.height, lines: tops.size, itemVisible: document.querySelector('[data-tile="item"]').checkVisibility(), itemTop: item.top, itemBottom: item.bottom, itemHeight: item.height, vw: document.documentElement.clientWidth, scrollWidth: document.documentElement.scrollWidth };
           })()`);
           expect(line.text).toBe(`Seller: ${page.seller.name} (${page.seller.domain}), as you recorded them`);
+          // Not vacuous: the line is laid out (a hidden or empty one fails), and so is the item tile beside it (Steven's bar
+          // names the 200 badges as well as the seller).
+          expect(line.visible).toBe(true);
+          expect(line.height).toBeGreaterThan(0);
+          expect(line.lines).toBeGreaterThanOrEqual(1);
+          expect(line.itemVisible).toBe(true);
+          expect(line.itemHeight).toBeGreaterThan(0);
+          expect(line.itemBottom, "the item tile ends inside the first screen at " + width + "px").toBeLessThanOrEqual(900);
           expect(line.top).toBeGreaterThanOrEqual(0);
           expect(line.bottom, "the party line ends inside the first screen at " + width + "px (" + line.lines + " lines)").toBeLessThanOrEqual(900);
           expect(line.left).toBeGreaterThanOrEqual(0);
