@@ -265,6 +265,19 @@ describe("the trust counts of a check the builder ran and named (#692)", () => {
     expect(buildHistoryView(input).ok).toBe(false);
   });
 
+  it("refuses who ran a check beside an answer that is not a pass", () => {
+    for (const status of ["not_run", "fail"]) {
+      const input = v5();
+      checksOf(input).push({
+        id: "artifact_digest",
+        status,
+        by: "capsulectl",
+        at: "2026-11-30T02:31:00Z",
+      });
+      expect(buildHistoryView(input).ok, status).toBe(false);
+    }
+  });
+
   it("refuses the new members on a page that would not draw them", () => {
     const picked = v5();
     picked["picked"] = true;
@@ -307,9 +320,11 @@ describe("the trust counts of a check the builder ran and named (#692)", () => {
     );
   });
 
-  it("a named check that failed is failed, never passed", () => {
+  it("a check that failed is failed, never passed", () => {
     const input = v5();
     checksOf(input)[1]!["status"] = "fail";
+    delete checksOf(input)[1]!["by"];
+    delete checksOf(input)[1]!["at"];
     const page = pageOf(input);
     expect(
       page

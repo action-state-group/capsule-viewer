@@ -3939,6 +3939,13 @@ export function buildHistoryView(
             r.refuse(`${path}.at`, "is not a UTC time (ending in Z)");
         }
       }
+      // Who ran a check and when is said only for a check that passed, so it is refused beside any other answer
+      // rather than kept as data the page does not show.
+      if (ranBy !== undefined && status !== undefined && status !== "pass") {
+        r.refuse(`${path}.by`, "names who ran a check that did not pass");
+        ranBy = undefined;
+        ranAt = undefined;
+      }
       if (id && status)
         checks.push({
           id,
