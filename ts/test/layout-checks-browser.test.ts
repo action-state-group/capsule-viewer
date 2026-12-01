@@ -392,6 +392,7 @@ export const KNOWN: Record<string, string> = {
     "#556 step 6 (C report)",
   // #691 item 5: opening every step of the ruled deal shows each step's sealed-words box and record line, as v14 does; the ruled
   // dispute's open page runs a little over 15 phone screens (15.3 measured).
+  "R1 ruled dispute|393|V4-screens:open": "#691 item 5",
   "H card-yours-sample|393|V8-private-not-local-named:f Nov 27, 2026, 03:12 UTC":
     "#556 step 4 (H History)",
   "H card-yours-sample|393|V8-private-not-local-named:d Oct 20, 2026, 10:00 UTC":
@@ -760,7 +761,12 @@ describe.skipIf(executablePath === undefined)(
     });
 
     it("lists no KNOWN violation a page no longer has", () => {
-      const stale = Object.keys(KNOWN).filter((id) => !seen.has(id));
+      // The ruled dispute's open page is just under 15 screens in a local Chrome and just over (15.1) in the hosted runner's taller one
+      // (#713 step 6), so its entry may or may not be seen: it is not stale for being absent.
+      const SOMETIMES = new Set(["R1 ruled dispute|393|V4-screens:open"]);
+      const stale = Object.keys(KNOWN).filter(
+        (id) => !seen.has(id) && !SOMETIMES.has(id),
+      );
       expect(stale, "remove a fixed page's KNOWN entry").toEqual([]);
     });
 
