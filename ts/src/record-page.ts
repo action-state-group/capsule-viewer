@@ -866,6 +866,24 @@ const STATUS_ORDER: readonly RungStatus[] = [
 ];
 
 /**
+ * Rung 7 on a receipt page carries capsulectl's one time-stamp line (#693
+ * step 5). A line that says capsulectl reported the stamp failed always
+ * shows, whatever the file's own receipts say; any other only stands in for
+ * a rung that found no receipt to check.
+ */
+export function withWitnessLine(
+  rung: Rung,
+  line: PageLadderInput["witnessLine"],
+): Rung {
+  if (rung.n !== 7 || line === undefined) return rung;
+  const shows =
+    line.status === "FAIL"
+      ? rung.status !== "FAIL"
+      : rung.status === "NOT_PRESENT" || rung.status === "NOT_CHECKED";
+  return shows ? { ...rung, status: line.status, note: WITNESS_LINE } : rung;
+}
+
+/**
  * The ladder once for a whole page (a receipt page, capsule-viewer#489):
  * each rung's status over every record, as "PASS · 4 of 4 records", and
  * for a status only some records have, which ones by short id. The rung's
@@ -881,11 +899,7 @@ export function renderPageLadder(
   const per = input.capsuleIds.map((capsuleId) => ({
     capsuleId,
     rungs: ladder({ ...input, capsuleId }, w).map((rung) =>
-      rung.n === 7 &&
-      input.witnessLine !== undefined &&
-      (rung.status === "NOT_PRESENT" || rung.status === "NOT_CHECKED")
-        ? { ...rung, status: input.witnessLine.status, note: WITNESS_LINE }
-        : rung,
+      withWitnessLine(rung, input.witnessLine),
     ),
   }));
   const page = el("div", "cv-l3");
