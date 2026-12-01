@@ -136,6 +136,7 @@ const problemsIn = (d: Drawn): string[] =>
   );
 
 const cases = CASES.filter((c) => c.page in GROUPING);
+const DEFAULT_WORDS_FOR_TEST = wordsOf(DEFAULT_PACKS.groups);
 
 describe("every contract report case: each text node is a pack word or a value read from its source", () => {
   const counts: Record<string, Record<string, number>> = {};
@@ -416,5 +417,84 @@ describe("the model registry", () => {
     expect(modelPointer(shared)).toBe("/items/1");
     registerModel({ first: shared });
     expect(modelPointer(shared)).toBe("/first");
+  });
+});
+
+describe("the population rule binds every operand and the page's own pick", () => {
+  it("a population with one operand from another test fails", async () => {
+    const d = await drawn(cases.find((x) => x.name === "eu")!);
+    const nodes = d.regions.flatMap((r) => [
+      ...r.querySelectorAll('tr[data-criterion] [data-derive="population"]'),
+    ]);
+    const a = nodes[0]!;
+    const b = nodes.find(
+      (n) => n.getAttribute("data-ptr") !== a.getAttribute("data-ptr"),
+    )!;
+    const [total, na] = a.getAttribute("data-ptr")!.split(" ");
+    const [, , notYet] = b.getAttribute("data-ptr")!.split(" ");
+    a.setAttribute("data-ptr", [total, na, notYet].join(" "));
+    expect(problemsIn(d).length).toBeGreaterThan(0);
+  });
+
+  it("an obligation's worst line is picked among its own section's tests", () => {
+    // Two tests of one obligation, the section drawing only the first: its one exception is the section's worst,
+    // although the other test (another tier's section) has two.
+    const model = {
+      totalSessions: 3,
+      obligations: [
+        {
+          key: "art5",
+          rows: [
+            {
+              criterionId: "a",
+              notMetCount: 1,
+              notApplicableCount: 0,
+              notYetInForceCount: 0,
+            },
+            {
+              criterionId: "b",
+              notMetCount: 2,
+              notApplicableCount: 0,
+              notYetInForceCount: 0,
+            },
+          ],
+        },
+      ],
+    };
+    const tbody = document.createElement("tbody");
+    tbody.innerHTML =
+      '<tr data-obligation="art5"><td><div data-worst="not_met"><data id="n">3</data></div></td></tr>' +
+      '<tr data-criterion="a"><td></td></tr>';
+    const node = tbody.querySelector("#n")!;
+    const at = "/obligations/0/rows/0";
+    const refs = [
+      "model:/totalSessions",
+      `model:${at}/notApplicableCount`,
+      `model:${at}/notYetInForceCount`,
+    ];
+    expect(
+      deriveReport(
+        "population",
+        [3, 0, 0],
+        refs,
+        { bundle: {}, words: DEFAULT_WORDS_FOR_TEST, model },
+        node,
+      ),
+    ).toBe("3");
+    // Naming the other test, which the section does not draw, fails.
+    const other = "/obligations/0/rows/1";
+    expect(
+      deriveReport(
+        "population",
+        [3, 0, 0],
+        [
+          "model:/totalSessions",
+          `model:${other}/notApplicableCount`,
+          `model:${other}/notYetInForceCount`,
+        ],
+        { bundle: {}, words: DEFAULT_WORDS_FOR_TEST, model },
+        node,
+      ),
+    ).toBeNull();
   });
 });
