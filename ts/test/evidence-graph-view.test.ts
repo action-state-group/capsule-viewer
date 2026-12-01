@@ -1193,7 +1193,7 @@ it("#757: by the headline, the checks' scope, what passed means, and what the fi
   expect(missing).toEqual([
     "witness.none",
     "countersign.none",
-    "signature.none",
+    "signature.unchecked",
   ]);
   expect(scope.textContent).not.toMatch(/nobody|no one/iu);
 });
@@ -1388,4 +1388,76 @@ it("the report page's additions stay off a contract report page", async () => {
     '[data-checks="unanchored"]',
   ])
     expect(root.querySelector(mark), mark).toBeNull();
+});
+
+it("#757: a checkpoint witnessed through a parent log and verified here is not listed as unwitnessed; one not verified is", async () => {
+  const vectors = JSON.parse(
+    await readFile(
+      resolve(
+        process.cwd(),
+        "test",
+        "testdata",
+        "aac-parent-log-witness",
+        "vectors.json",
+      ),
+      "utf8",
+    ),
+  ) as {
+    witness_directory: unknown;
+    cases: { id: string; bundle: unknown }[];
+  };
+  const notShown = async (id: string, directory: boolean) => {
+    const bundle = vectors.cases.find((c) => c.id === id)!.bundle;
+    const root = document.createElement("main");
+    await renderEvidenceGraph(
+      await buildVerifiedBundleContext(bundle, {
+        ...(directory ? { witnessDirectory: vectors.witness_directory } : {}),
+      }),
+      root,
+    );
+    return [
+      ...root.querySelectorAll<HTMLElement>(
+        "[data-report-scope] li[data-not-shown]",
+      ),
+    ].map((li) => li.dataset.notShown);
+  };
+  for (const id of ["pos-witnessed-whole", "pos-witnessed-part"])
+    expect(
+      (await notShown(id, true)).filter((k) => k!.startsWith("witness")),
+      id,
+    ).toEqual([]);
+  expect(
+    (await notShown("pos-no-directory", false)).filter((k) =>
+      k!.startsWith("witness"),
+    ),
+  ).toEqual(["witness.unchecked"]);
+});
+
+it("#756: the checkpoint size is described as the tree's size in nodes, which differs from its record count", async () => {
+  const root = document.createElement("main");
+  await renderEvidenceGraph(await fixture("week-bundle.json"), root);
+  const size = [
+    ...root.querySelectorAll('[data-page="verification"] dl > dt'),
+  ].find((dt) => dt.textContent === "checkpoint size")!.nextElementSibling!;
+  expect(size.firstChild!.textContent).toBe("321");
+  expect(size.querySelector("[data-hint]")!.textContent).toBe(
+    "The size of the log's Merkle tree at that checkpoint, counted in tree nodes, not records.",
+  );
+});
+
+it("#756/#758: each check says what it tests, not that it held, so an unanchored check's description claims nothing", async () => {
+  const root = document.createElement("main");
+  await renderEvidenceGraph(await fixture("week-bundle.json"), root);
+  for (const what of root.querySelectorAll("[data-check-what]"))
+    expect(what.textContent).toMatch(/^Tests that /u);
+});
+
+it("#761: the summary's own disclosed notes are shown as written", async () => {
+  const root = document.createElement("main");
+  await renderEvidenceGraph(await fixture("week-bundle.json"), root);
+  const notes = root.querySelector<HTMLElement>("[data-summary-notes]");
+  expect(notes).not.toBeNull();
+  expect(notes!.querySelectorAll("li").length).toBe(
+    Number(notes!.dataset.summaryNotes),
+  );
 });

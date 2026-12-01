@@ -2050,9 +2050,18 @@ function reportScope(
     scope.append(line);
   }
   const missing: string[] = [];
-  if (!carriesWitness) missing.push("not-shown.witness.none");
-  else if (!ran("witness-receipts"))
+  // A witness this page verified, over the checkpoint itself or through a
+  // parent log, is said by the verification section; only a missing or
+  // unverified one is listed here.
+  if (ran("witness-receipts") || ran("parent-log-witness")) {
+    // witnessed, and verified here
+  } else if (
+    carriesWitness ||
+    listed("witness-receipts") ||
+    listed("parent-log-witness")
+  )
     missing.push("not-shown.witness.unchecked");
+  else missing.push("not-shown.witness.none");
   const present = stamps.filter((stamp) => stamp.kind !== "hollow");
   if (present.length === 0) missing.push("not-shown.countersign.none");
   else if (
@@ -2061,8 +2070,10 @@ function reportScope(
     )
   )
     missing.push("not-shown.countersign.unverified");
-  if (!listed("producer-signatures")) missing.push("not-shown.signature.none");
-  else if (!ran("producer-signatures"))
+  // Absent from every list says only that this page checked none: AAC lists
+  // a signature from a record's own field or the strict claim, so absence is
+  // no proof that no record is signed.
+  if (!ran("producer-signatures"))
     missing.push("not-shown.signature.unchecked");
   if (missing.length > 0) {
     scope.append(element("h2", W.t("not-shown.title")));
@@ -3222,6 +3233,7 @@ function renderAxes(
   perAxis: unknown,
   counts: unknown,
   judges: readonly string[],
+  notes: readonly string[] = [],
 ): HTMLElement {
   const W = REPORT_PAGE_WORDS;
   const section = element("section");
@@ -3285,6 +3297,17 @@ function renderAxes(
       section.append(note);
     }
   }
+  // The summary's own disclosed notes (its `limitations`), as written: they
+  // may say what its rates count, which this page does not state itself.
+  if (notes.length > 0) {
+    const said = element("section");
+    said.dataset.summaryNotes = String(notes.length);
+    said.append(element("p", W.t("axes.notes")));
+    const list = element("ul");
+    for (const note of notes) list.append(element("li", note));
+    said.append(list);
+    section.append(said);
+  }
   const judged = element(
     "p",
     judges.length === 0
@@ -3301,14 +3324,18 @@ function renderGraph(
   root: HTMLElement,
   records: unknown[],
   judges: ReadonlyMap<string, string> = new Map(),
+  notes: readonly string[] = [],
 ): void {
   const W = REPORT_PAGE_WORDS;
   const aggregate = element("section");
   aggregate.append(element("h1", "Evidence graph"));
   aggregate.append(
-    renderAxes(graph.aggregate.perAxis, graph.aggregate.counts, [
-      ...new Set(judges.values()),
-    ]),
+    renderAxes(
+      graph.aggregate.perAxis,
+      graph.aggregate.counts,
+      [...new Set(judges.values())],
+      notes,
+    ),
   );
   root.append(aggregate, renderCalibration(graph.calibration));
 
@@ -3701,6 +3728,7 @@ const evaluationSummaryGraphModule: PresentationModule<{
   readonly graph: EvidenceGraph;
   readonly records: unknown[];
   readonly judges: ReadonlyMap<string, string>;
+  readonly notes: readonly string[];
 }> = {
   manifest: BUILTIN_MANIFEST_EVALUATION_SUMMARY_GRAPH,
   canRender: async (context) => (await evidenceGraphOf(context)) !== undefined,
@@ -3722,14 +3750,30 @@ const evaluationSummaryGraphModule: PresentationModule<{
       if (typeof evaluator === "string" && evaluator !== "")
         judges.set(report.capsuleId, evaluator);
     }
+    // The summary's own notes, from its disclosed payload.
+    const summary = disclosureOf(
+      context,
+      graph.aggregate.capsuleId,
+      "agent_input",
+    );
+    const limitations =
+      summary.state === "disclosed"
+        ? object(summary.payload).limitations
+        : undefined;
+    const notes = Array.isArray(limitations)
+      ? limitations.filter(
+          (note): note is string => typeof note === "string" && note !== "",
+        )
+      : [];
     return {
       graph,
       records: Array.isArray(records) ? records : [],
       judges,
+      notes,
     };
   },
   render: (model, host) =>
-    renderGraph(model.graph, host.L1, model.records, model.judges),
+    renderGraph(model.graph, host.L1, model.records, model.judges, model.notes),
 };
 
 // The evaluation-summary/v1 aggregate is optional: a verified bundle whose
