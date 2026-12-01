@@ -27,7 +27,12 @@ import {
 } from "../src/contract-report-wording.js";
 import { expandMarksIn } from "../src/report-marks.js";
 import { check } from "./helpers/receipt-anti-hardcode.js";
-import { reportAdapter } from "./helpers/contract-report-adapter.js";
+import { buildResultRoot } from "@action-state-group/agent-action-capsule";
+import {
+  reportAdapter,
+  tallyFor,
+  type ReportInputs,
+} from "./helpers/contract-report-adapter.js";
 import {
   CASES,
   audiencePack,
@@ -54,7 +59,7 @@ const VALUE_PROBLEM = /has no source|^unmarked text|^unresolved|^a value node/u;
 
 type Drawn = {
   regions: Element[];
-  inputs: { bundle: unknown; words: Words };
+  inputs: ReportInputs;
 };
 
 async function drawn(c: Case): Promise<Drawn> {
@@ -83,15 +88,29 @@ async function drawn(c: Case): Promise<Drawn> {
   });
   return {
     regions: [...root.querySelectorAll(`[data-page="${c.page}"]`)],
-    inputs: { bundle, words },
+    inputs: await (async () => {
+      const result = await buildResultRoot(bundle);
+      const inputs: ReportInputs = {
+        bundle,
+        words,
+        claims: new Map(result.claims.map((cl) => [cl.id, cl])),
+      };
+      return {
+        ...inputs,
+        tallies: await tallyFor(root, inputs, result.records),
+      };
+    })(),
   };
 }
 
 const problemsIn = (d: Drawn): string[] =>
   d.regions.flatMap((region) =>
-    check(region, d.inputs, { ...d.inputs.words.entries }, reportAdapter()).map(
-      (p) => `${p.what} @ ${p.at}`,
-    ),
+    check(
+      region,
+      d.inputs,
+      { ...d.inputs.words.entries },
+      reportAdapter(d.inputs),
+    ).map((p) => `${p.what} @ ${p.at}`),
   );
 
 const cases = CASES.filter((c) => c.page in GROUPING);
@@ -167,7 +186,8 @@ describe("the check refuses a word that is not the pack's", () => {
   });
 
   it("a word whose placeholder has no source, replaced by its plain text, fails the gate", async () => {
-    const d = await drawn(c);
+    // A case that still holds unsourced values (3b-2 and 3b-3 tag them).
+    const d = await drawn(cases.find((x) => x.name === "outcome")!);
     const word = pack(d).find((n) =>
       [...n.children].some(
         (k) => k.hasAttribute("data-ph") && !k.hasAttribute("data-src"),

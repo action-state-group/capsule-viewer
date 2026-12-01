@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: BSD-3-Clause
-import { expandMarksIn } from "./report-marks.js";
+import { claimText, claimsDerived, expandMarksIn } from "./report-marks.js";
 import { markNotMetRow } from "./core-strip.js";
 import {
   subjectBundleBinding,
@@ -140,8 +140,13 @@ function tally(row: Row, w: Words, later: boolean): HTMLElement {
     part.append(verdictPill(verdict, w), " ");
     part.append(
       w.t("generic.tally", {
-        n: n.toLocaleString(),
-        total: row.claims.length.toLocaleString(),
+        // Each count names the row's claims it counts (#533).
+        n: claimsDerived(`verdict:${verdict}`, row.claims, n.toLocaleString()),
+        total: claimsDerived(
+          "count",
+          row.claims,
+          row.claims.length.toLocaleString(),
+        ),
       }),
     );
     box.append(part);
@@ -155,16 +160,24 @@ function claimProofs(claim: ResultClaim, w: Words): HTMLElement {
     | readonly [string, string]
     | readonly [string, string, Record<string, string>]
   )[] = [
-    [w.t("generic.claim.contract"), claim.contractRef],
-    [w.t("generic.claim.requirement"), claim.requirementRef],
+    [
+      w.t("generic.claim.contract"),
+      claimText(claim, "contract_ref", claim.contractRef),
+    ],
+    [
+      w.t("generic.claim.requirement"),
+      claimText(claim, "requirement_ref", claim.requirementRef),
+    ],
     assuranceRow(claim, w),
   ];
   if (claim.type !== "requirement")
     rows.push([
       w.t("generic.claim.type"),
       claim.recognized
-        ? claim.type
-        : w.t("generic.claim.unrecognized", { type: claim.type }),
+        ? claimText(claim, "type", claim.type)
+        : w.t("generic.claim.unrecognized", {
+            type: claimText(claim, "type", claim.type),
+          }),
     ]);
   if (claim.failed && claim.failure !== undefined)
     rows.push([w.t("generic.claim.failure"), claim.failure]);
@@ -466,7 +479,10 @@ function claimItem(
   const item = el("li", "");
   item.dataset.claimRef = claim.id;
   const head = el("span", "");
-  const id = tagSource(el("code", "cid", claim.id), "producer");
+  const id = tagSource(
+    el("code", "cid", claimText(claim, "id", claim.id)),
+    "producer",
+  );
   head.append(id, " ", verdictPill(shownVerdict(claim), w));
   // The claim's proofs sit in the row's own body, not behind a second toggle
   // of their own: a row opens one level (#556, V2).
@@ -493,7 +509,17 @@ function rowItem(
   const name = el("span", "rname");
   if (label !== undefined)
     name.append(tagSource(el("span", "", label), "pack"));
-  else name.append(tagSource(el("code", "", row.requirementRef), "producer"));
+  else
+    name.append(
+      tagSource(
+        el(
+          "code",
+          "",
+          claimText(row.claims[0]!, "requirement_ref", row.requirementRef),
+        ),
+        "producer",
+      ),
+    );
   const summary = el("span", "");
   summary.append(name);
   const tier = tierOf?.(row.contractRef, row.requirementRef);
@@ -673,10 +699,15 @@ export async function drawGeneric(
   const counts = el(
     "p",
     "counts",
-    `${w.p("generic.counts.claims", counted.length)} · ${w.p(
-      "generic.counts.rows",
-      rowsOf(counted).length,
-    )}`,
+    `${w.p("generic.counts.claims", counted.length, {
+      n: claimsDerived("counted", counted, counted.length.toLocaleString()),
+    })} · ${w.p("generic.counts.rows", rowsOf(counted).length, {
+      n: claimsDerived(
+        "rows",
+        counted,
+        rowsOf(counted).length.toLocaleString(),
+      ),
+    })}`,
   );
   counts.dataset.counts = "";
   sheet.append(counts);
