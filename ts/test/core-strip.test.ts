@@ -332,6 +332,19 @@ describe("a module or layout that writes above the strip, or changes it, is disc
       },
     ],
     [
+      "a block made of a span inside the module's one line",
+      (host) => {
+        const wrap = document.createElement("div");
+        wrap.setAttribute("data-opening", "");
+        const line = document.createElement("p");
+        const span = document.createElement("span");
+        span.style.display = "block";
+        line.append(span);
+        wrap.append(line);
+        host.L0.querySelector("[data-core-counts]")!.after(wrap);
+      },
+    ],
+    [
       "a card (a div) in place of the module's one line",
       (host) => {
         const wrap = document.createElement("div");

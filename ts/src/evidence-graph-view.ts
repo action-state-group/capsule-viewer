@@ -5787,7 +5787,16 @@ async function renderVerifiedContext(
       inner.length === 1 &&
       isElement(line) &&
       line.tagName === "P" &&
-      [...line.querySelectorAll("*")].every((part) => INLINE.has(part.tagName))
+      [...line.querySelectorAll("*")].every(
+        (part) =>
+          INLINE.has(part.tagName) &&
+          // Not turned into a block or a box with a height by CSS (jsdom
+          // computes no default display and says "").
+          ["inline", ""].includes(
+            part.ownerDocument.defaultView?.getComputedStyle(part).display ??
+              "",
+          ),
+      )
     );
   };
   // After a module has rendered: the node it marked `data-opening`, first in

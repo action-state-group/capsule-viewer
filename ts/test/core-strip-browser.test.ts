@@ -371,6 +371,18 @@ describe.skipIf(executablePath === undefined)(
       ).toBe(false);
     });
 
+    it("one whose one line holds a span made a tall block is discarded", async () => {
+      expect(
+        (
+          await render(
+            '<p style="margin:0"><span style="display:block;height:100vh">98% resolved</span></p>',
+            "",
+            { opening: true },
+          )
+        ).kept,
+      ).toBe(false);
+    });
+
     it("one that lays content over the strip on a timer is discarded", async () => {
       expect(
         (
