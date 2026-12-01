@@ -98,6 +98,16 @@ describe("an owner page counts what its own capsulectl checked (#790)", () => {
     );
   });
 
+  it("names the program the input names, not a fixed one", () => {
+    const input = stevens();
+    for (const c of checksOf(input))
+      if (c["id"] === "witness") c["by"] = "other-verifier";
+    const page = pageOf(input);
+    const line = textOf(page.querySelector('[data-trust-row="witnessed"]'));
+    expect(line).toContain("checked by your other-verifier at");
+    expect(line).not.toContain("capsulectl");
+  });
+
   it("a pass that names nobody is still reported, and counts against the 3", () => {
     const input = stevens();
     delete checksOf(input)[1]!["by"];

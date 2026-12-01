@@ -5710,18 +5710,28 @@ export function buildHistoryView(
       r.id === "deal_report"
         ? say(`deals.trust.title.${key}`)
         : undefined;
+    // Who ran the check and when, from the input's own `by`/`at` (#692): the words name that program, never a fixed one.
+    const ranWords = (id: string): { at: string; by: string } | undefined => {
+      if (r.state !== "passed" && r.state !== "failed") return undefined;
+      if (drawnWhere === "page") return undefined;
+      const idx = checks.findIndex((c) => c.id === id);
+      const c = checks[idx];
+      return c?.ranAt === undefined || c.ranBy === undefined
+        ? undefined
+        : {
+            at: minuteV(c.ranAt),
+            by: inputText(`/checks/${idx}/by`, c.ranBy),
+          };
+    };
     const verifiedAt = (): HistoryElement[] => {
-      const ranAt =
-        (r.state === "passed" || r.state === "failed") && drawnWhere !== "page"
-          ? checks.find((c) => c.id === (CHECK_OF_BADGE[r.id] ?? r.id))?.ranAt
-          : undefined;
-      return ranAt === undefined
+      const ran = ranWords(CHECK_OF_BADGE[r.id] ?? r.id);
+      return ran === undefined
         ? []
         : [
             el(
               "span",
               { class: "cvh-trust-sub" },
-              say("deals.trust.sub.verifier", { at: minuteV(ranAt) }),
+              say("deals.trust.sub.verifier", ran),
             ),
           ];
     };
@@ -5746,10 +5756,7 @@ export function buildHistoryView(
       r.state === "passed" &&
       countersigned > 0 &&
       countersigned < nRows;
-    const ranAtOf = (): Instant | undefined =>
-      (r.state === "passed" || r.state === "failed") && drawnWhere !== "page"
-        ? checks.find((c) => c.id === (CHECK_OF_BADGE[r.id] ?? r.id))?.ranAt
-        : undefined;
+    const ranAtOf = () => ranWords(CHECK_OF_BADGE[r.id] ?? r.id);
     if (partialCounter) {
       const ranAt = ranAtOf();
       // Only a deal the verifier found with no second signature is said to have none; one it did not check stays unsaid.
@@ -5765,7 +5772,7 @@ export function buildHistoryView(
             ? say("deals.trust.sub.partial.signed", kCounter)
             : say("deals.trust.sub.partial.verified", {
                 ...kCounter,
-                at: minuteV(ranAt),
+                ...ranAt,
               }),
           ...(noneN > 0
             ? [
@@ -5799,7 +5806,7 @@ export function buildHistoryView(
           const ranAt = ranAtOf();
           return ranAt === undefined
             ? []
-            : [" · ", say("deals.trust.sub.verifier", { at: minuteV(ranAt) })];
+            : [" · ", say("deals.trust.sub.verifier", ranAt)];
         })(),
       ),
     ];
