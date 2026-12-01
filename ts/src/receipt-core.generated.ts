@@ -6421,9 +6421,10 @@ const root = {};
       // terms; with every ruling met, all. A ruling of no known value names no term and shows only the first recorded remedy.
       var remedyOf = function (r) { return self.d.el("span", { "data-remedy": r.remedy }, [w("deal.row.remedy", { remedy: self.token("deal.remedy", r.remedy, at(r.src, "/remedy")) })]); };
       var sub = null;
-      // With one ruled term the top line ("Ruled: Delivery not met") already names it, so the grey line is only its remedy
-      // (Sherlock2, #744 and the #713 face budget); with more than one, each term is named beside its own remedy.
-      if (ruled.length === 1) {
+      // With one ruled term ruled not met the top line ("Ruled: Delivery not met") already names it, so the grey line is only its
+      // remedy (Sherlock2, #744 and the #713 face budget); a ruling of met has no such headline, and with more than one ruled
+      // term each is named beside its own remedy.
+      if (ruled.length === 1 && notMet) {
         sub = ruled[0].remedy !== null ? remedyOf(ruled[0]) : null;
       } else if (notMet || allMet) {
         var parts = ruled.filter(function (r) { return r.ruling.value === (notMet ? "not_met" : "met"); }).map(function (r) {
@@ -7457,7 +7458,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "3115f22c4073fc3f855dcf3cbe69cd3ba8c3a5b52ed5dda8950bae70b04abea7",
+      "script_sha256": "77f83f8e17aadd455d81b2245f19fcdadd26995435cfe54a4f52295257b85c75",
       "style_sha256": [
         "8e29dfd922db44c952879fd4b66106d5263f795fc7d3fe83b260959bb6d45ff5",
         "2a259a56ad0355713b2c0ca104c862794e61982eac65e343721ed38b453da8de",
@@ -7504,7 +7505,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "4a8c31dcd13a8ea34a586d7c6695aa9f96a0f7bf451d6404a3398bb5189c15e3",
+      "script_sha256": "d61a31ccdc28d989490be2e8e2775cabb8ea7f0717687ada6edaf18111749131",
       "style_sha256": [
         "8e29dfd922db44c952879fd4b66106d5263f795fc7d3fe83b260959bb6d45ff5",
         "2a259a56ad0355713b2c0ca104c862794e61982eac65e343721ed38b453da8de",
@@ -7550,7 +7551,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "ab203774f1eb877b96f9a017b80967e914fafe95d114ca936fb2760f5ce48efa",
+      "script_sha256": "1daa2d6658c9e7b37af1a4100bb62dbba7ad54668907cfc301458123bb720543",
       "style_sha256": [
         "8e29dfd922db44c952879fd4b66106d5263f795fc7d3fe83b260959bb6d45ff5",
         "2a259a56ad0355713b2c0ca104c862794e61982eac65e343721ed38b453da8de",
@@ -7598,7 +7599,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "64bc45a30ad70a1b1b858646ad441d4ff215f7ff9e8f341b3bf1eb2f1f7fe23e",
+      "script_sha256": "135f586492df914f9792237bb74a87ea269faba8f40948f265f7460bda179e13",
       "style_sha256": [
         "8e29dfd922db44c952879fd4b66106d5263f795fc7d3fe83b260959bb6d45ff5",
         "2a259a56ad0355713b2c0ca104c862794e61982eac65e343721ed38b453da8de",
@@ -7640,7 +7641,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "26e5ce6f2fed367780fdb854d8ddb5f64acd013c9c09fe78d4610186c2d48f44",
+      "script_sha256": "c315a0fb9115108d3dae081374959284f64882713e0dd7dcb66233c40ca2f830",
       "style_sha256": [
         "8e29dfd922db44c952879fd4b66106d5263f795fc7d3fe83b260959bb6d45ff5",
         "2a259a56ad0355713b2c0ca104c862794e61982eac65e343721ed38b453da8de",
