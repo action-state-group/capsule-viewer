@@ -95,7 +95,7 @@ describe("one check list, drawn by the core, on a receipt page", () => {
     // list stays the checker's, in Technical details.
     expect(root.querySelector(".cv-rcpt-proof")).not.toBeNull();
     expect(root.querySelector('[data-cv="verification-details"]')).toBeNull();
-    expect(root.querySelector("[data-trust-sub]")).not.toBeNull();
+    expect(root.querySelector("[data-trust-legend]")).not.toBeNull();
     // The panel's own summary stays, and so does the banner's count, which
     // is the section's.
     expect(root.querySelector("[data-proof]")?.getAttribute("data-proof")).toBe(

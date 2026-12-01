@@ -675,11 +675,11 @@
    },
    {
     "at": ".cv-rcpt-h",
-    "text": "How you can trust this receipt"
+    "text": "Checks"
    },
    {
-    "at": ".cv-muted data-trust-sub=",
-    "text": "Every check in plain words, and who ran it. Tap any line for more."
+    "at": ".cv-muted data-trust-legend=",
+    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -2917,11 +2917,11 @@
    },
    {
     "at": ".cv-rcpt-h",
-    "text": "How you can trust this receipt"
+    "text": "Checks"
    },
    {
-    "at": ".cv-muted data-trust-sub=",
-    "text": "Every check in plain words, and who ran it. Tap any line for more."
+    "at": ".cv-muted data-trust-legend=",
+    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -5041,11 +5041,11 @@
    },
    {
     "at": ".cv-rcpt-h",
-    "text": "How you can trust this receipt"
+    "text": "Checks"
    },
    {
-    "at": ".cv-muted data-trust-sub=",
-    "text": "Every check in plain words, and who ran it. Tap any line for more."
+    "at": ".cv-muted data-trust-legend=",
+    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -6788,11 +6788,11 @@
    },
    {
     "at": ".cv-rcpt-h",
-    "text": "How you can trust this receipt"
+    "text": "Checks"
    },
    {
-    "at": ".cv-muted data-trust-sub=",
-    "text": "Every check in plain words, and who ran it. Tap any line for more."
+    "at": ".cv-muted data-trust-legend=",
+    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -8155,11 +8155,11 @@
    },
    {
     "at": ".cv-rcpt-h",
-    "text": "How you can trust this receipt"
+    "text": "Checks"
    },
    {
-    "at": ".cv-muted data-trust-sub=",
-    "text": "Every check in plain words, and who ran it. Tap any line for more."
+    "at": ".cv-muted data-trust-legend=",
+    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -9452,11 +9452,11 @@
    },
    {
     "at": ".cv-rcpt-h",
-    "text": "How you can trust this receipt"
+    "text": "Checks"
    },
    {
-    "at": ".cv-muted data-trust-sub=",
-    "text": "Every check in plain words, and who ran it. Tap any line for more."
+    "at": ".cv-muted data-trust-legend=",
+    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -10993,11 +10993,11 @@
    },
    {
     "at": ".cv-rcpt-h",
-    "text": "How you can trust this receipt"
+    "text": "Checks"
    },
    {
-    "at": ".cv-muted data-trust-sub=",
-    "text": "Every check in plain words, and who ran it. Tap any line for more."
+    "at": ".cv-muted data-trust-legend=",
+    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -12835,11 +12835,11 @@
    },
    {
     "at": ".cv-rcpt-h",
-    "text": "How you can trust this receipt"
+    "text": "Checks"
    },
    {
-    "at": ".cv-muted data-trust-sub=",
-    "text": "Every check in plain words, and who ran it. Tap any line for more."
+    "at": ".cv-muted data-trust-legend=",
+    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -14677,11 +14677,11 @@
    },
    {
     "at": ".cv-rcpt-h",
-    "text": "How you can trust this receipt"
+    "text": "Checks"
    },
    {
-    "at": ".cv-muted data-trust-sub=",
-    "text": "Every check in plain words, and who ran it. Tap any line for more."
+    "at": ".cv-muted data-trust-legend=",
+    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -16352,11 +16352,11 @@
    },
    {
     "at": ".cv-rcpt-h",
-    "text": "How you can trust this receipt"
+    "text": "Checks"
    },
    {
-    "at": ".cv-muted data-trust-sub=",
-    "text": "Every check in plain words, and who ran it. Tap any line for more."
+    "at": ".cv-muted data-trust-legend=",
+    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -17881,11 +17881,11 @@
    },
    {
     "at": ".cv-rcpt-h",
-    "text": "How you can trust this receipt"
+    "text": "Checks"
    },
    {
-    "at": ".cv-muted data-trust-sub=",
-    "text": "Every check in plain words, and who ran it. Tap any line for more."
+    "at": ".cv-muted data-trust-legend=",
+    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -19336,11 +19336,11 @@
    },
    {
     "at": ".cv-rcpt-h",
-    "text": "How you can trust this receipt"
+    "text": "Checks"
    },
    {
-    "at": ".cv-muted data-trust-sub=",
-    "text": "Every check in plain words, and who ran it. Tap any line for more."
+    "at": ".cv-muted data-trust-legend=",
+    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -20831,11 +20831,11 @@
    },
    {
     "at": ".cv-rcpt-h",
-    "text": "How you can trust this receipt"
+    "text": "Checks"
    },
    {
-    "at": ".cv-muted data-trust-sub=",
-    "text": "Every check in plain words, and who ran it. Tap any line for more."
+    "at": ".cv-muted data-trust-legend=",
+    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -22360,11 +22360,11 @@
    },
    {
     "at": ".cv-rcpt-h",
-    "text": "How you can trust this receipt"
+    "text": "Checks"
    },
    {
-    "at": ".cv-muted data-trust-sub=",
-    "text": "Every check in plain words, and who ran it. Tap any line for more."
+    "at": ".cv-muted data-trust-legend=",
+    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -23815,11 +23815,11 @@
    },
    {
     "at": ".cv-rcpt-h",
-    "text": "How you can trust this receipt"
+    "text": "Checks"
    },
    {
-    "at": ".cv-muted data-trust-sub=",
-    "text": "Every check in plain words, and who ran it. Tap any line for more."
+    "at": ".cv-muted data-trust-legend=",
+    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -25290,11 +25290,11 @@
    },
    {
     "at": ".cv-rcpt-h",
-    "text": "How you can trust this receipt"
+    "text": "Checks"
    },
    {
-    "at": ".cv-muted data-trust-sub=",
-    "text": "Every check in plain words, and who ran it. Tap any line for more."
+    "at": ".cv-muted data-trust-legend=",
+    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -26819,11 +26819,11 @@
    },
    {
     "at": ".cv-rcpt-h",
-    "text": "How you can trust this receipt"
+    "text": "Checks"
    },
    {
-    "at": ".cv-muted data-trust-sub=",
-    "text": "Every check in plain words, and who ran it. Tap any line for more."
+    "at": ".cv-muted data-trust-legend=",
+    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -28274,11 +28274,11 @@
    },
    {
     "at": ".cv-rcpt-h",
-    "text": "How you can trust this receipt"
+    "text": "Checks"
    },
    {
-    "at": ".cv-muted data-trust-sub=",
-    "text": "Every check in plain words, and who ran it. Tap any line for more."
+    "at": ".cv-muted data-trust-legend=",
+    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -29799,11 +29799,11 @@
    },
    {
     "at": ".cv-rcpt-h",
-    "text": "How you can trust this receipt"
+    "text": "Checks"
    },
    {
-    "at": ".cv-muted data-trust-sub=",
-    "text": "Every check in plain words, and who ran it. Tap any line for more."
+    "at": ".cv-muted data-trust-legend=",
+    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -31453,11 +31453,11 @@
    },
    {
     "at": ".cv-rcpt-h",
-    "text": "How you can trust this receipt"
+    "text": "Checks"
    },
    {
-    "at": ".cv-muted data-trust-sub=",
-    "text": "Every check in plain words, and who ran it. Tap any line for more."
+    "at": ".cv-muted data-trust-legend=",
+    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -33025,11 +33025,11 @@
    },
    {
     "at": ".cv-rcpt-h",
-    "text": "How you can trust this receipt"
+    "text": "Checks"
    },
    {
-    "at": ".cv-muted data-trust-sub=",
-    "text": "Every check in plain words, and who ran it. Tap any line for more."
+    "at": ".cv-muted data-trust-legend=",
+    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -34750,11 +34750,11 @@
    },
    {
     "at": ".cv-rcpt-h",
-    "text": "How you can trust this receipt"
+    "text": "Checks"
    },
    {
-    "at": ".cv-muted data-trust-sub=",
-    "text": "Every check in plain words, and who ran it. Tap any line for more."
+    "at": ".cv-muted data-trust-legend=",
+    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -36623,11 +36623,11 @@
    },
    {
     "at": ".cv-rcpt-h",
-    "text": "How you can trust this receipt"
+    "text": "Checks"
    },
    {
-    "at": ".cv-muted data-trust-sub=",
-    "text": "Every check in plain words, and who ran it. Tap any line for more."
+    "at": ".cv-muted data-trust-legend=",
+    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -38433,11 +38433,11 @@
    },
    {
     "at": ".cv-rcpt-h",
-    "text": "How you can trust this receipt"
+    "text": "Checks"
    },
    {
-    "at": ".cv-muted data-trust-sub=",
-    "text": "Every check in plain words, and who ran it. Tap any line for more."
+    "at": ".cv-muted data-trust-legend=",
+    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -40099,11 +40099,11 @@
    },
    {
     "at": ".cv-rcpt-h",
-    "text": "How you can trust this receipt"
+    "text": "Checks"
    },
    {
-    "at": ".cv-muted data-trust-sub=",
-    "text": "Every check in plain words, and who ran it. Tap any line for more."
+    "at": ".cv-muted data-trust-legend=",
+    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -41477,11 +41477,11 @@
    },
    {
     "at": ".cv-rcpt-h",
-    "text": "How you can trust this receipt"
+    "text": "Checks"
    },
    {
-    "at": ".cv-muted data-trust-sub=",
-    "text": "Every check in plain words, and who ran it. Tap any line for more."
+    "at": ".cv-muted data-trust-legend=",
+    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -42855,11 +42855,11 @@
    },
    {
     "at": ".cv-rcpt-h",
-    "text": "How you can trust this receipt"
+    "text": "Checks"
    },
    {
-    "at": ".cv-muted data-trust-sub=",
-    "text": "Every check in plain words, and who ran it. Tap any line for more."
+    "at": ".cv-muted data-trust-legend=",
+    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -44280,11 +44280,11 @@
    },
    {
     "at": ".cv-rcpt-h",
-    "text": "How you can trust this receipt"
+    "text": "Checks"
    },
    {
-    "at": ".cv-muted data-trust-sub=",
-    "text": "Every check in plain words, and who ran it. Tap any line for more."
+    "at": ".cv-muted data-trust-legend=",
+    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -45752,11 +45752,11 @@
    },
    {
     "at": ".cv-rcpt-h",
-    "text": "How you can trust this receipt"
+    "text": "Checks"
    },
    {
-    "at": ".cv-muted data-trust-sub=",
-    "text": "Every check in plain words, and who ran it. Tap any line for more."
+    "at": ".cv-muted data-trust-legend=",
+    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -47224,11 +47224,11 @@
    },
    {
     "at": ".cv-rcpt-h",
-    "text": "How you can trust this receipt"
+    "text": "Checks"
    },
    {
-    "at": ".cv-muted data-trust-sub=",
-    "text": "Every check in plain words, and who ran it. Tap any line for more."
+    "at": ".cv-muted data-trust-legend=",
+    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -48837,11 +48837,11 @@
    },
    {
     "at": ".cv-rcpt-h",
-    "text": "How you can trust this receipt"
+    "text": "Checks"
    },
    {
-    "at": ".cv-muted data-trust-sub=",
-    "text": "Every check in plain words, and who ran it. Tap any line for more."
+    "at": ".cv-muted data-trust-legend=",
+    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -50702,11 +50702,11 @@
    },
    {
     "at": ".cv-rcpt-h",
-    "text": "How you can trust this receipt"
+    "text": "Checks"
    },
    {
-    "at": ".cv-muted data-trust-sub=",
-    "text": "Every check in plain words, and who ran it. Tap any line for more."
+    "at": ".cv-muted data-trust-legend=",
+    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -52504,11 +52504,11 @@
    },
    {
     "at": ".cv-rcpt-h",
-    "text": "How you can trust this receipt"
+    "text": "Checks"
    },
    {
-    "at": ".cv-muted data-trust-sub=",
-    "text": "Every check in plain words, and who ran it. Tap any line for more."
+    "at": ".cv-muted data-trust-legend=",
+    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -54350,11 +54350,11 @@
    },
    {
     "at": ".cv-rcpt-h",
-    "text": "How you can trust this receipt"
+    "text": "Checks"
    },
    {
-    "at": ".cv-muted data-trust-sub=",
-    "text": "Every check in plain words, and who ran it. Tap any line for more."
+    "at": ".cv-muted data-trust-legend=",
+    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -56215,11 +56215,11 @@
    },
    {
     "at": ".cv-rcpt-h",
-    "text": "How you can trust this receipt"
+    "text": "Checks"
    },
    {
-    "at": ".cv-muted data-trust-sub=",
-    "text": "Every check in plain words, and who ran it. Tap any line for more."
+    "at": ".cv-muted data-trust-legend=",
+    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -58017,11 +58017,11 @@
    },
    {
     "at": ".cv-rcpt-h",
-    "text": "How you can trust this receipt"
+    "text": "Checks"
    },
    {
-    "at": ".cv-muted data-trust-sub=",
-    "text": "Every check in plain words, and who ran it. Tap any line for more."
+    "at": ".cv-muted data-trust-legend=",
+    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -59863,11 +59863,11 @@
    },
    {
     "at": ".cv-rcpt-h",
-    "text": "How you can trust this receipt"
+    "text": "Checks"
    },
    {
-    "at": ".cv-muted data-trust-sub=",
-    "text": "Every check in plain words, and who ran it. Tap any line for more."
+    "at": ".cv-muted data-trust-legend=",
+    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -61728,11 +61728,11 @@
    },
    {
     "at": ".cv-rcpt-h",
-    "text": "How you can trust this receipt"
+    "text": "Checks"
    },
    {
-    "at": ".cv-muted data-trust-sub=",
-    "text": "Every check in plain words, and who ran it. Tap any line for more."
+    "at": ".cv-muted data-trust-legend=",
+    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -63530,11 +63530,11 @@
    },
    {
     "at": ".cv-rcpt-h",
-    "text": "How you can trust this receipt"
+    "text": "Checks"
    },
    {
-    "at": ".cv-muted data-trust-sub=",
-    "text": "Every check in plain words, and who ran it. Tap any line for more."
+    "at": ".cv-muted data-trust-legend=",
+    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -65398,11 +65398,11 @@
    },
    {
     "at": ".cv-rcpt-h",
-    "text": "How you can trust this receipt"
+    "text": "Checks"
    },
    {
-    "at": ".cv-muted data-trust-sub=",
-    "text": "Every check in plain words, and who ran it. Tap any line for more."
+    "at": ".cv-muted data-trust-legend=",
+    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -67293,11 +67293,11 @@
    },
    {
     "at": ".cv-rcpt-h",
-    "text": "How you can trust this receipt"
+    "text": "Checks"
    },
    {
-    "at": ".cv-muted data-trust-sub=",
-    "text": "Every check in plain words, and who ran it. Tap any line for more."
+    "at": ".cv-muted data-trust-legend=",
+    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -69098,11 +69098,11 @@
    },
    {
     "at": ".cv-rcpt-h",
-    "text": "How you can trust this receipt"
+    "text": "Checks"
    },
    {
-    "at": ".cv-muted data-trust-sub=",
-    "text": "Every check in plain words, and who ran it. Tap any line for more."
+    "at": ".cv-muted data-trust-legend=",
+    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -70939,11 +70939,11 @@
    },
    {
     "at": ".cv-rcpt-h",
-    "text": "How you can trust this receipt"
+    "text": "Checks"
    },
    {
-    "at": ".cv-muted data-trust-sub=",
-    "text": "Every check in plain words, and who ran it. Tap any line for more."
+    "at": ".cv-muted data-trust-legend=",
+    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -72834,11 +72834,11 @@
    },
    {
     "at": ".cv-rcpt-h",
-    "text": "How you can trust this receipt"
+    "text": "Checks"
    },
    {
-    "at": ".cv-muted data-trust-sub=",
-    "text": "Every check in plain words, and who ran it. Tap any line for more."
+    "at": ".cv-muted data-trust-legend=",
+    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -74639,11 +74639,11 @@
    },
    {
     "at": ".cv-rcpt-h",
-    "text": "How you can trust this receipt"
+    "text": "Checks"
    },
    {
-    "at": ".cv-muted data-trust-sub=",
-    "text": "Every check in plain words, and who ran it. Tap any line for more."
+    "at": ".cv-muted data-trust-legend=",
+    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -76466,11 +76466,11 @@
    },
    {
     "at": ".cv-rcpt-h",
-    "text": "How you can trust this receipt"
+    "text": "Checks"
    },
    {
-    "at": ".cv-muted data-trust-sub=",
-    "text": "Every check in plain words, and who ran it. Tap any line for more."
+    "at": ".cv-muted data-trust-legend=",
+    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -78331,11 +78331,11 @@
    },
    {
     "at": ".cv-rcpt-h",
-    "text": "How you can trust this receipt"
+    "text": "Checks"
    },
    {
-    "at": ".cv-muted data-trust-sub=",
-    "text": "Every check in plain words, and who ran it. Tap any line for more."
+    "at": ".cv-muted data-trust-legend=",
+    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -80133,11 +80133,11 @@
    },
    {
     "at": ".cv-rcpt-h",
-    "text": "How you can trust this receipt"
+    "text": "Checks"
    },
    {
-    "at": ".cv-muted data-trust-sub=",
-    "text": "Every check in plain words, and who ran it. Tap any line for more."
+    "at": ".cv-muted data-trust-legend=",
+    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -81870,11 +81870,11 @@
    },
    {
     "at": ".cv-rcpt-h",
-    "text": "How you can trust this receipt"
+    "text": "Checks"
    },
    {
-    "at": ".cv-muted data-trust-sub=",
-    "text": "Every check in plain words, and who ran it. Tap any line for more."
+    "at": ".cv-muted data-trust-legend=",
+    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -83471,11 +83471,11 @@
    },
    {
     "at": ".cv-rcpt-h",
-    "text": "How you can trust this receipt"
+    "text": "Checks"
    },
    {
-    "at": ".cv-muted data-trust-sub=",
-    "text": "Every check in plain words, and who ran it. Tap any line for more."
+    "at": ".cv-muted data-trust-legend=",
+    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -85072,11 +85072,11 @@
    },
    {
     "at": ".cv-rcpt-h",
-    "text": "How you can trust this receipt"
+    "text": "Checks"
    },
    {
-    "at": ".cv-muted data-trust-sub=",
-    "text": "Every check in plain words, and who ran it. Tap any line for more."
+    "at": ".cv-muted data-trust-legend=",
+    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -86657,11 +86657,11 @@
    },
    {
     "at": ".cv-rcpt-h",
-    "text": "How you can trust this receipt"
+    "text": "Checks"
    },
    {
-    "at": ".cv-muted data-trust-sub=",
-    "text": "Every check in plain words, and who ran it. Tap any line for more."
+    "at": ".cv-muted data-trust-legend=",
+    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -88242,11 +88242,11 @@
    },
    {
     "at": ".cv-rcpt-h",
-    "text": "How you can trust this receipt"
+    "text": "Checks"
    },
    {
-    "at": ".cv-muted data-trust-sub=",
-    "text": "Every check in plain words, and who ran it. Tap any line for more."
+    "at": ".cv-muted data-trust-legend=",
+    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -89827,11 +89827,11 @@
    },
    {
     "at": ".cv-rcpt-h",
-    "text": "How you can trust this receipt"
+    "text": "Checks"
    },
    {
-    "at": ".cv-muted data-trust-sub=",
-    "text": "Every check in plain words, and who ran it. Tap any line for more."
+    "at": ".cv-muted data-trust-legend=",
+    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -91516,11 +91516,11 @@
    },
    {
     "at": ".cv-rcpt-h",
-    "text": "How you can trust this receipt"
+    "text": "Checks"
    },
    {
-    "at": ".cv-muted data-trust-sub=",
-    "text": "Every check in plain words, and who ran it. Tap any line for more."
+    "at": ".cv-muted data-trust-legend=",
+    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -93237,11 +93237,11 @@
    },
    {
     "at": ".cv-rcpt-h",
-    "text": "How you can trust this receipt"
+    "text": "Checks"
    },
    {
-    "at": ".cv-muted data-trust-sub=",
-    "text": "Every check in plain words, and who ran it. Tap any line for more."
+    "at": ".cv-muted data-trust-legend=",
+    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -94958,11 +94958,11 @@
    },
    {
     "at": ".cv-rcpt-h",
-    "text": "How you can trust this receipt"
+    "text": "Checks"
    },
    {
-    "at": ".cv-muted data-trust-sub=",
-    "text": "Every check in plain words, and who ran it. Tap any line for more."
+    "at": ".cv-muted data-trust-legend=",
+    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -96517,11 +96517,11 @@
    },
    {
     "at": ".cv-rcpt-h",
-    "text": "How you can trust this receipt"
+    "text": "Checks"
    },
    {
-    "at": ".cv-muted data-trust-sub=",
-    "text": "Every check in plain words, and who ran it. Tap any line for more."
+    "at": ".cv-muted data-trust-legend=",
+    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -98062,11 +98062,11 @@
    },
    {
     "at": ".cv-rcpt-h",
-    "text": "How you can trust this receipt"
+    "text": "Checks"
    },
    {
-    "at": ".cv-muted data-trust-sub=",
-    "text": "Every check in plain words, and who ran it. Tap any line for more."
+    "at": ".cv-muted data-trust-legend=",
+    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -99533,11 +99533,11 @@
    },
    {
     "at": ".cv-rcpt-h",
-    "text": "How you can trust this receipt"
+    "text": "Checks"
    },
    {
-    "at": ".cv-muted data-trust-sub=",
-    "text": "Every check in plain words, and who ran it. Tap any line for more."
+    "at": ".cv-muted data-trust-legend=",
+    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",

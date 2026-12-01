@@ -64,7 +64,7 @@ top to bottom by `drawDealTagged` (`go/receipt/receipt_core.js`):
 8. The main action, "Save proof", full width in the main column (rec 3), with a line per mode.
 9. The steps, one level of rows. A row shows human words only; the record kind, leg token, payment reference and
    record id are in the technical details (V5).
-10. "How you can trust this receipt": the verifier's summary, the disclaimer and one row per check that did not pass
+10. "Checks": one legend line (✓ this page ran it · ◐ your verifier's answer · ○ not checked here), the disclaimer and one row per check that did not pass
     (failed first, then reported, then not checked here), each opening to its note; the checks that passed are one
     folded row ("✓ n passed", #713 step 5) that opens to each of them with its title and its limit at once. No tally pills. Beside the page core the core's list is the one list,
     and this section gives the rows of the badges and the checkpoint and points there.

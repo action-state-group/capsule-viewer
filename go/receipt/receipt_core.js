@@ -6298,8 +6298,9 @@
     if (lede === "deal.proof.lede.failed") lede = "deal.proof.lede.answers.failed";
     var parts = [
       d.el("h3", { class: "cv-rcpt-h" }, [w("deal.trust.title")]),
-      this.note(w("deal.trust.sub"), { "data-trust-sub": "" }),
-      // The plain case (the verifier passed what it ran) is said by the chips and the one line below; the longer sentence stays for the
+      // One legend line for the marks the rows carry (Sherlock2's ruling on #724); a failed copy lists only failed rows, which say it themselves.
+      failedPage ? null : this.note(w("deal.trust.legend"), { "data-trust-legend": "" }),
+      // The plain case (the verifier passed what it ran) is said by the legend and the one line below; the longer sentence stays for the
       // cases that need it: no answer, a failure, only some answers.
       this.p(w(lede), Object.assign({ class: "cv-rcpt-lede", "data-proof": lede.replace(/\.here$/, "").split(".").pop() }, /^deal\.proof\.lede\.(passed|partial)(\.here)?$/.test(lede) ? { hidden: "" } : {})),
     ];

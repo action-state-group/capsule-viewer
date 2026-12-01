@@ -41,6 +41,9 @@ const READ = `(() => {
   if (trust.querySelector(".cv-rcpt-pill, [data-pill]:not([data-trust-fold] [data-pill])") !== null) problems.push("a tally pill is drawn");
   if (passed.length === 0) { if (folds.length !== 0) problems.push("a fold with nothing in it"); }
   else if (folds.length !== 1) problems.push(folds.length + " folds");
+  // The legend says a ✓ is a test this page ran: a passed row is the page's own (by "page", or one it ran beside the verifier).
+  for (const r of passed) if (r.getAttribute("data-by") !== "page" && !r.hasAttribute("data-page-ran")) problems.push(r.getAttribute("data-trust-row") + " is passed but this page did not run it");
+  if (passed.length > 0 && trust.querySelector("[data-trust-legend]") === null) problems.push("no legend line");
   const fold = folds[0];
   for (const r of rows) {
     const inside = fold !== undefined && fold.contains(r);

@@ -1227,7 +1227,7 @@ describe("#556 step 2: the R1 template, one page with four modes", () => {
       ["header", "asof", "cv-rcpt-card-top", "action", "steps", "trust", "payment-note", "closing"]);
     // The card holds the seller, the verdict, the tiles and the three circles, in that order (the v14 and v11 mocks, #682).
     expect([...host.L0.querySelector(".cv-rcpt-card-top").children].map((e) => e.getAttribute("data-surface") || e.className.split(" ")[1])).toEqual(["party", "cv-rcpt-hero", "tiles", "badges"]);
-    expect(q(host.L0, '[data-surface="trust"] h3').textContent).toBe("How you can trust this receipt");
+    expect(q(host.L0, '[data-surface="trust"] h3').textContent).toBe("Checks");
     // One level of rows: a step's drawer and a check list row are the toggles on L0, and each holds none (V2).
     const toggles = [...host.L0.querySelectorAll("details")];
     expect(toggles.every((d) => d.closest("details") === d && d.querySelector("details") === null)).toBe(true);
@@ -1360,7 +1360,10 @@ describe("#556 step 2: the R1 template, one page with four modes", () => {
     // has none (#682).
     expect(host.L0.querySelectorAll("[data-trust-gloss]")).toHaveLength(0);
     expect(q(trust, "[data-trust-disclaimer]").textContent).toBe("Intact, not true: the seal says the records are unchanged, not that what they say is true.");
-    expect(q(trust, "[data-trust-sub]").textContent).toBe("Every check in plain words, and who ran it. Tap any line for more.");
+    expect(trust.querySelector("[data-trust-sub]")).toBeNull();
+    expect(q(trust, "[data-trust-legend]").textContent).toBe("✓ this page ran it · ◐ your verifier's answer · ○ not checked here");
+    // The legend says a ✓ is a test this page ran: every passed row of every fixture is the page's own (Sherlock2, #724).
+    for (const r of trust.querySelectorAll('[data-check-state="passed"]')) expect(r.getAttribute("data-by") === "page" || r.hasAttribute("data-page-ran"), r.getAttribute("data-trust-row")).toBe(true);
     // The passed rows fold into one row that counts them (#713 step 5); the rows that did not pass stay rows, outside it.
     const fold = q(trust, "[data-trust-fold]");
     expect(Number(q(fold, '[data-pill="passed"] [data-derive="tally"]').textContent)).toBe(trust.querySelectorAll('[data-check-state="passed"]').length);
