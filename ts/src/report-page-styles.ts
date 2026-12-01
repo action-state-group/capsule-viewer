@@ -16,7 +16,11 @@ export const REPORT_PAGE_CSS = `
 .cv-legend ul { margin: 0; padding-inline-start: 1.25rem; }
 table.cv-rows, table.cv-axes { border-collapse: collapse; width: 100%; }
 table.cv-rows th, table.cv-rows td, table.cv-axes th, table.cv-axes td { text-align: start; vertical-align: top; padding: 0.375rem 0.5rem; border-bottom: 1px solid var(--aac-line, #e3ded3); }
-table.cv-rows button { text-align: start; }
+table.cv-rows { table-layout: fixed; }
+table.cv-rows th:last-child, table.cv-rows td[data-row-status] { width: 34%; }
+table.cv-rows button { text-align: start; max-width: 100%; }
+table.cv-rows td, [data-records="listed"] li, [data-page="verification"] dd { overflow-wrap: anywhere; }
+table.cv-rows tr[data-row-detail] pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 table.cv-rows tr[data-row-detail] > td { background: var(--aac-page-bg, #eef0f3); }
 .cv-axes-scroll { overflow-x: auto; }
 [data-page="report-rows"] button[aria-expanded="true"], [data-report-date][aria-expanded="true"], [data-case-id][aria-expanded="true"] { font-weight: 600; }
