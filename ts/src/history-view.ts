@@ -377,8 +377,29 @@ function roundStamp(
         ? el("span", { class: "cvh-sr" }, reportedWords)
         : null,
     ),
-    el("span", { class: "cvh-stamp-line" }, ...line),
+    // A stamp this page did not check keeps its dashed ring but says so only to a screen reader: the page says what
+    // "not checked here" means once, beside its Checks legend, instead of under every stamp (#601).
+    state === "not_checked"
+      ? el(
+          "span",
+          { class: "cvh-stamp-line" },
+          el("span", { class: "cvh-sr" }, ...line),
+        )
+      : el("span", { class: "cvh-stamp-line" }, ...line),
   );
+}
+
+/** Whether a tree holds a row stamp this page did not check, whose words `roundStamp` keeps for screen readers only. */
+function hasUncheckedStamp(
+  node: HistoryElement | string | null | undefined,
+): boolean {
+  if (node === null || node === undefined || typeof node === "string")
+    return false;
+  const attr = (name: string): string | undefined =>
+    node.attrs.find(([n]) => n === name)?.[1];
+  if (attr("class") === "cvh-stamp" && attr("data-state") === "not_checked")
+    return true;
+  return node.children.some(hasUncheckedStamp);
 }
 
 function escapeText(text: string): string {
@@ -3480,6 +3501,15 @@ function drawCardParts(f: CardFrame): CardParts {
               " · ",
             ),
           ),
+          // What "not checked here" means, said once for the rows above and every deal's stamps below (#601).
+          checkRows.some((r) => r.state === "not-checked") ||
+            hasUncheckedStamp(rowList)
+            ? el(
+                "p",
+                { class: "cvh-note", "data-history": "unchecked-note" },
+                say("unchecked.note"),
+              )
+            : null,
           el("ul", { class: "cvh-trust-rows" }, ...checkRows.map((r) => r.row)),
           // One short closing paragraph, as on the target; the trust line and its gloss move into Technical details.
           notProven,
@@ -5181,6 +5211,8 @@ export function buildHistoryView(
   const countOf = (pick: (x: ReadDeal) => string): number =>
     shown.filter((x) => pick(x) === "passed").length;
   const signedBoth = countOf((x) => signedOf(x).state);
+  // Rows whose own slot says they carry the signed agreement, whether or not a check confirmed it.
+  const signedCarried = countOf((x) => x.signed.state);
   const stamped = countOf((x) => x.witness.state);
   const countersigned = countOf((x) => x.second.state);
   // Each badge reads the row slots and its own check from the one list, so the three row stamps, the page badge and
@@ -5238,6 +5270,12 @@ export function buildHistoryView(
     n: nShown,
   };
   type TrustText = string | readonly (string | HistoryElement)[];
+  // A trust row leads with its state. "Not checked here" is said once, in the note under the pills, so such a row
+  // leads with its mark alone (#601).
+  const rowLead = (st: string): string =>
+    st === "not-checked"
+      ? `${say("trust.lead.not-checked")} `
+      : `${say(`trust.state.${st}`)}: `;
   const trustRows: {
     id: string;
     state: string;
@@ -5250,13 +5288,20 @@ export function buildHistoryView(
           [
             [
               "signed",
-              // Rows that carry no signed agreement leave the badge as the old page had it: nothing here to check.
-              say(
-                signedBoth > 0 || statusOf("both_sides_signed") !== undefined
-                  ? "trust.badge.signed.rows"
-                  : "trust.badge.signed",
-                kSigned,
-              ),
+              // Only when no row carries a signed agreement does the line say the copy holds none (#753). A row whose slot
+              // says it carries one that no check confirmed is counted as carried here, never as absent (Codex, plan review).
+              signedBoth > 0 || statusOf("both_sides_signed") !== undefined
+                ? say("trust.badge.signed.rows", kSigned)
+                : signedCarried > 0
+                  ? say("trust.badge.signed.rows", {
+                      k: inputDerived(
+                        "slotcarried:both_sides_signed",
+                        ["/rows"],
+                        String(signedCarried),
+                      ),
+                      n: nShown,
+                    })
+                  : say("trust.badge.signed"),
             ],
             ["witnessed", say("trust.badge.witnessed", kStamped)],
             ["countersigned", say("trust.badge.countersigned", kCounter)],
@@ -5270,7 +5315,7 @@ export function buildHistoryView(
               : (checks.find((c) => c.id === CHECK_OF_BADGE_EARLY[id])?.ranBy ??
                 ranBy),
           // The state is shown beside the explanation, as it is on the badge (one list, V6).
-          text: `${say(`trust.state.${badgeStates[id]}`)}: ${text}`,
+          text: `${rowLead(badgeStates[id])}${text}`,
         }))
       : []),
     ...checks.map((c) => ({
@@ -5278,10 +5323,13 @@ export function buildHistoryView(
       status: c.status,
       state: stateWord(c.status, c.id),
       by: c.ranBy ?? ranBy,
-      text: say("check.line", {
-        status: say(`trust.state.${stateWord(c.status, c.id)}`),
-        name: say(`check.${c.id}`),
-      }),
+      text:
+        stateWord(c.status, c.id) === "not-checked"
+          ? `${rowLead("not-checked")}${say(`check.${c.id}`)}`
+          : say("check.line", {
+              status: say(`trust.state.${stateWord(c.status, c.id)}`),
+              name: say(`check.${c.id}`),
+            }),
     })),
   ];
   // The checkpoint chain: one row here, never rows above (#657). Its state is the checks that say what the chain's
@@ -5300,7 +5348,7 @@ export function buildHistoryView(
     // A failed witness time stamp is the chain row's own failure, never hidden behind the signature checks passing.
     const rowState = w.state === "failed" ? "failed" : chainState;
     const line: (string | HistoryElement)[] = [
-      `${say(`trust.state.${rowState}`)}: `,
+      rowLead(rowState),
       plural(
         "chain.line",
         chain.entries,
@@ -5313,6 +5361,8 @@ export function buildHistoryView(
           ])
         : []),
       ...(w.state === "failed" ? [say("chain.witness.failed")] : []),
+      // What one entry is, so the count is never read as deals (#506).
+      say("chain.entry.meaning"),
     ];
     trustRows.push({ id: "chain", state: rowState, by: ranBy, text: line });
   }
@@ -5728,6 +5778,15 @@ export function buildHistoryView(
             : pills.length > 0
               ? el("ul", { class: "cvh-pills" }, ...pills)
               : null,
+          // What "not checked here" means, said once for the rows below and every deal's stamps above (#601).
+          trustShown.some((r) => r.state === "not-checked") ||
+            hasUncheckedStamp(rowList)
+            ? el(
+                "p",
+                { class: "cvh-note", "data-history": "unchecked-note" },
+                say("unchecked.note"),
+              )
+            : null,
           // A slot that covers only part of a deal's steps, or failed, is said row by row (the badge counts it whole).
           dealsMode ? coverage : null,
           el(
