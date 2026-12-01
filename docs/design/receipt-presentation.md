@@ -56,7 +56,7 @@ top to bottom by `drawDealTagged` (`go/receipt/receipt_core.js`):
    copy says names are left out; an audit copy has its own panel.
 4. Verdict: one headline coloured by the outcome, the Done or "Didn't go as agreed" line, the seal (48px on a phone, rec 2).
 5. Four tiles, only those with data: Item, Paid or Received (a keep copy) or Amount, the state (Due, Outcome or Ruled; keep
-   copies only; the outcome tile names the terms it was said of, #744), the window tile ("Either side can raise a problem until",
+   copies only; the outcome tile names the terms it was said of, #744), the window tile ("Either side can object until",
    or "challenge the ruling" once ruled; "could" once it ended); an adjudicator's copy has Disputed in place of the state.
 6. At most one amber callout, first match wins. Sherlock2's copy has two: a ruling made without the ruled-against side's
    answer, and a challenge recorded beside a ruling. Only the challenge is drawn: "didn't answer in time" is a fact no

@@ -272,7 +272,7 @@ describe("the tiles and the badges", () => {
     expect(tile(own.host, "item")).toBeNull();
     expect(tile(own.host, "challenge")).not.toBeNull();
     // Who could do what until when, in the label itself; no grey line repeats "either side" (#744).
-    expect(q(tile(own.host, "challenge"), ".cv-rcpt-card__label").textContent).toBe("Either side could raise a problem until");
+    expect(q(tile(own.host, "challenge"), ".cv-rcpt-card__label").textContent).toBe("Either side could object until");
     expect(q(tile(own.host, "challenge"), ".cv-rcpt-card__note")).toBeNull();
     const shared = await draw(bundleOf(SELLER));
     expect(tile(shared.host, "state")).toBeNull();
@@ -1374,9 +1374,9 @@ describe("#556 step 2: the R1 template, one page with four modes", () => {
 
   it("each mode's tiles: keep has the state tile, a shared copy and an adjudicator's do not; the amount's label follows the side", async () => {
     const labels = (host) => [...host.L0.querySelectorAll('[data-surface="tiles"] .cv-rcpt-card__label')].map((e) => e.textContent);
-    expect(labels((await draw(bundleOf(SELLER, asKeep))).host)).toEqual(["Received", "Outcome", "Either side could raise a problem until"]);
-    expect(labels((await draw(BUYER_PAID(), { assurance: BUYER_OFFER() })).host)).toEqual(["Item", "Payment", "Outcome", "Either side could raise a problem until"]);
-    expect(labels((await draw(bundleOf(SELLER))).host)).toEqual(["Amount", "Either side could raise a problem until"]);
+    expect(labels((await draw(bundleOf(SELLER, asKeep))).host)).toEqual(["Received", "Outcome", "Either side could object until"]);
+    expect(labels((await draw(BUYER_PAID(), { assurance: BUYER_OFFER() })).host)).toEqual(["Item", "Payment", "Outcome", "Either side could object until"]);
+    expect(labels((await draw(bundleOf(SELLER))).host)).toEqual(["Amount", "Either side could object until"]);
   });
 
   it("the main action is 'Save proof' in the main column, with the mode's line under it", async () => {
@@ -1648,11 +1648,11 @@ describe("#564: the challenge window tile reads against the status time", () => 
     const host = renderInto(lib, module, model, "L0");
     return q(host.L0, '[data-tile="challenge"] .cv-rcpt-card__label').textContent;
   };
-  it("says 'can raise a problem until' while the window is open at the status time and 'could' once it closed (nothing ruled; a ruled copy says challenge the ruling)", async () => {
+  it("says 'can object until' while the window is open at the status time and 'could' once it closed (nothing ruled; a ruled copy says challenge the ruling)", async () => {
     // The fixture's window closed (2026-11-25T14:36:25Z) before its status time (17:49:56Z).
-    expect(await tileOf(() => {})).toBe("Either side could raise a problem until");
-    expect(await tileOf((m) => { m.as_of = "2026-11-25T14:00:00Z"; })).toBe("Either side can raise a problem until");
-    expect(await tileOf((m) => { m.as_of = "2026-11-25T14:36:25Z"; })).toBe("Either side could raise a problem until");
+    expect(await tileOf(() => {})).toBe("Either side could object until");
+    expect(await tileOf((m) => { m.as_of = "2026-11-25T14:00:00Z"; })).toBe("Either side can object until");
+    expect(await tileOf((m) => { m.as_of = "2026-11-25T14:36:25Z"; })).toBe("Either side could object until");
   });
 });
 
