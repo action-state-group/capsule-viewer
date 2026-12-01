@@ -7,9 +7,11 @@
  * a value read from its source, and each value resolves (helpers/contract-report-adapter.ts). The traversal is
  * receipt-anti-hardcode.ts's.
  *
- * While the tagging is under way the cases still hold untagged nodes: contract-report-anti-hardcode.known.json
- * holds the number of problems each has, and the number must be exact (a fix lowers it; nothing new hides behind
- * it). UPDATE_KNOWN=1 rewrites it.
+ * While the tagging is under way the cases still hold untagged values: contract-report-anti-hardcode.known.json
+ * holds, for each case, each value problem the check reports (its message, without the node's place) and how often.
+ * The set must be exact: a fix removes an entry, and any new problem, or a word that loses its key in place of a
+ * value that had none, changes the set and fails. Every problem that is not a value's fails at once. UPDATE_KNOWN=1
+ * rewrites it.
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -95,7 +97,7 @@ const problemsIn = (d: Drawn): string[] =>
 const cases = CASES.filter((c) => c.page in GROUPING);
 
 describe("every contract report case: each text node is a pack word or a value read from its source", () => {
-  const counts: Record<string, number> = {};
+  const counts: Record<string, Record<string, number>> = {};
   for (const c of cases)
     it(
       c.name,
@@ -103,13 +105,21 @@ describe("every contract report case: each text node is a pack word or a value r
         const problems = problemsIn(await drawn(c));
         // Every word carries its key and its template already: only values wait for their sources (3b).
         expect(problems.filter((p) => !VALUE_PROBLEM.test(p))).toEqual([]);
-        counts[c.name] = problems.length;
+        const byMessage: Record<string, number> = {};
+        for (const p of problems) {
+          // The message, cut short: a long sealed text it quotes is named by its start.
+          const what = p.slice(0, p.lastIndexOf(" @ ")).slice(0, 120);
+          byMessage[what] = (byMessage[what] ?? 0) + 1;
+        }
+        counts[c.name] = Object.fromEntries(
+          Object.entries(byMessage).sort(([a], [b]) => (a < b ? -1 : 1)),
+        );
         if (write) return;
         const known = JSON.parse(readFileSync(KNOWN, "utf8")) as Record<
           string,
-          number
+          Record<string, number>
         >;
-        expect(counts[c.name]).toBe(known[c.name] ?? 0);
+        expect(counts[c.name]).toEqual(known[c.name] ?? {});
       },
       120_000,
     );
@@ -118,7 +128,9 @@ describe("every contract report case: each text node is a pack word or a value r
       writeFileSync(
         KNOWN,
         JSON.stringify(
-          Object.fromEntries(Object.entries(counts).filter(([, n]) => n > 0)),
+          Object.fromEntries(
+            Object.entries(counts).filter(([, m]) => Object.keys(m).length > 0),
+          ),
           null,
           2,
         ) + "\n",
@@ -152,6 +164,20 @@ describe("the check refuses a word that is not the pack's", () => {
     const d = await drawn(c);
     pack(d)[0]!.setAttribute("data-key", "no.such.key");
     expect(problemsIn(d).join("\n")).toContain("is not in the pack");
+  });
+
+  it("a word whose placeholder has no source, replaced by its plain text, fails the gate", async () => {
+    const d = await drawn(c);
+    const word = pack(d).find((n) =>
+      [...n.children].some(
+        (k) => k.hasAttribute("data-ph") && !k.hasAttribute("data-src"),
+      ),
+    )!;
+    const before = problemsIn(d).map((p) => p.slice(0, p.lastIndexOf(" @ ")));
+    word.replaceWith(word.ownerDocument.createTextNode(word.textContent ?? ""));
+    const after = problemsIn(d).map((p) => p.slice(0, p.lastIndexOf(" @ ")));
+    // The count may stay the same; the set does not.
+    expect(after.sort()).not.toEqual(before.sort());
   });
 
   it("a word replaced by its own text, unmarked", async () => {
