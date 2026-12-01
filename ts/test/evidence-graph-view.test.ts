@@ -17,7 +17,12 @@ import {
   buildVerifiedBundleContext,
 } from "@action-state-group/agent-action-capsule";
 import { renderEvidenceGraph } from "../src/browser.js";
-import { axisCounts, reportRowCountLine } from "../src/evidence-graph-view.js";
+import {
+  axisCounts,
+  mmrLeafCount,
+  reportRowCountLine,
+} from "../src/evidence-graph-view.js";
+import { VIEWER_BUILD } from "../src/viewer-build.js";
 import { openToggle } from "../src/report-levels.js";
 import { derivedFixture } from "./helpers/derived-fixtures.js";
 import { sealEvidenceBundle } from "./helpers/sealed-bundle.js";
@@ -1128,7 +1133,10 @@ it("#756: each of the ten checks says what it tests, the page says who checked a
     );
   const by = root.querySelector<HTMLElement>("[data-checked-by]")!;
   expect(by.dataset.checkedBy).toBe("time");
-  expect(by.textContent).toContain("@action-state-group/agent-action-capsule");
+  // The verifier and its version (#756): the build this page ran.
+  expect(by.textContent).toContain(
+    `verifier @action-state-group/agent-action-capsule ${VIEWER_BUILD.verifierVersion}`,
+  );
   expect(by.textContent).toMatch(
     /The checks ran on \d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z\.$/u,
   );
@@ -1279,7 +1287,7 @@ it("#760: the page says which status set gives the rule's outcome, in Sherlock2'
     ),
   ).toEqual(["rows", "not-checked", "checks", "ladder"]);
   expect(legend.textContent).toContain(
-    "Of the three status sets on this page, it is the only one that says whether a requirement was met.",
+    "Of the three kinds of status on this page, it is the only one that says whether a requirement was met.",
   );
   expect(
     [...root.querySelectorAll('[data-page="report-rows"] th')].map(
@@ -1433,16 +1441,27 @@ it("#757: a checkpoint witnessed through a parent log and verified here is not l
   ).toEqual(["witness.unchecked"]);
 });
 
-it("#756: the checkpoint size is described as the tree's size in nodes, which differs from its record count", async () => {
+it("#756: the checkpoint size is shown as tree nodes and the log entries they hold, which differ", async () => {
   const root = document.createElement("main");
   await renderEvidenceGraph(await fixture("week-bundle.json"), root);
   const size = [
     ...root.querySelectorAll('[data-page="verification"] dl > dt'),
   ].find((dt) => dt.textContent === "checkpoint size")!.nextElementSibling!;
-  expect(size.firstChild!.textContent).toBe("321");
-  expect(size.querySelector("[data-hint]")!.textContent).toBe(
-    "The size of the log's Merkle tree at that checkpoint, counted in tree nodes, not records.",
+  // AAC's checkpointSize is the MMR size: 321 nodes hold the 162 records.
+  expect(size.firstChild!.textContent).toBe("321 tree nodes (162 log entries)");
+  expect(size.querySelector("[data-hint]")!.textContent).toContain(
+    "counted in tree nodes, and the number of entries the log held then",
   );
+});
+
+it("#756: an MMR size gives its leaf count, and a size no MMR has gives none", () => {
+  // n leaves make 2n - popcount(n) nodes.
+  for (const n of [0, 1, 2, 3, 4, 5, 7, 8, 162, 1000])
+    expect(mmrLeafCount(2 * n - n.toString(2).replaceAll("0", "").length)).toBe(
+      n,
+    );
+  for (const size of [2, 5, 6, 9, -1, 1.5])
+    expect(mmrLeafCount(size)).toBeUndefined();
 });
 
 it("#756/#758: each check says what it tests, not that it held, so an unanchored check's description claims nothing", async () => {
@@ -1460,4 +1479,17 @@ it("#761: the summary's own disclosed notes are shown as written", async () => {
   expect(notes!.querySelectorAll("li").length).toBe(
     Number(notes!.dataset.summaryNotes),
   );
+});
+
+it("#756: a one-entry checkpoint reads in the singular", async () => {
+  const { bundle } = await sealEvidenceBundle({
+    root: "only",
+    records: [{ capsule_id: "only", action_type: "fyi", action_id: "a" }],
+  });
+  const root = document.createElement("main");
+  await renderEvidenceGraph(bundle, root);
+  const size = [
+    ...root.querySelectorAll('[data-page="verification"] dl > dt'),
+  ].find((dt) => dt.textContent === "checkpoint size")!.nextElementSibling!;
+  expect(size.firstChild!.textContent).toBe("1 tree node (1 log entry)");
 });

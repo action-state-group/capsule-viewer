@@ -1777,9 +1777,26 @@ async function renderVerificationPage(
     "absent",
     "hash.checkpoint-root",
   );
+  // The checkpoint's size is its MMR size in tree nodes (AAC reads
+  // `checkpoint.mmr_size`); a report page also gives the entries it holds.
+  const entries =
+    model.checkpointSize === undefined
+      ? undefined
+      : mmrLeafCount(model.checkpointSize);
   identifier(
     "checkpoint size",
-    model.checkpointSize,
+    explain && model.checkpointSize !== undefined && entries !== undefined
+      ? REPORT_PAGE_WORDS.t("checkpoint-size.value", {
+          nodes: REPORT_PAGE_WORDS.p(
+            "checkpoint-size.nodes",
+            model.checkpointSize,
+            { n: model.checkpointSize },
+          ),
+          entries: REPORT_PAGE_WORDS.p("checkpoint-size.entries", entries, {
+            n: entries,
+          }),
+        })
+      : model.checkpointSize,
     "absent",
     "hash.checkpoint-size",
   );
@@ -2094,6 +2111,25 @@ const UNANCHORED_LIST_IDS: readonly (readonly [string, string])[] = [
   ["Interval coverage", "range"],
   ["Per-record membership", "membership"],
 ];
+
+/**
+ * The number of leaves (log entries) in a Merkle Mountain Range of `size`
+ * nodes: the sum of its peaks' leaves, each peak a perfect tree of
+ * 2^h - 1 nodes taken largest first. Undefined for a size no MMR has.
+ */
+export function mmrLeafCount(size: number): number | undefined {
+  if (!Number.isSafeInteger(size) || size < 0) return undefined;
+  let left = size;
+  let leaves = 0;
+  let peak = 1;
+  while (peak * 2 + 1 <= left) peak = peak * 2 + 1;
+  for (; peak >= 1; peak = (peak - 1) / 2)
+    if (peak <= left) {
+      left -= peak;
+      leaves += (peak + 1) / 2;
+    }
+  return left === 0 ? leaves : undefined;
+}
 
 /** The check-list ids of the range and membership checks that hold only against an unauthenticated checkpoint (#758). */
 function unanchoredListIds(
