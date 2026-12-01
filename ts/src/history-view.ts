@@ -5288,20 +5288,19 @@ export function buildHistoryView(
           [
             [
               "signed",
-              // Only when no row carries a signed agreement does the line say the copy holds none (#753). A row whose slot
-              // says it carries one that no check confirmed is counted as carried here, never as absent (Codex, plan review).
-              signedBoth > 0 || statusOf("both_sides_signed") !== undefined
-                ? say("trust.badge.signed.rows", kSigned)
-                : signedCarried > 0
-                  ? say("trust.badge.signed.rows", {
-                      k: inputDerived(
-                        "slotcarried:both_sides_signed",
-                        ["/rows"],
-                        String(signedCarried),
-                      ),
-                      n: nShown,
-                    })
-                  : say("trust.badge.signed"),
+              // Only when no row carries a signed agreement and no check ran does the line say the copy holds none (#753).
+              // "Carry it" counts the rows whose own slot says they carry the agreement, whatever the check found: the check
+              // sets the badge's state, not how many rows carry one (Codex, plan review and round 1).
+              signedCarried > 0 || statusOf("both_sides_signed") !== undefined
+                ? say("trust.badge.signed.rows", {
+                    k: inputDerived(
+                      "slotcarried:both_sides_signed",
+                      ["/rows"],
+                      String(signedCarried),
+                    ),
+                    n: nShown,
+                  })
+                : say("trust.badge.signed"),
             ],
             ["witnessed", say("trust.badge.witnessed", kStamped)],
             ["countersigned", say("trust.badge.countersigned", kCounter)],

@@ -368,7 +368,7 @@
     "chain.line.one": "{n} entry in this node's log, last sealed {at}",
     "chain.line.other": "{n} entries in this node's log so far, last sealed {at}",
     "chain.entry.meaning": ". One entry is one record the node sealed; the count is every entry so far, not a number of deals.",
-    "unchecked.note": "○ Not checked here means this page did not check it, not that it failed. A verifier can check what the file behind this page carries; what the file does not carry, such as the other side's signature, only that side can give you.",
+    "unchecked.note": "○ Not checked here means this page did not check it, not that it failed. A verifier can check what the file behind this page carries; what the file does not carry has to come from whoever holds it, such as the other side for its signature.",
     "chain.by": " by {by}",
     "check.both_sides_signed": "Both sides signed the agreement",
     "trust.badge.signed.rows": "Both sides signed: this covers an agreement, not its outcome. {k} of {n} rows carry it.",

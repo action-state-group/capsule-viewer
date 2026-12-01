@@ -120,16 +120,24 @@ describe("the trust row says why no signed agreement is there (#753)", () => {
     expect(t).not.toContain("holds no agreement");
   });
 
-  it("a row that says it carries the agreement, with no check run, is counted as carried, never as absent", () => {
-    const input = clone(cases["goose-advertised-policy"] as Json);
-    const rows = input["rows"] as Json[];
-    rows[0]!["both_sides_signed"] = {
-      state: "passed",
-      at: "2026-11-03T11:59:03Z",
-    };
-    const t = signedRow(page("goose-advertised-policy", input));
-    expect(t).not.toContain(words["trust.badge.signed"]);
-    expect(t).toContain("1 of 2 rows carry it");
+  it("a row that says it carries the agreement is counted as carried whatever the check found, never as absent", () => {
+    const variants: [string, Json | undefined][] = [
+      ["no check", undefined],
+      ["not run", { id: "both_sides_signed", status: "not_run" }],
+      ["failed", { id: "both_sides_signed", status: "fail" }],
+    ];
+    for (const [label, check] of variants) {
+      const input = clone(cases["goose-advertised-policy"] as Json);
+      const rows = input["rows"] as Json[];
+      rows[0]!["both_sides_signed"] = {
+        state: "passed",
+        at: "2026-11-03T11:59:03Z",
+      };
+      if (check !== undefined) (input["checks"] as Json[]).push(check);
+      const t = signedRow(page("goose-advertised-policy", input));
+      expect(t, label).not.toContain(words["trust.badge.signed"]);
+      expect(t, label).toContain("1 of 2 rows carry it");
+    }
   });
 });
 
