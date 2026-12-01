@@ -6412,12 +6412,21 @@ const root = {};
       // Every ruled term is read, not the first, and a ruling of no known value is never "met" (#538).
       var notMet = ruled.some(function (r) { return r.ruling.value === "not_met"; });
       var allMet = ruled.every(function (r) { return r.ruling.value === "met"; });
-      var remedied = ruled.find(function (r) { return r.remedy !== null; });
-      var remedy = remedied ? this.d.el("span", { "data-remedy": remedied.remedy }, [w("deal.row.remedy", { remedy: this.token("deal.remedy", remedied.remedy, at(remedied.src, "/remedy")) })]) : null;
-      // The terms the shown word was ruled of, by name (#744): with any ruling of not met, those terms; with every ruling met, all.
       var self = this;
-      var named = notMet || allMet ? this.joined(ruled.filter(function (r) { return r.ruling.value === (notMet ? "not_met" : "met"); }).map(function (r) { return self.token("deal.term", r.id, at(r.src, "/id")); }), "comma") : null;
-      var sub = named !== null && remedy !== null ? this.d.el("span", {}, [named, w("deal.sep.list"), remedy]) : named !== null ? named : remedy;
+      // Each term the shown word was ruled of, by name, with its own remedy beside it (#744): with any ruling of not met, those
+      // terms; with every ruling met, all. A ruling of no known value names no term and shows only the first recorded remedy.
+      var remedyOf = function (r) { return self.d.el("span", { "data-remedy": r.remedy }, [w("deal.row.remedy", { remedy: self.token("deal.remedy", r.remedy, at(r.src, "/remedy")) })]); };
+      var sub = null;
+      if (notMet || allMet) {
+        var parts = ruled.filter(function (r) { return r.ruling.value === (notMet ? "not_met" : "met"); }).map(function (r) {
+          var term = self.token("deal.term", r.id, at(r.src, "/id"));
+          return r.remedy !== null ? self.d.el("span", { "data-tile-term": r.id }, [term, w("deal.sep.list"), remedyOf(r)]) : self.d.el("span", { "data-tile-term": r.id }, [term]);
+        });
+        sub = this.joined(parts, "dot");
+      } else {
+        var remedied = ruled.find(function (r) { return r.remedy !== null; });
+        sub = remedied ? remedyOf(remedied) : null;
+      }
       return { key: "state", label: w("deal.tile.ruled"), value: notMet ? w("deal.tile.ruled.value.not_met") : allMet ? w("deal.tile.ruled.value.met") : this.dash(), sub: sub };
     }
     // Met only when every listed term's value is met: a settled deal may hold a term not met (conceded and remedied, or uncontested).
@@ -7440,7 +7449,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "ff3755940e80fc91822ad4d89cbc12c0df6f8aa4bb64f822c8a6acb6ed2281d0",
+      "script_sha256": "dca791d177f311e1712e84139142691660f4a5f675ceb5d76afb2f63b742632c",
       "style_sha256": [
         "8e29dfd922db44c952879fd4b66106d5263f795fc7d3fe83b260959bb6d45ff5",
         "2a259a56ad0355713b2c0ca104c862794e61982eac65e343721ed38b453da8de",
@@ -7487,7 +7496,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "b49378d0d3ef2726dae64265dabd469a9b1b7f76fae0052fb25f56b51e37ab8e",
+      "script_sha256": "7db7e3496d98ceace9180cfad25a7e5deeee552203b286687c7b78642a26a237",
       "style_sha256": [
         "8e29dfd922db44c952879fd4b66106d5263f795fc7d3fe83b260959bb6d45ff5",
         "2a259a56ad0355713b2c0ca104c862794e61982eac65e343721ed38b453da8de",
@@ -7533,7 +7542,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "fcbeb3d654378baa34f4ccde03097eaafdb02288ac67eb3ba3372a7a69bd50e6",
+      "script_sha256": "7a4d7e989bca9e136f4fb6ac08bae54ca58532453072aaf0e79e6c9d9b1abd6c",
       "style_sha256": [
         "8e29dfd922db44c952879fd4b66106d5263f795fc7d3fe83b260959bb6d45ff5",
         "2a259a56ad0355713b2c0ca104c862794e61982eac65e343721ed38b453da8de",
@@ -7581,7 +7590,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "239562104e63ef97b929cc4dffe27410930c50df7738f07c8bbf520945501d3d",
+      "script_sha256": "802ac7ad2137ae2e17bbc65255812643710528acdde70eb4ea443f7645d9defb",
       "style_sha256": [
         "8e29dfd922db44c952879fd4b66106d5263f795fc7d3fe83b260959bb6d45ff5",
         "2a259a56ad0355713b2c0ca104c862794e61982eac65e343721ed38b453da8de",
@@ -7623,7 +7632,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "6cd1f96ff4442e6b0f7b07dcb5f7ae0ce38cb4ff49a669cf31d996ca0581e3d0",
+      "script_sha256": "50d60ad8233c8aed60b260b9f5f10e859f6e5924a12f6a3af13f8f8f5161c13c",
       "style_sha256": [
         "8e29dfd922db44c952879fd4b66106d5263f795fc7d3fe83b260959bb6d45ff5",
         "2a259a56ad0355713b2c0ca104c862794e61982eac65e343721ed38b453da8de",

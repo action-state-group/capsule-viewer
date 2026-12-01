@@ -180,6 +180,18 @@ describe("the header and the top line", () => {
       expect(await card(twoRuled(MET, NOT_MET))).toBe("Ruled Not met");
       // Mixed rulings: the grey line names only the term ruled not met, beside the word it shows (#744).
       expect(await note(twoRuled(MET, NOT_MET))).toBe("Delivery; Remedy: none ordered");
+      // Each named term carries its own remedy, never another term's: payment met (none ordered), delivery not met (due).
+      const ownRemedy = (c) => ({
+        ...asKeep(c), settled: false,
+        rows: [{ ...c.rows[0], status: "ruled", remedy: "none", ruling: MET }, { ...c.rows[1], status: "ruled", remedy: "due", ruling: NOT_MET }],
+      });
+      expect(await note(ownRemedy)).toBe("Delivery; Remedy: due");
+      // Two terms with the shown word, each with its own remedy.
+      const both = (c) => ({
+        ...asKeep(c), settled: false,
+        rows: [{ ...c.rows[0], status: "ruled", remedy: "made", ruling: NOT_MET }, { ...c.rows[1], status: "ruled", remedy: null, ruling: NOT_MET }],
+      });
+      expect(await note(both)).toBe("Payment as agreed; Remedy: recorded as made · Delivery");
     });
     it("two ruled terms, both met: 'Ruled met'", async () => {
       expect(await card(twoRuled(MET, MET))).toBe("Ruled Met");

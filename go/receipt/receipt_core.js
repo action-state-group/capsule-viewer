@@ -6408,12 +6408,21 @@
       // Every ruled term is read, not the first, and a ruling of no known value is never "met" (#538).
       var notMet = ruled.some(function (r) { return r.ruling.value === "not_met"; });
       var allMet = ruled.every(function (r) { return r.ruling.value === "met"; });
-      var remedied = ruled.find(function (r) { return r.remedy !== null; });
-      var remedy = remedied ? this.d.el("span", { "data-remedy": remedied.remedy }, [w("deal.row.remedy", { remedy: this.token("deal.remedy", remedied.remedy, at(remedied.src, "/remedy")) })]) : null;
-      // The terms the shown word was ruled of, by name (#744): with any ruling of not met, those terms; with every ruling met, all.
       var self = this;
-      var named = notMet || allMet ? this.joined(ruled.filter(function (r) { return r.ruling.value === (notMet ? "not_met" : "met"); }).map(function (r) { return self.token("deal.term", r.id, at(r.src, "/id")); }), "comma") : null;
-      var sub = named !== null && remedy !== null ? this.d.el("span", {}, [named, w("deal.sep.list"), remedy]) : named !== null ? named : remedy;
+      // Each term the shown word was ruled of, by name, with its own remedy beside it (#744): with any ruling of not met, those
+      // terms; with every ruling met, all. A ruling of no known value names no term and shows only the first recorded remedy.
+      var remedyOf = function (r) { return self.d.el("span", { "data-remedy": r.remedy }, [w("deal.row.remedy", { remedy: self.token("deal.remedy", r.remedy, at(r.src, "/remedy")) })]); };
+      var sub = null;
+      if (notMet || allMet) {
+        var parts = ruled.filter(function (r) { return r.ruling.value === (notMet ? "not_met" : "met"); }).map(function (r) {
+          var term = self.token("deal.term", r.id, at(r.src, "/id"));
+          return r.remedy !== null ? self.d.el("span", { "data-tile-term": r.id }, [term, w("deal.sep.list"), remedyOf(r)]) : self.d.el("span", { "data-tile-term": r.id }, [term]);
+        });
+        sub = this.joined(parts, "dot");
+      } else {
+        var remedied = ruled.find(function (r) { return r.remedy !== null; });
+        sub = remedied ? remedyOf(remedied) : null;
+      }
       return { key: "state", label: w("deal.tile.ruled"), value: notMet ? w("deal.tile.ruled.value.not_met") : allMet ? w("deal.tile.ruled.value.met") : this.dash(), sub: sub };
     }
     // Met only when every listed term's value is met: a settled deal may hold a term not met (conceded and remedied, or uncontested).
