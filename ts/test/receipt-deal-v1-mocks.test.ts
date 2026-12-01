@@ -393,7 +393,7 @@ describe("the layout and the rows Sherlock2 named against v14 and v11 (#691)", (
     const ruled = await drawPage(run("kestrel-ruled"), null);
     expect(
       text(ruled.querySelector('[data-tile="challenge"] .cv-rcpt-card__label')),
-    ).toBe("Either side can challenge the ruling until");
+    ).toBe("Either side can challenge until");
     expect(ruled.querySelector('[data-surface="problem"]')).toBeNull();
   });
 

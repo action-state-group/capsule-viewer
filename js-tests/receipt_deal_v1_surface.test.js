@@ -155,8 +155,8 @@ describe("the header and the top line", () => {
     // The grey line names the terms the shown word was ruled of, then the remedy (#744).
     const note = async (edit) => q((await draw(bundleOf(SELLER, edit))).host.L0, '[data-tile="state"] .cv-rcpt-card__note').textContent;
     it("the grey line names the ruled terms, then the remedy", async () => {
-      expect(await note(ruledWith({ final: true, value: "not_met", against: "seller" }))).toBe("Delivery · no remedy ordered");
-      expect(await note(ruledWith({ final: true, value: "met", against: null }))).toBe("Delivery · no remedy ordered");
+      expect(await note(ruledWith({ final: true, value: "not_met", against: "seller" }))).toBe("Delivery; Remedy: none ordered");
+      expect(await note(ruledWith({ final: true, value: "met", against: null }))).toBe("Delivery; Remedy: none ordered");
     });
     it("a ruling that is neither met nor not met: plain 'Ruled', never 'Agreement: started'", async () => {
       expect(await card(ruledWith({ final: true, value: "", against: null }))).toBe("Ruled -");
@@ -179,19 +179,19 @@ describe("the header and the top line", () => {
     it("two ruled terms, met then not met: 'Ruled not met'", async () => {
       expect(await card(twoRuled(MET, NOT_MET))).toBe("Ruled Not met");
       // Mixed rulings: the grey line names only the term ruled not met, beside the word it shows (#744).
-      expect(await note(twoRuled(MET, NOT_MET))).toBe("Delivery · no remedy ordered");
+      expect(await note(twoRuled(MET, NOT_MET))).toBe("Delivery; Remedy: none ordered");
       // Each named term carries its own remedy, never another term's: payment met (none ordered), delivery not met (due).
       const ownRemedy = (c) => ({
         ...asKeep(c), settled: false,
         rows: [{ ...c.rows[0], status: "ruled", remedy: "none", ruling: MET }, { ...c.rows[1], status: "ruled", remedy: "due", ruling: NOT_MET }],
       });
-      expect(await note(ownRemedy)).toBe("Delivery · remedy due");
+      expect(await note(ownRemedy)).toBe("Delivery; Remedy: due");
       // Two terms with the shown word, each with its own remedy.
       const both = (c) => ({
         ...asKeep(c), settled: false,
         rows: [{ ...c.rows[0], status: "ruled", remedy: "made", ruling: NOT_MET }, { ...c.rows[1], status: "ruled", remedy: null, ruling: NOT_MET }],
       });
-      expect(await note(both)).toBe("Payment as agreed · remedy recorded as made; Delivery");
+      expect(await note(both)).toBe("Payment as agreed; Remedy: recorded as made · Delivery");
     });
     it("two ruled terms, both met: 'Ruled met'", async () => {
       expect(await card(twoRuled(MET, MET))).toBe("Ruled Met");

@@ -6415,15 +6415,14 @@
       var self = this;
       // Each term the shown word was ruled of, by name, with its own remedy beside it (#744): with any ruling of not met, those
       // terms; with every ruling met, all. A ruling of no known value names no term and shows only the first recorded remedy.
-      // The ruling's remedy in the tile's plain words: "no remedy ordered", else "remedy due" and the like (Sherlock2, #744).
-      var remedyOf = function (r) { return self.d.el("span", { "data-remedy": r.remedy }, [r.remedy === "none" ? w("deal.tile.remedy.none") : w("deal.tile.remedy", { remedy: self.token("deal.remedy", r.remedy, at(r.src, "/remedy")) })]); };
+      var remedyOf = function (r) { return self.d.el("span", { "data-remedy": r.remedy }, [w("deal.row.remedy", { remedy: self.token("deal.remedy", r.remedy, at(r.src, "/remedy")) })]); };
       var sub = null;
       if (notMet || allMet) {
         var parts = ruled.filter(function (r) { return r.ruling.value === (notMet ? "not_met" : "met"); }).map(function (r) {
           var term = self.token("deal.term", r.id, at(r.src, "/id"));
-          return r.remedy !== null ? self.d.el("span", { "data-tile-term": r.id }, [term, w("deal.sep.dot"), remedyOf(r)]) : self.d.el("span", { "data-tile-term": r.id }, [term]);
+          return r.remedy !== null ? self.d.el("span", { "data-tile-term": r.id }, [term, w("deal.sep.list"), remedyOf(r)]) : self.d.el("span", { "data-tile-term": r.id }, [term]);
         });
-        sub = this.joined(parts, "list");
+        sub = this.joined(parts, "dot");
       } else {
         var remedied = ruled.find(function (r) { return r.remedy !== null; });
         sub = remedied ? remedyOf(remedied) : null;

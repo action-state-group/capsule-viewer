@@ -34,7 +34,7 @@
    },
    {
     "at": ".cv-rcpt-sub data-party-more=",
-    "text": "To learn who holds this key, ask where you made the deal, or open a History card signed with this key in this viewer: it shows the name its holder gives."
+    "text": "To learn who holds this key, ask where you made the deal. A History card signed with this key shows how their past deals went, not who they are."
    },
    {
     "at": ".cv-rcpt-seal data-seal=not_as_agreed",
@@ -77,15 +77,15 @@
    },
    {
     "at": "data-tile-term=delivered",
-    "text": "Delivery · "
+    "text": "Delivery; "
    },
    {
     "at": "data-remedy=none",
-    "text": "no remedy ordered"
+    "text": "Remedy: none ordered"
    },
    {
     "at": ".cv-rcpt-card__label",
-    "text": "Either side can challenge the ruling until"
+    "text": "Either side can challenge until"
    },
    {
     "at": "data-time=2026-12-04T14:49:14Z",
@@ -2403,7 +2403,7 @@
    },
    {
     "at": ".cv-rcpt-card__label",
-    "text": "Either side can challenge the ruling until"
+    "text": "Either side can challenge until"
    },
    {
     "at": "data-time=2026-12-04T14:49:14Z data-zone=utc",
@@ -4571,7 +4571,7 @@
    },
    {
     "at": ".cv-rcpt-card__label",
-    "text": "Either side can challenge the ruling until"
+    "text": "Either side can challenge until"
    },
    {
     "at": "data-time=2026-12-04T14:49:14Z data-zone=utc",
@@ -6719,7 +6719,7 @@
    },
    {
     "at": ".cv-rcpt-sub data-party-more=",
-    "text": "To learn who holds this key, ask where you made the deal, or open a History card signed with this key in this viewer: it shows the name its holder gives."
+    "text": "To learn who holds this key, ask where you made the deal. A History card signed with this key shows how their past deals went, not who they are."
    },
    {
     "at": ".cv-rcpt-seal data-seal=waiting",
@@ -16517,7 +16517,7 @@
    },
    {
     "at": ".cv-rcpt-sub data-party-more=",
-    "text": "To learn who holds this key, ask where you made the deal, or open a History card signed with this key in this viewer: it shows the name its holder gives."
+    "text": "To learn who holds this key, ask where you made the deal. A History card signed with this key shows how their past deals went, not who they are."
    },
    {
     "at": ".cv-rcpt-seal data-seal=waiting",
@@ -21123,7 +21123,7 @@
    },
    {
     "at": ".cv-rcpt-sub data-party-more=",
-    "text": "To learn who holds this key, ask where you made the deal, or open a History card signed with this key in this viewer: it shows the name its holder gives."
+    "text": "To learn who holds this key, ask where you made the deal. A History card signed with this key shows how their past deals went, not who they are."
    },
    {
     "at": ".cv-rcpt-seal data-seal=waiting",
@@ -25749,7 +25749,7 @@
    },
    {
     "at": ".cv-rcpt-sub data-party-more=",
-    "text": "To learn who holds this key, ask where you made the deal, or open a History card signed with this key in this viewer: it shows the name its holder gives."
+    "text": "To learn who holds this key, ask where you made the deal. A History card signed with this key shows how their past deals went, not who they are."
    },
    {
     "at": ".cv-rcpt-seal data-seal=waiting",
@@ -30355,7 +30355,7 @@
    },
    {
     "at": ".cv-rcpt-sub data-party-more=",
-    "text": "To learn who holds this key, ask where you made the deal, or open a History card signed with this key in this viewer: it shows the name its holder gives."
+    "text": "To learn who holds this key, ask where you made the deal. A History card signed with this key shows how their past deals went, not who they are."
    },
    {
     "at": ".cv-rcpt-seal data-seal=waiting",
@@ -35316,7 +35316,7 @@
    },
    {
     "at": ".cv-rcpt-sub data-party-more=",
-    "text": "To learn who holds this key, ask where you made the deal, or open a History card signed with this key in this viewer: it shows the name its holder gives."
+    "text": "To learn who holds this key, ask where you made the deal. A History card signed with this key shows how their past deals went, not who they are."
    },
    {
     "at": ".cv-rcpt-seal data-seal=done",
@@ -49878,7 +49878,7 @@
    },
    {
     "at": ".cv-rcpt-sub data-party-more=",
-    "text": "To learn who holds this key, ask where you made the deal, or open a History card signed with this key in this viewer: it shows the name its holder gives."
+    "text": "To learn who holds this key, ask where you made the deal. A History card signed with this key shows how their past deals went, not who they are."
    },
    {
     "at": ".cv-rcpt-seal data-seal=done",
@@ -55554,7 +55554,7 @@
    },
    {
     "at": ".cv-rcpt-sub data-party-more=",
-    "text": "To learn who holds this key, ask where you made the deal, or open a History card signed with this key in this viewer: it shows the name its holder gives."
+    "text": "To learn who holds this key, ask where you made the deal. A History card signed with this key shows how their past deals went, not who they are."
    },
    {
     "at": ".cv-rcpt-seal data-seal=done",
@@ -61230,7 +61230,7 @@
    },
    {
     "at": ".cv-rcpt-sub data-party-more=",
-    "text": "To learn who holds this key, ask where you made the deal, or open a History card signed with this key in this viewer: it shows the name its holder gives."
+    "text": "To learn who holds this key, ask where you made the deal. A History card signed with this key shows how their past deals went, not who they are."
    },
    {
     "at": ".cv-rcpt-seal data-seal=done",
@@ -66906,7 +66906,7 @@
    },
    {
     "at": ".cv-rcpt-sub data-party-more=",
-    "text": "To learn who holds this key, ask where you made the deal, or open a History card signed with this key in this viewer: it shows the name its holder gives."
+    "text": "To learn who holds this key, ask where you made the deal. A History card signed with this key shows how their past deals went, not who they are."
    },
    {
     "at": ".cv-rcpt-seal data-seal=not_as_agreed",
@@ -66933,15 +66933,15 @@
    },
    {
     "at": "data-tile-term=paid_as_agreed",
-    "text": "Payment as agreed · "
+    "text": "Payment as agreed; "
    },
    {
     "at": "data-remedy=none",
-    "text": "no remedy ordered"
+    "text": "Remedy: none ordered"
    },
    {
     "at": ".cv-rcpt-card__label",
-    "text": "Either side can challenge the ruling until"
+    "text": "Either side can challenge until"
    },
    {
     "at": "data-time=2026-11-04T23:59:59Z",
@@ -68908,7 +68908,7 @@
    },
    {
     "at": ".cv-rcpt-card__label",
-    "text": "Either side can challenge the ruling until"
+    "text": "Either side can challenge until"
    },
    {
     "at": "data-time=2026-11-04T23:59:59Z data-zone=utc",
@@ -70761,7 +70761,7 @@
    },
    {
     "at": ".cv-rcpt-card__label",
-    "text": "Either side can challenge the ruling until"
+    "text": "Either side can challenge until"
    },
    {
     "at": "data-time=2026-11-04T23:59:59Z data-zone=utc",
@@ -72610,7 +72610,7 @@
    },
    {
     "at": ".cv-rcpt-sub data-party-more=",
-    "text": "To learn who holds this key, ask where you made the deal, or open a History card signed with this key in this viewer: it shows the name its holder gives."
+    "text": "To learn who holds this key, ask where you made the deal. A History card signed with this key shows how their past deals went, not who they are."
    },
    {
     "at": ".cv-rcpt-seal data-seal=not_as_agreed",
@@ -72637,15 +72637,15 @@
    },
    {
     "at": "data-tile-term=paid_as_agreed",
-    "text": "Payment as agreed · "
+    "text": "Payment as agreed; "
    },
    {
     "at": "data-remedy=none",
-    "text": "no remedy ordered"
+    "text": "Remedy: none ordered"
    },
    {
     "at": ".cv-rcpt-card__label",
-    "text": "Either side can challenge the ruling until"
+    "text": "Either side can challenge until"
    },
    {
     "at": "data-time=2026-11-04T23:59:59Z",
@@ -74612,7 +74612,7 @@
    },
    {
     "at": ".cv-rcpt-card__label",
-    "text": "Either side can challenge the ruling until"
+    "text": "Either side can challenge until"
    },
    {
     "at": "data-time=2026-11-04T23:59:59Z data-zone=utc",
@@ -76465,7 +76465,7 @@
    },
    {
     "at": ".cv-rcpt-card__label",
-    "text": "Either side can challenge the ruling until"
+    "text": "Either side can challenge until"
    },
    {
     "at": "data-time=2026-11-04T23:59:59Z data-zone=utc",
@@ -78314,7 +78314,7 @@
    },
    {
     "at": ".cv-rcpt-sub data-party-more=",
-    "text": "To learn who holds this key, ask where you made the deal, or open a History card signed with this key in this viewer: it shows the name its holder gives."
+    "text": "To learn who holds this key, ask where you made the deal. A History card signed with this key shows how their past deals went, not who they are."
    },
    {
     "at": ".cv-rcpt-seal data-seal=done",
@@ -93850,7 +93850,7 @@
    },
    {
     "at": ".cv-rcpt-card__label",
-    "text": "Either side can challenge the ruling until"
+    "text": "Either side can challenge until"
    },
    {
     "at": "data-time=2026-11-04T23:59:59Z data-zone=utc",
@@ -95611,7 +95611,7 @@
    },
    {
     "at": ".cv-rcpt-card__label",
-    "text": "Either side can challenge the ruling until"
+    "text": "Either side can challenge until"
    },
    {
     "at": "data-time=2026-11-04T23:59:59Z data-zone=utc",
@@ -97372,7 +97372,7 @@
    },
    {
     "at": ".cv-rcpt-card__label",
-    "text": "Either side can challenge the ruling until"
+    "text": "Either side can challenge until"
    },
    {
     "at": "data-time=2026-11-04T23:59:59Z data-zone=utc",
@@ -99153,7 +99153,7 @@
    },
    {
     "at": ".cv-rcpt-card__label",
-    "text": "Either side can challenge the ruling until"
+    "text": "Either side can challenge until"
    },
    {
     "at": "data-time=2026-12-08T12:17:04Z data-zone=utc",
@@ -101372,7 +101372,7 @@
    },
    {
     "at": ".cv-rcpt-card__label",
-    "text": "Either side can challenge the ruling until"
+    "text": "Either side can challenge until"
    },
    {
     "at": "data-time=2026-12-08T12:17:04Z data-zone=utc",
@@ -103591,7 +103591,7 @@
    },
    {
     "at": ".cv-rcpt-card__label",
-    "text": "Either side can challenge the ruling until"
+    "text": "Either side can challenge until"
    },
    {
     "at": "data-time=2026-12-08T12:17:04Z data-zone=utc",
@@ -105736,7 +105736,7 @@
    },
    {
     "at": ".cv-rcpt-sub data-party-more=",
-    "text": "To learn who holds this key, ask where you made the deal, or open a History card signed with this key in this viewer: it shows the name its holder gives."
+    "text": "To learn who holds this key, ask where you made the deal. A History card signed with this key shows how their past deals went, not who they are."
    },
    {
     "at": ".cv-rcpt-seal data-seal=waiting",
