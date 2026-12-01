@@ -117,17 +117,21 @@ export function deriveReport(
           inputs?.tierOf?.(c.contractRef, c.requirementRef) !== "informational",
       )
       .map((c) => c.id);
-  // A row: every claim of the Result with the row's contract, requirement and later-ness.
+  // A row: every claim of the Result with the contract and requirement of the row the figure sits in (its
+  // toggle's data-contract and data-row), in force or later as the section it sits in.
   const wholeRow = (): boolean => {
-    const first = library(ids[0]);
-    if (first === undefined) return false;
+    const row = el?.closest("[data-row][data-contract]");
+    if (row === null || row === undefined) return false;
+    const contract = row.getAttribute("data-contract");
+    const requirement = row.getAttribute("data-row");
+    const later = el?.closest(".later-section") != null;
     return sameSet(
       all
         .filter(
           (c) =>
-            c.contractRef === first.contractRef &&
-            c.requirementRef === first.requirementRef &&
-            c.later === first.later,
+            c.contractRef === contract &&
+            c.requirementRef === requirement &&
+            c.later === later,
         )
         .map((c) => c.id),
     );

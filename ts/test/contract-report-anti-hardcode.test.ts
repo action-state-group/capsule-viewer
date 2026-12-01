@@ -25,7 +25,11 @@ import {
   type ContractReportGrouping,
   type Words,
 } from "../src/contract-report-wording.js";
-import { expandMarksIn } from "../src/report-marks.js";
+import {
+  claimPointer,
+  expandMarksIn,
+  registerClaims,
+} from "../src/report-marks.js";
 import { withheldCitations } from "../src/report-levels.js";
 import { check } from "./helpers/receipt-anti-hardcode.js";
 import { buildResultRoot } from "@action-state-group/agent-action-capsule";
@@ -292,21 +296,34 @@ describe("a value's sources are the population its figure counts", () => {
 });
 
 describe("values next to plain words stay plain", () => {
-  it("a claim drawn on the card, then drawn again with plain words, carries no marks", async () => {
+  it("registered claims drawn with plain words carry no marks", async () => {
     const c = cases.find((x) => x.name === "generic")!;
-    const d = await drawn(c); // registers the claims
-    const claims = [...d.inputs.claims!.values()];
+    const bundle = await sealed(c);
+    const claims = (await buildResultRoot(bundle)).claims;
+    registerClaims(claims, bundle);
+    expect(claims.every((cl) => claimPointer(cl) !== undefined)).toBe(true);
     const plainWords = await contractReportWords("generic", undefined, {
       singleContract: true,
     });
-    const node = withheldCitations(
-      claims.map((cl) => ({ ...cl })),
-      plainWords,
-    );
-    // The library's objects are not the page's: use the page's, read through the registry's own claims.
-    expect(node?.textContent ?? "").not.toMatch(/[﷐-﷚]/u);
-    const again = withheldCitations(claims, plainWords);
-    expect(again?.textContent ?? "").not.toMatch(/[﷐-﷚]/u);
+    const node = withheldCitations(claims, plainWords);
+    expect(node).toBeDefined();
+    expect(node!.textContent ?? "").not.toMatch(/[\ufdd0-\ufdda]/u);
+    // The same objects with marked words do carry their sources.
+    const marked = withheldCitations(claims, markWords(plainWords))!;
+    expect(marked.textContent ?? "").toMatch(/[\ufdd0-\ufdda]/u);
+  });
+});
+
+describe("a row's tally names its own row", () => {
+  it("a tally given another row's claims and figures fails", async () => {
+    const d = await drawn(cases.find((x) => x.name === "generic")!);
+    const tallies = d.regions.flatMap((r) => [
+      ...r.querySelectorAll('[data-derive="count"]'),
+    ]);
+    const [a, b] = [tallies[0]!, tallies[1]!];
+    a.setAttribute("data-ptr", b.getAttribute("data-ptr")!);
+    a.textContent = b.textContent;
+    expect(problemsIn(d).length).toBeGreaterThan(0);
   });
 });
 
