@@ -245,7 +245,7 @@ describe("the checkpoint chain is one trust row, never rows (#657)", () => {
     d.innerHTML = html(clone(vectors.cases["mesh-witness-own"] as Json));
     const row = d.querySelector('[data-trust-row="chain"]');
     expect(row?.textContent).toBe(
-      "◐ reported, not checked here: 127 entries in this node's log so far, last sealed Nov 3, 2026, 18:07 UTC by the witness. One entry is one record the node sealed; the count is every entry so far, not a number of deals.",
+      "◐ reported, not checked here: 127 entries in this node's log, last sealed Nov 3, 2026, 18:07 UTC by the witness. One entry is one record the node sealed; the count is every entry so far, not a number of deals.",
     );
     expect(row?.getAttribute("data-state")).toBe("reported");
     expect(d.querySelectorAll('[data-history="rows"]').length).toBe(0);
@@ -254,7 +254,7 @@ describe("the checkpoint chain is one trust row, never rows (#657)", () => {
     const d = document.createElement("div");
     d.innerHTML = html(exch());
     expect(d.querySelector('[data-trust-row="chain"]')?.textContent).toBe(
-      "◐ reported, not checked here: 127 entries in this node's log so far, last sealed Nov 3, 2026, 18:07 UTC. One entry is one record the node sealed; the count is every entry so far, not a number of deals.",
+      "◐ reported, not checked here: 127 entries in this node's log, last sealed Nov 3, 2026, 18:07 UTC. One entry is one record the node sealed; the count is every entry so far, not a number of deals.",
     );
     expect(chainRow(exch())).toBeDefined();
   });
@@ -299,7 +299,7 @@ describe("the checkpoint chain is one trust row, never rows (#657)", () => {
       };
     };
     const base =
-      "127 entries in this node's log so far, last sealed Nov 3, 2026, 18:07 UTC";
+      "127 entries in this node's log, last sealed Nov 3, 2026, 18:07 UTC";
     const meaning =
       ". One entry is one record the node sealed; the count is every entry so far, not a number of deals.";
     expect(row({ state: "failed" })).toEqual({

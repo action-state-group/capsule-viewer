@@ -52,8 +52,8 @@ exchange (payer = buyer, provider = seller, as the receipt's R2 maps it). Every
 row carries the same three badges, Both sides signed · Witnessed · Countersigned,
 and "Witnessed" is the checkpoint that covers that row. A node's checkpoint
 chain is not a list of rows: it is one row in "How you can trust this history",
-"127 entries in this node's log so far, last sealed <time> by the witness", followed by what one entry is
-(one sealed record, the count being the log's total so far, never a number of deals; #506), because it also proves that
+"127 entries in this node's log, last sealed <time> by the witness", followed by what one entry is
+(one sealed record; the count is every entry so far, never a number of deals; #506), because it also proves that
 nothing was dropped or reordered, which a per-row badge cannot show. The page's
 modes are owner (private), shareable card, mesh node and saved mesh Evidence
 page; Goose is not a mode of its own, since a Goose agent that makes deals
@@ -193,7 +193,7 @@ caller passes is drawn as text, never parsed as HTML.
 - `chain` (node pages, optional): the node's checkpoint chain as one object,
   `entries` (the log's entries at its last checkpoint), `last_sealed_at`,
   `anchor` and `witness` (a witness slot, with the key mark below). It is drawn
-  as one row of "How you can trust this history": "<n> entries in this node's log so far, last sealed <time> by <witness>", then what one entry is (#506), leading with
+  as one row of "How you can trust this history": "<n> entries in this node's log, last sealed <time> by <witness>", then what one entry is (#506), leading with
   the state of the signature, chain and consistency checks (all `pass`: the
   check's state; one `fail`: failed; otherwise not checked here). A failed
   witness slot fails the row too and says "the witness's time stamp didn't
@@ -259,7 +259,7 @@ members in `v0`; a change of meaning is `v1`.
 | Badges | Both sides signed · Witnessed · Countersigned, each with its state | the same |
 | Rows | asked, outcome and money, opened, last step; the three stamps; no proof inside a row | the same |
 | Block | "What this node shares" (section 5) | none |
-| Trust | "How you can trust this history": summary pills, one row per check and per badge, the chain row ("127 entries in this node's log so far, last sealed <time> by the witness"), then the records (node key, chain anchor, record ids) | the same, with no chain row |
+| Trust | "How you can trust this history": summary pills, one row per check and per badge, the chain row ("127 entries in this node's log, last sealed <time> by the witness"), then the records (node key, chain anchor, record ids) | the same, with no chain row |
 | Closing | what the page proves and does not; the positive half only when the chain's checks ran | the same |
 
 The three row stamps, the page badges and the badges' trust rows are read from
@@ -281,9 +281,9 @@ A check the builder ran with no such names is `◐ reported, not checked here`, 
 signed" is about an agreement's two signatures: it fills from the rows'
 `both_sides_signed` slots and the `both_sides_signed` check together, and a page
 whose rows carry none leaves it `○ not checked here` with the line that the copy
-lists each deal's record but not the agreement both sides signed (#753). A row whose
-own slot says it carries the agreement while no check confirmed it counts as carried
-there ("<k> of <n> rows carry it"), never as absent. Witnessed and Countersigned read the rows' slots and their check together.
+lists each deal's record but not the agreement both sides signed, which stays with the
+two sides of each deal (#753). "<k> of <n> rows carry it" counts the rows whose own slot
+says they carry the agreement, whatever the check found; the check sets only the state. Witnessed and Countersigned read the rows' slots and their check together.
 Hexadecimal ids, keys and commands appear only in the trust section (#556 V5).
 
 The page has one verdict ([203] kill list), from every check: any `fail` of a
@@ -633,7 +633,8 @@ the deal is never drawn as Countersigned. A slot that covers part of the deal's 
 (`through`) says "... through step k of n" and is a ring, never drawn filled. A
 stamp that was not checked is a dashed outline whose "Not checked here" is said to
 a screen reader only; the page says once, beside its Checks legend (on a node page,
-under the summary pills), what "not checked here" means and how to get it checked,
+under the summary pills, in the trust section, since the note names the Agent Action
+Capsule verifier and #556 V5 keeps tool names out of the page above it), what "not checked here" means and how to get it checked,
 and a trust row in that state leads with its mark alone (#601). Both
 sides signed, when their agreement is not in the holder's records, reads "No signed
 agreement from the other side in your records". The deal and exchange rows of

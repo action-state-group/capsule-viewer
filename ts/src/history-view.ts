@@ -5743,6 +5743,17 @@ export function buildHistoryView(
             " · ",
           ),
         );
+  // What "not checked here" means, said once per page in the trust section (#601). It names a verifier (u276), and a tool
+  // name never appears above the trust section (#556 V5), so it is not moved up beside a node page's badges.
+  const uncheckedNote =
+    trustShown.some((r) => r.state === "not-checked") ||
+    hasUncheckedStamp(rowList)
+      ? el(
+          "p",
+          { class: "cvh-unchecked", "data-history": "unchecked-note" },
+          say("unchecked.note"),
+        )
+      : null;
   const trust =
     trustRows.length === 0 && records.length === 0
       ? null
@@ -5778,14 +5789,7 @@ export function buildHistoryView(
               ? el("ul", { class: "cvh-pills" }, ...pills)
               : null,
           // What "not checked here" means, said once for the rows below and every deal's stamps above (#601).
-          trustShown.some((r) => r.state === "not-checked") ||
-            hasUncheckedStamp(rowList)
-            ? el(
-                "p",
-                { class: "cvh-unchecked", "data-history": "unchecked-note" },
-                say("unchecked.note"),
-              )
-            : null,
+          uncheckedNote,
           // A slot that covers only part of a deal's steps, or failed, is said row by row (the badge counts it whole).
           dealsMode ? coverage : null,
           el(

@@ -146,7 +146,7 @@ describe("the chain row says what one entry is (#506)", () => {
     const t =
       page("goose-advertised-policy").querySelector('[data-trust-row="chain"]')
         ?.textContent ?? "";
-    expect(t).toContain("127 entries in this node's log so far");
+    expect(t).toContain("127 entries in this node's log, last sealed");
     expect(t).toContain("not a number of deals");
   });
 });
