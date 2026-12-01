@@ -605,6 +605,7 @@ const statusIsKey =
   };
 /** A conversation's rules by the page's own selection: undecided results, gaps and out-of-scope ones. */
 const counts = (c: Conversation) => ({
+  all: c.criteria.length,
   undecided: c.criteria.filter((x) => x.verdict === "not_evaluable").length,
   gaps: c.criteria.filter((x) => x.verdict === "no_claim").length,
   outOfScope: c.criteria.filter((x) => x.verdict === "out_of_scope").length,
@@ -635,112 +636,119 @@ const bind = (
         el !== undefined && ref !== undefined && f(state, el, ref),
     ]),
   );
-export const REPORT_WHEN = bind({
-  // A conversation's status word, its "why" and its result sentence follow its own status (and the variant its own
-  // rules pick).
-  ...Object.fromEntries(
-    [
-      "lines.status.resolved",
-      "lines.status.missed",
-      "lines.status.unverified",
-      "lines.status.nothing-applied",
-      "lines.status.undecided.judged",
-      "lines.status.undecided.unjudged",
-      "lines.status.undecided.none",
-      "lines.status.undecided.withheld",
-      "lines.status.undecided.unavailable",
-    ].map((k) => [k, statusIsKey(k)]),
-  ),
-  "lines.why.missed": convStatusIs("missed"),
-  "lines.why.unverified": convStatusIs("unverified"),
-  "lines.why.undecided": convWith("undecided", (n) => n.undecided + n.gaps > 0),
-  "lines.why.undecided.none": convWith(
-    "undecided",
-    (n) => n.undecided + n.gaps === 0,
-  ),
-  "lines.why.nothing-applied": convStatusIs("nothing-applied"),
-  "lines.why.resolved": convWith("resolved", (n) => n.outOfScope === 0),
-  "lines.why.resolved-out-of-scope.one": convWith(
-    "resolved",
-    (n) => n.outOfScope > 0,
-  ),
-  "lines.why.resolved-out-of-scope.other": convWith(
-    "resolved",
-    (n) => n.outOfScope > 0,
-  ),
-  "lines.sentence.resolved.one": convWith("resolved", (n) => n.applied === 1),
-  "lines.sentence.resolved.other": convWith("resolved", (n) => n.applied !== 1),
-  "lines.sentence.missed": convStatusIs("missed"),
-  "lines.sentence.unverified": convStatusIs("unverified"),
-  "lines.sentence.undecided": convWith("undecided", (n) => n.undecided > 0),
-  "lines.sentence.undecided.gaps": convWith(
-    "undecided",
-    (n) => n.undecided === 0 && n.gaps > 0,
-  ),
-  "lines.sentence.undecided.none": convWith(
-    "undecided",
-    (n) => n.undecided === 0 && n.gaps === 0,
-  ),
-  "lines.sentence.nothing-applied": convStatusIs("nothing-applied"),
-  // A criterion's raw verdict word follows that criterion's verdict, in the proofs of its own conversation.
-  ...Object.fromEntries(
-    [
-      "met",
-      "not_met",
-      "not_evaluable",
-      "not_applicable",
-      "out_of_scope",
-      "failed",
-      "unsupported",
-      "no_claim",
-    ].map((v) => [
-      `lines.pf.verdict.${v}`,
-      (state: unknown, el: Element, ref: string): boolean => {
-        if (!isObj(state) || state["verdict"] !== v) return false;
-        // The criterion is the row's own: its rule (data-proof-crit) and the conversation of its proofs.
-        const row = el.closest("tr[data-proof-crit]");
-        return (
-          row !== null &&
-          row.getAttribute("data-proof-crit") ===
-            `${state["checkId"]}.${state["criterionId"]}` &&
-          conversationAtRef(ref) === ownerConversation(el)
-        );
-      },
-    ]),
-  ),
-  // The wording note follows where the model's criterion wording comes from.
-  "lines.wording-note.sealed": (state) => {
-    const x = wordingSources(state);
-    return x !== undefined && x.length > 0 && x.every((s) => s === "sealed");
-  },
-  "lines.wording-note.unstated": (state) => {
-    const x = wordingSources(state);
-    return x !== undefined && !x.includes("sealed");
-  },
-  "lines.wording-note.partly": (state) => {
-    const x = wordingSources(state);
-    return (
-      x !== undefined && x.includes("sealed") && x.some((s) => s !== "sealed")
-    );
-  },
-  // A rule's kind chip follows the tier its claims state, for the rule the chip sits in.
-  ...Object.fromEntries(
-    ["judged", "recomputed"].map((k) => [
-      `lines.rules.kind.${k}`,
-      (state: unknown, el: Element, ref: string): boolean =>
-        state === k &&
-        ref ===
-          `model:/criterionTiers/${el.closest("tr[data-rule]")?.getAttribute("data-rule")}`,
-    ]),
-  ),
-});
-/** The conversation id of `model:/conversations/<i>/…` in the model the check holds (set by the adapter's inputs). */
-let currentModel: unknown;
-const conversationAtRef = (ref: string): string | undefined => {
+export const reportWhen = (model: unknown) =>
+  bind({
+    // A conversation's status word, its "why" and its result sentence follow its own status (and the variant its own
+    // rules pick).
+    ...Object.fromEntries(
+      [
+        "lines.status.resolved",
+        "lines.status.missed",
+        "lines.status.unverified",
+        "lines.status.nothing-applied",
+        "lines.status.undecided.judged",
+        "lines.status.undecided.unjudged",
+        "lines.status.undecided.none",
+        "lines.status.undecided.withheld",
+        "lines.status.undecided.unavailable",
+      ].map((k) => [k, statusIsKey(k)]),
+    ),
+    "lines.why.missed": convStatusIs("missed"),
+    "lines.why.unverified": convStatusIs("unverified"),
+    "lines.why.undecided": convWith(
+      "undecided",
+      (n) => n.undecided + n.gaps > 0,
+    ),
+    "lines.why.undecided.none": convWith(
+      "undecided",
+      (n) => n.undecided + n.gaps === 0,
+    ),
+    "lines.why.nothing-applied": convStatusIs("nothing-applied"),
+    "lines.why.resolved": convWith("resolved", (n) => n.outOfScope === 0),
+    // The page's plural: the criteria less the out-of-scope ones (not-applicable ones count, as it counts them).
+    "lines.why.resolved-out-of-scope.one": convWith(
+      "resolved",
+      (n) => n.outOfScope > 0 && n.all - n.outOfScope === 1,
+    ),
+    "lines.why.resolved-out-of-scope.other": convWith(
+      "resolved",
+      (n) => n.outOfScope > 0 && n.all - n.outOfScope !== 1,
+    ),
+    "lines.sentence.resolved.one": convWith("resolved", (n) => n.applied === 1),
+    "lines.sentence.resolved.other": convWith(
+      "resolved",
+      (n) => n.applied !== 1,
+    ),
+    "lines.sentence.missed": convStatusIs("missed"),
+    "lines.sentence.unverified": convStatusIs("unverified"),
+    "lines.sentence.undecided": convWith("undecided", (n) => n.undecided > 0),
+    "lines.sentence.undecided.gaps": convWith(
+      "undecided",
+      (n) => n.undecided === 0 && n.gaps > 0,
+    ),
+    "lines.sentence.undecided.none": convWith(
+      "undecided",
+      (n) => n.undecided === 0 && n.gaps === 0,
+    ),
+    "lines.sentence.nothing-applied": convStatusIs("nothing-applied"),
+    // A criterion's raw verdict word follows that criterion's verdict, in the proofs of its own conversation.
+    ...Object.fromEntries(
+      [
+        "met",
+        "not_met",
+        "not_evaluable",
+        "not_applicable",
+        "out_of_scope",
+        "failed",
+        "unsupported",
+        "no_claim",
+      ].map((v) => [
+        `lines.pf.verdict.${v}`,
+        (state: unknown, el: Element, ref: string): boolean => {
+          if (!isObj(state) || state["verdict"] !== v) return false;
+          // The criterion is the row's own: its rule (data-proof-crit) and the conversation of its proofs.
+          const row = el.closest("tr[data-proof-crit]");
+          return (
+            row !== null &&
+            row.getAttribute("data-proof-crit") ===
+              `${state["checkId"]}.${state["criterionId"]}` &&
+            conversationAtRef(ref, model) === ownerConversation(el)
+          );
+        },
+      ]),
+    ),
+    // The wording note follows where the model's criterion wording comes from.
+    "lines.wording-note.sealed": (state) => {
+      const x = wordingSources(state);
+      return x !== undefined && x.length > 0 && x.every((s) => s === "sealed");
+    },
+    "lines.wording-note.unstated": (state) => {
+      const x = wordingSources(state);
+      return x !== undefined && !x.includes("sealed");
+    },
+    "lines.wording-note.partly": (state) => {
+      const x = wordingSources(state);
+      return (
+        x !== undefined && x.includes("sealed") && x.some((s) => s !== "sealed")
+      );
+    },
+    // A rule's kind chip follows the tier its claims state, for the rule the chip sits in.
+    ...Object.fromEntries(
+      ["judged", "recomputed"].map((k) => [
+        `lines.rules.kind.${k}`,
+        (state: unknown, el: Element, ref: string): boolean =>
+          state === k &&
+          ref ===
+            `model:/criterionTiers/${el.closest("tr[data-rule]")?.getAttribute("data-rule")}`,
+      ]),
+    ),
+  });
+/** The conversation of the criterion a reference names, in the model of the adapter that holds the rule. */
+const conversationAtRef = (ref: string, model: unknown): string | undefined => {
   // The criterion's own conversation: the object two steps up (`…/<conversation>/criteria/<n>`), wherever the
   // model first names it (a day's conversations come before the report's).
   const path = /^model:(.*)\/criteria\/\d+$/u.exec(ref)?.[1];
-  const c = path === undefined ? undefined : pointer(currentModel, path);
+  const c = path === undefined ? undefined : pointer(model, path);
   return isObj(c) && typeof c["conversationId"] === "string"
     ? c["conversationId"]
     : undefined;
@@ -750,11 +758,9 @@ const wordingSources = (state: unknown): string[] | undefined =>
     ? Object.values(state).map((c) => (isObj(c) ? String(c["source"]) : ""))
     : undefined;
 
-export const reportAdapter = (inputs?: ReportInputs): Adapter<ReportInputs> => {
-  currentModel = inputs?.model;
-  return reportAdapterFor(inputs);
-};
-const reportAdapterFor = (inputs?: ReportInputs): Adapter<ReportInputs> => ({
+export const reportAdapter = (
+  inputs?: ReportInputs,
+): Adapter<ReportInputs> => ({
   resolve: resolveReport,
   derive: (how, refs, values, el) =>
     deriveReport(how, values, refs, inputs, el),
@@ -764,7 +770,7 @@ const reportAdapterFor = (inputs?: ReportInputs): Adapter<ReportInputs> => ({
   punctuation: true,
   wrapPh: true,
   valueSrc: "value",
-  when: REPORT_WHEN,
+  when: reportWhen(inputs?.model),
   // The report packs' placeholders (contract-report-wording.ts PLACEHOLDER).
   placeholder: /\{([a-zA-Z][a-zA-Z0-9_]*)\}/u,
   // A section 3 word (row, group, report, lane) is shown as its layer wrote it: no default fills its braces.

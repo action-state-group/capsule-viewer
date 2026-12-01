@@ -36,8 +36,10 @@ import { check } from "./helpers/receipt-anti-hardcode.js";
 import {
   buildOutcomeReportModel,
   buildResultRoot,
+  type Conversation,
   bundleDigest,
 } from "@action-state-group/agent-action-capsule";
+import { conversationStatus } from "../src/outcome-report-view.js";
 import { readOutcomeReportPresentation } from "../src/outcome-report-presentation.js";
 import {
   deriveReport,
@@ -565,13 +567,26 @@ describe("a picked phrase and a count are bound to the element that holds them",
     expect(problemsIn(d).length).toBeGreaterThan(0);
   });
 
-  it("a report-wide count pointed at one day's conversations, with that count, fails", async () => {
+  it("a report-wide count pointed at one day's conversations, with the count that day's give, fails", async () => {
     const d = await drawn(outcome());
-    const model = d.inputs.model as { days: { conversations: unknown[] }[] };
+    const model = d.inputs.model as {
+      days: { conversations: Conversation[] }[];
+    };
     const node = all(d, '.headline [data-derive^="convstatus:"]')[0]!;
-    node.setAttribute("data-ptr", "model:/days/0/conversations");
-    node.textContent = String(model.days[0]!.conversations.length);
-    expect(problemsIn(d).length).toBeGreaterThan(0);
+    // The count the node's own statuses give over one day's conversations: right for that population, wrong for this node.
+    const kinds = node
+      .getAttribute("data-derive")!
+      .slice("convstatus:".length)
+      .split("+");
+    const day = model.days.find((x) => x.conversations.length > 0)!;
+    const counted = day.conversations.filter((c) =>
+      kinds.includes(conversationStatus(c, undefined)),
+    ).length;
+    expect(problemsIn(d)).toEqual([]);
+    const index = model.days.indexOf(day);
+    node.setAttribute("data-ptr", `model:/days/${index}/conversations`);
+    node.textContent = counted.toLocaleString();
+    expect(problemsIn(d).join("\n")).toContain("its sources give null");
   });
 
   it("a rule's met count copied into its not-met cell, fails", async () => {
@@ -613,5 +628,23 @@ describe("a picked phrase and a count are bound to the element that holds them",
     note.textContent = d.inputs.words.entries["lines.wording-note.unstated"]!;
     note.setAttribute("data-when", "model:/nonexistent");
     expect(problemsIn(d).length).toBeGreaterThan(0);
+  });
+});
+
+describe("each adapter holds its own model", () => {
+  it("two adapters made before either is used each check their own page", async () => {
+    const a = await drawn(cases.find((x) => x.name === "outcome")!);
+    const b = await drawn(cases.find((x) => x.name === "outcome-consumer")!);
+    const adapterA = reportAdapter(a.inputs);
+    const adapterB = reportAdapter(b.inputs);
+    for (const [d, adapter] of [
+      [a, adapterA],
+      [b, adapterB],
+    ] as const)
+      expect(
+        d.regions.flatMap((r) =>
+          check(r, d.inputs, { ...d.inputs.words.entries }, adapter),
+        ),
+      ).toEqual([]);
   });
 });
