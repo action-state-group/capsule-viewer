@@ -9,6 +9,26 @@ here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); this project uses
 [Semantic Versioning](https://semver.org/) once it reaches 1.0.
 
+## ts 0.30.0 (2026-12-01)
+
+Everything merged to main after ts 0.29.0. The pull requests in this release:
+
+- #697 feat(history-view): the owner's History page draws the rest of the v5 mock (#692)
+- #699 feat(receipt): the deal receipt follows the v14 and v11 mocks in content; circle labels never break mid-word (#689, #691)
+- #703 feat(receipt): Both sides signed is drawn checked where the page checked the other side's agreement (#701)
+- #709 feat(seal): every receipt and owner History page draws the mood its own facts support (#690, #705)
+- #711 feat(history-view): the owner page has one list and one count, sample rows marked and uncounted (#706)
+- #712 feat(receipt): the other side's half opens as a page of its own from the receipt (#708)
+- #715 feat(history-view): a received History card opens as a page headed 'History card' with its signing key, made for the reader (#707)
+- #717 feat(history-view): the input path draws a received card with no holder name under 'History card' with its signing key (#707)
+- #718 feat(restyle): v3 tokens and CSS, step 1 of 8 (#713)
+- #720 feat(restyle): one opens-here signal, step 2 of 8 (#713)
+- #721 feat(restyle): stamps on a line, step 3 of 8 (#713)
+- #723 feat(restyle): a timeline rail through the who-marks, step 4 of 8 (#713)
+- #724 feat(restyle): the checks fold, step 5 of 8 (#713)
+- #728 feat(restyle): Next, grey lines in their rows, the half page in the receipt's frame, step 6 of 8 (#713)
+- #729 feat(restyle): the reported checks fold, the disclaimer once, n steps for the lede, the payment sentence in the closing, step 6b of #713
+
 ## ts 0.29.0 (2026-11-30)
 
 Everything merged to main after ts 0.28.1. The pull requests in this release:
