@@ -31,8 +31,14 @@ import {
   registerClaims,
 } from "../src/report-marks.js";
 import { withheldCitations } from "../src/report-levels.js";
+import { buildComplianceModel } from "../src/compliance.js";
+import { totalsCaveats } from "../src/contract-report.js";
+import { readCompliancePresentation } from "../src/compliance-presentation.js";
 import { check } from "./helpers/receipt-anti-hardcode.js";
-import { buildResultRoot } from "@action-state-group/agent-action-capsule";
+import {
+  buildResultRoot,
+  bundleDigest,
+} from "@action-state-group/agent-action-capsule";
 import {
   deriveReport,
   reportAdapter,
@@ -96,10 +102,18 @@ async function drawn(c: Case): Promise<Drawn> {
     regions: [...root.querySelectorAll(`[data-page="${c.page}"]`)],
     inputs: await (async () => {
       const result = await buildResultRoot(bundle);
+      const presentation = readCompliancePresentation(bundle);
       const inputs: ReportInputs = {
         bundle,
         words,
         claims: new Map(result.claims.map((cl) => [cl.id, cl])),
+        digest: await bundleDigest(bundle),
+        ...(c.page === "compliance" && presentation !== undefined
+          ? {
+              model: buildComplianceModel(result, presentation),
+              caveats: totalsCaveats(result, presentation),
+            }
+          : {}),
       };
       return {
         ...inputs,
