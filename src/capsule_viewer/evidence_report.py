@@ -258,16 +258,20 @@ def _meaning(check: EvidenceFileCheck) -> str:
     if holds:
         parts.append("<p><strong>Still holds:</strong> " + " ".join(_e(x) for x in holds) + "</p>")
     parts.append("<p><strong>Does not hold:</strong> " + " ".join(_e(x) for x in fails) + "</p>")
+    statuses = {c.name: c.status for c in check.checks}
     if any(_record_fails(rc) for rc in check.records):
         parts.append("<p>Do not rely on the records marked as failing in the Records table.</p>")
-    elif holds:
+    elif statuses.get("records") == "pass" and statuses.get("signatures") in ("pass", "withheld"):
+        # An id that recomputes shows only that a record is internally
+        # consistent; who made it rests on a signature that checks.
+        sealed = (
+            "So each record is as the holder of its signing key sealed it"
+            if statuses["signatures"] == "pass"
+            else "So each signed record is as the holder of its signing key sealed it; a record with no "
+            "signature shows only that its content matches its id, not who made it"
+        )
         parts.append(
-            "<p>"
-            + _e(
-                "So each record's content, and its signature where one checks, can still be relied on; what "
-                "this file cannot show is what the failing items above cover."
-            )
-            + "</p>"
+            "<p>" + _e(f"{sealed}. What this file cannot show is what the failing items above cover.") + "</p>"
         )
     for f in known:
         _, cause, step = _FINDINGS[f]
@@ -318,7 +322,7 @@ def _witness_fact(check: EvidenceFileCheck, witness_directory: Any = None) -> st
     if not check.witness_receipts:
         return "none checked: " + _e(check.witness.plain if check.witness else "no receipt in the file")
     words = {
-        "pass": "verified, under a key the witness directory given to this check lists for it",
+        "pass": "verified, under a key this verifier knows for that witness",
         "withheld": "not checked (no key known)",
         "fail": "<strong>does not verify</strong> against this file&#x27;s signed checkpoint",
     }
@@ -327,9 +331,11 @@ def _witness_fact(check: EvidenceFileCheck, witness_directory: Any = None) -> st
         for r in check.witness_receipts
     )
     attests = (
-        "A witness receipt shows that this file's signed checkpoint was registered with that witness. It "
+        "A verified receipt shows that this file's signed checkpoint was registered with that witness. It "
         "vouches for the checkpoint, not for what the records say or for this file's other checks."
     )
+    if any(r["status"] != "pass" for r in check.witness_receipts):
+        attests += " A receipt that was not checked or does not verify shows no registration."
     return f'{receipts}<div class="muted">{_e(attests)}</div>'
 
 

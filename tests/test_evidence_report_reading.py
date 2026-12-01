@@ -121,8 +121,10 @@ def test_a_failing_witness_receipt_alone_is_pointed_at_where_it_is_shown():
 def test_the_witness_line_names_the_witness_and_says_what_it_attested():
     bundle, check = case("witnessed")
     page = render_report_html(bundle, check, witness_directory=directory())
-    assert "test witness (witness.example): verified, under a key the witness directory" in page
-    assert "registered with that witness. It vouches for the checkpoint, not for what the records say" in page
+    assert "test witness (witness.example): verified, under a key this verifier knows for that witness" in page
+    assert "A verified receipt shows that this file&#x27;s signed checkpoint was registered with that witness." in page
+    assert "It vouches for the checkpoint, not for what the records say" in page
+    assert "shows no registration" not in page
     # Without a directory the host is all the page can name.
     assert "<dd>witness.example: verified" in render_report_html(bundle, check)
 
@@ -158,7 +160,7 @@ def test_a_failing_file_says_what_still_holds_the_likely_cause_and_the_next_step
     bundle, check = case("witnessed")
     block = meaning(render_report_html(bundle, check))
     assert "Still holds:</strong> Every record is intact" in block and "every signature checks" in block
-    assert "So each record&#x27;s content, and its signature where one checks, can still be relied on" in block
+    assert "So each record is as the holder of its signing key sealed it." in block
     assert "Does not hold:</strong> The proof that these records are one unbroken stretch" in block
     assert "Likely cause:</strong> The file was changed after it was exported" in block
     assert "Next step:</strong> Ask whoever gave you this file for a fresh export" in block
@@ -173,6 +175,9 @@ def test_unsigned_records_with_a_failing_certificate_are_not_called_failing_reco
     block = meaning(render_report_html(bundle, check))
     assert html.escape(Check("signatures", "withheld").plain) in block
     assert "Do not rely on the records marked as failing" not in block
+    # An id that recomputes is no sign of who made a record.
+    assert "a record with no signature shows only that its content matches its id, not who made it" in block
+    assert "So each record is as" not in block
 
 
 def test_a_verifier_without_its_proof_library_sends_the_reader_to_one_with_it():
@@ -190,3 +195,17 @@ def test_a_file_that_does_not_fail_or_is_not_a_bundle_has_no_meaning_block(name)
     bundle, check = case(name)
     assert check.ok or not check.kind_ok
     assert "What this means" not in render_report_html(bundle, check)
+
+
+@pytest.mark.parametrize("statuses", [["withheld"], ["fail"], ["pass", "withheld"]])
+def test_a_receipt_not_verified_is_not_read_as_a_registration(statuses):
+    bundle, check = case("witnessed")
+    receipt = check.witness_receipts[0]
+    check = dataclasses.replace(
+        check,
+        witness=Check("witnesses", "fail" if "fail" in statuses else statuses[-1]),
+        witness_receipts=[{**receipt, "status": st} for st in statuses],
+    )
+    page = render_report_html(bundle, check)
+    assert "A verified receipt shows" in page
+    assert "A receipt that was not checked or does not verify shows no registration." in page
