@@ -102,7 +102,7 @@ const stampText = (root: ParentNode): string => {
   return sub === "" ? label : `${label} ${sub}`;
 };
 const checkRow = (root: ParentNode): string =>
-  root.querySelector('[data-check="capsulectl-witnesses"]')?.textContent ?? "";
+  root.querySelector("[data-witness-line]")?.textContent ?? "";
 // The page core no longer draws a witness line above the headline on a receipt (#682): the Witnessed circle's tip.
 const banner = (root: ParentNode): string =>
   root.querySelector('[data-tip-for="witnesses"]')?.textContent ?? "";

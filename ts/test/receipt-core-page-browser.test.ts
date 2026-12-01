@@ -183,11 +183,9 @@ describe.skipIf(executablePath === undefined)(
           expect(
             await page.isVisible('#cv-checked [data-checks="capsulectl"]'),
           ).toBe(true);
-          expect(
-            await page.isVisible(
-              '#cv-checked [data-check="capsulectl-witnesses"]',
-            ),
-          ).toBe(true);
+          expect(await page.isVisible("#cv-checked [data-witness-line]")).toBe(
+            true,
+          );
           // No witness notice stands above the headline (#682).
           expect(await page.$("[data-witness-notice]")).toBeNull();
         } finally {

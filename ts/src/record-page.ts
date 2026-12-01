@@ -820,6 +820,9 @@ export function renderRecordPage(
   return page;
 }
 
+/** Stands for the receipt's one witness line in a rung's note; the line's own nodes are drawn in its place. */
+const WITNESS_LINE = "\u0000witness-line";
+
 /** What the page's one ladder counts each rung over: every record it shows. */
 export interface PageLadderInput {
   readonly context: VerifiedBundleContext;
@@ -828,6 +831,21 @@ export interface PageLadderInput {
   readonly countersignedCopy?: CountersignedCopyStamp | undefined;
   readonly result?: ResultRoot | undefined;
   readonly voice: RecordVoice;
+  /**
+   * The one line a receipt page says about the witness (#693 step 5): what
+   * capsulectl reported about the holder's own book's time stamp. Rung 7
+   * carries it when the file holds no witness receipt, so the witness is
+   * said once, here. `status` is NOT_CHECKED unless capsulectl reported the
+   * stamp failed (FAIL).
+   */
+  readonly witnessLine?:
+    | {
+        readonly node: HTMLElement;
+        readonly status: RungStatus;
+        /** capsulectl's answer, as the line says it. */
+        readonly answer: "pass" | "fail" | "withheld";
+      }
+    | undefined;
 }
 
 /** The words the page's one ladder adds: its lede, a count and a list of records. */
@@ -862,7 +880,13 @@ export function renderPageLadder(
   const n = input.capsuleIds.length;
   const per = input.capsuleIds.map((capsuleId) => ({
     capsuleId,
-    rungs: ladder({ ...input, capsuleId }, w),
+    rungs: ladder({ ...input, capsuleId }, w).map((rung) =>
+      rung.n === 7 &&
+      input.witnessLine !== undefined &&
+      (rung.status === "NOT_PRESENT" || rung.status === "NOT_CHECKED")
+        ? { ...rung, status: input.witnessLine.status, note: WITNESS_LINE }
+        : rung,
+    ),
   }));
   const page = el("div", "cv-l3");
   page.dataset.pageLadder = "";
@@ -943,7 +967,12 @@ export function renderPageLadder(
             notes.set(note, [...(notes.get(note) ?? []), record.capsuleId]);
         }
       for (const [note, about] of notes) {
-        const said = el("div", "l3-sub", note);
+        const said = el("div", "l3-sub", note === WITNESS_LINE ? "" : note);
+        // The witness's name is a mention the page names once (#607), so the line's own nodes stand here.
+        if (note === WITNESS_LINE && input.witnessLine !== undefined) {
+          said.append(...Array.from(input.witnessLine.node.childNodes));
+          said.dataset.witnessLine = input.witnessLine.answer;
+        }
         said.dataset.rungNote = "";
         if (about.length < ids.length)
           said.append(

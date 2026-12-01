@@ -271,12 +271,17 @@ export function readSnapshot(
         (e) => e.dataset.trustRow ?? "",
       ),
     ],
-    verifierRan: q<HTMLElement>('ul[data-checks="capsulectl"] > li').map(
-      (li) => ({
+    verifierRan: [
+      ...q<HTMLElement>('ul[data-checks="capsulectl"] > li').map((li) => ({
         id: (li.dataset.check ?? "").replace(/^capsulectl-/u, ""),
         status: li.dataset.checkStatus ?? "",
-      }),
-    ),
+      })),
+      // capsulectl's one time-stamp line, said on the ladder's rung 7 (#693 step 5).
+      ...q<HTMLElement>("[data-witness-line]").map((e) => ({
+        id: "witnesses",
+        status: e.dataset.witnessLine ?? "",
+      })),
+    ],
     namedRan: q<HTMLElement>('ul[data-checks="named"] > li').map((li) => ({
       id: li.dataset.check ?? "",
       status: li.dataset.checkStatus ?? "",

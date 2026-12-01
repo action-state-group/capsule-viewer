@@ -4759,22 +4759,6 @@
     if (first !== null) first.nodeValue = lowerFirst(first.nodeValue);
     return node;
   }
-  P.dealState = function (model) {
-    var d = this.d;
-    var start = vof(model.agreement);
-    // The report's start is the agreement's state, said as that (section 2, agreement.state), then "settled" or
-    // nothing: no close, no done (section 9).
-    var parts = [this.agreementState(model)];
-    if (start.state === "started" && model.settled) parts.push(w("deal.sep.dot"), d.el("span", { "data-settled": "true" }, [w("deal.settled")]));
-    var line = d.el("span", { "data-deal-state": start.state }, parts);
-    // A started deal not yet settled also says where its terms stand, as the rows below give them, so
-    // the value never reads behind the terms ("Started" beside two terms met, #430). It counts the
-    // statuses shown, beside the deal-level line and outside it: it is not a deal state and claims no close.
-    if (start.state === "started" && !model.settled && model.rows_state === "listed" && model.rows.length) {
-      return [line, w("deal.sep.dot"), d.el("span", { "data-deal-terms": "true" }, [this.termsTally(model)])];
-    }
-    return line;
-  };
   // "Agreement: in place": the agreement's own state, never a word for where the deal's terms stand. Its words are
   // its own ("deal.agreement.state.*"), not the deal-state words: "Started" read as the deal's outcome beside a
   // ruling (#654), and "in place" says only that the agreement exists.
@@ -4817,8 +4801,8 @@
   P.sideWord = function (side, src) { return this.d.el("span", { class: "cv-receipt-word", "data-side": side }, [this.token("deal.side", side, src)]); };
   P.dealHeadline = function (model) {
     var d = this.d, S = model.sources;
-    // One full-width label/value row in regular weight, not a tile: a sentence in a 190 px tile wrapped every two words (Sherlock2, #713 step 6).
-    var out = [d.el("dl", { class: "cv-rcpt-fields cv-rcpt-where", "data-where-it-stands": "" }, [d.el("div", { class: "cv-rcpt-field" }, [d.el("dt", {}, [w("l0.state")]), d.el("dd", {}, [this.dealState(model)])])])];
+    // No "Where it stands" row: the headline above already says it (#693 step 5).
+    var out = [];
     var start = vof(model.agreement);
     if (start.by !== null) out.push(this.note(w("deal.start.by", { by: this.token("deal.start.by", start.by, at(model.agreement.src, "/by")) }), { "data-start-by": start.by }));
     if (start.local) out.push(this.note(w(this.localKey(model)), { "data-local": "start" }));
@@ -4880,73 +4864,13 @@
     return [this.kit.dataTable([w("deal.col.row"), w("deal.col.owed_by"), w("deal.col.status"), w("deal.col.due"), w("deal.col.window_end"), w("deal.col.detail")], rows),
       this.note(w("deal.rows.note.shown"))];
   };
-  // A leg's money members, each by its member name and as recorded ("amount 1000 BTC").
-  P.legMembers = function (leg) {
-    var d = this.d, self = this;
-    if (!leg.money.length) return this.dash();
-    return this.joined(leg.money.map(function (m) {
-      var src = at(leg.src, "/" + m[0]);
-      return d.el("span", {}, [derivedNode(d, "key", m[0], [src]), " ", self.val(m[2], src, "asset")]);
-    }), "list");
-  };
-  // The payment legs the rows relied on, each as its record states it (evidencebook#588). No leg is picked
-  // and no verdict is drawn from one: the check above stays the only verdict.
-  P.dealLegs = function (model) {
-    var d = this.d, self = this;
-    var withheld = model.rows_state === "withheld";
-    if (!withheld && (model.rows_state !== "listed" || !model.rows.length)) return [];
-    var rows = [];
-    function cells(leg, lead) {
-      return lead.concat([
-        self.val(leg.leg, at(leg.src, "/leg")),
-        self.val(leg.status, at(leg.src, "/status")),
-        self.legMembers(leg),
-        // A record's time only on the holder's own page (Sherlock2, u239).
-        leg.observed_at !== null && self.ownPage(model) ? self.v1Time(leg.observed_at, at(leg.src, "/observed_at")) : w("deal.no_time"),
-        leg.payment_ref !== null ? d.el("span", {}, [self.val(leg.payment_ref.type, at(leg.src, "/payment_ref/type")), " ", self.val(leg.payment_ref.value, at(leg.src, "/payment_ref/value"))]) : self.dash(),
-        d.el("span", { class: "cv-mono", "data-leg-record": leg.record }, [self.val(leg.record, inRecord(leg.record, "/record/capsule_id"))]),
-      ]);
-    }
-    var head = [w(withheld ? "deal.col.sealer" : "deal.col.leg_side"), w("deal.col.leg"), w("deal.col.leg_status"), w("deal.col.amount"), w("deal.col.observed"), w("deal.col.payment_ref"), w("deal.col.record")];
-    if (withheld) {
-      // The rows are withheld, so no record is tied to a term: the side is the settlement's own sealer_role.
-      model.withheld_legs.forEach(function (leg) { rows.push(cells(leg, [leg.sealer_role !== null ? self.val(leg.sealer_role, at(leg.src, "/sealer_role")) : self.dash()])); });
-    } else {
-      head.unshift(w("deal.col.row"));
-      model.rows.forEach(function (row) {
-        row.legs.forEach(function (leg) {
-          rows.push(cells(leg, [self.termName(row.id, at(row.src, "/id")), self.sideWord(leg.side, leg.side_src)]));
-        });
-      });
-    }
-    var inner = rows.length
-      ? [this.kit.dataTable(head, rows), this.note(w(withheld ? "deal.legs.note.withheld" : "deal.legs.note"), { "data-legs": withheld ? "withheld" : "listed" })]
-      : [this.note(w(withheld ? "deal.legs.none.withheld" : "deal.legs.none"), { "data-legs": "none" })];
-    var why = !rows.length && !withheld ? legsWhy(model.rows) : null;
-    // One line about the records the terms rest on together, never about each term.
-    if (why !== null) inner.push(this.note(w("deal.legs.why." + why), { "data-legs-why": why }));
-    return [this.kit.section(w("deal.section.legs"), inner)];
-  };
-  // Why no payment record is shown on a copy that lists its terms (#432), from what the records the
-  // terms rest on are, taken together: none at all, only the sides' statements, statements and other
-  // deal records, or only other deal records. It says what the copy carries, not whether a payment
-  // was made, and nothing of any one term. A settle record that carries no settlement member to show
-  // gets no line: "not a payment record" would not be true of it.
-  function legsWhy(rows) {
-    var types = [];
-    rows.forEach(function (row) { row.relied_on.forEach(function (e) { types.push(e.record_type); }); });
-    if (!types.length) return "no_records";
-    if (types.indexOf("settle") >= 0) return null;
-    var statements = types.filter(function (t) { return t === "statement"; }).length;
-    return statements === types.length ? "statements" : statements ? "mixed" : "other";
-  }
   P.dealL1 = function (model) {
     var S = model.sources;
     return [
       this.note(w("summary.standalone", { status: model.report_checked === null ? this.dash() : this.val(model.report_checked, S.report_checked) }), { "data-sealed": "x-deal-report" }),
       this.note(w("deal.report.scope")),
       this.kit.section(w("deal.section.rows"), this.dealRows(model)),
-    ].concat(this.dealLegs(model));
+    ];
   };
   P.dealL2 = function (model) {
     var d = this.d, kit = this.kit, self = this, S = model.sources;

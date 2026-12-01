@@ -680,23 +680,10 @@ describe("review round 1: payments, the summary, countersignatures and withheld 
     const host = renderInto(lib, module, await module.buildModel(ctx), "L2");
     expect(q(host.L2, '[data-else="problems"]').textContent).toBe("Problems spottedNot shown: each term's status is withheld from this reader");
   });
-
-  it("no record time in any level of a shared copy, the checkers' payment table included (u239)", async () => {
-    // The payment term relies on the seller's settle record, so the checkers' payment table has a row.
-    const settle = SELLER.records[settleIndex];
-    const withLeg = (c) => ({ ...c, rows: c.rows.map((r) => (r.id === "paid_as_agreed" ? { ...r, relied_on: [...r.relied_on, { record: settle.capsule_id, side: "seller", time: null, witnessed: false }] } : r)) });
-    const addPair = (x) => { x.extensions["x-deal-v1"].book.relied_on[settle.capsule_id] = { record: structuredClone(settle) }; };
-    const shared = await draw(bundleOf(SELLER, withLeg, addPair));
-    const legRow = q(shared.host.L2, `[data-leg-record="${settle.capsule_id}"]`).closest("tr");
-    expect(legRow.querySelector("[data-time]") === null).toBe(true);
-    expect(legRow.textContent).toContain("no time");
-    const own = await draw(bundleOf(SELLER, (c) => withLeg(asKeep(c)), addPair));
-    expect(q(own.host.L2, `[data-leg-record="${settle.capsule_id}"]`).closest("tr").querySelector("[data-time]") === null).toBe(false);
-  });
 });
 
 describe("the technical layer stays, under For checkers and Technical details", () => {
-  it("L1 lists every sealed record once and the copy's own facts, then where the deal stands and its terms", async () => {
+  it("L1 lists every sealed record once and the copy's own facts, then the terms; no row repeats where the deal stands", async () => {
     const { host } = await draw(bundleOf(SELLER, asKeep));
     // One disclosure, "Technical details" (the L2 slot's); the L1 slot is empty, and "For checkers" is a labelled section inside it.
     expect(q(host.L2, "summary").textContent).toBe("Technical details");
@@ -709,7 +696,7 @@ describe("the technical layer stays, under For checkers and Technical details", 
     expect(ids).toHaveLength(new Set(bundled.concat(Object.keys(SELLER.extensions["x-deal-v1"].book.relied_on))).size);
     expect(q(host.L2, '[data-inventory="facts"]').textContent).toContain("capsuleviewer.receipt.wording.en/v1");
     expect(q(host.L2, '[data-inventory="facts"]').textContent).toContain("Producer versionnot recorded");
-    expect(q(host.L2, "[data-deal-state]")).not.toBeNull();
+    expect(host.L2.querySelector("[data-deal-state], [data-where-it-stands]")).toBeNull();
     expect(host.L2.querySelectorAll("[data-row-status]").length).toBe(2);
   });
 
@@ -1715,7 +1702,6 @@ describe("#507: the payment sentence in the closing", () => {
   it("a page that shows a recorded payment never says it does not show a payment", async () => {
     const { host } = await draw(bundleOf(SELLER, asKeep), { depth: "L2" });
     expect(all(host)).not.toMatch(/does not show or check a payment/);
-    const why = q(host.L2, "[data-legs-why]");
-    if (why !== null) expect(why.textContent).toMatch(/this section (shows none|has no payment record to show)\.$/);
+    expect(host.L2.querySelector("[data-legs], [data-legs-why]")).toBeNull();
   });
 });

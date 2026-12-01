@@ -1711,7 +1711,10 @@ async function renderVerificationPage(
     page.className = "sec";
     section.append(page);
   }
-  page.append(element("h2", "Verification"));
+  // A receipt page's checked card is its ladder: the card's own title says
+  // what it is, and the digests are in the checkers' part and the ladder
+  // (#693 step 5), so no second "Verification" heading and list stand over it.
+  if (receipt === undefined) page.append(element("h2", "Verification"));
   // Who ran the checks and when (#756): this page's own code and the
   // verifier it runs, and the time the checks ran when the page has it (a
   // supplied verified context with no time omits it, never the render time).
@@ -1826,7 +1829,7 @@ async function renderVerificationPage(
       "contract sha256",
       `${contract.refused.sha256} (not read: ${contract.refused.reason})`,
     );
-  page.append(summary);
+  if (receipt === undefined) page.append(summary);
   // A receipt page says a file with no receipt once, in "What this copy
   // carries" (Sherlock2's ruling on #518); a receipt it discloses is listed.
   if (receipt === undefined || model.receipts.length > 0)
@@ -1931,6 +1934,25 @@ async function renderVerificationPage(
             countersignedCopy: receipt.countersignedCopy,
             result,
             voice: l3.voice,
+            // The one witness line (#693 step 5): capsulectl's report of the
+            // holder's own book's time stamp, said on rung 7.
+            ...(receipt.bookWitness === undefined
+              ? {}
+              : {
+                  witnessLine: {
+                    node: bookWitnessLine(receipt.bookWitness, shared),
+                    status:
+                      receipt.bookWitness.status === "failed"
+                        ? ("FAIL" as const)
+                        : ("NOT_CHECKED" as const),
+                    answer:
+                      receipt.bookWitness.status === "verified"
+                        ? ("pass" as const)
+                        : receipt.bookWitness.status === "failed"
+                          ? ("fail" as const)
+                          : ("withheld" as const),
+                  },
+                }),
           },
           l3.words,
           {
@@ -5076,23 +5098,10 @@ function reportedRows(
           ),
         ),
     });
-  const book = receipt.bookWitness;
-  if (book !== undefined)
-    rows.push({
-      name: "witnesses",
-      status:
-        book.status === "verified"
-          ? "pass"
-          : book.status === "failed"
-            ? "fail"
-            : "withheld",
-      node: () => {
-        const item = element("li");
-        item.append(...Array.from(bookWitnessLine(book, shared).childNodes));
-        return item;
-      },
-    });
-  else {
+  // The holder's own book's time stamp is said once, on the ladder's rung 7
+  // (#693 step 5), so a book witness line is no row here; capsulectl's
+  // `witnesses` answer is a row only when the file carries no such line.
+  if (receipt.bookWitness === undefined) {
     const status = statusOf(reading.checks?.["witnesses"]?.status);
     if (status !== undefined)
       rows.push({

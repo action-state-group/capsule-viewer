@@ -166,7 +166,7 @@ describe("the witness is named once per page, then 'the witness' (#607)", () => 
     // carries the same sentence as the check list's row.
     const banner = root.querySelector('[data-tip-for="witnesses"]')!;
     const stamp = root.querySelector('[data-stamp="time_stamped"]')!;
-    const row = root.querySelector('[data-check="capsulectl-witnesses"]')!;
+    const row = root.querySelector("[data-witness-line]")!;
     const full = [banner, stamp, row].filter((n) =>
       (n.textContent ?? "").includes("Example Witness"),
     );

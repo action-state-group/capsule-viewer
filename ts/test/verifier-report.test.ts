@@ -410,7 +410,7 @@ describe("capsulectl's report of an x-deal-v1 copy, on a receipt page (#405)", (
       // Beside the core the module draws no witness line of its own.
       expect(root.querySelector('[data-rung="witness"]')).toBeNull();
       // capsulectl's book witness is its row in the core's check list.
-      const row = root.querySelector('[data-check="capsulectl-witnesses"]');
+      const row = root.querySelector("[data-witness-line]");
       return row?.textContent?.includes("your own book")
         ? row.textContent
         : undefined;
