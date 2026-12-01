@@ -245,5 +245,6 @@
   [data-receipt-module="capsuleviewer.receipt.deal/v1"] .cv-rcpt-step summary { grid-template-columns: 2rem minmax(0, 1fr) auto; }
   [data-receipt-module="capsuleviewer.receipt.deal/v1"] .cv-rcpt-step__time { grid-column: 2; grid-row: 2; }
   [data-receipt-module="capsuleviewer.receipt.deal/v1"] .cv-rcpt-step > details > summary::after { grid-column: 3; grid-row: 1; }
-  [data-receipt-module="capsuleviewer.receipt.deal/v1"] .cv-rcpt-step__drawer { padding-left: 0; }
+  /* the drawer keeps the rail's gutter at a phone width too: the rail runs through an open step */
+  [data-receipt-module="capsuleviewer.receipt.deal/v1"] .cv-rcpt-step__drawer { padding-left: 2.75rem; }
 }

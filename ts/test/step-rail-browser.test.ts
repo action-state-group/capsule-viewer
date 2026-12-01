@@ -53,6 +53,9 @@ const READ = `(() => {
       if (Math.abs(m.width - 32) > 1 || Math.abs(m.height - 32) > 1) problems.push(when + " step " + (i + 1) + ": mark is " + m.width + "x" + m.height);
       if (i === lis.length - 1) { if (getComputedStyle(li, "::before").content !== "none") problems.push(when + ": the last step draws a segment"); return; }
       const before = getComputedStyle(li, "::before");
+      // the segment must really exist: a generated, absolutely placed, visible box with finite, positive numbers
+      const nums = [parseFloat(before.top), parseFloat(before.height), parseFloat(before.left), parseFloat(before.width)];
+      if (before.content === "none" || before.content === "normal" || before.position !== "absolute" || before.display === "none" || before.visibility === "hidden" || nums.some((n) => !Number.isFinite(n)) || nums[1] <= 0 || nums[3] <= 0) { problems.push(when + " step " + (i + 1) + ": no rail segment is drawn"); return; }
       const liTop = li.getBoundingClientRect().top;
       const top = liTop + parseFloat(before.top);
       const bottom = top + parseFloat(before.height);
@@ -61,6 +64,8 @@ const READ = `(() => {
       if (Math.abs(top - cy) > 1.5) problems.push(when + " step " + (i + 1) + ": the segment starts " + (top - cy).toFixed(1) + "px off its mark's centre");
       if (Math.abs(bottom - ncy) > 1.5) problems.push(when + " step " + (i + 1) + ": the segment ends " + (bottom - ncy).toFixed(1) + "px off the next mark's centre");
       const lx = li.getBoundingClientRect().left + parseFloat(before.left) + parseFloat(before.marginLeft) + parseFloat(before.width) / 2;
+      // an open step's text keeps clear of the rail
+      if (detailsOf(li).open) for (const c of li.querySelectorAll(".cv-rcpt-step__drawer > *")) if (c.getBoundingClientRect().left < lx + 1) problems.push(when + " step " + (i + 1) + ": the open step's text runs under the rail");
       if (Math.abs(lx - cx) > 1.5) problems.push(when + " step " + (i + 1) + ": the rail is " + (lx - cx).toFixed(1) + "px off the marks' centre");
     });
   };
@@ -79,12 +84,19 @@ const READ = `(() => {
 })()`;
 
 // The same markup the receipt draws, with titles that wrap, many steps and signers the copy cannot place.
-const SYNTHETIC = (n: number, long: boolean, books: string[]): string => {
+const RAIL_MARK = "/* A timeline rail through the who-marks";
+const WITHOUT_RAIL = RECEIPT.slice(0, RECEIPT.indexOf(RAIL_MARK));
+const SYNTHETIC = (
+  n: number,
+  long: boolean,
+  books: string[],
+  rail = true,
+): string => {
   const li = (i: number): string => {
     const book = books[i % books.length]!;
     return `<li class="cv-rcpt-step cv-rcpt-step--${book}" data-step-book="${book}"><details><summary><span class="cv-rcpt-step__icon" aria-hidden="true">✋</span><span class="cv-rcpt-step__text"><span class="cv-rcpt-step__who">Someone</span><span class="cv-rcpt-step__title">${long && i % 2 === 0 ? "A very long step title that wraps onto several lines at a phone's width because it keeps going " + "and going ".repeat(6) : "Short title"}</span></span><span class="cv-rcpt-step__time">Nov 30, 2026, 02:09 UTC</span></summary><div class="cv-rcpt-step__drawer"><p>The sealed words of this step, which take a few lines when the drawer is open.</p><p>Another line.</p></div></details></li>`;
   };
-  return `<!doctype html><html><head><meta charset="utf-8"><style>${KIT}\n${RECEIPT}</style></head><body><div data-receipt-module="capsuleviewer.receipt.deal/v1"><ol class="cv-rcpt-steps">${Array.from({ length: n }, (_, i) => li(i)).join("")}</ol></div></body></html>`;
+  return `<!doctype html><html><head><meta charset="utf-8"><style>${KIT}\n${rail ? RECEIPT : WITHOUT_RAIL}</style></head><body><div data-receipt-module="capsuleviewer.receipt.deal/v1"><ol class="cv-rcpt-steps">${Array.from({ length: n }, (_, i) => li(i)).join("")}</ol></div></body></html>`;
 };
 
 describe.skipIf(executablePath === undefined)(
@@ -99,6 +111,22 @@ describe.skipIf(executablePath === undefined)(
     });
     afterAll(async () => {
       await browser?.close();
+    });
+
+    it("the geometry check rejects a list with no rail rules at all", async () => {
+      const tab = await browser.newPage({
+        viewport: { width: 393, height: 900 },
+      });
+      try {
+        await tab.emulateMedia({ media: "screen" });
+        await tab.setContent(
+          SYNTHETIC(3, false, ["holder", "other", "holder"], false),
+        );
+        const got = (await tab.evaluate(READ)) as { problems: string[] };
+        expect(got.problems.join("|")).toMatch(/no rail segment is drawn/u);
+      } finally {
+        await tab.close();
+      }
     });
 
     type Got = {
