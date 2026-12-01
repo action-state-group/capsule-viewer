@@ -6434,9 +6434,10 @@
     ]);
   };
   // Rows after the trust list (v14/v11): the sealed records, challenging a ruling, sharing the deal.
+  // It returns the rows of the "Next" section ({ next }) and the sealed-records row that sits in Technical details ({ every }, #713 step 6).
   P.moreRows = function (model, verdict) {
-    var d = this.d, self = this, out = [];
-    if (verdict.line === "failed") return out;
+    var d = this.d, self = this, out = [], every = null;
+    if (verdict.line === "failed") return { next: out, every: every };
     var steps = model.sealed_steps;
     var books = [];
     steps.forEach(function (s) { var b = vof(s.book); if (b !== null && books.indexOf(b) < 0) books.push(b); });
@@ -6473,9 +6474,16 @@
       var table = this.recordTable(model, true)[0];
       var n = derivedNode(d, "count", steps.length, steps.map(function (s) { return idSrc(s.record); }));
       var b = derivedNode(d, "count", books.length, books.map(function (bk) { return idSrc(steps.find(function (s) { return vof(s.book) === bk; }).record); }));
-      out.push(row(w("deal.mark.every"), w("deal.every.title"), w(books.length === 1 ? "deal.every.sub.one" : "deal.every.sub", { n: n, books: b }), [table], { "data-surface": "every-record" }));
+      every = row(w("deal.mark.every"), w("deal.every.title"), w(books.length === 1 ? "deal.every.sub.one" : "deal.every.sub", { n: n, books: b }), [table], { "data-surface": "every-record" });
     }
-    return out;
+    return { next: out, every: every };
+  };
+  // "Next" (#713 step 6): what the reader can do with this copy, after the checks: Save proof, then the rows that start a problem or a
+  // challenge or make the other side's copy. Drawn only when it has something to hold.
+  P.nextSection = function (model, rows) {
+    var parts = [this.mainAction(model)].concat(rows).filter(function (n) { return n; });
+    if (!parts.length) return null;
+    return this.d.el("section", { class: "cv-rcpt-panel", "data-surface": "next" }, [this.d.el("h3", { class: "cv-rcpt-h" }, [w("deal.next.title")])].concat(parts));
   };
 
   // The main action, full width in the main column (u659 rec 3): "Save proof", with a line per mode.
@@ -6531,6 +6539,7 @@
     ownRows = dr.ownPage(model);
     var verdict = dealVerdict(model);
     var checks = dr.checkList(model);
+    var more = dr.moreRows(model, verdict);
     var warnings = checks.filter(function (c) { return c.state === "failed"; }).map(function (c) { return { question: c.key, text: c.text }; });
     var callout = dr.callout(model, verdict);
     var l0 = [d.el("div", { class: "cv-rcpt", "data-receipt-surface": "v1", "data-receipt-mode": dr.mode(model) }, [
@@ -6545,9 +6554,9 @@
         dr.disclosure(model, verdict),
         dr.badges(checks, verdict),
       ]),
-      dr.mainAction(model),
       dr.timeline(model),
-      dr.trustSection(model, checks, verdict, [dr.aboutRow(model, verdict)].concat(dr.moreRows(model, verdict))),
+      dr.trustSection(model, checks, verdict, [dr.aboutRow(model, verdict)]),
+      dr.nextSection(model, more.next),
     ].concat([
       dr.paymentNote(model),
       dr.closing(model, checks, verdict),
@@ -6557,6 +6566,8 @@
       dr.kit.section(w("deal.depth.l1.checkers"), [dr.note(w("deal.check.tool")), dr.checkYourself(model)].concat(dr.recordTable(model).slice(1), dr.paymentTechnical(model), [dr.dealHeadline(model)], dr.dealL1(model)), 3),
       // Whose books the steps are in, moved here from the steps panel (#713 step 4).
       bookChips,
+      // The one inventory of every sealed record, moved here from the trust card (#713 step 6).
+      more.every,
       // The page core's "How this page was checked" card (its ladder, digests and the commands in them) is checker
       // detail: the core moves its card into this slot, right after "For checkers" (#549).
       dr.core ? d.el("div", { "data-core-slot": "" }, []) : null,
