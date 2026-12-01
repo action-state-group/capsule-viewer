@@ -5787,11 +5787,7 @@ export function buildHistoryView(
       el(
         "span",
         { class: "cvh-trust-sub" },
-        // No row carries a countersignature: there is nothing left to check, so the line says none.
-        r.id === "countersigned" &&
-          shown.every((x) => x.second.state === "none")
-          ? say("deals.trust.sub.none")
-          : say(`trust.state.${r.state}`),
+        say(`trust.state.${r.state}`),
         ...(fraction !== undefined
           ? [" · ", say("tile.fraction", fraction)]
           : []),

@@ -106,6 +106,8 @@ describe("an owner page counts what its own capsulectl checked (#790)", () => {
     const page = pageOf(input);
     const row = page.querySelector('[data-trust-row="countersigned"]')!;
     expect(row.getAttribute("data-state")).toBe("failed");
+    expect(textOf(row)).toContain("✗ failed");
+    expect(textOf(row)).not.toContain("no countersignature");
     expect(textOf(page.querySelector('[data-history="count"]'))).not.toContain(
       "no countersignature",
     );
