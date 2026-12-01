@@ -229,9 +229,10 @@ def _check_item(c: Any, check: EvidenceFileCheck) -> str:
                 1 for o in check.checks if o is not c and o.status == "fail" and f in o.findings
             ) if c.status == "fail" else 0
             codes.append(
-                _e(f) + (f", shared with {shared} other failing check{'s' if shared != 1 else ''}: one cause" if shared else "")
+                _e(f)
+                + (f". The same problem fails {shared} other check{'s' if shared != 1 else ''} on this list" if shared else "")
             )
-        finding = f'<div class="find">Verifier code: {"; ".join(codes)}</div>'
+        finding = f'<div class="find">Verifier code: {"; ".join(codes)}.</div>'
     return (
         f'<li class="{_e(status)}"><span class="mark">{_MARK.get(status, "?")}</span>'
         f"<div><strong>{_e(_WORD.get(status, status))}.</strong> {_e(plain)}{why}{finding}</div></li>"
@@ -270,9 +271,7 @@ def _meaning(check: EvidenceFileCheck) -> str:
             else "So each signed record is as the holder of its signing key sealed it; a record with no "
             "signature shows only that its content matches its id, not who made it"
         )
-        parts.append(
-            "<p>" + _e(f"{sealed}. What this file cannot show is what the failing items above cover.") + "</p>"
-        )
+        parts.append("<p>" + _e(f"{sealed}. {_cannot_show(check)}") + "</p>")
     for f in known:
         _, cause, step = _FINDINGS[f]
         parts.append(
@@ -281,6 +280,19 @@ def _meaning(check: EvidenceFileCheck) -> str:
     if not known:
         parts.append(f"<p><strong>Next step:</strong> {_e(_cap(_NEXT_DEFAULT))}.</p>")
     return '<h2>What this means</h2><div class="meaning">' + "".join(parts) + "</div>"
+
+
+def _cannot_show(check: EvidenceFileCheck) -> str:
+    """What the failing items would have shown, from the verifier's own
+    sentence for each of them when it passes. A check the verifier has no
+    sentence for is left out."""
+    from capsule_emit.evidence_file import Check
+
+    claims = [Check(c.name, "pass").plain for c in check.checks if c.status == "fail"]
+    if check.witness is not None and check.witness.status == "fail":
+        claims.append(Check("witnesses", "pass").plain)
+    claims = [c[:1].lower() + c[1:].rstrip(".") for c in claims if c and c != "pass"]
+    return "It cannot show that " + "; or that ".join(claims) + "." if claims else ""
 
 
 def _not_cited(depth: int) -> str:
@@ -330,9 +342,11 @@ def _witness_fact(check: EvidenceFileCheck, witness_directory: Any = None) -> st
         f"{_witness_name(r['ts_url'], witness_directory)}: {words.get(r['status'], _e(r['status']))}"
         for r in check.witness_receipts
     )
+    # A registration shows the checkpoint existed by the time it was
+    # registered; it says nothing about continuity or the records.
     attests = (
-        "A verified receipt shows that this file's signed checkpoint was registered with that witness. It "
-        "vouches for the checkpoint, not for what the records say or for this file's other checks."
+        "A verified receipt shows that this file's signed checkpoint was registered with that witness, so it "
+        "existed by then. It says nothing about what the records say or about this file's other checks."
     )
     if any(r["status"] != "pass" for r in check.witness_receipts):
         attests += " A receipt that was not checked or does not verify shows no registration."

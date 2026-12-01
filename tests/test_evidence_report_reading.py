@@ -63,7 +63,7 @@ def test_each_failing_row_says_in_words_what_failed_and_the_shared_code_comes_se
             continue
         row = item(page, c.plain)
         why = row.index("Why: The file&#x27;s completeness certificate")
-        code = row.index(f"Verifier code: {CERT}, shared with 1 other failing check: one cause")
+        code = row.index(f"Verifier code: {CERT}. The same problem fails 1 other check on this list.")
         assert why < code
 
 
@@ -71,7 +71,7 @@ def test_a_code_on_one_failing_check_is_not_called_shared():
     bundle, check = case("witnessed")
     check = with_checks(check, per_record_membership=("pass", ()))
     page = render_report_html(bundle, check)
-    assert f"Verifier code: {CERT}</div>" in page and "shared with" not in page
+    assert f"Verifier code: {CERT}.</div>" in page and "The same problem" not in page
 
 
 def test_an_unknown_code_is_shown_as_given_with_no_sentence():
@@ -122,8 +122,11 @@ def test_the_witness_line_names_the_witness_and_says_what_it_attested():
     bundle, check = case("witnessed")
     page = render_report_html(bundle, check, witness_directory=directory())
     assert "test witness (witness.example): verified, under a key this verifier knows for that witness" in page
-    assert "A verified receipt shows that this file&#x27;s signed checkpoint was registered with that witness." in page
-    assert "It vouches for the checkpoint, not for what the records say" in page
+    assert (
+        "A verified receipt shows that this file&#x27;s signed checkpoint was registered with that witness, so it "
+        "existed by then. It says nothing about what the records say or about this file&#x27;s other checks."
+    ) in page
+    assert "vouches" not in page
     assert "shows no registration" not in page
     # Without a directory the host is all the page can name.
     assert "<dd>witness.example: verified" in render_report_html(bundle, check)
@@ -160,7 +163,9 @@ def test_a_failing_file_says_what_still_holds_the_likely_cause_and_the_next_step
     bundle, check = case("witnessed")
     block = meaning(render_report_html(bundle, check))
     assert "Still holds:</strong> Every record is intact" in block and "every signature checks" in block
-    assert "So each record is as the holder of its signing key sealed it." in block
+    assert "So each record is as the holder of its signing key sealed it. It cannot show that the records are one " \
+        "unbroken stretch of the log under the signed checkpoint; or that each record is proven to be in the log at " \
+        "the position it claims." in block
     assert "Does not hold:</strong> The proof that these records are one unbroken stretch" in block
     assert "Likely cause:</strong> The file was changed after it was exported" in block
     assert "Next step:</strong> Ask whoever gave you this file for a fresh export" in block
