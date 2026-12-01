@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
 /**
- * The "Done" line claims only what the page checked (capsule-viewer#742): "both sides say the same" is the row statuses of
- * the holder's sealed report, which this page never recomputes (its check of the other side's half covers their agreement
- * only, ts/src/counterparty-half.ts), so the line always says "reported, not checked here", the badge's words.
+ * The "Done" line claims only what the page checked (capsule-viewer#742): it says "Done: recorded as settled" and never
+ * "both sides say the same", a comparison of the two sides' statements this page never makes (its check of the other
+ * side's half covers their agreement only, ts/src/counterparty-half.ts). Sherlock2's wording, 2026-12-01.
  */
 import { describe, expect, it } from "vitest";
 import { RECEIPT_CORE } from "../src/receipt-core.generated.js";
@@ -19,9 +19,8 @@ const core = RECEIPT_CORE as {
     render(model: unknown, host: object): void;
   };
 };
-const PLAIN = "Done: recorded as settled, and both sides say the same";
-const UNCHECKED =
-  "Done: recorded as settled; both sides say the same, reported, not checked here";
+const OLD = "both sides say the same";
+const DONE = "Done: recorded as settled";
 
 async function moodWith(bundle: Obj, edit: (m: Obj) => void): Promise<string> {
   const mod = core.createModule("deal", {
@@ -52,20 +51,20 @@ async function moodWith(bundle: Obj, edit: (m: Obj) => void): Promise<string> {
 }
 
 describe("the Done line claims only what the page checked (#742)", () => {
-  it("every fixture page that draws Done says the outcome is reported, not checked here", async () => {
+  it("every fixture page that draws Done says only 'recorded as settled'", async () => {
     let seen = 0;
     for (const f of FIXTURES) {
       const root = await drawPage(f, null);
       const mood = root.querySelector('[data-mood="done"]');
       if (mood === null) continue;
       seen++;
-      expect(mood.textContent, f.name).toBe(UNCHECKED);
-      expect(root.textContent, f.name).not.toContain(PLAIN);
+      expect(mood.textContent, f.name).toBe(DONE);
+      expect(root.textContent, f.name).not.toContain(OLD);
     }
     expect(seen).toBeGreaterThan(0);
   });
 
-  it("even where this page checked the other side's half, the outcome stays reported (the half covers the agreement only)", async () => {
+  it("even where this page checked the other side's half, the line makes no both-sides claim (the half covers the agreement only)", async () => {
     const done = [];
     for (const x of FIXTURES)
       if ((await drawPage(x, null)).querySelector('[data-mood="done"]'))
@@ -82,6 +81,6 @@ describe("the Done line claims only what the page checked (#742)", () => {
           m["counterparty_half"] = half;
           m["counterparty_half_page"] = page;
         }),
-      ).toBe(UNCHECKED);
+      ).toBe(DONE);
   });
 });

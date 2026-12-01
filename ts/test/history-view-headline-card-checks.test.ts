@@ -100,7 +100,7 @@ describe("H2 goldens: tag, as-of bar, tile, refusal and the witness's name (#619
   it("some goldens are for anyone who asks", () =>
     expect(anyone.length).toBeGreaterThan(5));
   for (const n of anyone)
-    it(`${n}: the copy tag, then the subtitle; the as-of bar says Your copy`, () => {
+    it(`${n}: the copy tag, then the subtitle; the as-of bar says This copy (#745)`, () => {
       const d = golden(n);
       expect(text(d.querySelector(".cvh-badge"))).toBe(
         "Copy made for anyone who asks",
@@ -109,10 +109,10 @@ describe("H2 goldens: tag, as-of bar, tile, refusal and the witness's name (#619
         "What this node gives anyone who asks",
       );
       expect(text(d.querySelector('[data-history="as-of"]'))).toMatch(
-        /^Your copy as of /u,
+        /^This copy as of /u,
       );
     });
-  // A copy made for someone else never says "Your copy" (#745): its as-of bar says "This copy", as its header names who it is for.
+  // A copy made for someone else never says "Your copy" either (#745): its as-of bar says "This copy", as its header names who it is for.
   const shared = pages.filter(
     (n) => golden(n).querySelector('[data-audience="shared"]') !== null,
   );
