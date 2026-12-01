@@ -284,6 +284,16 @@ export type Adapter<I = Inputs> = {
    * `visit` runs the traversal on a child; `fail` records a problem.
    */
   wrapPh?: boolean;
+  /**
+   * The `data-src` a module's value marks carry where `field` is a styled class of its own (the contract report,
+   * whose legend styles `[data-src="field"]`): such a node is checked as a value node.
+   */
+  valueSrc?: string;
+  /**
+   * A node the module classifies for its reader without being a source (the report legend's core, pack, field,
+   * payload and producer classes on a container that holds no key or pointer): its children are checked.
+   */
+  container?(el: Element): boolean;
   mention?(
     el: Element,
     tools: { visit(node: Node): void; fail(what: string, node: Node): void },
@@ -333,9 +343,14 @@ export function check<I = Inputs>(
       el.getAttribute("data-case") !== "lower-first"
     )
       return fail(`unknown data-case ${el.getAttribute("data-case")}`, el);
+    if (adapter?.container?.(el)) {
+      el.childNodes.forEach((c) => visit(c, lowered));
+      return;
+    }
     if (src === "pack") return checkPack(el, lowered);
     if (src === "list") return checkList(el, lowered);
-    if (src === "field") return checkValue(el, lowered);
+    if (src === "field" || (src !== null && src === adapter?.valueSrc))
+      return checkValue(el, lowered);
     if (src !== null) return fail(`unknown data-src ${src}`, el);
     if (el.hasAttribute("data-ph"))
       return fail("a placeholder with no source", el);
