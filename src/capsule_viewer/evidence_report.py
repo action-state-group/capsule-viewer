@@ -70,9 +70,9 @@ _FINDINGS: dict[str, tuple[str, str, str]] = {
         "ask whoever gave you this file for a fresh export, and check it again",
     ),
     "completeness_verifier_unavailable": (
-        "the verifier that drew this page could not check the file's completeness certificate: it is "
-        "installed without the library that checks log proofs",
-        "the check did not run here; the file itself may be fine",
+        "this check did not run here: the verifier that drew this page is installed without the library "
+        "that checks log proofs",
+        "the check did not run here, so this page cannot say whether the file's records are in the log",
         "check the file again with a verifier that has that library "
         "(<code>pip install 'agent-action-capsule[bundle]'</code>)",
     ),
@@ -181,11 +181,29 @@ def _record_fails(rc: Any) -> bool:
     return not rc.identity_ok or rc.signature not in ("authored", "unclaimed")
 
 
+def _not_run_only(check: EvidenceFileCheck) -> bool:
+    """Every failure on the page is a check this installation could not run
+    (``completeness_verifier_unavailable``): the verifier's status stays a
+    failure, but the words say the file could not be fully checked here."""
+    failing = [c for c in check.checks if c.status == "fail"]
+    return (
+        bool(failing)
+        and all(c.findings == ("completeness_verifier_unavailable",) for c in failing)
+        and (check.witness is None or check.witness.status != "fail")
+        and not any(_record_fails(rc) for rc in check.records)
+    )
+
+
 def _failing_headline(check: EvidenceFileCheck) -> str:
     """The banner of a file that does not check: where its failures are
     marked, and whether the Records table marks any record (capsule-viewer#505).
     A failing witness receipt fails the file though it is not one of
     ``check.checks``, so it is pointed at where it is shown."""
+    if _not_run_only(check):
+        return (
+            "This file could not be fully checked here. The checks that did not run are marked under What was "
+            "checked. No record in the Records table fails its own checks."
+        )
     places = []
     if any(c.status == "fail" for c in check.checks):
         places.append("under What was checked")
@@ -211,8 +229,8 @@ def _check_item(c: Any, check: EvidenceFileCheck) -> str:
     code fails more than one check (one cause, not several)."""
     if _covers_nothing(c, check):
         status, plain = "none", (
-            "The file states a citation depth of 0, so it does not have to carry any record its records "
-            "cite: this check has nothing to check."
+            "The file states a citation depth of 0, so it need not carry any record that its records cite. "
+            "This check has nothing to check."
         )
     else:
         status, plain = c.status, c.plain
@@ -258,7 +276,8 @@ def _meaning(check: EvidenceFileCheck) -> str:
     parts = []
     if holds:
         parts.append("<p><strong>Still holds:</strong> " + " ".join(_e(x) for x in holds) + "</p>")
-    parts.append("<p><strong>Does not hold:</strong> " + " ".join(_e(x) for x in fails) + "</p>")
+    label = "Not checked here" if _not_run_only(check) else "Does not hold"
+    parts.append(f"<p><strong>{label}:</strong> " + " ".join(_e(x) for x in fails) + "</p>")
     statuses = {c.name: c.status for c in check.checks}
     if any(_record_fails(rc) for rc in check.records):
         parts.append("<p>Do not rely on the records marked as failing in the Records table.</p>")
@@ -297,7 +316,7 @@ def _cannot_show(check: EvidenceFileCheck) -> str:
 
 def _not_cited(depth: int) -> str:
     if depth == 0:
-        return _e("Any record this file's records cite: the file states a citation depth of 0.")
+        return _e("Any record this file's records cite. The file states a citation depth of 0, so it need not carry them.")
     return f"Anything cited more than {depth} step{'s' if depth != 1 else ''} back from the newest record."
 
 

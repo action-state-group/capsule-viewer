@@ -144,10 +144,13 @@ def test_a_citation_check_at_depth_0_says_it_covers_nothing():
     bundle, check = case("witnessed")
     assert check.closure_depth == 0
     page = render_report_html(bundle, check)
-    row = item(page, "The file states a citation depth of 0")
+    row = item(page, "The file states a citation depth of 0, so it need not carry any record that its records cite.")
     assert row.startswith('<li class="none">') and "<strong>Covers nothing.</strong>" in row
     assert html.escape(Check("graph_closure", "pass").plain) not in page
-    assert "Any record this file&#x27;s records cite: the file states a citation depth of 0." in page
+    assert (
+        "Any record this file&#x27;s records cite. The file states a citation depth of 0, so it need not carry them."
+        in page
+    )
     assert "step(s)" not in page
 
 
@@ -189,8 +192,15 @@ def test_a_verifier_without_its_proof_library_sends_the_reader_to_one_with_it():
     bundle, check = case("witnessed")
     missing = ("completeness_verifier_unavailable",)
     check = with_checks(check, interval_coverage=("fail", missing), per_record_membership=("fail", missing))
-    block = meaning(render_report_html(bundle, check))
-    assert "the file itself may be fine" in block
+    page = render_report_html(bundle, check)
+    block = meaning(page)
+    # Sherlock2 on PR 773: the words match a check that did not run, not a
+    # file that was found bad, and never say the file may be fine.
+    assert "This file could not be fully checked here." in page and "This file does not check" not in page
+    assert "Not checked here:</strong>" in block and "Does not hold" not in block
+    assert "may be fine" not in page
+    assert "Why: This check did not run here: the verifier that drew this page is installed without" in page
+    assert "this page cannot say whether the file&#x27;s records are in the log" in block
     assert "<code>pip install 'agent-action-capsule[bundle]'</code>" in block
     assert "fresh export" not in block
 
@@ -214,3 +224,15 @@ def test_a_receipt_not_verified_is_not_read_as_a_registration(statuses):
     page = render_report_html(bundle, check)
     assert "A verified receipt shows" in page
     assert "A receipt that was not checked or does not verify shows no registration." in page
+
+
+def test_a_check_that_did_not_run_beside_a_real_failure_keeps_the_failing_banner():
+    bundle, check = case("witnessed")
+    check = with_checks(
+        check,
+        interval_coverage=("fail", ("completeness_verifier_unavailable",)),
+        per_record_membership=("fail", (CERT,)),
+    )
+    page = render_report_html(bundle, check)
+    assert "This file does not check." in page and "could not be fully checked" not in page
+    assert "Does not hold:</strong>" in meaning(page)
