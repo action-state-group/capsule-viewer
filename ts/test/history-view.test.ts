@@ -143,9 +143,7 @@ describe("the History view's vectors", () => {
         .toLowerCase()
         // The Countersigned badge, tile and stamp are Steven's words on every History page (#556 Words), as on the
         // card page; any other use of the stem is still banned below.
-        .replace(COUNTERSIGNED, "")
-        // Steven's words for an owner page's "none" (#790), the one other use of the stem.
-        .replace(/no countersignature/gu, "");
+        .replace(COUNTERSIGNED, "");
       const card = "machine" in input;
       // T8 (tests/testdata/history/t8-banned.json): no deal status phrase, no similarity claim.
       const t8 = JSON.parse(
@@ -203,9 +201,11 @@ describe("the view's own pack", () => {
           k !== "card.proof.reason.countersigned_unchecked" &&
           // Sherlock2's wording for a witness the directory's key marks as ours (#638), the receipt's own words.
           k !== "witness.own" &&
-          // Steven's words for an owner page's "none" (#790): a fact beside the count, not a check.
-          k !== "deals.checks.none" &&
-          k !== "deals.trust.sub.none",
+          // Sherlock2's words for an owner page's "none" (#790, PR 792): exactly "not countersigned", never the noun.
+          !(
+            (k === "deals.checks.none" || k === "deals.trust.sub.none") &&
+            HISTORY_VIEW_WORDING.entries[k] === "not countersigned"
+          ),
       )
       .map(([, v]) => v)
       .join("\n")

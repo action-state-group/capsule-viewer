@@ -31,7 +31,7 @@ const textOf = (el: Element | null | undefined): string =>
     .replace(/\s+/gu, " ")
     .trim();
 
-/** Steven's 14:51 run once the builder names who ran every check (evidencebook-skills#713): 3 checks passed, no countersignature. */
+/** Steven's 14:51 run once the builder names who ran every check (evidencebook-skills#713): 3 checks passed, not countersigned. */
 const stevens = (): Json => {
   const input = clone(cases["owner-deals-v5"] as Json);
   const at = "2026-11-30T02:30:05Z";
@@ -43,10 +43,10 @@ const stevens = (): Json => {
 };
 
 describe("an owner page counts what its own capsulectl checked (#790)", () => {
-  it("reads 3 of 3 checks passed, no countersignature, and each pass names capsulectl and its time", () => {
+  it("reads 3 of 3 checks passed, not countersigned, and each pass names capsulectl and its time", () => {
     const page = pageOf(stevens());
     expect(textOf(page.querySelector('[data-history="count"]'))).toBe(
-      "3 of 3 checks passed · no countersignature",
+      "3 of 3 checks passed · not countersigned",
     );
     expect(page.textContent).not.toContain("This page ran");
     const rows = [...page.querySelectorAll(".cvh-trust-rows > li")].map((r) => [
@@ -59,14 +59,23 @@ describe("an owner page counts what its own capsulectl checked (#790)", () => {
     expect(rows).toContainEqual(["countersigned", "not-checked"]);
     expect(
       textOf(page.querySelector('[data-trust-row="witnessed"]')),
-    ).toContain("checked by your verifier at");
+    ).toContain("checked by your capsulectl at");
+  });
+
+  it("the Countersigned stamp says none, with no count and no not-checked", () => {
+    const page = pageOf(stevens());
+    expect(
+      textOf(
+        page.querySelector('[data-badge="countersigned"] .cvh-stamp-state'),
+      ),
+    ).toBe("none");
   });
 
   it("says none as a fact: no mark state, not counted, not in the tally's not-checked group", () => {
     const page = pageOf(stevens());
     const row = page.querySelector('[data-trust-row="countersigned"]')!;
     expect(textOf(row)).toBe(
-      "Another key also signed these records no countersignature",
+      "Another key also signed these records not countersigned",
     );
     const tally = [...page.querySelectorAll(".cvh-tally li")].map(
       (li) => li.textContent,
@@ -78,14 +87,14 @@ describe("an owner page counts what its own capsulectl checked (#790)", () => {
     ]);
   });
 
-  it("the legend names who checked: this page or your own capsulectl, someone else's report, not checked", () => {
+  it("the legend names who checked: this page or your capsulectl, someone else's report, not checked", () => {
     const input = stevens();
     // one pass that names nobody stays a report, so the legend has all three marks
     delete checksOf(input)[1]!["by"];
     delete checksOf(input)[1]!["at"];
     const page = pageOf(input);
     expect(textOf(page.querySelector('[data-history="legend"]'))).toBe(
-      "✓ checked (by this page or your own capsulectl) · ◐ reported by someone else",
+      "✓ checked by this page or your capsulectl · ◐ reported by someone else",
     );
   });
 
@@ -95,7 +104,7 @@ describe("an owner page counts what its own capsulectl checked (#790)", () => {
     delete checksOf(input)[1]!["at"];
     const page = pageOf(input);
     expect(textOf(page.querySelector('[data-history="count"]'))).toBe(
-      "2 of 3 checks passed · no countersignature",
+      "2 of 3 checks passed · not countersigned",
     );
   });
 
@@ -107,9 +116,9 @@ describe("an owner page counts what its own capsulectl checked (#790)", () => {
     const row = page.querySelector('[data-trust-row="countersigned"]')!;
     expect(row.getAttribute("data-state")).toBe("failed");
     expect(textOf(row)).toContain("✗ failed");
-    expect(textOf(row)).not.toContain("no countersignature");
+    expect(textOf(row)).not.toContain("not countersigned");
     expect(textOf(page.querySelector('[data-history="count"]'))).not.toContain(
-      "no countersignature",
+      "not countersigned",
     );
   });
 
@@ -138,6 +147,6 @@ describe("a card someone sent keeps counts only (#790, Steven's Q3 ruling)", () 
   it("draws none of the owner page's count line, and its legend never names your capsulectl", () => {
     const page = pageOf(cases["card-theirs"] as Json);
     expect(page.querySelector('[data-history="count"]')).toBeNull();
-    expect(page.textContent).not.toContain("your own capsulectl");
+    expect(page.textContent).not.toContain("your capsulectl");
   });
 });

@@ -178,7 +178,7 @@ describe("the trust counts of a check the builder ran and named (#692)", () => {
     );
     const trust = trustText(page);
     expect(trust).toContain(
-      "checked by your verifier at Nov 30, 2026, 02:30 UTC",
+      "checked by your capsulectl at Nov 30, 2026, 02:30 UTC",
     );
     const closing = textOf(page.querySelector('[data-history="closing"]'));
     expect(closing).toContain(
@@ -213,10 +213,10 @@ describe("the trust counts of a check the builder ran and named (#692)", () => {
       (r) => [r.getAttribute("data-trust-row"), textOf(r)],
     );
     expect(rows.find(([id]) => id === "signed")![1]).toContain(
-      "checked by your verifier at Nov 30, 2026, 02:30 UTC",
+      "checked by your capsulectl at Nov 30, 2026, 02:30 UTC",
     );
     expect(rows.find(([id]) => id === "witnessed")![1]).toContain(
-      "checked by your verifier at Nov 29, 2026, 20:15 UTC",
+      "checked by your capsulectl at Nov 29, 2026, 20:15 UTC",
     );
   });
 
@@ -232,7 +232,7 @@ describe("the trust counts of a check the builder ran and named (#692)", () => {
       '[data-trust-row="artifact_digest"]',
     );
     expect(textOf(row)).toContain(
-      "checked by your verifier at Nov 30, 2026, 02:31 UTC",
+      "checked by your capsulectl at Nov 30, 2026, 02:31 UTC",
     );
   });
 

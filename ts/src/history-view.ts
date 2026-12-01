@@ -5318,6 +5318,14 @@ export function buildHistoryView(
         true,
       ),
     };
+  // "None" is a fact, not a check (#790): when every deal's countersignature slot says none and nothing failed, the
+  // countersigned row says so, is drawn without a mark and is left out of every count and the denominator.
+  const countersignNone =
+    dealsMode &&
+    drawRows &&
+    nRows > 0 &&
+    shown.every((x) => x.second.state === "none") &&
+    statusOf("second_signature") !== "fail";
   const nShown = inputDerived(
     drawRows ? "len" : "none",
     ["/rows"],
@@ -5481,26 +5489,29 @@ export function buildHistoryView(
             reached &&
             (badgeStates[k] === "passed" || badgeStates[k] === "reported");
           const state =
-            k === "countersigned" &&
-            badgeStates[k] === "passed" &&
-            countersigned < nRows
-              ? // A book countersigned for some deals only reads its count, not "passed" (evidencebook-skills#641).
-                say("badge.partial", kCounter)
-              : // The v3 stamp: its state, then how many deals it covers ("Unchecked · 11 of 11" in the target; #713 step 8b).
-                markedList(
-                  [
-                    say(`trust.state.${badgeStates[k]}`),
-                    say(
-                      "tile.fraction",
-                      {
-                        signed: kSigned,
-                        witnessed: kStamped,
-                        countersigned: kCounter,
-                      }[k],
-                    ),
-                  ],
-                  " · ",
-                );
+            k === "countersigned" && countersignNone
+              ? // Nothing exists to check, so the stamp says none, with no count (#790, Sherlock2).
+                say("badge.none")
+              : k === "countersigned" &&
+                  badgeStates[k] === "passed" &&
+                  countersigned < nRows
+                ? // A book countersigned for some deals only reads its count, not "passed" (evidencebook-skills#641).
+                  say("badge.partial", kCounter)
+                : // The v3 stamp: its state, then how many deals it covers ("Unchecked · 11 of 11" in the target; #713 step 8b).
+                  markedList(
+                    [
+                      say(`trust.state.${badgeStates[k]}`),
+                      say(
+                        "tile.fraction",
+                        {
+                          signed: kSigned,
+                          witnessed: kStamped,
+                          countersigned: kCounter,
+                        }[k],
+                      ),
+                    ],
+                    " · ",
+                  );
           return el(
             "li",
             {
@@ -5561,14 +5572,6 @@ export function buildHistoryView(
           return at(a) - at(b);
         })
     : trustRows;
-  // "None" is a fact, not a check (#790): when every deal's countersignature slot says none and nothing failed, the
-  // countersigned row says so, is drawn without a mark and is left out of every count and the denominator.
-  const countersignNone =
-    dealsMode &&
-    drawRows &&
-    nRows > 0 &&
-    shown.every((x) => x.second.state === "none") &&
-    statusOf("second_signature") !== "fail";
   // The row keeps the badge's state (V6: a badge and its row read one state); `none` marks it as a fact.
   const trustCounted = trustShown.map((r) => ({
     ...r,
