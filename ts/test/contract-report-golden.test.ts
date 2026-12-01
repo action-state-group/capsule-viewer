@@ -20,6 +20,7 @@ import { expect, it } from "vitest";
 import { jsonDigest } from "@action-state-group/agent-action-capsule";
 import { renderEvidenceGraph } from "../src/browser.js";
 import { sealEvidenceBundle } from "./helpers/sealed-bundle.js";
+import { unmarkHtml } from "./helpers/unmark-html.js";
 import { FIXED_TRUST } from "./helpers/contract-report-page-vectors.js";
 
 type Obj = Record<string, unknown>;
@@ -337,10 +338,16 @@ for (const c of CASES)
     // cards' code or words reaches it. The strip is L0's first node.
     const strip = root.querySelector<HTMLElement>("[data-core-strip]")!;
     expect(root.querySelector('[data-region="L0"]')!.firstChild).toBe(strip);
+    // The card's source marks (#533) are annotations: the golden is the page without them.
     const card = (): string =>
-      [strip, ...root.querySelectorAll<HTMLElement>(`[data-page="${c.page}"]`)]
-        .map((region) => region.outerHTML)
-        .join("\n");
+      unmarkHtml(
+        [
+          strip,
+          ...root.querySelectorAll<HTMLElement>(`[data-page="${c.page}"]`),
+        ]
+          .map((region) => region.outerHTML)
+          .join("\n"),
+      );
     check(`${c.name}.closed`, card());
     openAll(root);
     check(`${c.name}.open`, card());
