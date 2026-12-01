@@ -530,3 +530,88 @@ describe("a phrase picked by a state is bound to that state", () => {
     expect(problemsIn(d).join("\n")).toContain("names none");
   });
 });
+
+describe("a picked phrase and a count are bound to the element that holds them", () => {
+  const outcome = () => cases.find((x) => x.name === "outcome")!;
+  const all = (d: Drawn, selector: string): Element[] =>
+    d.regions.flatMap((r) => [...r.querySelectorAll(selector)]);
+
+  it("a status word given another conversation's key, text and state, fails", async () => {
+    const d = await drawn(outcome());
+    const words = all(
+      d,
+      '[data-src="pack"][data-key^="lines.status."][data-when]',
+    );
+    const a = words[0]!;
+    const b = words.find(
+      (n) => n.getAttribute("data-key") !== a.getAttribute("data-key"),
+    )!;
+    expect(problemsIn(d)).toEqual([]);
+    a.setAttribute("data-key", b.getAttribute("data-key")!);
+    a.setAttribute("data-when", b.getAttribute("data-when")!);
+    a.textContent = b.textContent;
+    expect(problemsIn(d).join("\n")).toContain("is not what the state");
+  });
+
+  it("an undecided conversation's sentence given the variant for none, fails", async () => {
+    const d = await drawn(outcome());
+    const node = all(
+      d,
+      '[data-src="pack"][data-key="lines.sentence.undecided"]',
+    )[0];
+    if (node === undefined) return; // no conversation of this case could not be decided with a result
+    node.setAttribute("data-key", "lines.sentence.undecided.none");
+    node.textContent = d.inputs.words.entries["lines.sentence.undecided.none"]!;
+    expect(problemsIn(d).length).toBeGreaterThan(0);
+  });
+
+  it("a report-wide count pointed at one day's conversations, with that count, fails", async () => {
+    const d = await drawn(outcome());
+    const model = d.inputs.model as { days: { conversations: unknown[] }[] };
+    const node = all(d, '.headline [data-derive^="convstatus:"]')[0]!;
+    node.setAttribute("data-ptr", "model:/days/0/conversations");
+    node.textContent = String(model.days[0]!.conversations.length);
+    expect(problemsIn(d).length).toBeGreaterThan(0);
+  });
+
+  it("a rule's met count copied into its not-met cell, fails", async () => {
+    const d = await drawn(outcome());
+    const cells = all(
+      d,
+      "tr[data-rule] td[data-column] [data-derive^='rulecount:']",
+    );
+    const met = cells.find(
+      (n) => n.closest("td")?.getAttribute("data-column") === "met",
+    )!;
+    const notMet = cells.find(
+      (n) =>
+        n.closest("td")?.getAttribute("data-column") === "not_met" &&
+        n.closest("tr") === met.closest("tr"),
+    )!;
+    notMet.setAttribute("data-derive", met.getAttribute("data-derive")!);
+    notMet.textContent = met.textContent;
+    expect(problemsIn(d).length).toBeGreaterThan(0);
+  });
+
+  it("a missed reason's count given another reason's, fails", async () => {
+    const d = await drawn(outcome());
+    const counts = all(d, '[data-derive^="missedreason:"]');
+    const a = counts[0]!;
+    const b = counts.find(
+      (n) => n.getAttribute("data-derive") !== a.getAttribute("data-derive"),
+    );
+    if (b === undefined) return;
+    a.setAttribute("data-derive", b.getAttribute("data-derive")!);
+    a.textContent = b.textContent;
+    expect(problemsIn(d).length).toBeGreaterThan(0);
+  });
+
+  it("the wording note given a state that does not resolve, fails", async () => {
+    const d = await drawn(outcome());
+    const note = all(d, '[data-key^="lines.wording-note."]')[0]!;
+    note.setAttribute("data-key", "lines.wording-note.unstated");
+    note.textContent = d.inputs.words.entries["lines.wording-note.unstated"]!;
+    note.setAttribute("data-when", "model:/nonexistent");
+    expect(problemsIn(d).length).toBeGreaterThan(0);
+  });
+});
