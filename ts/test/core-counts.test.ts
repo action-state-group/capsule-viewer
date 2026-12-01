@@ -13,7 +13,10 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { renderEvidenceGraph } from "../src/browser.js";
-import { checkCounts } from "../src/evidence-graph-view.js";
+import {
+  checkCounts,
+  renderUnableToVerify,
+} from "../src/evidence-graph-view.js";
 import { sealEvidenceBundle } from "./helpers/sealed-bundle.js";
 
 type Obj = Record<string, unknown>;
@@ -154,5 +157,38 @@ describe("the first screen's check counts", () => {
     const row = second.querySelector<HTMLElement>(link.getAttribute("href")!)!;
     expect(first.contains(row)).toBe(false);
     expect(document.getElementById(row.id)).toBe(row);
+  });
+
+  it("while the checks run, the page is the checking banner alone: no strip and no counts above it (presentation contract 9.1)", async () => {
+    const { bundle } = await sealEvidenceBundle(
+      fixture("outcome-report-bundle.json"),
+    );
+    const root = document.body.appendChild(document.createElement("main"));
+    const done = renderEvidenceGraph(bundle, root, undefined, {});
+    // Before the verification result is in hand.
+    await Promise.resolve();
+    expect(
+      root.querySelector<HTMLElement>("[data-verify]")!.dataset.verify,
+    ).toBe("checking");
+    expect(root.querySelector("[data-core-strip]")).toBeNull();
+    expect(counts(root)).toBeNull();
+    expect(
+      (root.firstElementChild as HTMLElement).classList.contains(
+        "cv-shell-bar",
+      ),
+    ).toBe(true);
+    await done;
+    // Once the checks finish the Result leads.
+    expect(counts(root)).not.toBeNull();
+  });
+
+  it("a viewer unable to verify draws its banner first, with no strip and no counts", () => {
+    const root = document.body.appendChild(document.createElement("main"));
+    renderUnableToVerify(root);
+    expect((root.firstElementChild as HTMLElement).dataset.verify).toBe(
+      "unable",
+    );
+    expect(root.querySelector("[data-core-strip]")).toBeNull();
+    expect(counts(root)).toBeNull();
   });
 });

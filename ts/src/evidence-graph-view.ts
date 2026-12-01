@@ -4748,8 +4748,9 @@ async function renderVerifiedContext(
       // A Result page opens with its result: L0 (the strip, the counts, then
       // the module's headline) comes before the banner, so a phone's first
       // screen holds the result and not the checks (#605, presentation
-      // contract section 9.1). Every other page, a refused or failed bundle
-      // included, keeps the banner first.
+      // contract section 9.1). Every other page keeps the banner first: while
+      // the checks run (checking), a refused, failed or unable-to-verify
+      // bundle, and any page with no Result strip.
       if (stripNode !== undefined) {
         root.insertBefore(regions.L0, bar);
         root.append(regions.L1, L2);
