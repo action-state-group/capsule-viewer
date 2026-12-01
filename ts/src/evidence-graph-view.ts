@@ -5562,6 +5562,7 @@ async function renderVerifiedContext(
       ...ancestors,
       root,
       ...(stripNode === undefined ? [] : [regions.L0]),
+      ...(restNode === undefined ? [] : [restNode]),
       ...parts.flatMap((part) => [part, ...part.querySelectorAll("*")]),
     ];
     // A browser also computes each element's ::before and ::after, whose
@@ -5758,20 +5759,49 @@ async function renderVerifiedContext(
       if (!drawsNothing(at)) nodes.push(at);
     return nodes;
   };
-  // A module's one line: the wrapper a module marks `data-opening` holds one
-  // element and no words of its own.
+  // A module's one line (6.2): the wrapper the module marks `data-opening`
+  // holds at most one element, a paragraph whose every descendant is inline,
+  // so no table, list, card or second block can hide inside it.
+  const INLINE = new Set([
+    "SPAN",
+    "DATA",
+    "B",
+    "I",
+    "EM",
+    "STRONG",
+    "A",
+    "SMALL",
+    "SUP",
+    "SUB",
+    "ABBR",
+    "CODE",
+    "TIME",
+    "MARK",
+  ]);
   const openingIntact = (node: ChildNode): boolean => {
-    if (!isElement(node) || !node.hasAttribute("data-opening"))
-      return isElement(node);
+    if (!isElement(node) || !node.hasAttribute("data-opening")) return false;
     const inner = [...node.childNodes].filter((child) => !drawsNothing(child));
-    return inner.length === 0 || (inner.length === 1 && isElement(inner[0]!));
+    if (inner.length === 0) return true;
+    const line = inner[0]!;
+    return (
+      inner.length === 1 &&
+      isElement(line) &&
+      line.tagName === "P" &&
+      [...line.querySelectorAll("*")].every((part) => INLINE.has(part.tagName))
+    );
   };
-  // After a module has rendered: the first node it wrote into L0 is its one
-  // line and stays before the banner; the rest of what it wrote goes after
-  // the banner, in order, behind the core's identity line.
+  // After a module has rendered: the node it marked `data-opening`, first in
+  // L0, is its one line and stays before the banner; whatever else it wrote
+  // goes after the banner, in order, behind the core's identity line. A
+  // module that marks none has nothing before the banner.
   const splitOpening = (): void => {
     if (restNode === undefined) return;
-    for (const node of openingNodes().slice(1)) restNode.append(node);
+    const [first, ...others] = openingNodes();
+    const keep =
+      first !== undefined &&
+      isElement(first) &&
+      first.hasAttribute("data-opening");
+    for (const node of keep ? others : openingNodes()) restNode.append(node);
   };
   const stripIntact = (header: Element | null): boolean => {
     if (stripNode === undefined)

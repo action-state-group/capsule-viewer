@@ -321,6 +321,38 @@ describe("a module or layout that writes above the strip, or changes it, is disc
       },
     ],
     [
+      "a table inside the module's one line",
+      (host) => {
+        const wrap = document.createElement("div");
+        wrap.setAttribute("data-opening", "");
+        const line = document.createElement("p");
+        line.append(document.createElement("table"));
+        wrap.append(line);
+        host.L0.querySelector("[data-core-counts]")!.after(wrap);
+      },
+    ],
+    [
+      "a card (a div) in place of the module's one line",
+      (host) => {
+        const wrap = document.createElement("div");
+        wrap.setAttribute("data-opening", "");
+        const card = document.createElement("div");
+        card.append(document.createElement("p"), document.createElement("p"));
+        wrap.append(card);
+        host.L0.querySelector("[data-core-counts]")!.after(wrap);
+      },
+    ],
+    [
+      "the rest of L0 made transparent, with the core's identity line in it",
+      (host) => {
+        (
+          host.L1.parentElement!.querySelector(
+            '[data-region="L0-rest"]',
+          ) as HTMLElement
+        ).style.opacity = "0";
+      },
+    ],
+    [
       "a bare text node in the module's opening wrapper",
       (host) => {
         const wrap = document.createElement("div");
@@ -358,19 +390,51 @@ describe("a module or layout that writes above the strip, or changes it, is disc
       ).toHaveLength(1);
     });
 
-  it("a module that writes after the strip renders", async () => {
+  it("a module that marks no one line has nothing of its own before the banner", async () => {
     const root = await render(
       fixture("result-root-bundle.json"),
-      registryWith(() => {}),
+      registryWith((host) => {
+        const card = document.createElement("div");
+        card.append(document.createElement("table"));
+        host.L0.append(card);
+      }),
+    );
+    expect(refused(root)).toBe(false);
+    const kids = [...L0(root).children].filter((c) => c.tagName !== "STYLE");
+    expect(kids).toHaveLength(2);
+    const rest = root.querySelector<HTMLElement>('[data-region="L0-rest"]')!;
+    expect(rest.querySelector("[data-test-module]")).not.toBeNull();
+    expect(rest.querySelector("table")).not.toBeNull();
+    expect(rest.firstElementChild!.className).toBe("core-id cv-core-id");
+  });
+
+  it("a module that writes after the strip renders, and marks its one line, keeps it before the banner", async () => {
+    const root = await render(
+      fixture("result-root-bundle.json"),
+      registryWith((host) => {
+        const wrap = document.createElement("div");
+        wrap.setAttribute("data-opening", "");
+        const line = document.createElement("p");
+        line.dataset.testLine = "";
+        line.append("One line ", document.createElement("b"));
+        wrap.append(line);
+        // The marked line is the module's first node after the counts.
+        host.L0.querySelector("[data-core-counts]")!.after(wrap);
+      }),
     );
     expect(refused(root)).toBe(false);
     const kids = [...L0(root).childNodes];
     expect(kids[0]).toBe(strip(root));
-    // The core's check counts come next, then the module's node.
+    // The core's check counts come next, then the module's one line; the
+    // module's other node is after the banner.
     expect((kids[1] as HTMLElement).hasAttribute("data-core-counts")).toBe(
       true,
     );
-    expect((kids[2] as HTMLElement).dataset.testModule).toBe("");
+    expect((kids[2] as HTMLElement).hasAttribute("data-opening")).toBe(true);
+    expect(kids).toHaveLength(3);
+    expect(
+      root.querySelector('[data-region="L0-rest"] [data-test-module]'),
+    ).not.toBeNull();
   });
 });
 
