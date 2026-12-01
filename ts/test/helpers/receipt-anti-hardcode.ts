@@ -289,6 +289,10 @@ export type Adapter<I = Inputs> = {
    * whose legend styles `[data-src="field"]`): such a node is checked as a value node.
    */
   valueSrc?: string;
+  /** The placeholder syntax of the module's pack, where it is not `{snake_case}` (the contract report's `{camelCase}`). */
+  placeholder?: RegExp;
+  /** A key whose entry the module shows as it is, its braces as text (a section 3 word no default fills). */
+  literal?(key: string): boolean;
   /**
    * A node the module classifies for its reader without being a source (the report legend's core, pack, field,
    * payload and producer classes on a container that holds no key or pointer): its children are checked.
@@ -421,7 +425,12 @@ export function check<I = Inputs>(
     // The children are the template, part by part.
     const want: ({ text: string } | { ph: string })[] = [];
     let last = 0;
-    for (const m of template.matchAll(TEMPLATE)) {
+    const placeholderRe = adapter?.literal?.(key)
+      ? /(?!)/gu
+      : adapter?.placeholder !== undefined
+        ? new RegExp(adapter.placeholder.source, "gu")
+        : TEMPLATE;
+    for (const m of template.matchAll(placeholderRe)) {
       if (m.index! > last) want.push({ text: template.slice(last, m.index) });
       want.push({ ph: m[1]! });
       last = m.index! + m[0].length;

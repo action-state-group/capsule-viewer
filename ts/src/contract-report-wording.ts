@@ -1716,6 +1716,7 @@ export const DEFAULT_WORDS: Readonly<Record<ContractReportGrouping, Words>> =
   });
 
 const MARK_PLACEHOLDER = new RegExp(PLACEHOLDER.source, "u");
+const NO_PLACEHOLDER = /(?!)/u;
 
 /**
  * The same words, each marked with the key it was read from (capsule-viewer#533, history-marks.ts): the report's
@@ -1736,11 +1737,12 @@ export function markWords(w: Words): Words {
       MARK_PLACEHOLDER,
     );
   };
-  /** An entry handed back unfilled (a section 3 word): marked as its key; a template's caller fills nothing. */
+  /**
+   * An entry handed back unfilled (a section 3 word), marked as its key. No caller fills it: braces a host layer
+   * wrote in it are shown as written, so they are text here, not placeholders.
+   */
   const raw = (key: string, text: string | undefined): string | undefined =>
-    text === undefined || MARK_PLACEHOLDER.test(text)
-      ? text
-      : markedWord(key, text, {}, MARK_PLACEHOLDER);
+    text === undefined ? text : markedWord(key, text, {}, NO_PLACEHOLDER);
   const grouping = w.grouping;
   return {
     ...w,

@@ -1,13 +1,13 @@
 {
-  "outcome": 1698,
-  "outcome-withheld": 923,
-  "outcome-pinned-witnessed": 1717,
-  "eu": 244,
-  "generic": 31,
-  "my-rules": 31,
-  "outcome-consumer": 1698,
-  "outcome-operator": 1698,
-  "eu-deployer": 238,
-  "eu-withheld": 204,
-  "eu-pinned-witnessed": 248
+  "outcome": 1703,
+  "outcome-withheld": 928,
+  "outcome-pinned-witnessed": 1722,
+  "eu": 249,
+  "generic": 35,
+  "my-rules": 35,
+  "outcome-consumer": 1705,
+  "outcome-operator": 1705,
+  "eu-deployer": 245,
+  "eu-withheld": 209,
+  "eu-pinned-witnessed": 253
 }

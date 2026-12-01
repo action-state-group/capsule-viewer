@@ -20,6 +20,11 @@ export function resolveReport(ref: string, inputs: ReportInputs): unknown {
   const scheme = ref.slice(0, colon);
   const rest = ref.slice(colon + 1);
   if (scheme === "bundle") return pointer(inputs.bundle, rest);
+  // A word of the pack the page drew with, read as text (a part of it the page shows on its own).
+  if (scheme === "entry")
+    return Object.hasOwn(inputs.words.entries, rest)
+      ? inputs.words.entries[rest]
+      : undefined;
   if (scheme === "words") {
     const s = inputs.words.source as unknown as Record<string, unknown>;
     const [a, b] = rest.split(".");
@@ -40,6 +45,10 @@ export function deriveReport(
       return typeof v === "string" || typeof v === "number" ? String(v) : null;
     case "count":
       return typeof v === "number" ? v.toLocaleString() : null;
+    case "firstword":
+      return typeof v === "string" ? (v.split(" ")[0] ?? "") : null;
+    case "restwords":
+      return typeof v === "string" ? v.split(" ").slice(1).join(" ") : null;
     case "len":
       return Array.isArray(v) ? v.length.toLocaleString() : null;
     default:
@@ -56,6 +65,10 @@ export const reportAdapter = (): Adapter<ReportInputs> => ({
   punctuation: true,
   wrapPh: true,
   valueSrc: "value",
+  // The report packs' placeholders (contract-report-wording.ts PLACEHOLDER).
+  placeholder: /\{([a-zA-Z][a-zA-Z0-9_]*)\}/u,
+  // A section 3 word (row, group, report, lane) is shown as its layer wrote it: no default fills its braces.
+  literal: (key) => /^(row|group|report|lane)\./u.test(key),
   // A classified node that carries no key and no pointer is the legend's class on a container, not a source.
   container: (el) =>
     CLASSES.has(el.getAttribute("data-src") ?? "") &&
