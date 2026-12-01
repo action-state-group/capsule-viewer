@@ -1212,7 +1212,7 @@ export function withheldCitations(
     item.dataset.cites = claim.id;
     item.append(
       tagSource(
-        el("code", "cid", claimText(claim, "id", claim.id)),
+        el("code", "cid", claimText(w, claim, "id", claim.id)),
         "producer",
       ),
       " ",
@@ -1225,7 +1225,7 @@ export function withheldCitations(
             digests: sourcedList(
               w,
               claim.evidence.map((e, i) =>
-                claimText(claim, `evidence/${i}/digest`, e.digest),
+                claimText(w, claim, `evidence/${i}/digest`, e.digest),
               ),
               ", ",
             ),

@@ -26,6 +26,8 @@ export type ReportInputs = {
    * (`tallyFor`), as report-provenance.ts tallyJudges counts the library's records and claims.
    */
   tallies?: ReadonlyMap<string, JudgeTally>;
+  /** The tier the page reads for a row (contract-report.ts tierReader over the contract it was given), if any. */
+  tierOf?: (contractRef: string, requirementRef: string) => string;
 };
 
 /** Every judge tally the page's figures name, by their source list. */
@@ -35,7 +37,7 @@ export async function tallyFor(
   records: Parameters<typeof tallyJudges>[0],
 ): Promise<Map<string, JudgeTally>> {
   const out = new Map<string, JudgeTally>();
-  for (const node of root.querySelectorAll('[data-derive^="judge:"]')) {
+  for (const node of root.querySelectorAll('[data-derive^="judge@"]')) {
     const refs = node.getAttribute("data-ptr") ?? "";
     if (out.has(refs)) continue;
     const ids = refs
@@ -96,8 +98,45 @@ export function deriveReport(
   );
   const library = (id: string | undefined): ResultClaim | undefined =>
     id === undefined ? undefined : inputs?.claims?.get(id);
-  const judge = /^judge:(.+)$/u.exec(how)?.[1];
+  const all = [...(inputs?.claims?.values() ?? [])];
+  const sameSet = (want: readonly string[]): boolean => {
+    const got = new Set(ids);
+    return (
+      !ids.some((id) => id === undefined) &&
+      got.size === ids.length &&
+      got.size === want.length &&
+      want.every((id) => got.has(id))
+    );
+  };
+  // The claims a page counts: those in force (not later), less the informational rows where it was given tiers.
+  const counted = (): string[] =>
+    all
+      .filter(
+        (c) =>
+          !c.later &&
+          inputs?.tierOf?.(c.contractRef, c.requirementRef) !== "informational",
+      )
+      .map((c) => c.id);
+  // A row: every claim of the Result with the row's contract, requirement and later-ness.
+  const wholeRow = (): boolean => {
+    const first = library(ids[0]);
+    if (first === undefined) return false;
+    return sameSet(
+      all
+        .filter(
+          (c) =>
+            c.contractRef === first.contractRef &&
+            c.requirementRef === first.requirementRef &&
+            c.later === first.later,
+        )
+        .map((c) => c.id),
+    );
+  };
+  const judgeAt = /^judge@([^:]+):(.+)$/u.exec(how);
+  const judge = judgeAt?.[2];
   if (judge !== undefined) {
+    // The claims the line counts must be the population the card names (the generic page: every claim).
+    if (judgeAt![1] !== "all" || !sameSet(all.map((c) => c.id))) return null;
     const tally = inputs?.tallies?.get(refs.join(" "));
     if (tally === undefined) return null;
     const [a, i, b] = judge.split(".");
@@ -114,7 +153,7 @@ export function deriveReport(
     if (a === "checker") {
       const c = tally.checkers[Number(i)];
       if (c === undefined) return null;
-      return b === "count" ? n(c.count) : JSON.stringify(c.ref);
+      return b === "count" ? n(c.count) : deriveReport("quoted", [c.ref]);
     }
     if (a === "recomputed")
       return n(
@@ -136,7 +175,7 @@ export function deriveReport(
   const verdictOf = /^verdict:(.+)$/u.exec(how)?.[1];
   if (verdictOf !== undefined) {
     const read = ids.map(library);
-    if (read.some((c) => c === undefined)) return null;
+    if (read.some((c) => c === undefined) || !wholeRow()) return null;
     return read
       .filter((c) => shownVerdict(c!) === verdictOf)
       .length.toLocaleString();
@@ -153,6 +192,10 @@ export function deriveReport(
       return typeof v === "string"
         ? JSON.stringify(v.length > 120 ? `${v.slice(0, 120)}…` : v)
         : null;
+    case "number-en":
+      return typeof v === "number" ? v.toLocaleString("en-US") : null;
+    case "len-en":
+      return Array.isArray(v) ? v.length.toLocaleString("en-US") : null;
     case "number":
       return typeof v === "number" ? v.toLocaleString() : null;
     case "shortdigest":
@@ -164,22 +207,12 @@ export function deriveReport(
           : JSON.stringify(v.length > 120 ? `${v.slice(0, 120)}…` : v)
         : null;
     case "count":
-      return listed.length.toLocaleString();
-    case "counted": {
-      // The claims in force: every claim of the Result not marked later (a contract's informational tier is the
-      // EU and Outcomes pages' rule, and the generic cases name no contract).
-      const all = [...(inputs?.claims?.values() ?? [])];
-      const want = new Set(all.filter((c) => !c.later).map((c) => c.id));
-      const got = new Set(ids);
-      if (
-        ids.some((id) => id === undefined) ||
-        got.size !== want.size ||
-        [...want].some((id) => !got.has(id))
-      )
-        return null;
-      return want.size.toLocaleString();
-    }
+      // A row's claims, all of them.
+      return wholeRow() ? listed.length.toLocaleString() : null;
+    case "counted":
+      return sameSet(counted()) ? counted().length.toLocaleString() : null;
     case "rows": {
+      if (!sameSet(counted())) return null;
       const keys = new Set(
         listed.map((c) =>
           isObj(c)

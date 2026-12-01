@@ -26,9 +26,11 @@ import {
   type Words,
 } from "../src/contract-report-wording.js";
 import { expandMarksIn } from "../src/report-marks.js";
+import { withheldCitations } from "../src/report-levels.js";
 import { check } from "./helpers/receipt-anti-hardcode.js";
 import { buildResultRoot } from "@action-state-group/agent-action-capsule";
 import {
+  deriveReport,
   reportAdapter,
   tallyFor,
   type ReportInputs,
@@ -239,5 +241,84 @@ describe("a section 3 word is shown as its layer wrote it, with its key", () => 
     expect(
       check(p, { bundle: {}, words: w }, { ...w.entries }, reportAdapter()),
     ).toEqual([]);
+  });
+});
+
+describe("a value's sources are the population its figure counts", () => {
+  const c = cases.find((x) => x.name === "generic")!;
+
+  it("a row tally that names fewer claims than its row, with the smaller figure, fails", async () => {
+    const d = await drawn(c);
+    const node = d.regions
+      .flatMap((r) => [...r.querySelectorAll('[data-derive="count"]')])
+      .find((n) => (n.getAttribute("data-ptr") ?? "").includes(" "));
+    if (node === undefined) {
+      // Every row holds one claim: drop the only one and say 0.
+      const one = d.regions
+        .flatMap((r) => [...r.querySelectorAll('[data-derive="count"]')])
+        .at(0)!;
+      one.setAttribute("data-ptr", "bundle:");
+      one.textContent = "0";
+    } else {
+      const refs = (node.getAttribute("data-ptr") ?? "").split(" ");
+      node.setAttribute("data-ptr", refs.slice(1).join(" "));
+      node.textContent = String(refs.length - 1);
+    }
+    expect(problemsIn(d).length).toBeGreaterThan(0);
+  });
+
+  it("the page count of claims, given one claim fewer and that figure, fails", async () => {
+    const d = await drawn(c);
+    const node = d.regions
+      .flatMap((r) => [...r.querySelectorAll('[data-derive="counted"]')])
+      .at(0)!;
+    const refs = (node.getAttribute("data-ptr") ?? "").split(" ");
+    node.setAttribute("data-ptr", refs.slice(1).join(" "));
+    node.textContent = String(refs.length - 1);
+    expect(problemsIn(d).length).toBeGreaterThan(0);
+  });
+
+  it("a judge figure over one claim instead of the Result's, fails", async () => {
+    const d = await drawn(c);
+    const node = d.regions
+      .flatMap((r) => [...r.querySelectorAll('[data-derive^="judge@"]')])
+      .at(0)!;
+    node.setAttribute(
+      "data-ptr",
+      (node.getAttribute("data-ptr") ?? "").split(" ")[0]!,
+    );
+    expect(problemsIn(d).length).toBeGreaterThan(0);
+  });
+});
+
+describe("values next to plain words stay plain", () => {
+  it("a claim drawn on the card, then drawn again with plain words, carries no marks", async () => {
+    const c = cases.find((x) => x.name === "generic")!;
+    const d = await drawn(c); // registers the claims
+    const claims = [...d.inputs.claims!.values()];
+    const plainWords = await contractReportWords("generic", undefined, {
+      singleContract: true,
+    });
+    const node = withheldCitations(
+      claims.map((cl) => ({ ...cl })),
+      plainWords,
+    );
+    // The library's objects are not the page's: use the page's, read through the registry's own claims.
+    expect(node?.textContent ?? "").not.toMatch(/[﷐-﷚]/u);
+    const again = withheldCitations(claims, plainWords);
+    expect(again?.textContent ?? "").not.toMatch(/[﷐-﷚]/u);
+  });
+});
+
+describe("the adapter's formats follow the page's", () => {
+  it("a checker reference longer than 120 characters is cut as the page cuts it", () => {
+    const ref = "x".repeat(130);
+    expect(deriveReport("quoted", [ref])).toBe(
+      JSON.stringify(`${"x".repeat(120)}…`),
+    );
+  });
+  it("the check-yourself numbers read in US format whatever the locale", () => {
+    expect(deriveReport("number-en", [1234567])).toBe("1,234,567");
+    expect(deriveReport("len-en", [new Array(1000).fill(0)])).toBe("1,000");
   });
 });

@@ -285,12 +285,14 @@ export function judgeLine(
   w: Words = DEFAULT_WORDS.lines,
   /** The claims the tally counts: a figure on a marked card names them as its source (#533). */
   claims?: readonly ResultClaim[],
+  /** Which of the Result's claims those are, by the card's own rule: the check recomputes the list from it. */
+  population = "all",
 ): ProvenanceLine {
   const label = w.t("prov.judge.label");
   const t = (field: string, text: string): string =>
     claims === undefined || w.marked !== true
       ? text
-      : claimsDerived(`judge:${field}`, claims, text);
+      : claimsDerived(w, `judge@${population}:${field}`, claims, text);
   const of = (field: string, n: number): string =>
     w.t("prov.of", {
       count: t(field, fmt(n)),
@@ -879,9 +881,16 @@ export async function provenanceLines(
   bundle: unknown,
   verified: BundleVerificationResult,
   w: Words = DEFAULT_WORDS.lines,
+  /** The card's rule for which claims these are (`all`: the Result's); a card that names none leaves its figures unsourced. */
+  population?: string,
 ): Promise<ProvenanceLine[]> {
   return [
-    judgeLine(await tallyJudges(records, claims), w, claims),
+    judgeLine(
+      await tallyJudges(records, claims),
+      w,
+      population === undefined ? undefined : claims,
+      population,
+    ),
     witnessLine(bundle, verified, w),
     verifierLine(bundle, VIEWER_BUILD, w),
   ];

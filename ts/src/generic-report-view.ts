@@ -141,8 +141,14 @@ function tally(row: Row, w: Words, later: boolean): HTMLElement {
     part.append(
       w.t("generic.tally", {
         // Each count names the row's claims it counts (#533).
-        n: claimsDerived(`verdict:${verdict}`, row.claims, n.toLocaleString()),
+        n: claimsDerived(
+          w,
+          `verdict:${verdict}`,
+          row.claims,
+          n.toLocaleString(),
+        ),
         total: claimsDerived(
+          w,
           "count",
           row.claims,
           row.claims.length.toLocaleString(),
@@ -162,11 +168,11 @@ function claimProofs(claim: ResultClaim, w: Words): HTMLElement {
   )[] = [
     [
       w.t("generic.claim.contract"),
-      claimText(claim, "contract_ref", claim.contractRef),
+      claimText(w, claim, "contract_ref", claim.contractRef),
     ],
     [
       w.t("generic.claim.requirement"),
-      claimText(claim, "requirement_ref", claim.requirementRef),
+      claimText(w, claim, "requirement_ref", claim.requirementRef),
     ],
     assuranceRow(claim, w),
   ];
@@ -174,9 +180,9 @@ function claimProofs(claim: ResultClaim, w: Words): HTMLElement {
     rows.push([
       w.t("generic.claim.type"),
       claim.recognized
-        ? claimText(claim, "type", claim.type)
+        ? claimText(w, claim, "type", claim.type)
         : w.t("generic.claim.unrecognized", {
-            type: claimText(claim, "type", claim.type),
+            type: claimText(w, claim, "type", claim.type),
           }),
     ]);
   if (claim.failed && claim.failure !== undefined)
@@ -480,7 +486,7 @@ function claimItem(
   item.dataset.claimRef = claim.id;
   const head = el("span", "");
   const id = tagSource(
-    el("code", "cid", claimText(claim, "id", claim.id)),
+    el("code", "cid", claimText(w, claim, "id", claim.id)),
     "producer",
   );
   head.append(id, " ", verdictPill(shownVerdict(claim), w));
@@ -515,7 +521,7 @@ function rowItem(
         el(
           "code",
           "",
-          claimText(row.claims[0]!, "requirement_ref", row.requirementRef),
+          claimText(w, row.claims[0]!, "requirement_ref", row.requirementRef),
         ),
         "producer",
       ),
@@ -700,9 +706,10 @@ export async function drawGeneric(
     "p",
     "counts",
     `${w.p("generic.counts.claims", counted.length, {
-      n: claimsDerived("counted", counted, counted.length.toLocaleString()),
+      n: claimsDerived(w, "counted", counted, counted.length.toLocaleString()),
     })} · ${w.p("generic.counts.rows", rowsOf(counted).length, {
       n: claimsDerived(
+        w,
         "rows",
         counted,
         rowsOf(counted).length.toLocaleString(),
@@ -762,7 +769,14 @@ export async function drawGeneric(
   levels.L1.append(section);
   renderHumanChecks(levels.L1, calibrationOf(result), w);
   const checks = trustChecks(
-    await provenanceLines(result.records, result.claims, bundle, verified, w),
+    await provenanceLines(
+      result.records,
+      result.claims,
+      bundle,
+      verified,
+      w,
+      "all",
+    ),
     verified,
     w,
   );

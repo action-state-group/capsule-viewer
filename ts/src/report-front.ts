@@ -84,7 +84,7 @@ export function renderCheckYourself(bundle: unknown, w: Words): HTMLElement {
       w.t("front.check.root"),
       `${v("bundle:/checkpoint/root", checkpoint.root)} · ${sourcedDerived(
         w,
-        "number",
+        "number-en",
         ["bundle:/checkpoint/mmr_size"],
         fmt(checkpoint.mmr_size),
       )}`,
@@ -93,7 +93,7 @@ export function renderCheckYourself(bundle: unknown, w: Words): HTMLElement {
   if (Array.isArray(b.records))
     cell(
       w.t("front.check.records"),
-      sourcedDerived(w, "len", ["bundle:/records"], fmt(b.records.length)),
+      sourcedDerived(w, "len-en", ["bundle:/records"], fmt(b.records.length)),
       "records",
     );
   section.append(anchors);

@@ -118,19 +118,27 @@ export const claimPointer = (claim: object): string | undefined =>
   claimAt.get(claim);
 
 /** A field of a claim as the bundle holds it (`field` is its raw member, a pointer below the claim). */
-export function claimText(claim: object, field: string, text: string): string {
+export function claimText(
+  w: { readonly marked?: boolean },
+  claim: object,
+  field: string,
+  text: string,
+): string {
   const at = claimAt.get(claim);
-  return at === undefined ? text : valueText(`bundle:${at}/${field}`, text);
+  return at === undefined || w.marked !== true
+    ? text
+    : valueText(`bundle:${at}/${field}`, text);
 }
 
 /** A value worked out from a list of claims (`how` names the rule the check recomputes from them). */
 export function claimsDerived(
+  w: { readonly marked?: boolean },
   how: string,
   claims: readonly object[],
   text: string,
 ): string {
   const at = claims.map((c) => claimAt.get(c));
-  if (at.some((a) => a === undefined)) return text;
+  if (w.marked !== true || at.some((a) => a === undefined)) return text;
   // A list of no claims still names its source: the Result's claim list, for a count of 0.
   return derivedText(
     how,
