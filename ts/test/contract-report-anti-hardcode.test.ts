@@ -28,7 +28,9 @@ import {
 import {
   claimPointer,
   expandMarksIn,
+  modelPointer,
   registerClaims,
+  registerModel,
 } from "../src/report-marks.js";
 import { withheldCitations } from "../src/report-levels.js";
 import { buildComplianceModel } from "../src/compliance.js";
@@ -351,5 +353,68 @@ describe("the adapter's formats follow the page's", () => {
   it("the check-yourself numbers read in US format whatever the locale", () => {
     expect(deriveReport("number-en", [1234567])).toBe("1,234,567");
     expect(deriveReport("len-en", [new Array(1000).fill(0)])).toBe("1,000");
+  });
+});
+
+describe("the EU page's derived figures name their own test and session", () => {
+  const eu = () => cases.find((x) => x.name === "eu")!;
+  const swapFirstTwo = (d: Drawn, selector: string): void => {
+    const nodes = d.regions.flatMap((r) => [...r.querySelectorAll(selector)]);
+    const a = nodes[0]!;
+    const b = nodes.find(
+      (n) => n.getAttribute("data-ptr") !== a.getAttribute("data-ptr"),
+    )!;
+    a.setAttribute("data-ptr", b.getAttribute("data-ptr")!);
+    a.textContent = b.textContent;
+  };
+
+  it("a test's population given another test's sources and figure fails", async () => {
+    const d = await drawn(eu());
+    swapFirstTwo(d, 'tr[data-criterion] [data-derive="population"]');
+    expect(problemsIn(d).length).toBeGreaterThan(0);
+  });
+
+  it("a session's exceptions given another session's source and figure fails", async () => {
+    const d = await drawn(eu());
+    const nodes = d.regions.flatMap((r) => [
+      ...r.querySelectorAll('[data-derive="sessionexceptions"]'),
+    ]);
+    if (nodes.length < 2) {
+      // One session with exceptions: point it at another session instead.
+      const sessions = (d.inputs.model as { sessions: unknown[] }).sessions;
+      const node = nodes[0]!;
+      const other = node
+        .getAttribute("data-ptr")!
+        .replace(
+          /\/sessions\/(\d+)$/u,
+          (_, i: string) => `/sessions/${(Number(i) + 1) % sessions.length}`,
+        );
+      node.setAttribute("data-ptr", other);
+    } else swapFirstTwo(d, '[data-derive="sessionexceptions"]');
+    expect(problemsIn(d).length).toBeGreaterThan(0);
+  });
+});
+
+describe("the model registry", () => {
+  it("names each object by its place in the model last drawn, and the EU builder holds its own copies", async () => {
+    const c = cases.find((x) => x.name === "eu")!;
+    const bundle = await sealed(c);
+    const result = await buildResultRoot(bundle);
+    const presentation = readCompliancePresentation(bundle)!;
+    const a = buildComplianceModel(result, presentation);
+    const b = buildComplianceModel(result, presentation);
+    // No object of one model is another's.
+    expect(a.obligations[0]!.applicability).not.toBe(
+      b.obligations[0]!.applicability,
+    );
+    expect(a.obligations[0]!.judgedTerms).not.toBe(
+      b.obligations[0]!.judgedTerms,
+    );
+    // An object shared by two models is named by the later one's place.
+    const shared = { note: "x" };
+    registerModel({ items: [{}, shared] });
+    expect(modelPointer(shared)).toBe("/items/1");
+    registerModel({ first: shared });
+    expect(modelPointer(shared)).toBe("/first");
   });
 });

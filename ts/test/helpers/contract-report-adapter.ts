@@ -237,7 +237,11 @@ export function deriveReport(
     return (how === "dayfirst" ? days[0] : days[days.length - 1]) ?? null;
   }
   if (how === "sessionexceptions")
-    return isObj(v) && Array.isArray(v["tests"])
+    // The session the figure sits in: its card names its id.
+    return isObj(v) &&
+      Array.isArray(v["tests"]) &&
+      v["conversationId"] ===
+        el?.closest("[data-session]")?.getAttribute("data-session")
       ? (v["tests"] as { verdict?: unknown }[])
           .filter((t) => t.verdict === "not_met")
           .length.toLocaleString()
@@ -253,8 +257,43 @@ export function deriveReport(
           .toLocaleString()
       : null;
   if (how === "population") {
-    // compliance-view.ts population: the sessions a test applied to.
+    // compliance-view.ts population: the sessions a test applied to, of the test the figure is drawn for (its
+    // table row's criterion; an obligation's worst line, the test with the most results of the line's kind).
     const [total, notApplicable, notYet] = values;
+    const rowAt = refs[1]?.replace(/^model:/u, "").replace(/\/[^/]*$/u, "");
+    const row = rowAt === undefined ? undefined : pointer(inputs?.model, rowAt);
+    if (!isObj(row)) return null;
+    const tr = el?.closest("tr[data-criterion]");
+    const worst = el?.closest("[data-worst]");
+    if (tr != null) {
+      if (tr.getAttribute("data-criterion") !== row["criterionId"]) return null;
+    } else if (worst != null) {
+      const key = el
+        ?.closest("[data-obligation]")
+        ?.getAttribute("data-obligation");
+      const field = (
+        {
+          not_met: "notMetCount",
+          unverified: "unverifiedCount",
+          undecided: "notEvaluableCount",
+        } as Record<string, string>
+      )[worst.getAttribute("data-worst") ?? ""];
+      const obligation = (
+        (
+          inputs?.model as
+            | { obligations?: Record<string, unknown>[] }
+            | undefined
+        )?.obligations ?? []
+      ).find((o) => o["key"] === key);
+      const rows = (obligation?.["rows"] ?? []) as Record<string, unknown>[];
+      const most = Math.max(...rows.map((r) => Number(r[field ?? ""] ?? 0)));
+      if (
+        field === undefined ||
+        !rows.includes(row) ||
+        Number(row[field]) !== most
+      )
+        return null;
+    } else return null;
     return typeof total === "number" &&
       typeof notApplicable === "number" &&
       typeof notYet === "number"

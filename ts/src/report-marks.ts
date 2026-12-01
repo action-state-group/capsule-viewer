@@ -174,9 +174,13 @@ export const sourcedList = (
 const modelAt = new WeakMap<object, string>();
 
 export function registerModel(model: object): void {
+  // Within one model an object held twice is named by its first place; a later model takes over any object it
+  // shares with an earlier one (a builder makes its own copies, so none should be shared).
+  const seen = new WeakSet<object>();
   const walk = (v: unknown, at: string): void => {
     if (typeof v !== "object" || v === null || v instanceof Map) return;
-    if (modelAt.has(v)) return; // shared: the first place names it
+    if (seen.has(v)) return;
+    seen.add(v);
     modelAt.set(v, at);
     if (Array.isArray(v)) v.forEach((x, i) => walk(x, `${at}/${i}`));
     else
