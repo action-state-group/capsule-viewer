@@ -76,10 +76,6 @@
     "text": "Not met"
    },
    {
-    "at": "data-tile-term=delivered",
-    "text": "Delivery; "
-   },
-   {
     "at": "data-remedy=none",
     "text": "Remedy: none ordered"
    },
@@ -66932,10 +66928,6 @@
     "text": "Not met"
    },
    {
-    "at": "data-tile-term=paid_as_agreed",
-    "text": "Payment as agreed; "
-   },
-   {
     "at": "data-remedy=none",
     "text": "Remedy: none ordered"
    },
@@ -72634,10 +72626,6 @@
    {
     "at": ".cv-rcpt-card__value",
     "text": "Not met"
-   },
-   {
-    "at": "data-tile-term=paid_as_agreed",
-    "text": "Payment as agreed; "
    },
    {
     "at": "data-remedy=none",

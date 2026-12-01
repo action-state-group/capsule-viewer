@@ -6417,7 +6417,11 @@
       // terms; with every ruling met, all. A ruling of no known value names no term and shows only the first recorded remedy.
       var remedyOf = function (r) { return self.d.el("span", { "data-remedy": r.remedy }, [w("deal.row.remedy", { remedy: self.token("deal.remedy", r.remedy, at(r.src, "/remedy")) })]); };
       var sub = null;
-      if (notMet || allMet) {
+      // With one ruled term the top line ("Ruled: Delivery not met") already names it, so the grey line is only its remedy
+      // (Sherlock2, #744 and the #713 face budget); with more than one, each term is named beside its own remedy.
+      if (ruled.length === 1) {
+        sub = ruled[0].remedy !== null ? remedyOf(ruled[0]) : null;
+      } else if (notMet || allMet) {
         var parts = ruled.filter(function (r) { return r.ruling.value === (notMet ? "not_met" : "met"); }).map(function (r) {
           var term = self.token("deal.term", r.id, at(r.src, "/id"));
           return r.remedy !== null ? self.d.el("span", { "data-tile-term": r.id }, [term, w("deal.sep.list"), remedyOf(r)]) : self.d.el("span", { "data-tile-term": r.id }, [term]);

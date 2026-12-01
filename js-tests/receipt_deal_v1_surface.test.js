@@ -154,9 +154,9 @@ describe("the header and the top line", () => {
     });
     // The grey line names the terms the shown word was ruled of, then the remedy (#744).
     const note = async (edit) => q((await draw(bundleOf(SELLER, edit))).host.L0, '[data-tile="state"] .cv-rcpt-card__note').textContent;
-    it("the grey line names the ruled terms, then the remedy", async () => {
-      expect(await note(ruledWith({ final: true, value: "not_met", against: "seller" }))).toBe("Delivery; Remedy: none ordered");
-      expect(await note(ruledWith({ final: true, value: "met", against: null }))).toBe("Delivery; Remedy: none ordered");
+    it("one ruled term: the grey line is its remedy alone, since the top line names the term; more than one: each term with its own remedy", async () => {
+      expect(await note(ruledWith({ final: true, value: "not_met", against: "seller" }))).toBe("Remedy: none ordered");
+      expect(await note(ruledWith({ final: true, value: "met", against: null }))).toBe("Remedy: none ordered");
     });
     it("a ruling that is neither met nor not met: plain 'Ruled', never 'Agreement: started'", async () => {
       expect(await card(ruledWith({ final: true, value: "", against: null }))).toBe("Ruled -");
