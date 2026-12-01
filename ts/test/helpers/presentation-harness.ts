@@ -80,7 +80,7 @@ export const parsed = (html: string): string => {
 // A report page names the time its checks ran (#756), which differs between
 // two renders of one bundle: compared as a placeholder.
 const RAN_AT = /The checks ran on \d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z\./gu;
-const unclocked = (text: string): string =>
+export const unclocked = (text: string): string =>
   text.replace(RAN_AT, "The checks ran on <time>.");
 
 export function snapshot(root: Element): Snapshot {
