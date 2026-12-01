@@ -4619,6 +4619,7 @@ export function buildHistoryView(
     own: boolean,
     ptr?: string,
     domain?: string,
+    domainPtr?: string,
   ): HistoryElement => {
     const key = witnessKey(raw);
     const full = !witnessSaid.has(key) || witnessNames.size > 1;
@@ -4635,7 +4636,14 @@ export function buildHistoryView(
         ? own
           ? // The key says it is ours, so the page says so in its own words, whatever name the node gave (#638).
             say("witness.own") +
-            (domain === undefined ? "" : say("witness.domain", { domain }))
+            (domain === undefined
+              ? ""
+              : say("witness.domain", {
+                  domain:
+                    domainPtr === undefined
+                      ? domain
+                      : inputText(domainPtr, domain),
+                }))
           : // No key marks it, so the name is the node's own words: quoted, unless the whole string is a URL or a
             // bare hostname, which read as the node's string without help (#659, Sherlock2).
             !isUrlOrHost(raw)
@@ -4888,6 +4896,9 @@ export function buildHistoryView(
                   ? undefined
                   : `${s.src.slice("input:".length)}/by`,
                 s.ownDomain,
+                s.src === undefined
+                  ? undefined
+                  : `${s.src.slice("input:".length)}/own_witness_domain`,
               ),
             ])
           : [say("slot.timestamped.at", { at })];
@@ -5198,6 +5209,7 @@ export function buildHistoryView(
                   sharing.own_witnesses?.includes(i) === true,
                   `/sharing/witnesses/${i}`,
                   sharing.own_witness_domain,
+                  "/sharing/own_witness_domain",
                 ),
               ),
             )
@@ -5417,7 +5429,13 @@ export function buildHistoryView(
       ),
       ...(w.state === "passed" && w.by !== undefined
         ? withMentions(say("chain.by", { by: WITNESS_MARK }), [
-            witnessMention(w.by, w.own, "/chain/witness/by", w.ownDomain),
+            witnessMention(
+              w.by,
+              w.own,
+              "/chain/witness/by",
+              w.ownDomain,
+              "/chain/witness/own_witness_domain",
+            ),
           ])
         : []),
       ...(w.state === "failed" ? [say("chain.witness.failed")] : []),
