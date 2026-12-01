@@ -49,11 +49,13 @@ top to bottom by `drawDealTagged` (`go/receipt/receipt_core.js`):
    for an adjudicator's or audit copy) and its tag: "🔒 Your private copy", or "Copy made for the buyer / the seller / the
    other side / an adjudicator".
 2. As-of bar: "Your copy as of <time> · A newer copy may show more." ("This copy as of <time>" on a copy made to send).
-3. Party line: a keep copy says the other side is not named in this copy (no record seals a name yet,
+3. Party line: a keep copy says the other side is not named in this copy (no record seals a name yet; a buyer's copy
+   then identifies the seller by the agreement's key, labelled as a key, never as a name, #741;
    evidencebook#1031, rec 1); a shared copy says names are left out; an audit copy has its own panel.
 4. Verdict: one headline coloured by the outcome, the Done or "Didn't go as agreed" line, the seal (48px on a phone, rec 2).
-5. Four tiles, only those with data: Item, Paid or Received (a keep copy) or Amount, the state (Due, Met or Ruled; keep
-   copies only), Challenge until; an adjudicator's copy has Disputed in place of the state.
+5. Four tiles, only those with data: Item, Paid or Received (a keep copy) or Amount, the state (Due, Outcome or Ruled; keep
+   copies only; the outcome tile names the terms it was said of, #744), the window tile ("Either side can raise a problem until",
+   or "challenge the ruling" once ruled; "could" once it ended); an adjudicator's copy has Disputed in place of the state.
 6. At most one amber callout, first match wins. Sherlock2's copy has two: a ruling made without the ruled-against side's
    answer, and a challenge recorded beside a ruling. Only the challenge is drawn: "didn't answer in time" is a fact no
    record of the copy states (the report's row `late` would; the page does not read it yet), and guessing it from the
