@@ -4479,7 +4479,9 @@ export function buildHistoryView(
   const asOfBar = el(
     "p",
     { class: "cvh-asof", "data-history": "as-of" },
-    say("card.asof.owner"),
+    // A copy made for someone else says "This copy", never "Your copy" (#745); its header already names who it is for. A page for
+    // anyone who asks keeps "Your copy" (#619 H2, pinned by history-view-headline-card-checks).
+    say(audienceKind === "shared" ? "card.asof.shared" : "card.asof.owner"),
     " ",
     dealsMode ? timeEl(built) : minuteV(built),
     // The owner's deals page says "A newer copy may show more." once, in its footer (the v3 target), not in the header line.

@@ -10797,7 +10797,7 @@
    },
    {
     "at": ".cv-rcpt-mood data-mood=done",
-    "text": "Done: recorded as settled, and both sides say the same"
+    "text": "Done: recorded as settled; both sides say the same, reported, not checked here"
    },
    {
     "at": ".cv-rcpt-card__label",
@@ -12683,7 +12683,7 @@
    },
    {
     "at": ".cv-rcpt-mood data-mood=done",
-    "text": "Done: recorded as settled, and both sides say the same"
+    "text": "Done: recorded as settled; both sides say the same, reported, not checked here"
    },
    {
     "at": ".cv-rcpt-card__label",
@@ -14569,7 +14569,7 @@
    },
    {
     "at": ".cv-rcpt-mood data-mood=done",
-    "text": "Done: recorded as settled, and both sides say the same"
+    "text": "Done: recorded as settled; both sides say the same, reported, not checked here"
    },
    {
     "at": ".cv-rcpt-card__label",
