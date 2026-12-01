@@ -6077,7 +6077,11 @@
     // A buyer's keep copy with no name the buyer sealed (x-deal-v1 PROFILE: the name exists only as the opening of a
     // commitment in the buyer's own intent) names the seller by the one thing its agreement holds, their key (#741).
     var other = mode === "keep" && model.role === "buyer" && model.parties !== null ? model.parties.find(function (p) { return !p.holder; }) : null;
-    if (other) return d.el("p", { class: "cv-rcpt-party", "data-surface": "party" }, [w("deal.party.line.keep.buyer.key", { key: this.val(other.key.value, other.key.src, "short", { class: "cv-mono", title: other.key.value }) })]);
+    // The face says only that; how to learn who holds the key sits inside, closed (Sherlock2, #741).
+    if (other) return d.el("details", { class: "cv-rcpt-party", "data-surface": "party" }, [
+      d.el("summary", {}, [w("deal.party.line.keep.buyer.key", { key: this.val(other.key.value, other.key.src, "short", { class: "cv-mono", title: other.key.value }) })]),
+      d.el("p", { class: "cv-rcpt-sub", "data-party-more": "" }, [w("deal.party.line.keep.buyer.key.more")]),
+    ]);
     var key = mode === "keep" ? "deal.party.line.keep." + (model.role === "seller" ? "seller" : model.role === "buyer" ? "buyer" : "other") : "deal.party.line.shared";
     return d.el("p", { class: "cv-rcpt-party", "data-surface": "party" }, [w(key)]);
   };
@@ -6411,14 +6415,15 @@
       var self = this;
       // Each term the shown word was ruled of, by name, with its own remedy beside it (#744): with any ruling of not met, those
       // terms; with every ruling met, all. A ruling of no known value names no term and shows only the first recorded remedy.
-      var remedyOf = function (r) { return self.d.el("span", { "data-remedy": r.remedy }, [w("deal.row.remedy", { remedy: self.token("deal.remedy", r.remedy, at(r.src, "/remedy")) })]); };
+      // The ruling's remedy in the tile's plain words: "no remedy ordered", else "remedy due" and the like (Sherlock2, #744).
+      var remedyOf = function (r) { return self.d.el("span", { "data-remedy": r.remedy }, [r.remedy === "none" ? w("deal.tile.remedy.none") : w("deal.tile.remedy", { remedy: self.token("deal.remedy", r.remedy, at(r.src, "/remedy")) })]); };
       var sub = null;
       if (notMet || allMet) {
         var parts = ruled.filter(function (r) { return r.ruling.value === (notMet ? "not_met" : "met"); }).map(function (r) {
           var term = self.token("deal.term", r.id, at(r.src, "/id"));
-          return r.remedy !== null ? self.d.el("span", { "data-tile-term": r.id }, [term, w("deal.sep.list"), remedyOf(r)]) : self.d.el("span", { "data-tile-term": r.id }, [term]);
+          return r.remedy !== null ? self.d.el("span", { "data-tile-term": r.id }, [term, w("deal.sep.dot"), remedyOf(r)]) : self.d.el("span", { "data-tile-term": r.id }, [term]);
         });
-        sub = this.joined(parts, "dot");
+        sub = this.joined(parts, "list");
       } else {
         var remedied = ruled.find(function (r) { return r.remedy !== null; });
         sub = remedied ? remedyOf(remedied) : null;

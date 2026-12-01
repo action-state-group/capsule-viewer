@@ -19,7 +19,7 @@
    },
    {
     "at": ".cv-rcpt-party data-surface=party",
-    "text": "Seller: not named in this copy, which identifies them only by their key, "
+    "text": "Seller: not named in this copy, only by their key, "
    },
    {
     "at": ".cv-mono",
@@ -31,6 +31,10 @@
    {
     "at": ".cv-mono",
     "text": "e1c9b6e9…8135"
+   },
+   {
+    "at": ".cv-rcpt-sub data-party-more=",
+    "text": "To learn who holds this key, ask where you made the deal, or open a History card signed with this key in this viewer: it shows the name its holder gives."
    },
    {
     "at": ".cv-rcpt-seal data-seal=not_as_agreed",
@@ -73,11 +77,11 @@
    },
    {
     "at": "data-tile-term=delivered",
-    "text": "Delivery; "
+    "text": "Delivery · "
    },
    {
     "at": "data-remedy=none",
-    "text": "Remedy: none ordered"
+    "text": "no remedy ordered"
    },
    {
     "at": ".cv-rcpt-card__label",
@@ -2516,7 +2520,7 @@
    },
    {
     "at": ".cv-rcpt-sub data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -3240,7 +3244,7 @@
    },
    {
     "at": ".cv-muted data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -4684,7 +4688,7 @@
    },
    {
     "at": ".cv-rcpt-sub data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -5408,7 +5412,7 @@
    },
    {
     "at": ".cv-muted data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -6700,7 +6704,7 @@
    },
    {
     "at": ".cv-rcpt-party data-surface=party",
-    "text": "Seller: not named in this copy, which identifies them only by their key, "
+    "text": "Seller: not named in this copy, only by their key, "
    },
    {
     "at": ".cv-mono",
@@ -6712,6 +6716,10 @@
    {
     "at": ".cv-mono",
     "text": "50e9d909…26e6"
+   },
+   {
+    "at": ".cv-rcpt-sub data-party-more=",
+    "text": "To learn who holds this key, ask where you made the deal, or open a History card signed with this key in this viewer: it shows the name its holder gives."
    },
    {
     "at": ".cv-rcpt-seal data-seal=waiting",
@@ -6738,7 +6746,7 @@
    },
    {
     "at": ".cv-rcpt-card__label",
-    "text": "Either side can object until"
+    "text": "Either side can dispute until"
    },
    {
     "at": "data-time=2026-11-04T23:59:59Z",
@@ -6855,7 +6863,7 @@
    },
    {
     "at": ".cv-rcpt-sub data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -7210,7 +7218,7 @@
    },
    {
     "at": ".cv-muted data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -8161,7 +8169,7 @@
    },
    {
     "at": ".cv-rcpt-card__label",
-    "text": "Either side can object until"
+    "text": "Either side can dispute until"
    },
    {
     "at": "data-time=2026-11-04T23:59:59Z data-zone=utc",
@@ -8278,7 +8286,7 @@
    },
    {
     "at": ".cv-rcpt-sub data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -8621,7 +8629,7 @@
    },
    {
     "at": ".cv-muted data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -9502,7 +9510,7 @@
    },
    {
     "at": ".cv-rcpt-card__label",
-    "text": "Either side can object until"
+    "text": "Either side can dispute until"
    },
    {
     "at": "data-time=2026-11-04T23:59:59Z data-zone=utc",
@@ -9619,7 +9627,7 @@
    },
    {
     "at": ".cv-rcpt-sub data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -9962,7 +9970,7 @@
    },
    {
     "at": ".cv-muted data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -10859,7 +10867,7 @@
    },
    {
     "at": ".cv-rcpt-card__label",
-    "text": "Either side could object until"
+    "text": "Either side could dispute until"
    },
    {
     "at": "data-time=2026-11-25T14:36:25Z data-zone=utc",
@@ -10976,7 +10984,7 @@
    },
    {
     "at": ".cv-rcpt-sub data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -11547,7 +11555,7 @@
    },
    {
     "at": ".cv-muted data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -12749,7 +12757,7 @@
    },
    {
     "at": ".cv-rcpt-card__label",
-    "text": "Either side could object until"
+    "text": "Either side could dispute until"
    },
    {
     "at": "data-time=2026-11-25T14:36:25Z data-zone=utc",
@@ -12866,7 +12874,7 @@
    },
    {
     "at": ".cv-rcpt-sub data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -13437,7 +13445,7 @@
    },
    {
     "at": ".cv-muted data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -14639,7 +14647,7 @@
    },
    {
     "at": ".cv-rcpt-card__label",
-    "text": "Either side could object until"
+    "text": "Either side could dispute until"
    },
    {
     "at": "data-time=2026-11-25T14:36:25Z data-zone=utc",
@@ -14756,7 +14764,7 @@
    },
    {
     "at": ".cv-rcpt-sub data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -15327,7 +15335,7 @@
    },
    {
     "at": ".cv-muted data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -16494,7 +16502,7 @@
    },
    {
     "at": ".cv-rcpt-party data-surface=party",
-    "text": "Seller: not named in this copy, which identifies them only by their key, "
+    "text": "Seller: not named in this copy, only by their key, "
    },
    {
     "at": ".cv-mono",
@@ -16506,6 +16514,10 @@
    {
     "at": ".cv-mono",
     "text": "9cd55daf…3c38"
+   },
+   {
+    "at": ".cv-rcpt-sub data-party-more=",
+    "text": "To learn who holds this key, ask where you made the deal, or open a History card signed with this key in this viewer: it shows the name its holder gives."
    },
    {
     "at": ".cv-rcpt-seal data-seal=waiting",
@@ -16532,7 +16544,7 @@
    },
    {
     "at": ".cv-rcpt-card__label",
-    "text": "Either side can object until"
+    "text": "Either side can dispute until"
    },
    {
     "at": "data-time=2026-11-04T23:59:59Z",
@@ -16649,7 +16661,7 @@
    },
    {
     "at": ".cv-rcpt-sub data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -17061,7 +17073,7 @@
    },
    {
     "at": ".cv-muted data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -18117,7 +18129,7 @@
    },
    {
     "at": ".cv-rcpt-card__label",
-    "text": "Either side can object until"
+    "text": "Either side can dispute until"
    },
    {
     "at": "data-time=2026-11-04T23:59:59Z data-zone=utc",
@@ -18234,7 +18246,7 @@
    },
    {
     "at": ".cv-rcpt-sub data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -18634,7 +18646,7 @@
    },
    {
     "at": ".cv-muted data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -19616,7 +19628,7 @@
    },
    {
     "at": ".cv-rcpt-card__label",
-    "text": "Either side can object until"
+    "text": "Either side can dispute until"
    },
    {
     "at": "data-time=2026-11-04T23:59:59Z data-zone=utc",
@@ -19733,7 +19745,7 @@
    },
    {
     "at": ".cv-rcpt-sub data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -20133,7 +20145,7 @@
    },
    {
     "at": ".cv-muted data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -21096,7 +21108,7 @@
    },
    {
     "at": ".cv-rcpt-party data-surface=party",
-    "text": "Seller: not named in this copy, which identifies them only by their key, "
+    "text": "Seller: not named in this copy, only by their key, "
    },
    {
     "at": ".cv-mono",
@@ -21108,6 +21120,10 @@
    {
     "at": ".cv-mono",
     "text": "9cd55daf…3c38"
+   },
+   {
+    "at": ".cv-rcpt-sub data-party-more=",
+    "text": "To learn who holds this key, ask where you made the deal, or open a History card signed with this key in this viewer: it shows the name its holder gives."
    },
    {
     "at": ".cv-rcpt-seal data-seal=waiting",
@@ -21146,7 +21162,7 @@
    },
    {
     "at": ".cv-rcpt-card__label",
-    "text": "Either side can object until"
+    "text": "Either side can dispute until"
    },
    {
     "at": "data-time=2026-11-04T23:59:59Z",
@@ -21263,7 +21279,7 @@
    },
    {
     "at": ".cv-rcpt-sub data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -21683,7 +21699,7 @@
    },
    {
     "at": ".cv-muted data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -22739,7 +22755,7 @@
    },
    {
     "at": ".cv-rcpt-card__label",
-    "text": "Either side can object until"
+    "text": "Either side can dispute until"
    },
    {
     "at": "data-time=2026-11-04T23:59:59Z data-zone=utc",
@@ -22856,7 +22872,7 @@
    },
    {
     "at": ".cv-rcpt-sub data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -23256,7 +23272,7 @@
    },
    {
     "at": ".cv-muted data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -24238,7 +24254,7 @@
    },
    {
     "at": ".cv-rcpt-card__label",
-    "text": "Either side can object until"
+    "text": "Either side can dispute until"
    },
    {
     "at": "data-time=2026-11-04T23:59:59Z data-zone=utc",
@@ -24355,7 +24371,7 @@
    },
    {
     "at": ".cv-rcpt-sub data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -24755,7 +24771,7 @@
    },
    {
     "at": ".cv-muted data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -25718,7 +25734,7 @@
    },
    {
     "at": ".cv-rcpt-party data-surface=party",
-    "text": "Seller: not named in this copy, which identifies them only by their key, "
+    "text": "Seller: not named in this copy, only by their key, "
    },
    {
     "at": ".cv-mono",
@@ -25730,6 +25746,10 @@
    {
     "at": ".cv-mono",
     "text": "763ea563…9a7b"
+   },
+   {
+    "at": ".cv-rcpt-sub data-party-more=",
+    "text": "To learn who holds this key, ask where you made the deal, or open a History card signed with this key in this viewer: it shows the name its holder gives."
    },
    {
     "at": ".cv-rcpt-seal data-seal=waiting",
@@ -25756,7 +25776,7 @@
    },
    {
     "at": ".cv-rcpt-card__label",
-    "text": "Either side can object until"
+    "text": "Either side can dispute until"
    },
    {
     "at": "data-time=2026-11-04T23:59:59Z",
@@ -25873,7 +25893,7 @@
    },
    {
     "at": ".cv-rcpt-sub data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -26285,7 +26305,7 @@
    },
    {
     "at": ".cv-muted data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -27341,7 +27361,7 @@
    },
    {
     "at": ".cv-rcpt-card__label",
-    "text": "Either side can object until"
+    "text": "Either side can dispute until"
    },
    {
     "at": "data-time=2026-11-04T23:59:59Z data-zone=utc",
@@ -27458,7 +27478,7 @@
    },
    {
     "at": ".cv-rcpt-sub data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -27858,7 +27878,7 @@
    },
    {
     "at": ".cv-muted data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -28840,7 +28860,7 @@
    },
    {
     "at": ".cv-rcpt-card__label",
-    "text": "Either side can object until"
+    "text": "Either side can dispute until"
    },
    {
     "at": "data-time=2026-11-04T23:59:59Z data-zone=utc",
@@ -28957,7 +28977,7 @@
    },
    {
     "at": ".cv-rcpt-sub data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -29357,7 +29377,7 @@
    },
    {
     "at": ".cv-muted data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -30320,7 +30340,7 @@
    },
    {
     "at": ".cv-rcpt-party data-surface=party",
-    "text": "Seller: not named in this copy, which identifies them only by their key, "
+    "text": "Seller: not named in this copy, only by their key, "
    },
    {
     "at": ".cv-mono",
@@ -30332,6 +30352,10 @@
    {
     "at": ".cv-mono",
     "text": "763ea563…9a7b"
+   },
+   {
+    "at": ".cv-rcpt-sub data-party-more=",
+    "text": "To learn who holds this key, ask where you made the deal, or open a History card signed with this key in this viewer: it shows the name its holder gives."
    },
    {
     "at": ".cv-rcpt-seal data-seal=waiting",
@@ -30350,7 +30374,7 @@
    },
    {
     "at": ".cv-rcpt-card__label",
-    "text": "Either side can object until"
+    "text": "Either side can dispute until"
    },
    {
     "at": "data-time=2026-11-04T23:59:59Z",
@@ -30467,7 +30491,7 @@
    },
    {
     "at": ".cv-rcpt-sub data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -30937,7 +30961,7 @@
    },
    {
     "at": ".cv-muted data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -32064,7 +32088,7 @@
    },
    {
     "at": ".cv-rcpt-card__label",
-    "text": "Either side can object until"
+    "text": "Either side can dispute until"
    },
    {
     "at": "data-time=2026-11-04T23:59:59Z data-zone=utc",
@@ -32181,7 +32205,7 @@
    },
    {
     "at": ".cv-rcpt-sub data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -32635,7 +32659,7 @@
    },
    {
     "at": ".cv-muted data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -33680,7 +33704,7 @@
    },
    {
     "at": ".cv-rcpt-card__label",
-    "text": "Either side can object until"
+    "text": "Either side can dispute until"
    },
    {
     "at": "data-time=2026-11-04T23:59:59Z data-zone=utc",
@@ -33797,7 +33821,7 @@
    },
    {
     "at": ".cv-rcpt-sub data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -34251,7 +34275,7 @@
    },
    {
     "at": ".cv-muted data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -35277,7 +35301,7 @@
    },
    {
     "at": ".cv-rcpt-party data-surface=party",
-    "text": "Seller: not named in this copy, which identifies them only by their key, "
+    "text": "Seller: not named in this copy, only by their key, "
    },
    {
     "at": ".cv-mono",
@@ -35289,6 +35313,10 @@
    {
     "at": ".cv-mono",
     "text": "36de3b53…554c"
+   },
+   {
+    "at": ".cv-rcpt-sub data-party-more=",
+    "text": "To learn who holds this key, ask where you made the deal, or open a History card signed with this key in this viewer: it shows the name its holder gives."
    },
    {
     "at": ".cv-rcpt-seal data-seal=done",
@@ -35339,7 +35367,7 @@
    },
    {
     "at": ".cv-rcpt-card__label",
-    "text": "Either side could object until"
+    "text": "Either side could dispute until"
    },
    {
     "at": "data-time=2026-11-04T23:59:59Z",
@@ -35456,7 +35484,7 @@
    },
    {
     "at": ".cv-rcpt-sub data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -36035,7 +36063,7 @@
    },
    {
     "at": ".cv-muted data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -37288,7 +37316,7 @@
    },
    {
     "at": ".cv-rcpt-card__label",
-    "text": "Either side could object until"
+    "text": "Either side could dispute until"
    },
    {
     "at": "data-time=2026-11-04T23:59:59Z data-zone=utc",
@@ -37405,7 +37433,7 @@
    },
    {
     "at": ".cv-rcpt-sub data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -37956,7 +37984,7 @@
    },
    {
     "at": ".cv-muted data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -39146,7 +39174,7 @@
    },
    {
     "at": ".cv-rcpt-card__label",
-    "text": "Either side could object until"
+    "text": "Either side could dispute until"
    },
    {
     "at": "data-time=2026-11-04T23:59:59Z data-zone=utc",
@@ -39263,7 +39291,7 @@
    },
    {
     "at": ".cv-rcpt-sub data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -39814,7 +39842,7 @@
    },
    {
     "at": ".cv-muted data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -41120,7 +41148,7 @@
    },
    {
     "at": ".cv-rcpt-sub data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -41532,7 +41560,7 @@
    },
    {
     "at": ".cv-muted data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -42550,7 +42578,7 @@
    },
    {
     "at": ".cv-rcpt-sub data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -42962,7 +42990,7 @@
    },
    {
     "at": ".cv-muted data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -43980,7 +44008,7 @@
    },
    {
     "at": ".cv-rcpt-sub data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -44392,7 +44420,7 @@
    },
    {
     "at": ".cv-muted data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -45410,7 +45438,7 @@
    },
    {
     "at": ".cv-rcpt-sub data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -45869,7 +45897,7 @@
    },
    {
     "at": ".cv-muted data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -46934,7 +46962,7 @@
    },
    {
     "at": ".cv-rcpt-sub data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -47393,7 +47421,7 @@
    },
    {
     "at": ".cv-muted data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -48458,7 +48486,7 @@
    },
    {
     "at": ".cv-rcpt-sub data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -48917,7 +48945,7 @@
    },
    {
     "at": ".cv-muted data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -49835,7 +49863,7 @@
    },
    {
     "at": ".cv-rcpt-party data-surface=party",
-    "text": "Seller: not named in this copy, which identifies them only by their key, "
+    "text": "Seller: not named in this copy, only by their key, "
    },
    {
     "at": ".cv-mono",
@@ -49847,6 +49875,10 @@
    {
     "at": ".cv-mono",
     "text": "36de3b53…554c"
+   },
+   {
+    "at": ".cv-rcpt-sub data-party-more=",
+    "text": "To learn who holds this key, ask where you made the deal, or open a History card signed with this key in this viewer: it shows the name its holder gives."
    },
    {
     "at": ".cv-rcpt-seal data-seal=done",
@@ -49897,7 +49929,7 @@
    },
    {
     "at": ".cv-rcpt-card__label",
-    "text": "Either side could object until"
+    "text": "Either side could dispute until"
    },
    {
     "at": "data-time=2026-11-04T23:59:59Z",
@@ -50014,7 +50046,7 @@
    },
    {
     "at": ".cv-rcpt-sub data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -50593,7 +50625,7 @@
    },
    {
     "at": ".cv-muted data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -51838,7 +51870,7 @@
    },
    {
     "at": ".cv-rcpt-card__label",
-    "text": "Either side could object until"
+    "text": "Either side could dispute until"
    },
    {
     "at": "data-time=2026-11-04T23:59:59Z data-zone=utc",
@@ -51955,7 +51987,7 @@
    },
    {
     "at": ".cv-rcpt-sub data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -52506,7 +52538,7 @@
    },
    {
     "at": ".cv-muted data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -53688,7 +53720,7 @@
    },
    {
     "at": ".cv-rcpt-card__label",
-    "text": "Either side could object until"
+    "text": "Either side could dispute until"
    },
    {
     "at": "data-time=2026-11-04T23:59:59Z data-zone=utc",
@@ -53805,7 +53837,7 @@
    },
    {
     "at": ".cv-rcpt-sub data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -54356,7 +54388,7 @@
    },
    {
     "at": ".cv-muted data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -55507,7 +55539,7 @@
    },
    {
     "at": ".cv-rcpt-party data-surface=party",
-    "text": "Seller: not named in this copy, which identifies them only by their key, "
+    "text": "Seller: not named in this copy, only by their key, "
    },
    {
     "at": ".cv-mono",
@@ -55519,6 +55551,10 @@
    {
     "at": ".cv-mono",
     "text": "c5a9f968…f898"
+   },
+   {
+    "at": ".cv-rcpt-sub data-party-more=",
+    "text": "To learn who holds this key, ask where you made the deal, or open a History card signed with this key in this viewer: it shows the name its holder gives."
    },
    {
     "at": ".cv-rcpt-seal data-seal=done",
@@ -55569,7 +55605,7 @@
    },
    {
     "at": ".cv-rcpt-card__label",
-    "text": "Either side could object until"
+    "text": "Either side could dispute until"
    },
    {
     "at": "data-time=2026-11-04T23:59:59Z",
@@ -55686,7 +55722,7 @@
    },
    {
     "at": ".cv-rcpt-sub data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -56265,7 +56301,7 @@
    },
    {
     "at": ".cv-muted data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -57510,7 +57546,7 @@
    },
    {
     "at": ".cv-rcpt-card__label",
-    "text": "Either side could object until"
+    "text": "Either side could dispute until"
    },
    {
     "at": "data-time=2026-11-04T23:59:59Z data-zone=utc",
@@ -57627,7 +57663,7 @@
    },
    {
     "at": ".cv-rcpt-sub data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -58178,7 +58214,7 @@
    },
    {
     "at": ".cv-muted data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -59360,7 +59396,7 @@
    },
    {
     "at": ".cv-rcpt-card__label",
-    "text": "Either side could object until"
+    "text": "Either side could dispute until"
    },
    {
     "at": "data-time=2026-11-04T23:59:59Z data-zone=utc",
@@ -59477,7 +59513,7 @@
    },
    {
     "at": ".cv-rcpt-sub data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -60028,7 +60064,7 @@
    },
    {
     "at": ".cv-muted data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -61179,7 +61215,7 @@
    },
    {
     "at": ".cv-rcpt-party data-surface=party",
-    "text": "Seller: not named in this copy, which identifies them only by their key, "
+    "text": "Seller: not named in this copy, only by their key, "
    },
    {
     "at": ".cv-mono",
@@ -61191,6 +61227,10 @@
    {
     "at": ".cv-mono",
     "text": "e6aad5cb…bd33"
+   },
+   {
+    "at": ".cv-rcpt-sub data-party-more=",
+    "text": "To learn who holds this key, ask where you made the deal, or open a History card signed with this key in this viewer: it shows the name its holder gives."
    },
    {
     "at": ".cv-rcpt-seal data-seal=done",
@@ -61241,7 +61281,7 @@
    },
    {
     "at": ".cv-rcpt-card__label",
-    "text": "Either side could object until"
+    "text": "Either side could dispute until"
    },
    {
     "at": "data-time=2026-11-04T23:59:59Z",
@@ -61358,7 +61398,7 @@
    },
    {
     "at": ".cv-rcpt-sub data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -61937,7 +61977,7 @@
    },
    {
     "at": ".cv-muted data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -63182,7 +63222,7 @@
    },
    {
     "at": ".cv-rcpt-card__label",
-    "text": "Either side could object until"
+    "text": "Either side could dispute until"
    },
    {
     "at": "data-time=2026-11-04T23:59:59Z data-zone=utc",
@@ -63299,7 +63339,7 @@
    },
    {
     "at": ".cv-rcpt-sub data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -63850,7 +63890,7 @@
    },
    {
     "at": ".cv-muted data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -65032,7 +65072,7 @@
    },
    {
     "at": ".cv-rcpt-card__label",
-    "text": "Either side could object until"
+    "text": "Either side could dispute until"
    },
    {
     "at": "data-time=2026-11-04T23:59:59Z data-zone=utc",
@@ -65149,7 +65189,7 @@
    },
    {
     "at": ".cv-rcpt-sub data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -65700,7 +65740,7 @@
    },
    {
     "at": ".cv-muted data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -66851,7 +66891,7 @@
    },
    {
     "at": ".cv-rcpt-party data-surface=party",
-    "text": "Seller: not named in this copy, which identifies them only by their key, "
+    "text": "Seller: not named in this copy, only by their key, "
    },
    {
     "at": ".cv-mono",
@@ -66863,6 +66903,10 @@
    {
     "at": ".cv-mono",
     "text": "9d78ea9e…c574"
+   },
+   {
+    "at": ".cv-rcpt-sub data-party-more=",
+    "text": "To learn who holds this key, ask where you made the deal, or open a History card signed with this key in this viewer: it shows the name its holder gives."
    },
    {
     "at": ".cv-rcpt-seal data-seal=not_as_agreed",
@@ -66889,11 +66933,11 @@
    },
    {
     "at": "data-tile-term=paid_as_agreed",
-    "text": "Payment as agreed; "
+    "text": "Payment as agreed · "
    },
    {
     "at": "data-remedy=none",
-    "text": "Remedy: none ordered"
+    "text": "no remedy ordered"
    },
    {
     "at": ".cv-rcpt-card__label",
@@ -67014,7 +67058,7 @@
    },
    {
     "at": ".cv-rcpt-sub data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -67631,7 +67675,7 @@
    },
    {
     "at": ".cv-muted data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -68981,7 +69025,7 @@
    },
    {
     "at": ".cv-rcpt-sub data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -69574,7 +69618,7 @@
    },
    {
     "at": ".cv-muted data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -70834,7 +70878,7 @@
    },
    {
     "at": ".cv-rcpt-sub data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -71427,7 +71471,7 @@
    },
    {
     "at": ".cv-muted data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -72551,7 +72595,7 @@
    },
    {
     "at": ".cv-rcpt-party data-surface=party",
-    "text": "Seller: not named in this copy, which identifies them only by their key, "
+    "text": "Seller: not named in this copy, only by their key, "
    },
    {
     "at": ".cv-mono",
@@ -72563,6 +72607,10 @@
    {
     "at": ".cv-mono",
     "text": "12bf40b4…3cc7"
+   },
+   {
+    "at": ".cv-rcpt-sub data-party-more=",
+    "text": "To learn who holds this key, ask where you made the deal, or open a History card signed with this key in this viewer: it shows the name its holder gives."
    },
    {
     "at": ".cv-rcpt-seal data-seal=not_as_agreed",
@@ -72589,11 +72637,11 @@
    },
    {
     "at": "data-tile-term=paid_as_agreed",
-    "text": "Payment as agreed; "
+    "text": "Payment as agreed · "
    },
    {
     "at": "data-remedy=none",
-    "text": "Remedy: none ordered"
+    "text": "no remedy ordered"
    },
    {
     "at": ".cv-rcpt-card__label",
@@ -72714,7 +72762,7 @@
    },
    {
     "at": ".cv-rcpt-sub data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -73331,7 +73379,7 @@
    },
    {
     "at": ".cv-muted data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -74681,7 +74729,7 @@
    },
    {
     "at": ".cv-rcpt-sub data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -75274,7 +75322,7 @@
    },
    {
     "at": ".cv-muted data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -76534,7 +76582,7 @@
    },
    {
     "at": ".cv-rcpt-sub data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -77127,7 +77175,7 @@
    },
    {
     "at": ".cv-muted data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -78251,7 +78299,7 @@
    },
    {
     "at": ".cv-rcpt-party data-surface=party",
-    "text": "Seller: not named in this copy, which identifies them only by their key, "
+    "text": "Seller: not named in this copy, only by their key, "
    },
    {
     "at": ".cv-mono",
@@ -78263,6 +78311,10 @@
    {
     "at": ".cv-mono",
     "text": "e2bb14de…ce67"
+   },
+   {
+    "at": ".cv-rcpt-sub data-party-more=",
+    "text": "To learn who holds this key, ask where you made the deal, or open a History card signed with this key in this viewer: it shows the name its holder gives."
    },
    {
     "at": ".cv-rcpt-seal data-seal=done",
@@ -78317,7 +78369,7 @@
    },
    {
     "at": ".cv-rcpt-card__label",
-    "text": "Either side could object until"
+    "text": "Either side could dispute until"
    },
    {
     "at": "data-time=2026-11-04T23:59:59Z",
@@ -78434,7 +78486,7 @@
    },
    {
     "at": ".cv-rcpt-sub data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -79017,7 +79069,7 @@
    },
    {
     "at": ".cv-muted data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -80262,7 +80314,7 @@
    },
    {
     "at": ".cv-rcpt-card__label",
-    "text": "Either side could object until"
+    "text": "Either side could dispute until"
    },
    {
     "at": "data-time=2026-11-04T23:59:59Z data-zone=utc",
@@ -80379,7 +80431,7 @@
    },
    {
     "at": ".cv-rcpt-sub data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -80930,7 +80982,7 @@
    },
    {
     "at": ".cv-muted data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -82112,7 +82164,7 @@
    },
    {
     "at": ".cv-rcpt-card__label",
-    "text": "Either side could object until"
+    "text": "Either side could dispute until"
    },
    {
     "at": "data-time=2026-11-04T23:59:59Z data-zone=utc",
@@ -82229,7 +82281,7 @@
    },
    {
     "at": ".cv-rcpt-sub data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -82780,7 +82832,7 @@
    },
    {
     "at": ".cv-muted data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -83993,7 +84045,7 @@
    },
    {
     "at": ".cv-rcpt-card__label",
-    "text": "Either side could object until"
+    "text": "Either side could dispute until"
    },
    {
     "at": "data-time=2026-11-04T23:59:59Z data-zone=utc",
@@ -85634,7 +85686,7 @@
    },
    {
     "at": ".cv-rcpt-card__label",
-    "text": "Either side could object until"
+    "text": "Either side could dispute until"
    },
    {
     "at": "data-time=2026-11-04T23:59:59Z data-zone=utc",
@@ -87275,7 +87327,7 @@
    },
    {
     "at": ".cv-rcpt-card__label",
-    "text": "Either side could object until"
+    "text": "Either side could dispute until"
    },
    {
     "at": "data-time=2026-11-04T23:59:59Z data-zone=utc",
@@ -88908,7 +88960,7 @@
    },
    {
     "at": ".cv-rcpt-card__label",
-    "text": "Either side could object until"
+    "text": "Either side could dispute until"
    },
    {
     "at": "data-time=2026-11-04T23:59:59Z data-zone=utc",
@@ -90533,7 +90585,7 @@
    },
    {
     "at": ".cv-rcpt-card__label",
-    "text": "Either side could object until"
+    "text": "Either side could dispute until"
    },
    {
     "at": "data-time=2026-11-04T23:59:59Z data-zone=utc",
@@ -92158,7 +92210,7 @@
    },
    {
     "at": ".cv-rcpt-card__label",
-    "text": "Either side could object until"
+    "text": "Either side could dispute until"
    },
    {
     "at": "data-time=2026-11-04T23:59:59Z data-zone=utc",
@@ -105669,7 +105721,7 @@
    },
    {
     "at": ".cv-rcpt-party data-surface=party",
-    "text": "Seller: not named in this copy, which identifies them only by their key, "
+    "text": "Seller: not named in this copy, only by their key, "
    },
    {
     "at": ".cv-mono",
@@ -105681,6 +105733,10 @@
    {
     "at": ".cv-mono",
     "text": "763ea563…9a7b"
+   },
+   {
+    "at": ".cv-rcpt-sub data-party-more=",
+    "text": "To learn who holds this key, ask where you made the deal, or open a History card signed with this key in this viewer: it shows the name its holder gives."
    },
    {
     "at": ".cv-rcpt-seal data-seal=waiting",
@@ -105707,7 +105763,7 @@
    },
    {
     "at": ".cv-rcpt-card__label",
-    "text": "Either side can object until"
+    "text": "Either side can dispute until"
    },
    {
     "at": "data-time=2026-11-04T23:59:59Z",
@@ -105824,7 +105880,7 @@
    },
    {
     "at": ".cv-rcpt-sub data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -106275,7 +106331,7 @@
    },
    {
     "at": ".cv-muted data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -107308,7 +107364,7 @@
    },
    {
     "at": ".cv-rcpt-card__label",
-    "text": "Either side can object until"
+    "text": "Either side can dispute until"
    },
    {
     "at": "data-time=2026-11-04T23:59:59Z data-zone=utc",
@@ -107425,7 +107481,7 @@
    },
    {
     "at": ".cv-rcpt-sub data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -107864,7 +107920,7 @@
    },
    {
     "at": ".cv-muted data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-proof__note",
@@ -108823,7 +108879,7 @@
    },
    {
     "at": ".cv-rcpt-card__label",
-    "text": "Either side can object until"
+    "text": "Either side can dispute until"
    },
    {
     "at": "data-time=2026-11-04T23:59:59Z data-zone=utc",
@@ -108940,7 +108996,7 @@
    },
    {
     "at": ".cv-rcpt-sub data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -109379,7 +109435,7 @@
    },
    {
     "at": ".cv-muted data-gloss=history-card",
-    "text": "A History card is a signed summary that a person or business makes of its own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
+    "text": "A History card is a signed summary that a person or business makes of their own past deals, and a witness can time-stamp it. If you have one, open it in this viewer to check it."
    },
    {
     "at": ".cv-rcpt-proof__note",
