@@ -17,9 +17,11 @@ const LADDERS = [
   join(here, "goldens", "record-page", "signed-whole-log.own.html"),
   join(here, "goldens", "receipt", "both-sides-checked.html"),
 ];
-// The face counts at main 3b865ba3 (#713 step 7 fixes merged); the v3 targets are 287 and 342.
+// The face counts at main 3b865ba3 (#713 step 7 fixes merged); the v3 targets are 287 and 342. ard-clean takes one
+// word more for #744's window tile, which must say who can do what until when ("Either side can object until",
+// against "Problems until" + "either side"); Sherlock2 decides this budget before #744's PR merges.
 const FACE = {
-  "receipt-deal-v1-ard-clean.html": 345,
+  "receipt-deal-v1-ard-clean.html": 346,
   "receipt-deal-v1-ard-ruled.html": 419,
 };
 
