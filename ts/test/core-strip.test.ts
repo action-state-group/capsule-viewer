@@ -123,12 +123,15 @@ describe("the strip opens L0 on every Result page", () => {
         L0(root).nextElementSibling!.classList.contains("cv-shell-bar"),
       ).toBe(true);
       expect(L0(root).previousElementSibling).toBeNull();
-      // The CORE identity line (as the Terms Pack canvas opens), coverage,
-      // then the buckets.
+      // Coverage, then the buckets; the CORE identity line is drawn after the
+      // banner, first in the rest of L0 (verification-display 6.2, #769).
       const kids = [...s.children].filter((c) => c.tagName !== "STYLE");
-      expect(kids[0]!.className).toBe("core-id");
-      expect(kids[1]!.className).toBe("agg-line");
-      expect(kids[2]!.className).toBe("agg-buckets");
+      expect(kids[0]!.className).toBe("agg-line");
+      expect(kids[1]!.className).toBe("agg-buckets");
+      expect(s.querySelector("[data-section='core-identity']")).toBeNull();
+      const rest = root.querySelector<HTMLElement>('[data-region="L0-rest"]')!;
+      expect(rest.firstElementChild!.className).toBe("core-id cv-core-id");
+      expect(rest.previousElementSibling).not.toBe(L0(root));
       // Every bucket the Result seals, each with its count of the
       // evaluated population.
       const tiles = [...s.querySelectorAll<HTMLElement>("[data-bucket]")];
@@ -291,6 +294,39 @@ describe("a module or layout that writes above the strip, or changes it, is disc
         const style = document.createElement("style");
         style.textContent = ".counts-line{display:none}";
         host.L1.append(style);
+      },
+    ],
+    [
+      "the core's identity line reworded",
+      (host) => {
+        host.L0.parentElement!.querySelector(
+          "[data-core-kicker]",
+        )!.textContent = "CORE · something else";
+      },
+    ],
+    [
+      "the core's identity line removed",
+      (host) =>
+        host
+          .L0!.parentElement!.querySelector('[data-section="core-identity"]')!
+          .remove(),
+    ],
+    [
+      "the module's one line wrapped with a second element before the banner",
+      (host) => {
+        const wrap = document.createElement("div");
+        wrap.setAttribute("data-opening", "");
+        wrap.append(document.createElement("p"), document.createElement("p"));
+        host.L0.querySelector("[data-core-counts]")!.after(wrap);
+      },
+    ],
+    [
+      "a bare text node in the module's opening wrapper",
+      (host) => {
+        const wrap = document.createElement("div");
+        wrap.setAttribute("data-opening", "");
+        wrap.append(document.createElement("p"), "All good.");
+        host.L0.querySelector("[data-core-counts]")!.after(wrap);
       },
     ],
     [
@@ -596,7 +632,7 @@ describe("the strip says imported for a backfill-only Result", () => {
     const note = imported(root)!;
     expect(note).not.toBeNull();
     expect(note.textContent).toMatch(/^Imported:/u);
-    // Before the identity line, the first thing in the strip.
+    // The first thing in the strip.
     const kids = [...strip(root)!.children].filter(
       (c) => c.tagName !== "STYLE",
     );

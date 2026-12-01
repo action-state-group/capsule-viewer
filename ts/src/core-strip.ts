@@ -51,6 +51,8 @@ export const CORE_STRIP_CSS = `
 .cv-strip .agg-bucket.met b{color:var(--ok)}
 .cv-strip .agg-bucket.not_met b{color:var(--bad)}
 .cv-strip .agg-bucket.not_evaluable b{color:#5F6672}
+.cv-core-id{max-width:1080px;margin:0 auto 16px;padding:0 16px;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#1F5C99;overflow-wrap:anywhere}
+.cv-core-id .agg-note{font-size:12.5px;color:#1F5C99;margin:0 0 4px}
 .cv-counts{max-width:1080px;margin:-4px auto 16px;padding:0 16px;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink,#1B2430);font-size:14px}
 .cv-counts p{margin:0 0 6px}
 .cv-counts .counts-notmet{font-weight:600;margin:8px 0 4px;color:var(--bad,#B3261E)}
@@ -60,7 +62,7 @@ export const CORE_STRIP_CSS = `
 .cv-counts .counts-failed:empty{padding:0}
 .cv-counts .counts-failed li{margin:0 0 4px;overflow-wrap:anywhere}
 @media (max-width:640px){.cv-strip .agg-buckets{grid-template-columns:minmax(0,1fr)}.cv-strip .agg-bucket{flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:4px 10px}.cv-strip .agg-bucket b{font-size:22px}}
-@media print{.cv-strip,.cv-counts{break-inside:avoid}}
+@media print{.cv-strip,.cv-counts,.cv-core-id{break-inside:avoid}}
 `;
 
 /** The check counts' marker attribute: the core's alone, like the strip's. */
@@ -464,7 +466,7 @@ const shortDigest = (digest: string): string =>
  * pack digest, skills, book, agent key, controller, developer, epoch, model,
  * countersign state) is not drawn and not replaced with a placeholder.
  */
-function renderCoreIdentity(model: CoreStripModel): HTMLElement {
+export function renderCoreIdentity(model: CoreStripModel): HTMLElement {
   const { result, words: w } = model;
   const refs = [
     ...new Set(result.claims.filter((c) => !c.later).map((c) => c.contractRef)),
@@ -498,7 +500,7 @@ function renderCoreIdentity(model: CoreStripModel): HTMLElement {
     facts.push(w.t("front.core.pin", { digest: shortDigest(model.pins[0]!) }));
   else if (model.pins.length > 1)
     facts.push(w.t("front.core.pins", { n: fmt(model.pins.length) }));
-  const block = el("div", "core-id");
+  const block = el("div", "core-id cv-core-id");
   block.dataset.section = "core-identity";
   const top = tagSource(
     el("p", "agg-note core-kicker", kicker.join(" · ")),
@@ -592,7 +594,8 @@ export async function coreStripModel(
  * The strip, drawn afresh each time the page frame is: the mock-judge mark
  * first when a judge was a mock, so a reader meets it before any figure
  * (D5 (b)), then the imported line when the Result rests on backfill alone,
- * the identity line and the aggregate.
+ * and the aggregate. The identity line is not the strip's: it comes after
+ * the banner (`renderCoreIdentity`, verification-display 6.2, #769).
  */
 export function renderCoreStrip(model: CoreStripModel): HTMLElement {
   const strip = el("section", "cv-strip");
@@ -614,7 +617,6 @@ export function renderCoreStrip(model: CoreStripModel): HTMLElement {
     note.dataset.imported = "";
     strip.append(note);
   }
-  strip.append(renderCoreIdentity(model));
   strip.append(renderAggregate(model.result, model.words));
   return strip;
 }

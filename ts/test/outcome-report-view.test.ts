@@ -797,10 +797,15 @@ it("draws the verification banner and the verification page in the card's look -
   expect(banner.className).toBe("cv-pill");
   expect(root.classList.contains("cv-shell-chrome")).toBe(true);
   const card = root.querySelector('[data-page="outcome-report"]')!;
-  // The report's first screen is its result: the card (the strip, the counts,
-  // the statement) comes before the banner (#605).
+  // The report's first screen is its result: the strip, the counts and the
+  // one line stating it come before the banner (#605); the card after it (#769).
+  const statement = root.querySelector('[data-headline="lines"]')!;
   expect(
-    card.compareDocumentPosition(banner) & Node.DOCUMENT_POSITION_FOLLOWING,
+    statement.compareDocumentPosition(banner) &
+      Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy();
+  expect(
+    banner.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING,
   ).toBeTruthy();
   const verification = root.querySelector<HTMLElement>(
     '[data-page="verification"]',

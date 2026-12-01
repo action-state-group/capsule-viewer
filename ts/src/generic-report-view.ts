@@ -669,6 +669,8 @@ function byContract(
 export async function drawGeneric(
   levels: {
     readonly L0: HTMLElement;
+    /** Before the banner: the one line stating the Result (#769). */
+    readonly L0open: HTMLElement;
     readonly L1: HTMLElement;
     readonly L2: HTMLElement;
   },
@@ -717,7 +719,8 @@ export async function drawGeneric(
     })}`,
   );
   counts.dataset.counts = "";
-  sheet.append(counts);
+  // The one line stating the Result comes before the banner (#769).
+  levels.L0open.append(counts);
   levels.L0.append(sheet);
 
   // L1, why: the rows, led by who judged, who witnessed, what verified.

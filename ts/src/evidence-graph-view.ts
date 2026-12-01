@@ -140,6 +140,7 @@ import {
   fillCoreCounts,
   NOT_MET_ROW_ATTRIBUTE,
   renderCoreCounts,
+  renderCoreIdentity,
   renderCoreStrip,
   type CoreStripModel,
   type FailedRowLink,
@@ -5430,6 +5431,10 @@ async function renderVerifiedContext(
   };
   let bar!: HTMLElement;
   let stripNode: HTMLElement | undefined;
+  // After the banner on a Result page: the core's identity line first, then
+  // the rest of L0 (verification-display 6.2, #769).
+  let restNode: HTMLElement | undefined;
+  let identityNode: HTMLElement | undefined;
   // The first screen's check counts, right under the strip (#605).
   let countsNode: HTMLElement | undefined;
   // A receipt page's core (#489): capsulectl's answers in its one check
@@ -5480,9 +5485,14 @@ async function renderVerifiedContext(
       regions = { L0: region("L0"), L1: region("L1"), L2: L2module, core };
       stripNode = strip === undefined ? undefined : renderCoreStrip(strip);
       countsNode = undefined;
+      identityNode = undefined;
+      restNode = undefined;
       if (stripNode !== undefined) {
         countsNode = renderCoreCounts(strip!.words);
         regions.L0.append(stripNode, countsNode);
+        identityNode = renderCoreIdentity(strip!);
+        restNode = region("L0-rest");
+        restNode.append(identityNode);
       }
       // The charts open L1, in the order the build gave them (chart-view.ts).
       if (chartsNode !== undefined) regions.L1.append(chartsNode);
@@ -5494,7 +5504,7 @@ async function renderVerifiedContext(
       // bundle, and any page with no Result strip.
       if (stripNode !== undefined) {
         root.insertBefore(regions.L0, bar);
-        root.append(regions.L1, L2);
+        root.append(restNode!, regions.L1, L2);
       } else root.append(regions.L0, regions.L1, L2);
     } else {
       regions = { L0: root, L1: root, L2: L2module, core };
@@ -5705,6 +5715,7 @@ async function renderVerifiedContext(
       ...parts,
       ...(stripNode === undefined ? [] : [stripNode]),
       ...(countsNode === undefined ? [] : [countsNode]),
+      ...(identityNode === undefined ? [] : [identityNode]),
     ];
     return {
       parts,
@@ -5730,6 +5741,38 @@ async function renderVerifiedContext(
   // Result, nothing on it may carry the marks of the Result's counts
   // (RESULT_COUNT_MARKS): a module or layout there draws no claim counts,
   // tallies or coverage (the 2026-10-25 ruling on #81, condition 2).
+  // What L0 holds before the banner besides the strip and the counts
+  // (verification-display 6.2, #769): style elements and blank text draw
+  // nothing; every other node is the module's, and at most one may stay.
+  const isElement = (node: Node): node is Element => node.nodeType === 1;
+  const drawsNothing = (node: ChildNode): boolean =>
+    (isElement(node) && node.tagName === "STYLE") ||
+    (node.nodeType === 3 && (node.textContent ?? "").trim() === "");
+  const openingNodes = (): ChildNode[] => {
+    const nodes: ChildNode[] = [];
+    for (
+      let at = countsNode?.nextSibling ?? null;
+      at !== null;
+      at = at.nextSibling
+    )
+      if (!drawsNothing(at)) nodes.push(at);
+    return nodes;
+  };
+  // A module's one line: the wrapper a module marks `data-opening` holds one
+  // element and no words of its own.
+  const openingIntact = (node: ChildNode): boolean => {
+    if (!isElement(node) || !node.hasAttribute("data-opening"))
+      return isElement(node);
+    const inner = [...node.childNodes].filter((child) => !drawsNothing(child));
+    return inner.length === 0 || (inner.length === 1 && isElement(inner[0]!));
+  };
+  // After a module has rendered: the first node it wrote into L0 is its one
+  // line and stays before the banner; the rest of what it wrote goes after
+  // the banner, in order, behind the core's identity line.
+  const splitOpening = (): void => {
+    if (restNode === undefined) return;
+    for (const node of openingNodes().slice(1)) restNode.append(node);
+  };
   const stripIntact = (header: Element | null): boolean => {
     if (stripNode === undefined)
       return root.querySelector(RESULT_COUNT_MARKS) === null;
@@ -5739,6 +5782,11 @@ async function renderVerifiedContext(
       regions.L0.firstChild === stripNode &&
       stripNode.nextSibling === countsNode &&
       !stripNode.hidden &&
+      openingNodes().length <= 1 &&
+      openingNodes().every(openingIntact) &&
+      restNode !== undefined &&
+      restNode.parentNode === root &&
+      restNode.firstChild === identityNode &&
       root.querySelectorAll(`[${CORE_STRIP_ATTRIBUTE}], .cv-strip`).length ===
         1 &&
       root.querySelectorAll(`[${CORE_COUNTS_ATTRIBUTE}], .cv-counts`).length ===
@@ -5765,6 +5813,8 @@ async function renderVerifiedContext(
         (stripNode === undefined ? at.header : regions.L0) ||
       (at.header !== null && at.header.parentNode !== root) ||
       below.some((part, i) => part.previousElementSibling !== at.parts[i]) ||
+      (restNode !== undefined &&
+        restNode.previousElementSibling !== at.parts[at.parts.length - 1]) ||
       top.parentNode !== root ||
       top.hidden ||
       !stripIntact(at.header) ||
@@ -5823,6 +5873,7 @@ async function renderVerifiedContext(
         host,
         presentationServices(context),
       );
+      splitOpening();
       assertFrameIntact();
     } catch {
       // Everything the module wrote is discarded; no other module is tried.
@@ -5858,6 +5909,7 @@ async function renderVerifiedContext(
         },
         presentationServices(context),
       );
+      splitOpening();
       assertFrameIntact();
     } catch {
       chrome = undefined;

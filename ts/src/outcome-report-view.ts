@@ -1713,6 +1713,7 @@ function renderLines(
   runInfo: OutcomeReportRunInfo,
   w: Words,
   notes: HTMLElement,
+  opening: HTMLElement,
 ): void {
   const section = el("section", "");
   section.dataset.section = "lines";
@@ -1721,7 +1722,8 @@ function renderLines(
   table.dataset.rows = "report-lines";
   const headline = el("p", "headline");
   headline.dataset.headline = "lines";
-  section.append(headline);
+  // The one line stating the Result comes before the banner (#769).
+  opening.append(headline);
   const thead = document.createElement("thead");
   const headRow = document.createElement("tr");
   headRow.append(
@@ -3042,6 +3044,8 @@ function statesTiers(model: LinesModel): boolean {
 export async function drawLines(
   levels: {
     readonly L0: HTMLElement;
+    /** Before the banner: the one line stating the Result (#769). */
+    readonly L0open: HTMLElement;
     readonly L1: HTMLElement;
     readonly L2: HTMLElement;
   },
@@ -3076,7 +3080,7 @@ export async function drawLines(
   const notes = el("aside", "footnotes");
   notes.dataset.section = "footnotes";
   renderMeta(pad, model, w, notes);
-  renderLines(pad, model, runInfo, w, notes);
+  renderLines(pad, model, runInfo, w, notes, levels.L0open);
   renderCanvasNotes(notes, model, bundle, w);
   if (notes.childElementCount > 0) pad.append(notes);
   sheet.append(pad);

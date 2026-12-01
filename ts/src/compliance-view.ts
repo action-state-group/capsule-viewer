@@ -478,6 +478,7 @@ function renderHeader(
   model: ComplianceModel,
   w: Words,
   tierOf: TierOf | undefined,
+  opening: HTMLElement,
 ): void {
   const hd = el("div", "hd");
   hd.dataset.section = "header";
@@ -528,7 +529,8 @@ function renderHeader(
   if (sentence !== "") {
     const headline = el("p", "sub headline", sentence);
     headline.dataset.headline = "groups";
-    hd.append(headline);
+    // The one line stating the Result comes before the banner (#769).
+    opening.append(headline);
   }
   host.append(hd);
 }
@@ -1971,6 +1973,8 @@ export const GROUPS_FRAME = {
 export async function drawGroups(
   levels: {
     readonly L0: HTMLElement;
+    /** Before the banner: the one line stating the Result (#769). */
+    readonly L0open: HTMLElement;
     readonly L1: HTMLElement;
     readonly L2: HTMLElement;
   },
@@ -1993,7 +1997,7 @@ export async function drawGroups(
   // sealed aggregate, core-strip.ts): one card, the header.
   levels.L0.append(renderLegend(w));
   const sheet = el("div", "l0-card");
-  renderHeader(sheet, model, w, tierOf);
+  renderHeader(sheet, model, w, tierOf, levels.L0open);
   levels.L0.append(sheet);
 
   // L1, why: the tests, led by who judged, who witnessed, what verified.
