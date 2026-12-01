@@ -29,7 +29,7 @@ network call.
 
 Public API
 ----------
-render_report_html(bundle, check, *, source="") -> str
+render_report_html(bundle, check, *, source="", witness_directory=None) -> str
 check_and_render(bundle, *, require_signature=False, witness_directory=None, source="")
     -> tuple[EvidenceFileCheck, str]
 main(argv=None) -> int   (``python -m capsule_viewer.evidence_report``)
@@ -52,8 +52,36 @@ __all__ = ["BundleMismatch", "bind_result", "check_and_render", "main", "render_
 #: Where a reader re-runs the check without this package: the donated verifier.
 RERUN_COMMAND = "capsule-emit verify --bundle"
 
-_MARK = {"pass": "✓", "withheld": "–", "fail": "✗"}
-_WORD = {"pass": "Checks", "withheld": "Not shown", "fail": "Fails"}
+_MARK = {"pass": "✓", "withheld": "–", "fail": "✗", "none": "–"}
+_WORD = {"pass": "Checks", "withheld": "Not shown", "fail": "Fails", "none": "Covers nothing"}
+
+# What a finding code the verifier returns means, in words, with its likely
+# cause and the reader's next step (capsule-viewer#505). The codes are
+# agent-action-capsule's (``bundle.py``): ``completeness_certificate_invalid``
+# fails both log-proof checks when the certificate cannot be read or does not
+# match the signed checkpoint; ``completeness_verifier_unavailable`` fails them
+# when the certificate is well formed but this installation cannot check it.
+# A code not listed here is shown as the verifier gave it, with no sentence.
+_FINDINGS: dict[str, tuple[str, str, str]] = {
+    "completeness_certificate_invalid": (
+        "the file's completeness certificate, which holds the proofs that place its records in the log, "
+        "is malformed or does not match the signed checkpoint",
+        "the file was changed after it was exported, or the tool that exported it wrote a bad certificate",
+        "ask whoever gave you this file for a fresh export, and check it again",
+    ),
+    "completeness_verifier_unavailable": (
+        "the verifier that drew this page could not check the file's completeness certificate: it is "
+        "installed without the library that checks log proofs",
+        "the check did not run here; the file itself may be fine",
+        "check the file again with a verifier that has that library "
+        "(<code>pip install 'agent-action-capsule[bundle]'</code>)",
+    ),
+}
+# The next step when no failing code has a known cause.
+_NEXT_DEFAULT = (
+    "ask whoever gave you this file for a fresh copy, and check it again; until then, rely on nothing "
+    "the failing items cover"
+)
 
 _CSS = """
 :root{color-scheme:light dark;--bg:#fff;--fg:#1f2328;--muted:#59636e;--line:#d1d9e0;
@@ -71,7 +99,8 @@ border-radius:6px;padding:12px 16px;margin:16px 0;background:var(--card)}
 ul.checks{list-style:none;padding:0;margin:0}ul.checks li{display:flex;gap:10px;padding:6px 0;
 border-bottom:1px solid var(--line)}.mark{width:1.2em;font-weight:700;flex:none}
 .pass .mark,.mark.pass{color:var(--pass)}.withheld .mark,.mark.withheld{color:var(--withheld)}
-.fail .mark,.mark.fail{color:var(--fail)}
+.fail .mark,.mark.fail{color:var(--fail)}.none .mark{color:var(--muted)}
+.why{margin-top:2px}.meaning{margin:0 0 16px}.meaning p{margin:4px 0}
 .find{font:12px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--muted);word-break:break-all}
 dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;margin:0}dt{color:var(--muted)}
 dd{margin:0;word-break:break-all}code{font:13px ui-monospace,SFMono-Regular,Menlo,monospace}
@@ -90,6 +119,10 @@ class BundleMismatch(ValueError):
 
 def _e(value: Any) -> str:
     return _html.escape("" if value is None else str(value))
+
+
+def _cap(text: str) -> str:
+    return text[:1].upper() + text[1:]
 
 
 def _short(hex_id: str | None, n: int = 12) -> str:
@@ -126,7 +159,7 @@ def _overall(check: EvidenceFileCheck) -> tuple[str, str]:
     if not check.kind_ok:
         return "fail", "This is not an evidence file this report can read (no evidence-bundle/v2 kind)."
     if not check.ok:
-        return "fail", "This file does not check. The failing items are marked below."
+        return "fail", _failing_headline(check)
     if check.proven:
         if check.witness is None:
             return "withheld", WITNESS_UNREPORTED
@@ -143,6 +176,115 @@ def _overall(check: EvidenceFileCheck) -> tuple[str, str]:
     return "withheld", "Incomplete: what this file carries checks, but some things it does not show; they are marked below."
 
 
+def _record_fails(rc: Any) -> bool:
+    """The Records table marks this record as failing (its id or its signature)."""
+    return not rc.identity_ok or rc.signature not in ("authored", "unclaimed")
+
+
+def _failing_headline(check: EvidenceFileCheck) -> str:
+    """The banner of a file that does not check: where its failures are
+    marked, and whether the Records table marks any record (capsule-viewer#505).
+    A failing witness receipt fails the file though it is not one of
+    ``check.checks``, so it is pointed at where it is shown."""
+    places = []
+    if any(c.status == "fail" for c in check.checks):
+        places.append("under What was checked")
+    if check.witness is not None and check.witness.status == "fail":
+        places.append("on the Witness receipts line")
+    where = " and ".join(places) or "below"
+    if any(_record_fails(rc) for rc in check.records):
+        records = "The failing records are marked in the Records table."
+    else:
+        records = "No record in the Records table fails its own checks."
+    return f"This file does not check. The failing items are marked {where}. {records}"
+
+
+def _covers_nothing(c: Any, check: EvidenceFileCheck) -> bool:
+    """The citation check at a stated depth of 0: it passes because there is
+    nothing it has to find, so the page does not show it as checking."""
+    return c.name == "graph_closure" and c.status == "pass" and check.closure_depth == 0
+
+
+def _check_item(c: Any, check: EvidenceFileCheck) -> str:
+    """One row of What was checked. A failing row adds, in words, what its
+    finding codes mean; the codes follow as secondary text, saying when one
+    code fails more than one check (one cause, not several)."""
+    if _covers_nothing(c, check):
+        status, plain = "none", (
+            "The file states a citation depth of 0, so it does not have to carry any record its records "
+            "cite: this check has nothing to check."
+        )
+    else:
+        status, plain = c.status, c.plain
+    why = ""
+    if c.status == "fail":
+        meanings = [_FINDINGS[f][0] for f in c.findings if f in _FINDINGS]
+        if meanings:
+            why = '<div class="why">Why: ' + _e(_cap("; ".join(meanings))) + ".</div>"
+    finding = ""
+    if c.findings:
+        codes = []
+        for f in c.findings:
+            shared = sum(
+                1 for o in check.checks if o is not c and o.status == "fail" and f in o.findings
+            ) if c.status == "fail" else 0
+            codes.append(
+                _e(f) + (f", shared with {shared} other failing check{'s' if shared != 1 else ''}: one cause" if shared else "")
+            )
+        finding = f'<div class="find">Verifier code: {"; ".join(codes)}</div>'
+    return (
+        f'<li class="{_e(status)}"><span class="mark">{_MARK.get(status, "?")}</span>'
+        f"<div><strong>{_e(_WORD.get(status, status))}.</strong> {_e(plain)}{why}{finding}</div></li>"
+    )
+
+
+def _meaning(check: EvidenceFileCheck) -> str:
+    """What a failing file means for relying on its records, and what to do
+    next (capsule-viewer#505). Built from the verifier's own results: what
+    still holds is each records or signatures check that did not fail, in the
+    verifier's words; what does not hold is each failing check, the witness
+    receipt included."""
+    if not check.kind_ok or check.ok:
+        return ""
+    holds = [c.plain for c in check.checks if c.name in ("records", "signatures") and c.status != "fail"]
+    fails = [c.plain for c in check.checks if c.status == "fail"]
+    if check.witness is not None and check.witness.status == "fail":
+        fails.append(check.witness.plain)
+    codes = [f for c in check.checks if c.status == "fail" for f in c.findings]
+    if check.witness is not None and check.witness.status == "fail":
+        codes += list(check.witness.findings)
+    known = list(dict.fromkeys(f for f in codes if f in _FINDINGS))
+    parts = []
+    if holds:
+        parts.append("<p><strong>Still holds:</strong> " + " ".join(_e(x) for x in holds) + "</p>")
+    parts.append("<p><strong>Does not hold:</strong> " + " ".join(_e(x) for x in fails) + "</p>")
+    if any(_record_fails(rc) for rc in check.records):
+        parts.append("<p>Do not rely on the records marked as failing in the Records table.</p>")
+    elif holds:
+        parts.append(
+            "<p>"
+            + _e(
+                "So each record's content, and its signature where one checks, can still be relied on; what "
+                "this file cannot show is what the failing items above cover."
+            )
+            + "</p>"
+        )
+    for f in known:
+        _, cause, step = _FINDINGS[f]
+        parts.append(
+            f"<p><strong>Likely cause:</strong> {_e(_cap(cause))}. <strong>Next step:</strong> {_cap(step)}.</p>"
+        )
+    if not known:
+        parts.append(f"<p><strong>Next step:</strong> {_e(_cap(_NEXT_DEFAULT))}.</p>")
+    return '<h2>What this means</h2><div class="meaning">' + "".join(parts) + "</div>"
+
+
+def _not_cited(depth: int) -> str:
+    if depth == 0:
+        return _e("Any record this file's records cite: the file states a citation depth of 0.")
+    return f"Anything cited more than {depth} step{'s' if depth != 1 else ''} back from the newest record."
+
+
 def _record_fields(record: dict) -> tuple[str, str, str]:
     attestation = record.get("model_attestation")
     model = attestation.get("model_id") if isinstance(attestation, dict) else None
@@ -152,40 +294,66 @@ def _record_fields(record: dict) -> tuple[str, str, str]:
     return str(record.get("timestamp") or ""), str(action) + (f" · {effect_type}" if effect_type else ""), str(model or "")
 
 
-def _witness_fact(check: EvidenceFileCheck) -> str:
-    """The witness line: each receipt's witness and whether it checked."""
+def _witness_name(ts_url: str, witness_directory: Any) -> str:
+    """A receipt's witness as the reader should know it: the name the witness
+    directory given to the check lists for its endpoint, with its host, or the
+    host alone when no directory was given or none lists it."""
+    host = _e(ts_url.split("://", 1)[-1])
+    if witness_directory is None:
+        return host
+    from capsule_emit.witness_directory import row_for
+
+    try:
+        row = row_for(witness_directory, ts_url)
+    except (TypeError, ValueError, AttributeError):
+        row = None
+    name = row.get("name") if isinstance(row, dict) else None
+    return f"{_e(name)} ({host})" if isinstance(name, str) and name.strip() else host
+
+
+def _witness_fact(check: EvidenceFileCheck, witness_directory: Any = None) -> str:
+    """The witness line: each receipt's witness, whether it checked, and what
+    a receipt attests (capsule-viewer#505): that the signed checkpoint was
+    registered with that witness, which vouches for the checkpoint only."""
     if not check.witness_receipts:
         return "none checked: " + _e(check.witness.plain if check.witness else "no receipt in the file")
-    words = {"pass": "verified", "withheld": "not checked (no key known)", "fail": "<strong>does not verify</strong>"}
-    return " · ".join(
-        f"{_e(r['ts_url'].split('://', 1)[-1])}: {words.get(r['status'], _e(r['status']))}" for r in check.witness_receipts
+    words = {
+        "pass": "verified, under a key the witness directory given to this check lists for it",
+        "withheld": "not checked (no key known)",
+        "fail": "<strong>does not verify</strong> against this file&#x27;s signed checkpoint",
+    }
+    receipts = " · ".join(
+        f"{_witness_name(r['ts_url'], witness_directory)}: {words.get(r['status'], _e(r['status']))}"
+        for r in check.witness_receipts
     )
+    attests = (
+        "A witness receipt shows that this file's signed checkpoint was registered with that witness. It "
+        "vouches for the checkpoint, not for what the records say or for this file's other checks."
+    )
+    return f'{receipts}<div class="muted">{_e(attests)}</div>'
 
 
-def render_report_html(bundle: Any, check: EvidenceFileCheck, *, source: str = "") -> str:
+def render_report_html(
+    bundle: Any, check: EvidenceFileCheck, *, source: str = "", witness_directory: Any = None
+) -> str:
     """The report page for ``bundle`` given capsule-emit's ``check`` of it.
+    ``witness_directory``, the parsed ``witnesses.json`` the check was given,
+    only names each receipt's witness; nothing is checked against it here.
 
     Raises :class:`BundleMismatch` when ``check`` cannot be shown to be for
     this bundle (see :func:`bind_result`)."""
     bind_result(bundle, check)
-    return _page(bundle, check, source)
+    return _page(bundle, check, source, witness_directory)
 
 
-def _page(bundle: Any, check: EvidenceFileCheck, source: str) -> str:
+def _page(bundle: Any, check: EvidenceFileCheck, source: str, witness_directory: Any = None) -> str:
     status, headline = _overall(check)
     records = [r for r in (bundle.get("records") if isinstance(bundle, dict) else None) or [] if isinstance(r, dict)]
     by_id = {str(r.get("capsule_id")): r for r in records}
     checkpoint = check.checkpoint
     seqs = [r.seq for r in check.records if r.seq is not None]
 
-    checks_html = []
-    for c in check.checks:
-        plain = c.plain
-        finding = f'<div class="find">{_e(", ".join(c.findings))}</div>' if c.findings else ""
-        checks_html.append(
-            f'<li class="{_e(c.status)}"><span class="mark">{_MARK.get(c.status, "?")}</span>'
-            f"<div><strong>{_e(_WORD.get(c.status, c.status))}.</strong> {_e(plain)}{finding}</div></li>"
-        )
+    checks_html = [_check_item(c, check) for c in check.checks]
 
     if check.checkpoint_authenticated:
         facts = [
@@ -204,7 +372,7 @@ def _page(bundle: Any, check: EvidenceFileCheck, source: str) -> str:
                     else " · signed the checkpoint; some records name a different key"
                 ),
             ),
-            ("Witness receipts", _witness_fact(check)),
+            ("Witness receipts", _witness_fact(check, witness_directory)),
         ]
     else:
         facts = [
@@ -247,7 +415,7 @@ def _page(bundle: Any, check: EvidenceFileCheck, source: str) -> str:
             + ", ".join(f"<code>{_e(_short(m))}</code>" for m in check.missing)
         )
     if check.closure_depth is not None:
-        not_shown.append(f"Anything cited more than {check.closure_depth} step(s) back from the newest record.")
+        not_shown.append(_not_cited(check.closure_depth))
     if seqs and check.checkpoint_authenticated:
         not_shown.append(f"Records outside log positions {min(seqs)}–{max(seqs)}: this file says nothing about them.")
     if not check.checkpoint_authenticated:
@@ -264,7 +432,7 @@ def _page(bundle: Any, check: EvidenceFileCheck, source: str) -> str:
 <h1>Evidence report</h1>
 <div class="muted">Checked offline from the file alone. Root record <code>{_e(_short(check.root, 16))}</code>.</div>
 <div class="verdict {status}"><strong>{_e(headline)}</strong></div>
-<h2>What was checked</h2><ul class="checks">{"".join(checks_html)}</ul>
+{_meaning(check)}<h2>What was checked</h2><ul class="checks">{"".join(checks_html)}</ul>
 <h2>About this file</h2><dl>{facts_html}</dl>
 <h2>Records</h2><div class="scroll"><table>
 <thead><tr><th>#</th><th>Time</th><th>Kind</th><th>Model</th><th>Record</th><th>Intact</th><th>Signature</th></tr></thead>
@@ -289,7 +457,7 @@ def check_and_render(
     from capsule_emit.evidence_file import check_evidence_file
 
     check = check_evidence_file(bundle, require_signature=require_signature, witness_directory=witness_directory)
-    return check, _page(bundle, check, source)
+    return check, _page(bundle, check, source, witness_directory)
 
 
 def main(argv: list[str] | None = None) -> int:
