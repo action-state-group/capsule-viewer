@@ -488,6 +488,10 @@ export const v11Offline: Check = (s) => [
  * check's own row to read passed (#619).
  */
 /**
+ * An approximation, decided with the lists' removal (#693 step 5, company-internal-all#177): the ladder has no rung for
+ * the graph's closure or for the other side's half, so those two rows lean on the nearest rung (1 and 9); the
+ * acceptance harness holds them to capsulectl's report (one-viewer-acceptance-browser.test.ts).
+ *
  * The rungs of the ladder a trust row stands on, where the page lists no "Checked on this page" or "Reported by the
  * verifier" (a receipt page, #693 step 5). A row the ladder holds no rung for (the other checks are the page's own
  * words) is not backed by it.
@@ -509,7 +513,11 @@ const ladderHolds = (s: PageSnapshot, id: string): boolean => {
     rungs !== undefined &&
     rungs.every((n) => {
       const st = s.rungs[n]?.split(" ") ?? [];
-      return st.includes("PASS") && !st.includes("FAIL");
+      // Every record the rung covers must pass; only the references rung (9) is about some records alone (the ones
+      // that cite another), so a pass beside "not present" is its whole answer.
+      return n === "9"
+        ? st.includes("PASS") && !st.includes("FAIL")
+        : st.length === 1 && st[0] === "PASS";
     })
   );
 };

@@ -359,7 +359,7 @@ export function violations(
   else if (m.above !== null) {
     // Steven's #790 ruling puts "checked by your capsulectl" on the owner's row: the one place the face names the tool.
     const aboveText = m.above.replace(
-      /checked by your capsulectl/giu,
+      /checked by your capsulectl|or your capsulectl/giu,
       "checked",
     );
     const near = (m0: RegExpMatchArray): string =>

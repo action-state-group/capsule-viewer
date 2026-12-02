@@ -499,7 +499,8 @@ describe("is this record intact, and check it yourself", () => {
     // A command a row gives (the v14 and v11 mocks, #691) is that row's own, closed: not a tool named above the fold.
     const l0 = host.L0.cloneNode(true);
     l0.querySelectorAll("[data-command]").forEach((e) => e.remove());
-    const above = l0.textContent + host.L2.textContent.slice(0, host.L2.textContent.indexOf(checkers.textContent));
+    // Sherlock2's words on the owner's receipt name the holder's own capsulectl twice on the face: the legend and the witness row (#790).
+    const above = (l0.textContent + host.L2.textContent.slice(0, host.L2.textContent.indexOf(checkers.textContent))).replace(/checked by your capsulectl|or your capsulectl/g, "");
     const hit = above.match(/.{60}capsulectl.{60}/i);
     expect(hit && hit[0]).toBeNull();
     expect(q(host.L0, '[data-surface="check"]')).toBeNull();
@@ -763,7 +764,8 @@ describe("#461: who and what, and capsulectl said once", () => {
   const attributions = (host) => {
     const l0 = host.L0.cloneNode(true);
     l0.querySelectorAll("[data-command]").forEach((e) => e.remove());
-    return (l0.textContent.match(/capsulectl/g) || []).length;
+    // Sherlock2's words for the holder's own capsulectl (legend, witness row; #790) are not an attribution of the answers.
+    return (l0.textContent.replace(/checked by your capsulectl|or your capsulectl/g, "").match(/capsulectl/g) || []).length;
   };
 
   it("item 1: the hero names no party and no item when the copy carries none, and fills nothing in", async () => {
@@ -1462,9 +1464,10 @@ describe("#556 step 2: the R1 template, one page with four modes", () => {
     expect(q(unchecked.host.L0, "[data-trust-disclaimer]").textContent).toBe("Intact, not true: the seal says the records are unchanged, not that what they say is true.");
     expect(q(host.L0, '[data-surface="closing"]').textContent).toContain("Not that what they say is true");
     expect(trust.querySelector("[data-trust-sub]")).toBeNull();
-    expect(q(trust, "[data-trust-legend]").textContent).toBe("✓ this page ran it · ◐ your verifier's answer · ○ not checked here");
-    // The legend says a ✓ is a test this page ran: every passed row of every fixture is the page's own (Sherlock2, #724).
-    for (const r of trust.querySelectorAll('[data-check-state="passed"]')) expect(r.getAttribute("data-by") === "page" || r.hasAttribute("data-page-ran"), r.getAttribute("data-trust-row")).toBe(true);
+    expect(q(trust, "[data-trust-legend]").textContent).toBe("✓ checked by this page or your capsulectl · ◐ reported by someone else · ○ not checked · ✗ failed");
+    // The legend says a ✓ is checked by this page or by the holder's own capsulectl (#790): every passed row is the page's own,
+    // or the witness row, which the holder's own capsulectl checked on the holder's own book.
+    for (const r of trust.querySelectorAll('[data-check-state="passed"]')) expect(r.getAttribute("data-by") === "page" || r.hasAttribute("data-page-ran") || (r.getAttribute("data-trust-row") === "witnesses" && r.getAttribute("data-by") === "capsulectl"), r.getAttribute("data-trust-row")).toBe(true);
     // The passed rows fold into one row that counts them (#713 step 5); the rows that did not pass stay rows, outside it.
     const fold = q(trust, '[data-trust-fold="passed"]');
     expect(Number(q(fold, '[data-pill="passed"] [data-derive="tally"]').textContent)).toBe(trust.querySelectorAll('[data-check-state="passed"]:not([data-trust-row="counterparty_half"])').length);

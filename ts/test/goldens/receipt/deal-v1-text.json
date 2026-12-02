@@ -682,7 +682,7 @@
    },
    {
     "at": ".cv-muted data-trust-legend=",
-    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
+    "text": "✓ checked by this page or your capsulectl · ◐ reported by someone else · ○ not checked · ✗ failed"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -2880,7 +2880,7 @@
    },
    {
     "at": ".cv-muted data-trust-legend=",
-    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
+    "text": "✓ checked by this page or your capsulectl · ◐ reported by someone else · ○ not checked · ✗ failed"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -4972,7 +4972,7 @@
    },
    {
     "at": ".cv-muted data-trust-legend=",
-    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
+    "text": "✓ checked by this page or your capsulectl · ◐ reported by someone else · ○ not checked · ✗ failed"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -6702,7 +6702,7 @@
    },
    {
     "at": ".cv-muted data-trust-legend=",
-    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
+    "text": "✓ checked by this page or your capsulectl · ◐ reported by someone else · ○ not checked · ✗ failed"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -8041,7 +8041,7 @@
    },
    {
     "at": ".cv-muted data-trust-legend=",
-    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
+    "text": "✓ checked by this page or your capsulectl · ◐ reported by someone else · ○ not checked · ✗ failed"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -9310,7 +9310,7 @@
    },
    {
     "at": ".cv-muted data-trust-legend=",
-    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
+    "text": "✓ checked by this page or your capsulectl · ◐ reported by someone else · ○ not checked · ✗ failed"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -10823,7 +10823,7 @@
    },
    {
     "at": ".cv-muted data-trust-legend=",
-    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
+    "text": "✓ checked by this page or your capsulectl · ◐ reported by someone else · ○ not checked · ✗ failed"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -12641,7 +12641,7 @@
    },
    {
     "at": ".cv-muted data-trust-legend=",
-    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
+    "text": "✓ checked by this page or your capsulectl · ◐ reported by someone else · ○ not checked · ✗ failed"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -14459,7 +14459,7 @@
    },
    {
     "at": ".cv-muted data-trust-legend=",
-    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
+    "text": "✓ checked by this page or your capsulectl · ◐ reported by someone else · ○ not checked · ✗ failed"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -16125,7 +16125,7 @@
    },
    {
     "at": ".cv-muted data-trust-legend=",
-    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
+    "text": "✓ checked by this page or your capsulectl · ◐ reported by someone else · ○ not checked · ✗ failed"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -17622,7 +17622,7 @@
    },
    {
     "at": ".cv-muted data-trust-legend=",
-    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
+    "text": "✓ checked by this page or your capsulectl · ◐ reported by someone else · ○ not checked · ✗ failed"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -19045,7 +19045,7 @@
    },
    {
     "at": ".cv-muted data-trust-legend=",
-    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
+    "text": "✓ checked by this page or your capsulectl · ◐ reported by someone else · ○ not checked · ✗ failed"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -20523,7 +20523,7 @@
    },
    {
     "at": ".cv-muted data-trust-legend=",
-    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
+    "text": "✓ checked by this page or your capsulectl · ◐ reported by someone else · ○ not checked · ✗ failed"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -22020,7 +22020,7 @@
    },
    {
     "at": ".cv-muted data-trust-legend=",
-    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
+    "text": "✓ checked by this page or your capsulectl · ◐ reported by someone else · ○ not checked · ✗ failed"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -23443,7 +23443,7 @@
    },
    {
     "at": ".cv-muted data-trust-legend=",
-    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
+    "text": "✓ checked by this page or your capsulectl · ◐ reported by someone else · ○ not checked · ✗ failed"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -24901,7 +24901,7 @@
    },
    {
     "at": ".cv-muted data-trust-legend=",
-    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
+    "text": "✓ checked by this page or your capsulectl · ◐ reported by someone else · ○ not checked · ✗ failed"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -26398,7 +26398,7 @@
    },
    {
     "at": ".cv-muted data-trust-legend=",
-    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
+    "text": "✓ checked by this page or your capsulectl · ◐ reported by someone else · ○ not checked · ✗ failed"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -27821,7 +27821,7 @@
    },
    {
     "at": ".cv-muted data-trust-legend=",
-    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
+    "text": "✓ checked by this page or your capsulectl · ◐ reported by someone else · ○ not checked · ✗ failed"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -29329,7 +29329,7 @@
    },
    {
     "at": ".cv-muted data-trust-legend=",
-    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
+    "text": "✓ checked by this page or your capsulectl · ◐ reported by someone else · ○ not checked · ✗ failed"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -30951,7 +30951,7 @@
    },
    {
     "at": ".cv-muted data-trust-legend=",
-    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
+    "text": "✓ checked by this page or your capsulectl · ◐ reported by someone else · ○ not checked · ✗ failed"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -32491,7 +32491,7 @@
    },
    {
     "at": ".cv-muted data-trust-legend=",
-    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
+    "text": "✓ checked by this page or your capsulectl · ◐ reported by someone else · ○ not checked · ✗ failed"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -34203,7 +34203,7 @@
    },
    {
     "at": ".cv-muted data-trust-legend=",
-    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
+    "text": "✓ checked by this page or your capsulectl · ◐ reported by someone else · ○ not checked · ✗ failed"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -36048,7 +36048,7 @@
    },
    {
     "at": ".cv-muted data-trust-legend=",
-    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
+    "text": "✓ checked by this page or your capsulectl · ◐ reported by someone else · ○ not checked · ✗ failed"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -37830,7 +37830,7 @@
    },
    {
     "at": ".cv-muted data-trust-legend=",
-    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
+    "text": "✓ checked by this page or your capsulectl · ◐ reported by someone else · ○ not checked · ✗ failed"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -39472,7 +39472,7 @@
    },
    {
     "at": ".cv-muted data-trust-legend=",
-    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
+    "text": "✓ checked by this page or your capsulectl · ◐ reported by someone else · ○ not checked · ✗ failed"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -40838,7 +40838,7 @@
    },
    {
     "at": ".cv-muted data-trust-legend=",
-    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
+    "text": "✓ checked by this page or your capsulectl · ◐ reported by someone else · ○ not checked · ✗ failed"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -42204,7 +42204,7 @@
    },
    {
     "at": ".cv-muted data-trust-legend=",
-    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
+    "text": "✓ checked by this page or your capsulectl · ◐ reported by someone else · ○ not checked · ✗ failed"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -43617,7 +43617,7 @@
    },
    {
     "at": ".cv-muted data-trust-legend=",
-    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
+    "text": "✓ checked by this page or your capsulectl · ◐ reported by someone else · ○ not checked · ✗ failed"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -45077,7 +45077,7 @@
    },
    {
     "at": ".cv-muted data-trust-legend=",
-    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
+    "text": "✓ checked by this page or your capsulectl · ◐ reported by someone else · ○ not checked · ✗ failed"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -46537,7 +46537,7 @@
    },
    {
     "at": ".cv-muted data-trust-legend=",
-    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
+    "text": "✓ checked by this page or your capsulectl · ◐ reported by someone else · ○ not checked · ✗ failed"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -48153,7 +48153,7 @@
    },
    {
     "at": ".cv-muted data-trust-legend=",
-    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
+    "text": "✓ checked by this page or your capsulectl · ◐ reported by someone else · ○ not checked · ✗ failed"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -49990,7 +49990,7 @@
    },
    {
     "at": ".cv-muted data-trust-legend=",
-    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
+    "text": "✓ checked by this page or your capsulectl · ◐ reported by someone else · ○ not checked · ✗ failed"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -51764,7 +51764,7 @@
    },
    {
     "at": ".cv-muted data-trust-legend=",
-    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
+    "text": "✓ checked by this page or your capsulectl · ◐ reported by someone else · ○ not checked · ✗ failed"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -53601,7 +53601,7 @@
    },
    {
     "at": ".cv-muted data-trust-legend=",
-    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
+    "text": "✓ checked by this page or your capsulectl · ◐ reported by someone else · ○ not checked · ✗ failed"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -55438,7 +55438,7 @@
    },
    {
     "at": ".cv-muted data-trust-legend=",
-    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
+    "text": "✓ checked by this page or your capsulectl · ◐ reported by someone else · ○ not checked · ✗ failed"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -57212,7 +57212,7 @@
    },
    {
     "at": ".cv-muted data-trust-legend=",
-    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
+    "text": "✓ checked by this page or your capsulectl · ◐ reported by someone else · ○ not checked · ✗ failed"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -59049,7 +59049,7 @@
    },
    {
     "at": ".cv-muted data-trust-legend=",
-    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
+    "text": "✓ checked by this page or your capsulectl · ◐ reported by someone else · ○ not checked · ✗ failed"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -60886,7 +60886,7 @@
    },
    {
     "at": ".cv-muted data-trust-legend=",
-    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
+    "text": "✓ checked by this page or your capsulectl · ◐ reported by someone else · ○ not checked · ✗ failed"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -62660,7 +62660,7 @@
    },
    {
     "at": ".cv-muted data-trust-legend=",
-    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
+    "text": "✓ checked by this page or your capsulectl · ◐ reported by someone else · ○ not checked · ✗ failed"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -64515,7 +64515,7 @@
    },
    {
     "at": ".cv-muted data-trust-legend=",
-    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
+    "text": "✓ checked by this page or your capsulectl · ◐ reported by someone else · ○ not checked · ✗ failed"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -66382,7 +66382,7 @@
    },
    {
     "at": ".cv-muted data-trust-legend=",
-    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
+    "text": "✓ checked by this page or your capsulectl · ◐ reported by someone else · ○ not checked · ✗ failed"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -68159,7 +68159,7 @@
    },
    {
     "at": ".cv-muted data-trust-legend=",
-    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
+    "text": "✓ checked by this page or your capsulectl · ◐ reported by someone else · ○ not checked · ✗ failed"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -69987,7 +69987,7 @@
    },
    {
     "at": ".cv-muted data-trust-legend=",
-    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
+    "text": "✓ checked by this page or your capsulectl · ◐ reported by someone else · ○ not checked · ✗ failed"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -71854,7 +71854,7 @@
    },
    {
     "at": ".cv-muted data-trust-legend=",
-    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
+    "text": "✓ checked by this page or your capsulectl · ◐ reported by someone else · ○ not checked · ✗ failed"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -73631,7 +73631,7 @@
    },
    {
     "at": ".cv-muted data-trust-legend=",
-    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
+    "text": "✓ checked by this page or your capsulectl · ◐ reported by someone else · ○ not checked · ✗ failed"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -75449,7 +75449,7 @@
    },
    {
     "at": ".cv-muted data-trust-legend=",
-    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
+    "text": "✓ checked by this page or your capsulectl · ◐ reported by someone else · ○ not checked · ✗ failed"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -77286,7 +77286,7 @@
    },
    {
     "at": ".cv-muted data-trust-legend=",
-    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
+    "text": "✓ checked by this page or your capsulectl · ◐ reported by someone else · ○ not checked · ✗ failed"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -79060,7 +79060,7 @@
    },
    {
     "at": ".cv-muted data-trust-legend=",
-    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
+    "text": "✓ checked by this page or your capsulectl · ◐ reported by someone else · ○ not checked · ✗ failed"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -80761,7 +80761,7 @@
    },
    {
     "at": ".cv-muted data-trust-legend=",
-    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
+    "text": "✓ checked by this page or your capsulectl · ◐ reported by someone else · ○ not checked · ✗ failed"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -82322,7 +82322,7 @@
    },
    {
     "at": ".cv-muted data-trust-legend=",
-    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
+    "text": "✓ checked by this page or your capsulectl · ◐ reported by someone else · ○ not checked · ✗ failed"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -83883,7 +83883,7 @@
    },
    {
     "at": ".cv-muted data-trust-legend=",
-    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
+    "text": "✓ checked by this page or your capsulectl · ◐ reported by someone else · ○ not checked · ✗ failed"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -85428,7 +85428,7 @@
    },
    {
     "at": ".cv-muted data-trust-legend=",
-    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
+    "text": "✓ checked by this page or your capsulectl · ◐ reported by someone else · ○ not checked · ✗ failed"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -86973,7 +86973,7 @@
    },
    {
     "at": ".cv-muted data-trust-legend=",
-    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
+    "text": "✓ checked by this page or your capsulectl · ◐ reported by someone else · ○ not checked · ✗ failed"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -88518,7 +88518,7 @@
    },
    {
     "at": ".cv-muted data-trust-legend=",
-    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
+    "text": "✓ checked by this page or your capsulectl · ◐ reported by someone else · ○ not checked · ✗ failed"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -90167,7 +90167,7 @@
    },
    {
     "at": ".cv-muted data-trust-legend=",
-    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
+    "text": "✓ checked by this page or your capsulectl · ◐ reported by someone else · ○ not checked · ✗ failed"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -91848,7 +91848,7 @@
    },
    {
     "at": ".cv-muted data-trust-legend=",
-    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
+    "text": "✓ checked by this page or your capsulectl · ◐ reported by someone else · ○ not checked · ✗ failed"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -93529,7 +93529,7 @@
    },
    {
     "at": ".cv-muted data-trust-legend=",
-    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
+    "text": "✓ checked by this page or your capsulectl · ◐ reported by someone else · ○ not checked · ✗ failed"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -95423,7 +95423,7 @@
    },
    {
     "at": ".cv-muted data-trust-legend=",
-    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
+    "text": "✓ checked by this page or your capsulectl · ◐ reported by someone else · ○ not checked · ✗ failed"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -97562,7 +97562,7 @@
    },
    {
     "at": ".cv-muted data-trust-legend=",
-    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
+    "text": "✓ checked by this page or your capsulectl · ◐ reported by someone else · ○ not checked · ✗ failed"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -99701,7 +99701,7 @@
    },
    {
     "at": ".cv-muted data-trust-legend=",
-    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
+    "text": "✓ checked by this page or your capsulectl · ◐ reported by someone else · ○ not checked · ✗ failed"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -101488,7 +101488,7 @@
    },
    {
     "at": ".cv-muted data-trust-legend=",
-    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
+    "text": "✓ checked by this page or your capsulectl · ◐ reported by someone else · ○ not checked · ✗ failed"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -103001,7 +103001,7 @@
    },
    {
     "at": ".cv-muted data-trust-legend=",
-    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
+    "text": "✓ checked by this page or your capsulectl · ◐ reported by someone else · ○ not checked · ✗ failed"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
@@ -104440,7 +104440,7 @@
    },
    {
     "at": ".cv-muted data-trust-legend=",
-    "text": "✓ this page ran it · ◐ your verifier's answer · ○ not checked here"
+    "text": "✓ checked by this page or your capsulectl · ◐ reported by someone else · ○ not checked · ✗ failed"
    },
    {
     "at": ".cv-rcpt-lede data-proof=passed",
