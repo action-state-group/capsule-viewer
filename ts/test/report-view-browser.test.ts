@@ -119,7 +119,17 @@ describe.skipIf(executablePath === undefined)(
           // A calendar shows all seven weekdays at a phone's width: its
           // table does not scroll inside its own box (capsule-viewer#819).
           calendarsFit: [...document.querySelectorAll("table.cv-cal")].every(
-            (t) => t.scrollWidth <= t.clientWidth,
+            (t) => {
+              const box = t.parentElement!;
+              const sunday = t
+                .querySelector("thead th:last-child")!
+                .getBoundingClientRect();
+              return (
+                t.scrollWidth <= t.clientWidth &&
+                box.scrollWidth <= box.clientWidth &&
+                sunday.right <= box.getBoundingClientRect().right + 0.5
+              );
+            },
           ),
           fits:
             figures.every(
