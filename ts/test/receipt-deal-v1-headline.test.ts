@@ -428,7 +428,9 @@ describe("the check list says who checked (Sherlock2, polish bar 3)", () => {
     );
     // The line says which is which and does not say the page re-checked nothing.
     const lede = text(root.querySelector("[data-proof]"));
-    expect(lede).toMatch(/A ✓ is a test checked by this page or your verifier/u);
+    expect(lede).toMatch(
+      /A ✓ is a test checked by this page or your verifier/u,
+    );
     expect(lede).not.toMatch(/^Yes\.|did not re-check/u);
   });
 
