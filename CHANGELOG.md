@@ -59,6 +59,12 @@ Everything merged to main after ts 0.29.0. The pull requests in this release; th
 - #810 feat(report-page): say on judged rows when the conversation text is not in this copy (#791)
 - #811 fix(receipt): the seal's waiting head reads "Waiting" alone (#806)
 - #813 ci: search downstream repositories for removed wording strings before merge (#808)
+- #821 fix(ci): downstream wording check skips built viewer pages and short placeholder fragments (#820)
+- #822 feat(views): a calendar takes any whole-day window and draws the days outside it as outside the report (#819)
+- #835 fix(ci): downstream wording check skips a phrase the changed wording still says (#830)
+- #837 fix(receipt,history): stamped witness row body matches its check; Checks strip is one tally with no tick on a zero (#823, #825)
+- #838 ci: downstream wording check accepts an audit comment of the pull request for hits that do not consume the viewer string (#837)
+- #840 ci: an audit comment URL in the pull request body acknowledges hits like --ack (#837)
 - commit 2e021547 feat(restyle): the History card page on the v3 target's structure: 600 px column, mono headings and numbers, one header row, label-over-value tiles, the Checks card with one closing paragraph and the Technical details row
 - commit 2fa6236b fix(restyle): the card header is one wrapping row at a desktop width; the stamp test reads each glyph, the joining line and a failed card's empty stamps (review round 1)
 - commit 595fa81e feat(restyle): the History card page in step 8a's look: paper, one column, the outcome as one card, stamps as circles, a small SHARED chip, the owner's card sealed by its counts, step 8b of #713
