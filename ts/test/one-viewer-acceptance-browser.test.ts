@@ -328,6 +328,14 @@ export async function violations(
         const [n, statuses, owner] = rung.split(":");
         // An aggregated row lists every status its records have ("NOT_CHECKED PASS").
         if (!statuses!.split(" ").includes("PASS")) continue;
+        // Rung 7 is PASS on the holder's own receipt when the holder's own capsulectl reports the stamp on the holder's own
+        // book verified (Steven's #790 ruling, item 4): its report is the rung's evidence, not a witness receipt in the file.
+        if (
+          n === "7" &&
+          c.entry.startsWith("receipt ") &&
+          given.get("witnesses") === "pass"
+        )
+          continue;
         const needs = RUNG_CHECKS[n!];
         if (needs === undefined || needs === null) {
           add(`1:rung ${n} PASS, which no page may pass`);

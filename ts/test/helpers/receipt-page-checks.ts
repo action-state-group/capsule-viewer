@@ -357,9 +357,14 @@ export function violations(
   }
   if (m.boundaries !== 1) out.push(`for-checkers-boundary (${m.boundaries})`);
   else if (m.above !== null) {
+    // Steven's #790 ruling puts "checked by your capsulectl" on the owner's row: the one place the face names the tool.
+    const aboveText = m.above.replace(
+      /checked by your capsulectl/giu,
+      "checked",
+    );
     const near = (m0: RegExpMatchArray): string =>
-      m
-        .above!.slice(
+      aboveText
+        .slice(
           Math.max(0, (m0.index ?? 0) - 30),
           (m0.index ?? 0) + m0[0].length + 20,
         )
@@ -367,7 +372,7 @@ export function violations(
     // Every distinct tool name is a violation of its own, so a KNOWN entry for
     // one name never hides another.
     const seen = new Set<string>();
-    for (const t of m.above.matchAll(new RegExp(TOOL_NAMES, "giu"))) {
+    for (const t of aboveText.matchAll(new RegExp(TOOL_NAMES, "giu"))) {
       const name = t[1]!.toLowerCase();
       if (seen.has(name)) continue;
       seen.add(name);

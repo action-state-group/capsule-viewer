@@ -176,8 +176,8 @@ describe("the one witness line is the core's", () => {
       [...section.querySelectorAll("[data-witness-line]")].filter((n) =>
         n.textContent?.includes(text),
       ).length;
-    // The core's line in Technical details says "the witness" (#607).
-    expect(said("Time-stamped by the witness at ")).toBe(1);
+    // The core's line in Technical details says who checked it (#790 item 4, #693 step 5).
+    expect(said("checked by your capsulectl on your own book")).toBe(1);
     expect(
       section
         .querySelector("[data-witness-line]")
@@ -203,13 +203,13 @@ describe("the one witness line is the core's", () => {
         { status: "failed", reason: "x" },
         "failed",
         "fail",
-        "The verifier reported that your own book's witness time-stamp did not verify",
+        "Your capsulectl could not confirm the time-stamp on your own book.",
       ],
       [
         { status: "withheld" },
         "open",
         "withheld",
-        "The verifier found no time-stamp for your own book",
+        "No time-stamp was reported for your book.",
       ],
     ] as const) {
       const root = await page(

@@ -135,7 +135,7 @@
    },
    {
     "at": ".cv-rcpt-circle__disc",
-    "text": "◐"
+    "text": "✓"
    },
    {
     "at": ".cv-rcpt-circle__label",
@@ -143,7 +143,7 @@
    },
    {
     "at": ".cv-rcpt-sr",
-    "text": "◐ reported, not checked here"
+    "text": "✓ passed"
    },
    {
     "at": ".cv-rcpt-sr",
@@ -690,7 +690,42 @@
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
-    "text": "✓ 6 other checks passed"
+    "text": "✓ 7 other checks passed"
+   },
+   {
+    "at": ".cv-rcpt-mark cv-rcpt-mark--passed",
+    "text": "",
+    "attrs": {
+     "aria-hidden": "true"
+    }
+   },
+   {
+    "at": ".cv-rcpt-mark cv-rcpt-mark--passed",
+    "text": "✓"
+   },
+   {
+    "at": ".cv-rcpt-sr",
+    "text": "✓ passed"
+   },
+   {
+    "at": "data-cites-core=witness",
+    "text": "Public time-stamp · checked by your capsulectl at "
+   },
+   {
+    "at": "data-time=2026-11-27T14:51:23Z",
+    "text": "@2026-11-27T14:51:23Z"
+   },
+   {
+    "at": ".cv-muted",
+    "text": "A witness reported a time stamp on this book. This copy doesn't carry the witness's receipt, so this page can't check it. A stamp shows the book existed by the stamp's time."
+   },
+   {
+    "at": "data-command=row",
+    "text": "agent-action-capsule verify --transparent STATEMENT --issuer-key PEM --log-key PEM"
+   },
+   {
+    "at": ".cv-rcpt-proof__note",
+    "text": "✓ passed"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--passed",
@@ -932,45 +967,6 @@
    {
     "at": ".cv-rcpt-proof__note",
     "text": "Both sides signed the agreement, not its outcome."
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--reported",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--reported",
-    "text": "◐"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "◐ reported, not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Time-stamped by Action State's witness"
-   },
-   {
-    "at": "data-time=2026-11-27T14:51:23Z",
-    "text": "@2026-11-27T14:51:23Z"
-   },
-   {
-    "at": "data-cites-core=witness",
-    "text": ", on your own book"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A witness reported a time stamp on this book. This copy doesn't carry the witness's receipt, so this page can't check it. A stamp shows the book existed by the stamp's time."
-   },
-   {
-    "at": "data-command=row",
-    "text": "agent-action-capsule verify --transparent STATEMENT --issuer-key PEM --log-key PEM"
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "◐ reported, not checked here"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -1880,20 +1876,20 @@
     "text": "SCITT Signed Statement + Receipt"
    },
    {
-    "at": "data-rung=7 data-rung-status=NOT_CHECKED",
+    "at": "data-rung=7 data-rung-status=PASS",
     "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they make attestation_mode: anchored. Not: that the witness read the contents."
    },
    {
-    "at": ".l3-status l3-s-NOT_CHECKED data-status=NOT_CHECKED",
-    "text": "NOT_CHECKED"
+    "at": ".l3-status l3-s-PASS data-status=PASS",
+    "text": "PASS"
    },
    {
-    "at": "data-status=NOT_CHECKED",
+    "at": "data-status=PASS",
     "text": " 5 of 5 records"
    },
    {
     "at": ".l3-sub data-rung-note= data-witness-line=pass",
-    "text": "Time-stamped by the witness at , as the verifier reported on your own book. The witness's receipt is in your book, not in this file, so this page did not check it itself."
+    "text": "Time-stamped by Action State's witness at : checked by your capsulectl on your own book. The witness's receipt is in your book, not in this file, so someone you send this file to can't check it from the file."
    },
    {
     "at": "data-time=2026-11-27T14:51:23Z",

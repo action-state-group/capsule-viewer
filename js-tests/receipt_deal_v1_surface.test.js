@@ -284,7 +284,7 @@ describe("the tiles and the badges", () => {
     const witnessed = { book_witnessed: { status: "verified", witness: "Action State's witness", at: "2026-11-25T14:31:31Z" } };
     const { host } = await draw(bundleOf(SELLER, asKeep), { assurance: witnessed });
     expect([...host.L0.querySelectorAll("[data-badge]")].map((b) => [q(b, ".cv-rcpt-circle__label").textContent, b.getAttribute("data-badge-state")])).toEqual([
-      ["Both sides signed", "reported"], ["Witnessed", "reported"], ["Countersigned", "not_checked"],
+      ["Both sides signed", "reported"], ["Witnessed", "passed"], ["Countersigned", "not_checked"],
     ]);
     // Each circle opens its tip, one at a time (#682): the tip is the row's own sentence.
     const witness = q(host.L0, '[data-badge="witnesses"] button');
@@ -318,9 +318,10 @@ describe("the tiles and the badges", () => {
   it("WITNESSED: the holder's own book's witness time on the holder's own page only, matching its badge", async () => {
     const witnessed = { book_witnessed: { status: "verified", witness: "Action State's witness", at: "2026-11-25T14:31:31Z" } };
     const own = await draw(bundleOf(SELLER, asKeep), { assurance: witnessed });
-    expect(row(own.host, "witnesses")).toBe("reported");
-    expect(badge(own.host, "witnesses")).toBe("reported");
-    expect(q(own.host.L0, '[data-trust-row="witnesses"]').textContent).toMatch(/Time-stamped by Action State's witness.*, on your own book/);
+    // The holder's own capsulectl checked the stamp on the holder's own book: it reads as checked, named (#790 item 4).
+    expect(row(own.host, "witnesses")).toBe("passed");
+    expect(badge(own.host, "witnesses")).toBe("passed");
+    expect(q(own.host.L0, '[data-trust-row="witnesses"]').textContent).toMatch(/Public time-stamp · checked by your capsulectl at /);
     // The carrier is the page's, known only when it draws (#556 plan review, P1): the same model drawn on a shared page shows no witness time.
     for (const carrier of ["report", "page"]) {
       const shown = await draw(bundleOf(SELLER, asKeep), { assurance: witnessed, carrier });
@@ -336,8 +337,8 @@ describe("the tiles and the badges", () => {
 
   it("a witness whose directory entry does not list it as independent is the same state, and the row says so in the pack's sentence (u650)", async () => {
     const { host } = await draw(bundleOf(SELLER, asKeep), { assurance: { book_witnessed: { status: "verified", witness: "W", at: "2026-11-25T14:31:31Z", independent: false } } });
-    expect(row(host, "witnesses")).toBe("reported");
-    expect(badge(host, "witnesses")).toBe("reported");
+    expect(row(host, "witnesses")).toBe("passed");
+    expect(badge(host, "witnesses")).toBe("passed");
     expect(q(host.L0, '[data-trust-row="witnesses"]').textContent).toContain("Its directory entry does not list it as independent of the parties.");
   });
 
@@ -791,7 +792,7 @@ describe("#461: who and what, and capsulectl said once", () => {
   it("item 2: the row, badge and tile say what was checked", async () => {
     const { host } = await draw(bundleOf(SELLER, asKeep), { assurance: witnessed });
     expect(q(host.L0, '[data-trust-row="counterparty_half"] .cv-rcpt-proof__label').textContent).toBe("The buyer's half matches yours");
-    expect(q(host.L0, '[data-trust-row="witnesses"]').textContent).toMatch(/Time-stamped by Action State's witness.*, on your own book/);
+    expect(q(host.L0, '[data-trust-row="witnesses"]').textContent).toMatch(/Public time-stamp · checked by your capsulectl at /);
     expect(q(host.L2, '[data-else="half"]').textContent).toContain("This copy carries the buyer's signed agreement. It covers their agreement only, not anything after it.");
     const shared = await draw(bundleOf(SELLER));
     expect(q(shared.host.L2, '[data-else="half"]').textContent).toContain("This copy carries the other side's signed agreement.");

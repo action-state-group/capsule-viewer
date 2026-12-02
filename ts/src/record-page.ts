@@ -835,8 +835,9 @@ export interface PageLadderInput {
    * The one line a receipt page says about the witness (#693 step 5): what
    * capsulectl reported about the holder's own book's time stamp. Rung 7
    * carries it when the file holds no witness receipt, so the witness is
-   * said once, here. `status` is NOT_CHECKED unless capsulectl reported the
-   * stamp failed (FAIL).
+   * said once, here. `status` is PASS when the holder's own capsulectl checked
+   * the stamp on the holder's own book, FAIL when it could not confirm it and
+   * NOT_CHECKED when it reported none.
    */
   readonly witnessLine?:
     | {
@@ -876,10 +877,13 @@ export function withWitnessLine(
   line: PageLadderInput["witnessLine"],
 ): Rung {
   if (rung.n !== 7 || line === undefined) return rung;
+  // A stamp capsulectl reports failed always shows; one it reports verified or not found stands in for a rung
+  // that found no receipt to check, and stays under a rung the file's own receipts already failed.
   const shows =
     line.status === "FAIL"
       ? rung.status !== "FAIL"
-      : rung.status === "NOT_PRESENT" || rung.status === "NOT_CHECKED";
+      : rung.status === "NOT_PRESENT" ||
+        (rung.status === "NOT_CHECKED" && line.status === "PASS");
   return shows ? { ...rung, status: line.status, note: WITNESS_LINE } : rung;
 }
 

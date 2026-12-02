@@ -6052,18 +6052,19 @@
     var stamp = this.timeStamp(model);
     // Independence is not a check state: a witness whose directory entry does not list it as independent of the parties is still
     // a passed answer, and the row says so in the pack's own sentence (u650), as the stamp's words do.
-    var stampState = stamp.state === "filled" ? "reported" : stamp.state === "failed" ? "failed" : "not_checked";
+    // A stamp the holder's own capsulectl checked on the holder's own book reads as checked, named (Steven's #790 ruling, item 4;
+    // a stamp is filled only on the holder's own page, so it is never another party's relayed answer).
+    var stampState = stamp.state === "filled" ? "passed" : stamp.state === "failed" ? "failed" : "not_checked";
     var stampKey = "deal.proof.witness." + (stamp.words || stamp.state);
     var witnessText = stamp.state === "filled" ? this.timed(stampKey, stamp.at, { witness: stamp.witness }, stamp.at_src) : w(stampKey, stamp.witness !== undefined ? { witness: stamp.witness } : {});
     // Beside the page core the one witness line is the core's, and this row cites it (#489).
     if (this.core && stamp.state !== "not_checked") witnessText = this.d.el("a", { href: "#" + this.core, "data-cites-core": "witness" }, [witnessText]);
-    // A stamped witness row is titled by who stamped it; the time and the link to the core's line sit in its grey line (#682).
-    var witnessTitle = stamp.state === "filled" && stamp.witness !== undefined && model.book_witnessed ? w("deal.proof.witness.title", { witness: this.witnessMention(model.book_witnessed, at(S.book_witness, "/witness")) }) : null;
-    // The grey line under that title: the time (and the directory's note), linked to the core's line beside the page core.
-    var witnessSub = null;
-    if (witnessTitle !== null) {
-      witnessSub = this.timed("deal.proof.witness.sub" + (String(stamp.words).indexOf("not_listed") >= 0 ? ".not_listed" : ""), stamp.at, {}, stamp.at_src);
-      if (this.core) witnessSub = this.d.el("a", { href: "#" + this.core, "data-cites-core": "witness" }, [witnessSub]);
+    // A stamped witness row says who checked it and when, in one line (Sherlock2 on #790: "Public time-stamp · checked by your
+    // capsulectl at {time}"); the witness is named once, on the ladder's rung 7 (#693 step 5).
+    var witnessTitle = null, witnessSub = null;
+    if (stamp.state === "filled") {
+      witnessTitle = this.timed("deal.proof.witness.checked" + (String(stamp.words).indexOf("not_listed") >= 0 ? ".not_listed" : ""), stamp.at, {}, stamp.at_src);
+      if (this.core) witnessTitle = this.d.el("a", { href: "#" + this.core, "data-cites-core": "witness" }, [witnessTitle]);
     }
     out.push({ key: "witnesses", by: "capsulectl", stamp: "time_stamped", detail: stamp.state, badge: "witnessed", state: stampState, text: witnessText, title: witnessTitle, sub: witnessSub,
       note: stamp.state === "filled" || stamp.words === "audit" ? null : this.say(model, "deal.proof.witness.note"),
@@ -6267,7 +6268,7 @@
     // Where this page ran some of the tests itself (✓), the line says which; it never says the page re-checked nothing.
     if (list.some(function (c) { return c.state === "passed" && PROOF_ROWS.indexOf(c.key) >= 0; }) && (lede === "deal.proof.lede.passed" || lede === "deal.proof.lede.partial")) lede += ".here";
     if (failedPage || list.some(function (c) { return c.state === "failed"; })) lede = "deal.proof.lede.failed";
-    else if (lede === "deal.proof.lede.none" && (signed === "reported" || witnessed === "reported")) lede = "deal.proof.lede.answers.some";
+    else if (lede === "deal.proof.lede.none" && (signed === "reported" || witnessed === "reported" || witnessed === "passed")) lede = "deal.proof.lede.answers.some";
     if (lede === "deal.proof.lede.failed") lede = "deal.proof.lede.answers.failed";
     var parts = [
       d.el("h3", { class: "cv-rcpt-h" }, [w("deal.trust.title")]),

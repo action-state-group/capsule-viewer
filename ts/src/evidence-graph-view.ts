@@ -1954,10 +1954,13 @@ async function renderVerificationPage(
               : {
                   witnessLine: {
                     node: bookWitnessLine(receipt.bookWitness, shared),
+                    // The holder's own capsulectl checked the stamp on the holder's own book (#790 item 4).
                     status:
                       receipt.bookWitness.status === "failed"
                         ? ("FAIL" as const)
-                        : ("NOT_CHECKED" as const),
+                        : receipt.bookWitness.status === "verified"
+                          ? ("PASS" as const)
+                          : ("NOT_CHECKED" as const),
                     answer:
                       receipt.bookWitness.status === "verified"
                         ? ("pass" as const)
@@ -4888,7 +4891,6 @@ function receiptCoreOf(
       ? {}
       : {
           bookWitness:
-            book.status === "verified" &&
             module.manifest.id === "capsuleviewer.receipt.deal/v1"
               ? { ...book, r1: true }
               : book,
@@ -5000,10 +5002,13 @@ function bookWitnessLine(book: BookWitness, shared = false): HTMLElement {
       book.status === "failed"
         ? "rung.book_witness_failed"
         : "rung.book_witness_withheld";
-    if (book.witness === undefined) line.textContent = receiptWord(key);
+    // The x-deal-v1 receipt says it in the holder's own capsulectl's voice (#693 step 5, Sherlock2 on #790).
+    const v1 = book.r1 === true ? ".deal_v1" : "";
+    if (book.witness === undefined)
+      line.textContent = receiptWord(`${key}${v1}`);
     else
       fillNodes(
-        book.independent === false ? `${key}_named_not_listed` : `${key}_named`,
+        `${key}${book.independent === false ? "_named_not_listed" : "_named"}${v1}`,
         { witness: "\u0001" },
         () => mention(),
       );
@@ -5020,7 +5025,7 @@ function bookWitnessLine(book: BookWitness, shared = false): HTMLElement {
       book.independent === false
         ? "rung.book_witnessed_not_listed"
         : "rung.book_witnessed"
-    }${book.status === "verified" && book.r1 === true ? ".deal_v1" : ""}`,
+    }${book.r1 === true ? ".deal_v1" : ""}`,
     { witness: "\u0001", utc: utcClock(book.at), at: "\u0000" },
     (mark) => (mark === "\u0000" ? time : mention()),
   );
