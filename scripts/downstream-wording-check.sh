@@ -27,11 +27,12 @@
 # after the change than before, so a string moved between files is not
 # removed. Code strings must have 8+ characters and a space; strings in JSON
 # wording packs need 3+ characters. A string with placeholders ({x}, ${x},
-# %s) is searched by each literal piece; a code-string piece needs 12+
-# characters and a space, so a fragment such as "does not" is not searched.
+# %s) is searched by each literal piece; a code-string piece (not a JSON pack
+# piece) needs 12+ characters and a space, so "does not" is not searched.
 # A built viewer page (HTML holding the viewer's own CSP) in a downstream
-# checkout is not searched: its words are the pinned runtime's, refreshed by
-# the repository's viewer pin bump, not asserted by a test (capsule-viewer#820).
+# checkout is not searched: its words are the pinned runtime's and refresh with
+# the repository's viewer pin bump, so no pull request beside this one can change
+# them (capsule-viewer#820).
 #
 # Exit: 0 clean, acknowledged or skipped; 1 an unacknowledged hit; 2 usage.
 set -euo pipefail
