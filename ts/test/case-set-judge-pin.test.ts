@@ -176,3 +176,25 @@ describe("a Result whose reports are disclosed is unchanged", () => {
     expect(judgeLine(stated)).toBe(judgeLine(plain));
   });
 });
+
+describe("a disclosed report that names no pin", () => {
+  it("does not say its report is absent when the claim states a pin", async () => {
+    const source = fixture("outcome-report-bundle.json");
+    const doc = ((source.disclosures as Obj).result as Obj).agent_input as Obj;
+    const pin = pinBody("judge-model-1.2.3");
+    const disclosures = source.disclosures as Obj;
+    for (const claim of doc.claims as Obj[]) {
+      const report = (
+        disclosures[
+          ((claim.evidence as Obj[])[0] as Obj).digest as string
+        ] as Obj
+      ).agent_input as Obj;
+      delete report.judge_pin_digest;
+      delete report.judge_pin;
+      claim["x-judge-pin"] = { pin_digest: await digestOf(pin), pin };
+    }
+    const root = await render(source);
+    expect(judgeLine(root)).toContain("the Result's producer states");
+    expect(judgeLine(root)).not.toContain("not in this bundle");
+  });
+});

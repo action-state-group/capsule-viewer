@@ -56,6 +56,11 @@ export function caseDaysOf(result: ResultRoot): CaseDays | undefined {
   return registered.get(result);
 }
 
+const recordTypeOf = (header: unknown): unknown =>
+  typeof header === "object" && header !== null
+    ? (header as Record<string, unknown>).record_type
+    : undefined;
+
 /**
  * The one day the case_bundle records these claims cite give, or undefined
  * when they cite none the page was given a day for, or cite cases on
@@ -71,7 +76,16 @@ export function caseDayOf(
   for (const claim of claims)
     for (const ref of claim.evidence) {
       const day = days.get(ref.digest);
-      if (day !== undefined) found.add(day);
+      if (day === undefined) continue;
+      // The builder keys a day by a case_bundle record; a disclosed header
+      // of any other type (a report, the case_set) is not one.
+      const record = result.records.get(ref.digest);
+      if (
+        record?.agentInput.state === "disclosed" &&
+        recordTypeOf(record.agentInput.payload) !== "case_bundle"
+      )
+        continue;
+      found.add(day);
     }
   return found.size === 1 ? [...found][0] : undefined;
 }

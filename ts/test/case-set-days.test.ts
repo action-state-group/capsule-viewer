@@ -13,6 +13,7 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { renderEvidenceGraph } from "../src/browser.js";
 import {
+  CASE_SET_ID,
   caseBundleId,
   conversationsOf,
   makeCaseSet,
@@ -181,5 +182,19 @@ describe("the outcome page over a case set", () => {
     await renderEvidenceGraph(bundle, root);
     expect(calendar(root)).toEqual([{ day: "2026-09-23", total: "50" }]);
     expect(period(root)).toBeUndefined();
+  });
+});
+
+describe("a day keyed by a record that is not a case_bundle", () => {
+  it("is ignored: the case_set record, or an ordinary report, never dates a session", async () => {
+    const source = fixture("compliance-bundle.json");
+    makeCaseSet(source);
+    const { bundle, ids } = await sealEvidenceBundle(source);
+    const root = document.body.appendChild(document.createElement("main"));
+    await renderEvidenceGraph(bundle, root, undefined, {
+      caseDays: { [ids[CASE_SET_ID]!]: "2025-06-03" },
+    });
+    for (const header of sessionDays(root))
+      expect(header).not.toContain("2025-06-03");
   });
 });
