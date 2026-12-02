@@ -23,6 +23,8 @@ export const RECEIPT_PAGE_WORDS: Readonly<Record<string, string>> = {
   "deal.proof.lede.passed": "The verifier passed every test when this page was made. The page shows its answer; it did not re-check by itself.",
   "deal.proof.lede.partial": "The verifier passed every test it ran when this page was made; a test marked ○ was not checked here. The page shows its answer; it did not re-check by itself.",
   "deal.proof.lede.passed.here": "The verifier passed every test when this page was made. A ✓ is a test this page ran itself too; a ◐ is the verifier's answer alone.",
+  "deal.proof.lede.passed.here.own": "The verifier passed every test when this page was made. A ✓ is a test checked by this page or your verifier; a ◐ is reported by someone else.",
+  "deal.proof.lede.partial.here.own": "The verifier passed every test it ran when this page was made; a test marked ○ was not checked here. A ✓ is a test checked by this page or your verifier; a ◐ is reported by someone else.",
   "deal.proof.lede.partial.here": "The verifier passed every test it ran when this page was made; a test marked ○ was not checked here. A ✓ is a test this page ran itself too; a ◐ is the verifier's answer alone.",
   "deal.proof.lede.failed": "No. The verifier reported a test that failed.",
   "deal.proof.lede.none": "This page was not given the verifier's answer for each test. Download the proof file and check it yourself. How: under For checkers.",

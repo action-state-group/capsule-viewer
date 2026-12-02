@@ -1391,7 +1391,7 @@ describe("#556 step 2: the R1 template, one page with four modes", () => {
   it("the closing line says what the copy proves and what it does not, by mode: a verifier's pass is 'The verifier reported', never a fact this page ran (Sherlock2, §3, #581)", async () => {
     // The closing sentence itself: its paragraph ends with the payment sentence where a payment row exists (step 6b), which is its own element.
     const closing = async (drawn) => q(drawn.host.L0, '[data-surface="closing"]').firstChild.textContent;
-    expect(await closing(await draw(bundleOf(SELLER, asKeep)))).toBe("The verifier reported these records unchanged since sealed and signed by the keys named in the deal. Not that what they say is true, that the goods arrived, or who owns each key.");
+    expect(await closing(await draw(bundleOf(SELLER, asKeep)))).toBe("Your verifier checked these records unchanged since sealed and signed by the keys named in the deal. Not that what they say is true, that the goods arrived, or who owns each key.");
     expect(await closing(await draw(bundleOf(SELLER)))).toBe("The verifier reported these records unchanged and signed by the keys named in the deal. Not that what they say is true. This copy leaves out names, payees and contact.");
     const adj = await draw(JSON.parse(readFileSync(join(DATA, "view-model", "adjudicator-copy.bundle.json"), "utf8")));
     expect(await closing(adj)).toBe("The verifier reported both books' records unchanged and signed by the keys named in the deal. Not that what they say is true, or when each record was made. This copy leaves out names, payees, contact and record times.");
@@ -1531,10 +1531,21 @@ describe("#556 step 2: review round 1 (Codex)", () => {
     expect(q(remedied.host.L0, '[data-tile="state"]')).toBeNull();
   });
 
+  it("#794: the holder's own copy says a check by their own verifier is checked; a received copy keeps 'reported by the verifier'", async () => {
+    const lede = (d) => q(d.host.L0, '[data-surface="trust"] .cv-rcpt-lede').textContent;
+    const closing = (d) => q(d.host.L0, '[data-surface="closing"]').firstChild.textContent;
+    const own = await draw(bundleOf(SELLER, asKeep), { assurance: witnessedOk });
+    const received = await draw(bundleOf(SELLER));
+    expect(closing(own)).toMatch(/^Your verifier checked these records unchanged/);
+    expect(closing(received)).toMatch(/^The verifier reported these records unchanged/);
+    expect(lede(own)).not.toMatch(/ran itself too|answer alone/);
+    expect(lede(received)).not.toMatch(/checked by this page or your verifier/);
+  });
+
   it("the closing line claims the records are unchanged and signed only while no check failed", async () => {
     const closing = (d) => q(d.host.L0, '[data-surface="closing"]').firstChild.textContent;
     const ok = await draw(bundleOf(SELLER, asKeep), { assurance: witnessedOk });
-    expect(closing(ok)).toMatch(/^The verifier reported these records unchanged/);
+    expect(closing(ok)).toMatch(/^Your verifier checked these records unchanged/);
     for (const assurance of [{ checks: { ...ALL_PASS, graph_closure: { status: "fail", findings: ["x"] } } }, { book_witnessed: { status: "failed" } }, { countersigned: [{ kind: "invalid", name: null, at: null }] }, { counterparty_half: "failed" }]) {
       const failed = await draw(bundleOf(SELLER, asKeep), { assurance });
       expect(closing(failed)).toBe("A check failed, so these records may have been changed since they were sealed. Don't rely on them until it is resolved.");
