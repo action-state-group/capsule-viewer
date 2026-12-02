@@ -167,6 +167,56 @@ describe.skipIf(executablePath === undefined)(
         expect(seals).toBeGreaterThan(0);
       });
 
+    for (const width of [393, 1280])
+      it(`at ${width}px a deal row's stamps are small marks with the name beside them, one per line, not 104 px discs`, async () => {
+        const file = join(DIR, "card-yours.html");
+        const tab = await browser.newPage({ viewport: { width, height: 900 } });
+        try {
+          await tab.emulateMedia({ media: "screen" });
+          await tab.goto(pathToFileURL(file).href);
+          const rows =
+            (await tab.evaluate(`[...document.querySelectorAll(".cvh-row .cvh-stamps")].map((ul) => [...ul.querySelectorAll(".cvh-stamp")].map((li) => {
+            const box = (sel) => { const e = li.querySelector(sel); return e ? e.getBoundingClientRect() : null; };
+            const m = box(".cvh-stamp-mark"), n = box(".cvh-stamp-name"), l = box(".cvh-stamp-line");
+            const r = li.getBoundingClientRect();
+            return { w: m.width, h: m.height, nameRight: n.left >= m.right, lineBelow: l === null || l.height === 0 || l.top >= n.bottom, top: r.top, bottom: r.bottom,
+              after: getComputedStyle(li.querySelector(".cvh-stamp-name"), "::after").content,
+              sr: [...li.querySelectorAll(".cvh-sr")].every((e) => e.textContent.trim() !== "") };
+          }))`)) as {
+              w: number;
+              h: number;
+              nameRight: boolean;
+              lineBelow: boolean;
+              top: number;
+              bottom: number;
+              after: string;
+              sr: boolean;
+            }[][];
+          expect(rows.length).toBeGreaterThan(0);
+          for (const stamps of rows) {
+            expect(stamps.length).toBe(3);
+            stamps.forEach((r, i) => {
+              expect(r.w).toBe(22);
+              expect(r.h).toBe(22);
+              expect(r.nameRight).toBe(true);
+              expect(r.lineBelow).toBe(true);
+              expect(r.after).toBe("none");
+              expect(r.sr).toBe(true);
+              // One stamp per line: each starts at or below the end of the one before it.
+              if (i > 0)
+                expect(r.top).toBeGreaterThanOrEqual(stamps[i - 1]!.bottom);
+            });
+          }
+          // Negative control: the Backed by stamps keep their 56 px circles, so the check can fail.
+          const backed = (await tab.evaluate(
+            `parseFloat(getComputedStyle(document.querySelector(".cvh-badge-item"), "::before").width)`,
+          )) as number;
+          expect(backed).toBe(56);
+        } finally {
+          await tab.close();
+        }
+      });
+
     it("the mood rule sees a card that did not hold and one still open (negative control on the rule)", () => {
       const base: Read = {
         layout: "card",
