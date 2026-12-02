@@ -516,7 +516,7 @@ describe("the owner page in the v5 layout (#681)", () => {
     expect(
       page.querySelector('[data-trust-row="countersigned"] .cvh-trust-sub')
         ?.textContent,
-    ).toBe("not countersigned");
+    ).toBe("No countersignature");
     // The v3 Checks card (#713 step 8b): the heading, a neutral strip counting the checks this page ran, one legend line.
     expect(page.querySelector(".cvh-trust-block > h2")?.textContent).toBe(
       "Checks",

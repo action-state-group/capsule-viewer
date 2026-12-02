@@ -5598,18 +5598,13 @@ export function buildHistoryView(
               { class: "cvh-pill", "data-state": group },
               ...sep,
               group === "passed"
-                ? plural(
-                    // A tick beside zero would contradict itself (#825).
+                ? // A tick beside zero would contradict itself (#825); the verifier's own strip is "N passed", not "N of M"
+                  // (Sherlock2, #825: a bare N of M reads as M-N failed).
+                  say(
                     n === 0
-                      ? "deals.trust.verifier.zero"
-                      : "deals.trust.verifier",
-                    countedRows.length,
+                      ? "deals.trust.verifier.passed.zero"
+                      : "deals.trust.verifier.passed",
                     { k: nText },
-                    inputDerived(
-                      "tally:shown",
-                      [""],
-                      String(countedRows.length),
-                    ),
                   )
                 : say("deals.trust.unchecked.verifier", { n: nText }),
             );

@@ -203,13 +203,11 @@ describe("the view's own pack", () => {
           k !== "card.proof.reason.countersigned_unchecked" &&
           // Sherlock2's wording for a witness the directory's key marks as ours (#638), the receipt's own words.
           k !== "witness.own" &&
-          // Sherlock2's words for an owner page's "none" (#790, PR 792): exactly "not countersigned", never the noun;
-          // the fact line outside the count is her "No countersignature" (#825 ruling), the noun she chose.
+          // Sherlock2's words for an owner page's "none": "No countersignature" in both places it is said, the row's
+          // result line and the fact line outside the count (#825 ruling and its follow-up; #790 had "not countersigned").
           !(
-            (k === "deals.trust.sub.none" &&
-              HISTORY_VIEW_WORDING.entries[k] === "not countersigned") ||
-            (k === "deals.checks.none" &&
-              HISTORY_VIEW_WORDING.entries[k] === "No countersignature")
+            (k === "deals.trust.sub.none" || k === "deals.checks.none") &&
+            HISTORY_VIEW_WORDING.entries[k] === "No countersignature"
           ),
       )
       .map(([, v]) => v)

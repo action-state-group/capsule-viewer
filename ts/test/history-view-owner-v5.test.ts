@@ -174,7 +174,7 @@ describe("the trust counts of a check the builder ran and named (#692)", () => {
   it("counts the named checks as passed, says who ran them, and does not say it could not check", () => {
     const page = pageOf(v5());
     expect(textOf(page.querySelector(".cvh-tally"))).toBe(
-      "✓ 2 of 3 checks passed · 1 not checked · 0 failed",
+      "✓ 2 passed · 1 not checked · 0 failed",
     );
     const trust = trustText(page);
     // Who checked and when is said once (the legend and the footer), not on each row (Sherlock2, #713 step 8b).
@@ -359,7 +359,7 @@ describe("the trust counts of a check the builder ran and named (#692)", () => {
     delete checksOf(input)[1]!["at"];
     const page = pageOf(input);
     expect(textOf(page.querySelector(".cvh-tally"))).toBe(
-      "✓ 1 of 3 checks passed · 2 not checked · 0 failed",
+      "✓ 1 passed · 2 not checked · 0 failed",
     );
   });
 
@@ -392,7 +392,7 @@ describe("the trust counts of a check the builder ran and named (#692)", () => {
   it("reads the same on the static page and the scripted page: neither ran the check", () => {
     const input = v5();
     const html = unmarkHtml(historyViewHtml(input));
-    expect(html).toContain("2 of 3 checks passed");
+    expect(html).toContain("2 passed");
     expect(html).not.toContain('data-checks="page"');
   });
 });
@@ -489,7 +489,9 @@ describe("the Checks strip is one tally with no tick on a zero (#825 item 1)", (
       expect(tally).not.toMatch(/countersign/iu);
       // The strip is drawn, not hidden, and no second "passed" count stands beside it.
       expect(tallies[0]?.className).toContain("cvh-ran");
-      expect(trustText(page).match(/\bchecks? passed\b/gu)).toHaveLength(1);
+      expect(
+        trustText(page).match(/\d+ (of this page's checks )?passed\b/gu),
+      ).toHaveLength(1);
       const facts = page.querySelectorAll('[data-history="count-fact"]');
       if (facts.length > 0) {
         expect(textOf(facts[0])).toBe("No countersignature");
