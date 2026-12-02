@@ -516,7 +516,8 @@ const ladderHolds = (s: PageSnapshot, id: string): boolean => {
       // Every record the rung covers must pass; only the references rung (9) is about some records alone (the ones
       // that cite another), so a pass beside "not present" is its whole answer.
       return n === "9"
-        ? st.includes("PASS") && !st.includes("FAIL")
+        ? st.includes("PASS") &&
+            st.every((x) => x === "PASS" || x === "NOT_PRESENT")
         : st.length === 1 && st[0] === "PASS";
     })
   );
