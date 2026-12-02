@@ -315,7 +315,7 @@ describe("the owner page in the v5 layout (#681)", () => {
         ?.textContent,
     ).toMatch(
       new RegExp(
-        `^✓ passed · Another key also signed 1 of ${n} deals: checked by your capsulectl at .+\\. The other ${n - 1} deals weren't signed by another key\\.$`,
+        `^✓ passed · Another key also signed 1 of ${n} deals\\. The other ${n - 1} deals weren't signed by another key\\.$`,
         "u",
       ),
     );
@@ -523,7 +523,7 @@ describe("the owner page in the v5 layout (#681)", () => {
     );
     // The one count: what passed of what was counted; "none" is said beside it and is not counted (#790).
     expect(page.querySelector('[data-history="count"]')?.textContent).toMatch(
-      /^\d+ of \d+ checks? passed · not countersigned$/u,
+      /^✓ \d+ passed · not countersigned$/u,
     );
     expect(page.querySelector('[data-history="ran"]')).toBeNull();
     expect(page.textContent).not.toContain("This page ran");
