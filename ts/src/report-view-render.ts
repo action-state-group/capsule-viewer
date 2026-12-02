@@ -394,6 +394,9 @@ export function renderCalendar(
   const notRun = new Set(
     (first.chart.units ?? []).filter((u) => u.notRun).map((u) => u.unit),
   );
+  // The days the window holds, each a unit of every lane. A grid day that is
+  // not one of them is outside the report (capsule-viewer#819).
+  const inWindow = new Set((first.chart.units ?? []).map((u) => u.unit));
   const hasRoles = view.lanes.some((l) => l.role !== undefined);
   const months: string[] = [];
   for (
@@ -433,7 +436,9 @@ export function renderCalendar(
       const cell = el("td", "cv-day");
       cell.dataset.day = day;
       cell.append(el("div", "cv-dn", String(n).padStart(2, "0")));
-      if (notRun.has(day)) {
+      if (!inWindow.has(day)) {
+        cell.dataset.outside = "";
+      } else if (notRun.has(day)) {
         cell.dataset.notRun = "";
         cell.append(el("div", "cv-nr", w.t("chart.not_run")));
       } else if (hasRoles) roleCell(view, index, day, cell, w);

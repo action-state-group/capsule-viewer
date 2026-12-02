@@ -53,6 +53,7 @@ export const CHART_CSS = `
 .cv-cal{table-layout:fixed;min-width:560px}
 .cv-cal .cv-dn{font-weight:600;font-size:12px}
 .cv-cal .cv-lane{margin:2px 0;overflow-wrap:anywhere}
+.cv-cal td[data-outside]{background:var(--cream);color:var(--slate)}
 .cv-cal td[data-not-run],.cv-period td[data-not-run]{color:var(--slate);font-style:italic;background:repeating-linear-gradient(45deg,var(--cream),var(--cream) 4px,#fff 4px,#fff 8px)}
 .cv-view .cv-ev-label,.cv-view .cv-nr{font-size:12px;color:var(--slate)}
 .cv-cal td[data-scale]{border-radius:6px}
