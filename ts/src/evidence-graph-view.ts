@@ -155,6 +155,7 @@ import {
 import REPORT_PAGE_PACK from "./wording/report-page.en.json" with { type: "json" };
 import { REPORT_PAGE_CSS } from "./report-page-styles.js";
 import {
+  caseParts,
   deferBody,
   recordAddress,
   revealRecord,
@@ -2190,7 +2191,11 @@ function unanchoredListIds(
  * an id of this render's (a render nested in another keeps its own), and a
  * click opens every toggle around the row, as the banner's link does.
  */
-function notMetRowLinks(root: HTMLElement, base: string): FailedRowLink[] {
+function notMetRowLinks(
+  root: HTMLElement,
+  base: string,
+  words: Words,
+): FailedRowLink[] {
   const doc = root.ownerDocument;
   return [
     ...root.querySelectorAll<HTMLElement>(`[${NOT_MET_ROW_ATTRIBUTE}]`),
@@ -2203,13 +2208,47 @@ function notMetRowLinks(root: HTMLElement, base: string): FailedRowLink[] {
         id = `${base}-notmet-${at + 1}-${n}`;
       row.id = id;
     }
+    // A not_met claim's link opens the row around it, builds its body, and
+    // lands on the claim where the page draws it (`data-claim-ref`), else on
+    // the row (6.2, #769).
+    const claims = (row.dataset.notMetClaims ?? "")
+      .split(" ")
+      .filter((claim) => claim !== "")
+      .map((claim) => ({
+        text: claimWords(claim, words),
+        claim,
+        open: () => {
+          openWithAncestors(row);
+          // A table row's own toggle builds the body its claims are in.
+          openWithAncestors(row.querySelector("details"));
+          // The row's body is built when its toggle opens, a task later.
+          const land = (): void => {
+            const drawn = [
+              ...root.querySelectorAll<HTMLElement>("[data-claim-ref]"),
+            ].find((node) => node.dataset.claimRef === claim);
+            if (drawn === undefined) return;
+            openWithAncestors(drawn);
+            drawn.scrollIntoView?.();
+          };
+          const view = doc.defaultView;
+          if (view === null) land();
+          else view.setTimeout(land, 0);
+        },
+      }));
     return {
       text: row.dataset.rowName ?? row.id,
       id: row.id,
+      claims,
       // The row itself, not a lookup by id: another render's row may share it.
       open: () => openWithAncestors(row),
     };
   });
+}
+
+/** A claim named as the reader knows it: the session or conversation its id begins with ("task 1, trial 0"), else its id. */
+function claimWords(claim: string, words: Words): string {
+  const sep = claim.indexOf("::");
+  return sep > 0 ? caseParts(claim.slice(0, sep), words).label : claim;
 }
 
 function metRate(report: ReportNode): string {
@@ -6127,8 +6166,12 @@ async function renderVerifiedContext(
     fillCoreCounts(
       countsNode,
       checked.counts,
-      notMetRowLinks(root, checkedSectionId(root)),
+      notMetRowLinks(root, checkedSectionId(root), strip!.words),
     );
+  // At the deepest depth everything is open, the claim links' folds too.
+  if (countsNode !== undefined && depth === "L2")
+    for (const fold of countsNode.querySelectorAll("details.counts-claims"))
+      (fold as HTMLDetailsElement).open = true;
   // The receipt's links to the core's check list (#489) open it, as the
   // banner's own link does.
   if (receipt !== undefined) {

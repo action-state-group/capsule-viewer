@@ -129,16 +129,28 @@ export const NOT_MET_ROW_ATTRIBUTE = "data-not-met-row";
 export function markNotMetRow(
   row: HTMLElement,
   name: string,
-  count: number,
+  claims: readonly string[],
 ): void {
-  row.setAttribute(NOT_MET_ROW_ATTRIBUTE, String(count));
+  row.setAttribute(NOT_MET_ROW_ATTRIBUTE, String(claims.length));
   row.dataset.rowName = name;
+  // The row's own claims whose verdict is not_met (verification-display 6.2,
+  // #769): the first screen's counts link to each of them.
+  row.dataset.notMetClaims = claims.join(" ");
 }
 
-/** A failed row the counts link to: the row's words and its element's id. */
+/** One not_met claim the counts link to: its words (the session or conversation it belongs to, else its id) and the claim's id. */
+export interface FailedClaimLink {
+  readonly text: string;
+  readonly claim: string;
+  /** Opens the row around the claim and lands on the claim where the page draws it, else on the row. */
+  readonly open: () => void;
+}
+
+/** A failed row the counts link to: the row's words and its element's id, then its not_met claims. */
 export interface FailedRowLink {
   readonly text: string;
   readonly id: string;
+  readonly claims: readonly FailedClaimLink[];
   /** Opens the verification section around the row, as the banner's link does. */
   readonly open: () => void;
 }
@@ -176,6 +188,32 @@ export function fillCoreCounts(
     link.textContent = row.text;
     link.setAttribute("href", `#${row.id}`);
     link.addEventListener("click", row.open);
+    // The row's not_met claims, each its own link (6.2, #769), folded under
+    // the row so a Result with many keeps its first screen short.
+    if (row.claims.length > 0) {
+      const fold = document.createElement("details");
+      fold.className = "counts-claims";
+      fold.dataset.notMetClaims = String(row.claims.length);
+      fold.append(
+        el(
+          "summary",
+          "",
+          `${fmt(row.claims.length)} ${node.dataset.notMetWord ?? ""}`.trim(),
+        ),
+      );
+      const claims = document.createElement("ul");
+      for (const claim of row.claims) {
+        const claimItem = document.createElement("li");
+        const claimLink = el("a", "", claim.text);
+        claimLink.dataset.claim = claim.claim;
+        claimLink.setAttribute("href", `#${row.id}`);
+        claimLink.addEventListener("click", claim.open);
+        claimItem.append(claimLink);
+        claims.append(claimItem);
+      }
+      fold.append(claims);
+      item.append(fold);
+    }
     if (at > 0) list.append(item);
   });
 }

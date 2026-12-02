@@ -1034,7 +1034,10 @@ function renderSummary(
           markNotMetRow(
             tr,
             testName.textContent ?? test.criterionId,
-            test.notMetCount,
+            (test.sessionsByVerdict.get("not_met") ?? []).flatMap((id) => {
+              const claim = claimOf(model, id, test.criterionId);
+              return claim === undefined ? [] : [claim.id];
+            }),
           );
         const rowTier = tier ?? (later ? tierOfRow(test) : undefined);
         if (rowTier !== undefined) {
@@ -1447,6 +1450,8 @@ function sessionBody(
     const box = el("div", "ck");
     box.dataset.crit = test.criterionId;
     box.dataset.critVerdict = test.verdict;
+    // Where the first screen's counts land on this claim (6.2, #769).
+    if (test.claim !== undefined) box.dataset.claimRef = test.claim.id;
     const h = el("div", "h");
     h.append(
       wordPill(

@@ -576,9 +576,14 @@ function rowItem(
   toggle.dataset.contract = row.contractRef;
   // A later claim's verdict is readiness only, never a Not met result.
   const notMet = later
-    ? 0
-    : row.claims.filter((claim) => shownVerdict(claim) === "not_met").length;
-  if (notMet > 0) markNotMetRow(toggle, label ?? row.requirementRef, notMet);
+    ? []
+    : row.claims.filter((claim) => shownVerdict(claim) === "not_met");
+  if (notMet.length > 0)
+    markNotMetRow(
+      toggle,
+      label ?? row.requirementRef,
+      notMet.map((claim) => claim.id),
+    );
   return toggle;
 }
 

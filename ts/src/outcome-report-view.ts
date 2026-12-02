@@ -765,6 +765,8 @@ function conversationBody(
     const tr = element("tr");
     tr.dataset.crit = ref;
     tr.dataset.critVerdict = criterion.verdict;
+    // Where the first screen's counts land on this claim (6.2, #769).
+    if (criterion.claim !== undefined) tr.dataset.claimRef = criterion.claim.id;
     const label = criterionLabel(
       model,
       criterion.checkId,
@@ -2214,7 +2216,16 @@ function renderRules(
           markNotMetRow(
             tr,
             criterionLabel(model, check.id, criterion.id, w).label,
-            notMet.length,
+            notMet.flatMap((c) =>
+              c.criteria.flatMap((cr) =>
+                cr.checkId === check.id &&
+                cr.criterionId === criterion.id &&
+                isMiss(cr.verdict) &&
+                cr.claim !== undefined
+                  ? [cr.claim.id]
+                  : [],
+              ),
+            ),
           );
         tr.dataset.tier = model.criterionTiers.get(ref) ?? "unknown";
         const label = criterionLabel(model, check.id, criterion.id, w);
