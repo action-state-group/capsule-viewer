@@ -1525,6 +1525,7 @@ function renderCheckLists(
   reported: readonly ReportedRow[] = [],
   labelHint = false,
   unanchored: ReadonlySet<string> = new Set(),
+  receiptPage = false,
 ): void {
   const groups = [
     ["page", CHECKED_ON_THIS_PAGE, lists.page as readonly string[]],
@@ -1558,6 +1559,18 @@ function renderCheckLists(
     // capsulectl's own answers on a receipt page (#489) join its group.
     const extra = which === "capsulectl" ? reported : [];
     if (ids.length === 0 && extra.length === 0) continue;
+    // A receipt page's checks are said once, in the trust rows on its face
+    // and the ladder below (#693 step 5): the list of what passed, and of
+    // capsulectl's answers when none failed, would repeat them. What failed
+    // or was not checked stays.
+    if (receiptPage && which === "page") continue;
+    if (
+      receiptPage &&
+      which === "capsulectl" &&
+      ids.length === 0 &&
+      !extra.some((row) => row.status === "fail")
+    )
+      continue;
     host.append(element("h4", heading));
     const list = element("ul");
     list.dataset.checks = which;
@@ -1982,6 +1995,7 @@ async function renderVerificationPage(
       : reportedRows(receipt, model.checkLists, shared),
     receipt === undefined,
     explain ? unanchoredListIds(pageChecks) : new Set(),
+    receipt !== undefined,
   );
   page.append(element("p", model.verifyIndependentlyLine));
   // Folded into one section, closed for a bundle that verified; its summary

@@ -180,9 +180,6 @@ describe.skipIf(executablePath === undefined)(
           );
           expect(await isOpen()).toBe(true);
           // What the link lands on can be read: the core's list and line.
-          expect(
-            await page.isVisible('#cv-checked [data-checks="capsulectl"]'),
-          ).toBe(true);
           expect(await page.isVisible("#cv-checked [data-witness-line]")).toBe(
             true,
           );

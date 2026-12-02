@@ -257,7 +257,18 @@ export async function violations(
   if (c.shape === "bundle") {
     if (shown.core === null) add("1:no core check list");
     else {
-      const core = shown.core;
+      // A receipt page lists no "Checked on this page" and no "Reported by the verifier" (#693 step 5): its trust rows
+      // and ladder stand on what AAC ran on the bundle and what capsulectl answered, which the case states
+      // (and the checks below hold to the oracle and the report), so those stand for the lists.
+      const noLists =
+        c.entry.startsWith("receipt ") &&
+        c.core !== undefined &&
+        shown.core.page.length === 0 &&
+        shown.core.capsulectl.length === 0;
+      const core =
+        noLists && c.core !== undefined
+          ? { ...shown.core, page: c.core.page, capsulectl: c.core.capsulectl }
+          : shown.core;
       if (c.core !== undefined) {
         for (const which of [
           "page",
@@ -887,7 +898,8 @@ describe.skipIf(executablePath === undefined)(
             ...s,
             core: {
               ...s.core!,
-              capsulectl: s.core!.capsulectl.map((r) =>
+              // A receipt page lists no capsulectl rows (#693 step 5): the rows its case states stand for them.
+              capsulectl: p.c.core!.capsulectl.map((r) =>
                 r.replace("witnesses:withheld", "witnesses:pass"),
               ),
             },

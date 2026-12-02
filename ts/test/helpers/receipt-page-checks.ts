@@ -206,12 +206,6 @@ export function measure(fieldSpecs: Record<string, string>): Measured {
     Array.from(document.querySelectorAll("tr[data-rung]"))
       .find((r) => re.test((r.textContent ?? "").slice(0, 80)))
       ?.getAttribute("data-rung-status") ?? null;
-  rows["both_sides"] =
-    document
-      .querySelector(
-        'ul[data-checks="capsulectl"] > li[data-check="capsulectl-counterparty_half"]',
-      )
-      ?.getAttribute("data-check-status") ?? "absent";
   rows["countersigned"] = rung(/Countersign/u);
   // Rung 7 says capsulectl's report of the stamp: "Time-stamped by ..." is capsulectl's pass, which the page did not
   // check itself (NOT_CHECKED), and a failed stamp is FAIL.
@@ -385,6 +379,12 @@ export function violations(
   for (const c of headlineContradictions(m.headline))
     out.push(`headline-contradicts-a-row:${c}`);
   for (const [name, state] of Object.entries(m.stamps)) {
+    // "Both sides signed" has no row below the face now that Technical details list no capsulectl answers
+    // (#693 step 5); the ladder's references rung is the page's own reading, not capsulectl's half check.
+    if (name === "both_sides") {
+      if (state === null) out.push(`stamp-missing:${name}`);
+      continue;
+    }
     const row = m.rows[name] ?? null;
     if (state === null) out.push(`stamp-missing:${name}`);
     else if (row === null) out.push(`stamp-row-missing:${name}`);
