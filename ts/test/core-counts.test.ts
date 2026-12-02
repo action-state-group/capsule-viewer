@@ -171,6 +171,53 @@ describe("the first screen's check counts", () => {
         expect((at as HTMLDetailsElement).open).toBe(true);
   });
 
+  for (const file of ["compliance-bundle.json", "outcome-report-bundle.json"])
+    it(`${file}: a not_met claim's link builds and opens the card the claim is in, and lands on the claim`, async () => {
+      const { bundle } = await sealEvidenceBundle(fixture(file));
+      const root = await render(bundle);
+      const link = root.querySelector<HTMLAnchorElement>(
+        "[data-core-counts] a[data-claim]",
+      )!;
+      link.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+      await new Promise((done) => setTimeout(done, 50));
+      const drawn = root.querySelector<HTMLElement>(
+        `[data-claim-ref="${link.dataset.claim}"]`,
+      )!;
+      expect(drawn).not.toBeNull();
+      expect(drawn.id).toBe(link.getAttribute("href")!.slice(1));
+      for (
+        let at: Element | null = drawn.parentElement;
+        at !== null && at !== root;
+        at = at.parentElement
+      )
+        if (at.tagName === "DETAILS")
+          expect((at as HTMLDetailsElement).open).toBe(true);
+    });
+
+  it("a plain Result page, where no module marks a row, still links each not_met claim, to where the page draws it", async () => {
+    const source = fixture("result-root-bundle.json");
+    const { bundle } = await sealEvidenceBundle(source);
+    const root = await render(bundle);
+    expect(root.querySelector("[data-not-met-row]")).toBeNull();
+    const notMet = (resultDocOf(source).claims as Obj[])
+      .filter((claim) => claim.verdict === "not_met")
+      .map((claim) => claim.id as string);
+    expect(notMet.length).toBeGreaterThan(0);
+    const links = [
+      ...root.querySelectorAll<HTMLAnchorElement>(
+        "[data-core-counts] a[data-claim]",
+      ),
+    ];
+    expect(links.map((a) => a.dataset.claim).sort()).toEqual(notMet.sort());
+    // A real address, so the static page needs no script: the claim's own
+    // element carries it.
+    for (const link of links) {
+      const target = root.querySelector(link.getAttribute("href")!)!;
+      expect(target).not.toBeNull();
+      expect((target as HTMLElement).dataset.claimRef).toBe(link.dataset.claim);
+    }
+  });
+
   it("a link opens every toggle around its row", async () => {
     const { bundle } = await sealEvidenceBundle(
       fixture("compliance-bundle.json"),

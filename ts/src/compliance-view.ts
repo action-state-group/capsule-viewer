@@ -36,6 +36,7 @@ import { spotCheckToggle } from "./spot-check.js";
 import { DEFAULT_WORDS, type Words } from "./contract-report-wording.js";
 import { ROW_TIERS, type RowTier, type TierOf } from "./evidence-contract.js";
 import {
+  claimAddress,
   caseHref,
   caseParts,
   judgedOf,
@@ -1451,7 +1452,10 @@ function sessionBody(
     box.dataset.crit = test.criterionId;
     box.dataset.critVerdict = test.verdict;
     // Where the first screen's counts land on this claim (6.2, #769).
-    if (test.claim !== undefined) box.dataset.claimRef = test.claim.id;
+    if (test.claim !== undefined) {
+      box.dataset.claimRef = test.claim.id;
+      box.id = claimAddress(test.claim.id);
+    }
     const h = el("div", "h");
     h.append(
       wordPill(

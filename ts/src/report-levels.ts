@@ -687,6 +687,11 @@ export function recordAddress(recordId: string): string {
 // Show evidence (capsule-viewer#83)
 // ---------------------------------------------------------------------------
 
+/** The address of a claim where the page draws it: the first screen's links to a not_met claim point here (#769). */
+export function claimAddress(claimId: string): string {
+  return `claim-${claimId.replace(/[^A-Za-z0-9_.:-]/gu, "_")}`;
+}
+
 /** The address of a number on the page, beside `recordAddress`: the core's "Cited by" links point here. */
 export function numberAddress(key: string): string {
   return `n-${key.replace(/[^A-Za-z0-9_.:-]/gu, "_")}`;
