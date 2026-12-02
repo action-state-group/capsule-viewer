@@ -36,7 +36,6 @@ import { spotCheckToggle } from "./spot-check.js";
 import { DEFAULT_WORDS, type Words } from "./contract-report-wording.js";
 import { ROW_TIERS, type RowTier, type TierOf } from "./evidence-contract.js";
 import {
-  claimAddress,
   caseHref,
   caseParts,
   judgedOf,
@@ -1037,7 +1036,8 @@ function renderSummary(
             testName.textContent ?? test.criterionId,
             (test.sessionsByVerdict.get("not_met") ?? []).flatMap((id) => {
               const claim = claimOf(model, id, test.criterionId);
-              return claim === undefined ? [] : [claim.id];
+              // The claim is in its session's card, which has the one address.
+              return claim === undefined ? [] : [{ id: claim.id, caseId: id }];
             }),
           );
         const rowTier = tier ?? (later ? tierOfRow(test) : undefined);
@@ -1452,10 +1452,7 @@ function sessionBody(
     box.dataset.crit = test.criterionId;
     box.dataset.critVerdict = test.verdict;
     // Where the first screen's counts land on this claim (6.2, #769).
-    if (test.claim !== undefined) {
-      box.dataset.claimRef = test.claim.id;
-      box.id = claimAddress(test.claim.id);
-    }
+    if (test.claim !== undefined) box.dataset.claimRef = test.claim.id;
     const h = el("div", "h");
     h.append(
       wordPill(

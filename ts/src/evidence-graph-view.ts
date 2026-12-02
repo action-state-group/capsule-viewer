@@ -139,6 +139,7 @@ import {
   coreStripModel,
   fillCoreCounts,
   type FailedClaimLink,
+  type NotMetClaimMark,
   NOT_MET_ROW_ATTRIBUTE,
   renderCoreCounts,
   renderCoreIdentity,
@@ -158,8 +159,11 @@ import REPORT_PAGE_PACK from "./wording/report-page.en.json" with { type: "json"
 import { REPORT_PAGE_CSS } from "./report-page-styles.js";
 import {
   caseParts,
+  caseAddress,
+  caseHref,
   claimAddress,
   deferBody,
+  fillPendingBodies,
   revealCase,
   recordAddress,
   revealRecord,
@@ -2208,37 +2212,65 @@ function notMetRowLinks(
   // session or conversation card, then lands on the claim a task later
   // (6.2, #769).
   const claimLink = (
-    claim: string,
+    mark: NotMetClaimMark,
     row: HTMLElement | undefined,
-  ): FailedClaimLink => ({
-    text: claimWords(claim, words),
-    claim,
-    href: claimAddress(claim),
-    open: () => {
-      if (row !== undefined) {
-        openWithAncestors(row);
-        // A table row's own toggle builds the body its claims are in.
-        openWithAncestors(row.querySelector("details"));
-      }
-      const sep = claim.indexOf("::");
-      if (sep > 0) revealCase(doc, claim.slice(0, sep));
-      const land = (): void => {
-        const drawn = [
-          ...root.querySelectorAll<HTMLElement>("[data-claim-ref]"),
-        ].find((node) => node.dataset.claimRef === claim);
-        if (drawn === undefined) return;
-        openWithAncestors(drawn);
-        drawn.scrollIntoView?.();
-      };
-      const view = doc.defaultView;
-      if (view === null) land();
-      else view.setTimeout(land, 0);
-    },
-  });
+  ): FailedClaimLink => {
+    const claim = mark.id;
+    // The card the claim is drawn in has the one address (`caseAddress`);
+    // otherwise the claim's element has its own (`claimAddress`).
+    const caseId =
+      mark.caseId ??
+      (row === undefined && doc.getElementById(claimAddress(claim)) === null
+        ? claim.slice(0, Math.max(claim.indexOf("::"), 0)) || undefined
+        : undefined);
+    return {
+      text: claimWords(claim, words),
+      claim,
+      href: caseId === undefined ? `#${claimAddress(claim)}` : caseHref(caseId),
+      open: () => {
+        if (row !== undefined) {
+          openWithAncestors(row);
+          // A table row's own toggle builds the body its claims are in.
+          openWithAncestors(row.querySelector("details"));
+        }
+        if (caseId !== undefined) revealCase(doc, caseId);
+        const land = (): void => {
+          const find = (): HTMLElement | undefined => {
+            const inCard =
+              caseId === undefined
+                ? null
+                : doc.getElementById(caseAddress(caseId));
+            return [inCard, root]
+              .flatMap((from) =>
+                from === null
+                  ? []
+                  : [...from.querySelectorAll<HTMLElement>("[data-claim-ref]")],
+              )
+              .find((node) => node.dataset.claimRef === claim);
+          };
+          // A claim in a body no toggle of the page has built yet (a row a
+          // module does not mark): build the pending bodies, then look.
+          let drawn = find();
+          if (drawn === undefined) {
+            fillPendingBodies(root);
+            drawn = find();
+          }
+          if (drawn === undefined) return;
+          openWithAncestors(drawn);
+          drawn.scrollIntoView?.();
+        };
+        const view = doc.defaultView;
+        if (view === null) land();
+        else view.setTimeout(land, 0);
+      },
+    };
+  };
+  // The claims the counts link to: the strip's own not_met figure's claims.
+  const eligible = new Set(notMetClaimIds(result));
   const held = new Set<string>();
   const rows = [
     ...root.querySelectorAll<HTMLElement>(`[${NOT_MET_ROW_ATTRIBUTE}]`),
-  ].map((row, at) => {
+  ].flatMap((row, at) => {
     // Unique in the document: a second report mounted beside this one keeps
     // its own ids, so its links reach its own rows.
     if (row.id === "") {
@@ -2247,26 +2279,32 @@ function notMetRowLinks(
         id = `${base}-notmet-${at + 1}-${n}`;
       row.id = id;
     }
-    const claims = (row.dataset.notMetClaims ?? "")
-      .split(" ")
-      .filter((claim) => claim !== "")
-      .map((claim) => {
-        held.add(claim);
-        return claimLink(claim, row);
+    const claims = (
+      JSON.parse(row.dataset.notMetClaims ?? "[]") as NotMetClaimMark[]
+    )
+      .filter((mark) => eligible.has(mark.id))
+      .map((mark) => {
+        held.add(mark.id);
+        return claimLink(mark, row);
       });
-    return {
-      text: row.dataset.rowName ?? row.id,
-      id: row.id,
-      claims,
-      // The row itself, not a lookup by id: another render's row may share it.
-      open: () => openWithAncestors(row),
-    };
+    // A row whose not_met results are none of the strip's claims (a
+    // calibration check) has nothing to link to.
+    if (claims.length === 0) return [];
+    return [
+      {
+        text: row.dataset.rowName ?? row.id,
+        id: row.id,
+        claims,
+        // The row itself, not a lookup by id: another render's row may share it.
+        open: () => openWithAncestors(row),
+      },
+    ];
   });
   // Every other not_met claim of the Result (a page whose module marks no
   // row, or a claim the module's rows leave out) is linked on its own.
   const loose = notMetClaimIds(result)
     .filter((claim) => !held.has(claim))
-    .map((claim) => claimLink(claim, undefined));
+    .map((claim) => claimLink({ id: claim }, undefined));
   return { rows, loose };
 }
 

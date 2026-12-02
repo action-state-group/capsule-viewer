@@ -33,7 +33,6 @@ import {
 } from "@action-state-group/agent-action-capsule";
 import { OUTCOME_REPORT_CSS } from "./outcome-report-styles.js";
 import {
-  claimAddress,
   judgedOf,
   lazyBody,
   levelToggle,
@@ -767,10 +766,7 @@ function conversationBody(
     tr.dataset.crit = ref;
     tr.dataset.critVerdict = criterion.verdict;
     // Where the first screen's counts land on this claim (6.2, #769).
-    if (criterion.claim !== undefined) {
-      tr.dataset.claimRef = criterion.claim.id;
-      tr.id = claimAddress(criterion.claim.id);
-    }
+    if (criterion.claim !== undefined) tr.dataset.claimRef = criterion.claim.id;
     const label = criterionLabel(
       model,
       criterion.checkId,
@@ -2226,7 +2222,13 @@ function renderRules(
                 cr.criterionId === criterion.id &&
                 isMiss(cr.verdict) &&
                 cr.claim !== undefined
-                  ? [cr.claim.id]
+                  ? [
+                      {
+                        id: cr.claim.id,
+                        // The claim is in its conversation's card.
+                        caseId: c.conversationId,
+                      },
+                    ]
                   : [],
               ),
             ),

@@ -129,13 +129,19 @@ export const NOT_MET_ROW_ATTRIBUTE = "data-not-met-row";
 export function markNotMetRow(
   row: HTMLElement,
   name: string,
-  claims: readonly string[],
+  claims: readonly NotMetClaimMark[],
 ): void {
   row.setAttribute(NOT_MET_ROW_ATTRIBUTE, String(claims.length));
   row.dataset.rowName = name;
   // The row's own claims whose verdict is not_met (verification-display 6.2,
   // #769): the first screen's counts link to each of them.
-  row.dataset.notMetClaims = claims.join(" ");
+  row.dataset.notMetClaims = JSON.stringify(claims);
+}
+
+/** A not_met claim a module draws in a row: its id, and the id of the case card it is drawn in, when it is drawn in one (else at the claim's own address). */
+export interface NotMetClaimMark {
+  readonly id: string;
+  readonly caseId?: string;
 }
 
 /** The ids of the Result's claims whose verdict is not_met, in force and not calibration checks: the claims the first screen's counts link to (6.2, #769). */
@@ -152,6 +158,7 @@ export function notMetClaimIds(result: ResultRoot): string[] {
 export interface FailedClaimLink {
   readonly text: string;
   readonly claim: string;
+  /** The fragment (`#...`) the link goes to: the card the claim is in, else the claim's own address. */
   readonly href: string;
   /** Opens the row around the claim and lands on the claim where the page draws it, else on the row. */
   readonly open: () => void;
@@ -196,7 +203,7 @@ export function fillCoreCounts(
   const claimLink = (claim: FailedClaimLink): HTMLElement => {
     const link = el("a", "", claim.text);
     link.dataset.claim = claim.claim;
-    link.setAttribute("href", `#${claim.href}`);
+    link.setAttribute("href", claim.href);
     link.addEventListener("click", claim.open);
     return link;
   };

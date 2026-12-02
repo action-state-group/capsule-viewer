@@ -12,8 +12,8 @@ import type { Words } from "./contract-report-wording.js";
 import { ROW_TIERS, type RowTier, type TierOf } from "./evidence-contract.js";
 import { GENERIC_REPORT_CSS } from "./generic-report-styles.js";
 import {
-  claimAddress,
   assuranceRow,
+  claimAddress,
   levelToggle,
   proofList,
   reportSummary,
@@ -584,7 +584,7 @@ function rowItem(
     markNotMetRow(
       toggle,
       label ?? row.requirementRef,
-      notMet.map((claim) => claim.id),
+      notMet.map((claim) => ({ id: claim.id })),
     );
   return toggle;
 }

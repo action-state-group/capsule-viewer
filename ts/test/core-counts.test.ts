@@ -17,6 +17,7 @@ import {
   checkCounts,
   renderUnableToVerify,
 } from "../src/evidence-graph-view.js";
+import { fillPendingBodies } from "../src/report-levels.js";
 import { sealEvidenceBundle } from "./helpers/sealed-bundle.js";
 
 type Obj = Record<string, unknown>;
@@ -27,6 +28,9 @@ const fixture = (name: string): Obj =>
   ) as Obj;
 
 async function render(bundle: unknown): Promise<HTMLElement> {
+  // One page in the document: a case card holds the address of its case on
+  // the page, so an earlier test's page would keep it.
+  document.body.replaceChildren();
   const root = document.body.appendChild(document.createElement("main"));
   await renderEvidenceGraph(bundle, root, undefined, {});
   return root;
@@ -127,7 +131,9 @@ describe("the first screen's check counts", () => {
         notMet.sort(),
       );
       rows.forEach((row, i) => {
-        const own = (row.dataset.notMetClaims ?? "").split(" ");
+        const own = (
+          JSON.parse(row.dataset.notMetClaims ?? "[]") as { id: string }[]
+        ).map((mark) => mark.id);
         const fold = links[i]!.parentElement!.querySelector(
           "details.counts-claims",
         )!;
@@ -184,7 +190,9 @@ describe("the first screen's check counts", () => {
         `[data-claim-ref="${link.dataset.claim}"]`,
       )!;
       expect(drawn).not.toBeNull();
-      expect(drawn.id).toBe(link.getAttribute("href")!.slice(1));
+      expect(drawn.closest("[data-case]")?.id ?? drawn.id).toBe(
+        decodeURIComponent(link.getAttribute("href")!.slice(1)),
+      );
       for (
         let at: Element | null = drawn.parentElement;
         at !== null && at !== root;
@@ -192,6 +200,24 @@ describe("the first screen's check counts", () => {
       )
         if (at.tagName === "DETAILS")
           expect((at as HTMLDetailsElement).open).toBe(true);
+    });
+
+  for (const file of ["compliance-bundle.json", "outcome-report-bundle.json"])
+    it(`${file}: every body built, the claim links' targets each exist once`, async () => {
+      const { bundle } = await sealEvidenceBundle(fixture(file));
+      const root = await render(bundle);
+      fillPendingBodies(root);
+      const ids = [...root.querySelectorAll("[id]")].map((node) => node.id);
+      expect(new Set(ids).size).toBe(ids.length);
+      for (const link of root.querySelectorAll<HTMLAnchorElement>(
+        "[data-core-counts] a[data-claim]",
+      ))
+        expect(
+          root.querySelectorAll(
+            `[id="${decodeURIComponent(link.getAttribute("href")!.slice(1))}"]`,
+          ),
+          link.dataset.claim,
+        ).toHaveLength(1);
     });
 
   it("a plain Result page, where no module marks a row, still links each not_met claim, to where the page draws it", async () => {
@@ -216,6 +242,30 @@ describe("the first screen's check counts", () => {
       expect(target).not.toBeNull();
       expect((target as HTMLElement).dataset.claimRef).toBe(link.dataset.claim);
     }
+  });
+
+  it("a calibration claim is no claim the counts link to: the strip's figure leaves it out, and so do the links", async () => {
+    const source = fixture("result-root-bundle.json");
+    source.extensions = {
+      ...((source.extensions as Obj | undefined) ?? {}),
+      "contract-report/v1": {},
+    };
+    const claims = resultDocOf(source).claims as Obj[];
+    const calibrated = claims.find((claim) => claim.verdict === "not_met")!;
+    calibrated.type = "calibration";
+    const { bundle } = await sealEvidenceBundle(source);
+    const root = await render(bundle);
+    const linked = [
+      ...root.querySelectorAll<HTMLAnchorElement>(
+        "[data-core-counts] a[data-claim]",
+      ),
+    ].map((a) => a.dataset.claim);
+    expect(linked).not.toContain(calibrated.id);
+    // A row whose only not_met claim is the calibration check has no entry.
+    expect(
+      [...root.querySelectorAll("[data-core-counts] [data-failed-rows] > li")]
+        .length,
+    ).toBe(new Set(linked).size);
   });
 
   it("a link opens every toggle around its row", async () => {
