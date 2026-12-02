@@ -7,7 +7,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { sealEvidenceBundle } from "./helpers/sealed-bundle.js";
 import { launchChromium } from "./helpers/hang-ceiling.js";
 
-// A not_met claim's link on the first screen, in a real browser (#769): the
+// A not_met row's link on the first screen, in a real browser (#769): the
 // bodies of the cards are built lazily (an observer or a toggle), so the click
 // has to build and open the card the claim is in and land on the claim.
 
@@ -47,7 +47,7 @@ describe.skipIf(executablePath === undefined)(
     });
 
     for (const file of ["outcome-report-bundle.json", "compliance-bundle.json"])
-      it(`${file}: a click builds and opens the claim's card and lands on the claim`, async () => {
+      it(`${file}: a click builds and opens the row's first claim's card and focuses the claim`, async () => {
         const { bundle } = await sealEvidenceBundle(
           JSON.parse(
             readFileSync(
@@ -70,20 +70,26 @@ describe.skipIf(executablePath === undefined)(
             }
           ).renderEvidenceGraph(b, document.getElementById("app")!);
         }, bundle);
-        // The last claim link: the card it is in is far from the viewport.
+        // The last row's link: the card its first claim is in is far from
+        // the viewport.
         const result = await page.evaluate(async () => {
           const links = [
             ...document.querySelectorAll<HTMLAnchorElement>(
-              "[data-core-counts] a[data-claim]",
+              "[data-core-counts] [data-failed-rows] > li > a",
             ),
           ];
           const link = links[links.length - 1]!;
-          const claim = link.dataset.claim!;
-          const before = document.querySelector(`[data-claim-ref="${claim}"]`);
+          const row = document.querySelector<HTMLElement>(
+            link.getAttribute("href")!,
+          )!;
+          const first = (
+            JSON.parse(row.dataset.notMetClaims ?? "[]") as { id: string }[]
+          )[0]!.id;
+          const before = document.querySelector(`[data-claim-ref="${first}"]`);
           link.click();
           await new Promise((done) => setTimeout(done, 300));
           const drawn = document.querySelector<HTMLElement>(
-            `[data-claim-ref="${claim}"]`,
+            `[data-claim-ref="${first}"]`,
           );
           const closed: string[] = [];
           for (
@@ -98,12 +104,14 @@ describe.skipIf(executablePath === undefined)(
             links: links.length,
             builtBefore: before !== null,
             drawn: drawn !== null,
+            focused: drawn !== null && document.activeElement === drawn,
             closed,
             visible: box !== undefined && box.height > 0,
           };
         });
         expect(result.links).toBeGreaterThan(0);
         expect(result.drawn).toBe(true);
+        expect(result.focused).toBe(true);
         expect(result.closed).toEqual([]);
         expect(result.visible).toBe(true);
       });

@@ -13,7 +13,6 @@ import { ROW_TIERS, type RowTier, type TierOf } from "./evidence-contract.js";
 import { GENERIC_REPORT_CSS } from "./generic-report-styles.js";
 import {
   assuranceRow,
-  claimAddress,
   levelToggle,
   proofList,
   reportSummary,
@@ -485,7 +484,6 @@ function claimItem(
 ): HTMLElement {
   const item = el("li", "");
   item.dataset.claimRef = claim.id;
-  item.id = claimAddress(claim.id);
   const head = el("span", "");
   const id = tagSource(
     el("code", "cid", claimText(w, claim, "id", claim.id)),

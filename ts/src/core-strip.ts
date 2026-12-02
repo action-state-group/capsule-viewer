@@ -134,11 +134,11 @@ export function markNotMetRow(
   row.setAttribute(NOT_MET_ROW_ATTRIBUTE, String(claims.length));
   row.dataset.rowName = name;
   // The row's own claims whose verdict is not_met (verification-display 6.2,
-  // #769): the first screen's counts link to each of them.
+  // #769): the row's link counts them and lands on the first.
   row.dataset.notMetClaims = JSON.stringify(claims);
 }
 
-/** A not_met claim a module draws in a row: its id, and the id of the case card it is drawn in, when it is drawn in one (else at the claim's own address). */
+/** A not_met claim a module draws in a row: its id, and the id of the case card it is drawn in, when it is drawn in one. */
 export interface NotMetClaimMark {
   readonly id: string;
   readonly caseId?: string;
@@ -154,22 +154,12 @@ export function notMetClaimIds(result: ResultRoot): string[] {
     .map((claim) => claim.id);
 }
 
-/** One not_met claim the counts link to: its words (the session or conversation it belongs to, else its id), the claim's id and its address on the page. */
-export interface FailedClaimLink {
-  readonly text: string;
-  readonly claim: string;
-  /** The fragment (`#...`) the link goes to: the card the claim is in, else the claim's own address. */
-  readonly href: string;
-  /** Opens the row around the claim and lands on the claim where the page draws it, else on the row. */
-  readonly open: () => void;
-}
-
-/** A failed row the counts link to: the row's words and its element's id, then its not_met claims. */
+/** A failed row the counts link to: the row's words and its element's id, and how many not_met claims it holds (verification-display 6.2, #769). */
 export interface FailedRowLink {
   readonly text: string;
   readonly id: string;
-  readonly claims: readonly FailedClaimLink[];
-  /** Opens the verification section around the row, as the banner's link does. */
+  readonly count: number;
+  /** Opens the row with its not_met claims visible and puts focus on the first. */
   readonly open: () => void;
 }
 
@@ -182,8 +172,6 @@ export function fillCoreCounts(
     readonly notChecked: number;
   },
   failedRows: readonly FailedRowLink[],
-  /** The not_met claims no marked row holds: each its own entry under the label. */
-  looseClaims: readonly FailedClaimLink[] = [],
 ): void {
   node.dataset.passed = String(counts.passed);
   node.dataset.failed = String(counts.failed);
@@ -194,62 +182,25 @@ export function fillCoreCounts(
     );
   const label = node.querySelector<HTMLElement>(".counts-notmet")!;
   const list = node.querySelector<HTMLElement>(".counts-failed")!;
-  if (failedRows.length === 0 && looseClaims.length === 0) {
+  if (failedRows.length === 0) {
     label.remove();
     list.remove();
     return;
   }
   label.textContent = node.dataset.notMetWord ?? "";
-  const claimLink = (claim: FailedClaimLink): HTMLElement => {
-    const link = el("a", "", claim.text);
-    link.dataset.claim = claim.claim;
-    link.setAttribute("href", claim.href);
-    link.addEventListener("click", claim.open);
-    return link;
-  };
-  // The list's one template item is the first entry's; later entries are new.
-  let first = true;
-  const entry = (): HTMLElement => {
-    if (first) {
-      first = false;
-      const item = list.firstElementChild as HTMLElement;
-      item.querySelector("a")!.remove();
-      return item;
-    }
-    const item = document.createElement("li");
-    list.append(item);
-    return item;
-  };
-  for (const row of failedRows) {
-    const item = entry();
-    const link = el("a", "", row.text);
+  failedRows.forEach((row, at) => {
+    const item =
+      at === 0 ? list.firstElementChild! : document.createElement("li");
+    const link =
+      at === 0 ? item.querySelector("a")! : item.appendChild(el("a", ""));
+    // The row's label and its own not_met count, never one verdict for the
+    // row (evidence-result-v0 section 3).
+    link.textContent =
+      `${row.text} · ${fmt(row.count)} ${node.dataset.notMetWord ?? ""}`.trim();
     link.setAttribute("href", `#${row.id}`);
     link.addEventListener("click", row.open);
-    item.append(link);
-    // The row's not_met claims, each its own link (6.2, #769), folded under
-    // the row so a Result with many keeps its first screen short.
-    if (row.claims.length > 0) {
-      const fold = document.createElement("details");
-      fold.className = "counts-claims";
-      fold.dataset.notMetClaims = String(row.claims.length);
-      fold.append(
-        el(
-          "summary",
-          "",
-          `${fmt(row.claims.length)} ${node.dataset.notMetWord ?? ""}`.trim(),
-        ),
-      );
-      const claims = document.createElement("ul");
-      for (const claim of row.claims) {
-        const claimItem = document.createElement("li");
-        claimItem.append(claimLink(claim));
-        claims.append(claimItem);
-      }
-      fold.append(claims);
-      item.append(fold);
-    }
-  }
-  for (const claim of looseClaims) entry().append(claimLink(claim));
+    if (at > 0) list.append(item);
+  });
 }
 
 function el(tag: string, className: string, text?: string): HTMLElement {

@@ -138,7 +138,6 @@ import {
   CORE_STRIP_ATTRIBUTE,
   coreStripModel,
   fillCoreCounts,
-  type FailedClaimLink,
   type NotMetClaimMark,
   NOT_MET_ROW_ATTRIBUTE,
   renderCoreCounts,
@@ -158,11 +157,7 @@ import {
 import REPORT_PAGE_PACK from "./wording/report-page.en.json" with { type: "json" };
 import { REPORT_PAGE_CSS } from "./report-page-styles.js";
 import {
-  caseParts,
   caseAddress,
-  caseHref,
-  claimAddress,
-  claimHref,
   deferBody,
   fillPendingBodies,
   revealCase,
@@ -2203,75 +2198,20 @@ function unanchoredListIds(
 function notMetRowLinks(
   root: HTMLElement,
   base: string,
-  words: Words,
   result: ResultRoot,
-): { rows: FailedRowLink[]; loose: FailedClaimLink[] } {
+): FailedRowLink[] {
   const doc = root.ownerDocument;
-  // A not_met claim's link goes to where the page draws the claim
-  // (`claimAddress`), which the static page has built and the scripted page
-  // builds on the click: it opens the row around the claim and the claim's
-  // session or conversation card, then lands on the claim a task later
-  // (6.2, #769).
-  const claimLink = (
-    mark: NotMetClaimMark,
-    row: HTMLElement | undefined,
-  ): FailedClaimLink => {
-    const claim = mark.id;
-    // The card the claim is drawn in has the one address (`caseAddress`);
-    // otherwise the claim's element has its own (`claimAddress`).
-    const caseId =
-      mark.caseId ??
-      (row === undefined && doc.getElementById(claimAddress(claim)) === null
-        ? claim.slice(0, Math.max(claim.indexOf("::"), 0)) || undefined
-        : undefined);
-    return {
-      text: claimWords(claim, words),
-      claim,
-      href: caseId === undefined ? claimHref(claim) : caseHref(caseId),
-      open: () => {
-        if (row !== undefined) {
-          openWithAncestors(row);
-          // A table row's own toggle builds the body its claims are in.
-          openWithAncestors(row.querySelector("details"));
-        }
-        if (caseId !== undefined) revealCase(doc, caseId);
-        const land = (): void => {
-          const find = (): HTMLElement | undefined => {
-            const inCard =
-              caseId === undefined
-                ? null
-                : doc.getElementById(caseAddress(caseId));
-            return [inCard, root]
-              .flatMap((from) =>
-                from === null
-                  ? []
-                  : [...from.querySelectorAll<HTMLElement>("[data-claim-ref]")],
-              )
-              .find((node) => node.dataset.claimRef === claim);
-          };
-          // A claim in a body no toggle of the page has built yet (a row a
-          // module does not mark): build the pending bodies, then look.
-          let drawn = find();
-          if (drawn === undefined) {
-            fillPendingBodies(root);
-            drawn = find();
-          }
-          if (drawn === undefined) return;
-          openWithAncestors(drawn);
-          drawn.scrollIntoView?.();
-        };
-        const view = doc.defaultView;
-        if (view === null) land();
-        else view.setTimeout(land, 0);
-      },
-    };
-  };
-  // The claims the counts link to: the strip's own not_met figure's claims.
+  // The claims the counts speak of: the strip's own not_met figure's claims.
   const eligible = new Set(notMetClaimIds(result));
-  const held = new Set<string>();
-  const rows = [
+  return [
     ...root.querySelectorAll<HTMLElement>(`[${NOT_MET_ROW_ATTRIBUTE}]`),
   ].flatMap((row, at) => {
+    const claims = (
+      JSON.parse(row.dataset.notMetClaims ?? "[]") as NotMetClaimMark[]
+    ).filter((mark) => eligible.has(mark.id));
+    // A row whose not_met results are none of the strip's claims (a
+    // calibration check) has nothing to link to.
+    if (claims.length === 0) return [];
     // Unique in the document: a second report mounted beside this one keeps
     // its own ids, so its links reach its own rows.
     if (row.id === "") {
@@ -2280,39 +2220,59 @@ function notMetRowLinks(
         id = `${base}-notmet-${at + 1}-${n}`;
       row.id = id;
     }
-    const claims = (
-      JSON.parse(row.dataset.notMetClaims ?? "[]") as NotMetClaimMark[]
-    )
-      .filter((mark) => eligible.has(mark.id))
-      .map((mark) => {
-        held.add(mark.id);
-        return claimLink(mark, row);
-      });
-    // A row whose not_met results are none of the strip's claims (a
-    // calibration check) has nothing to link to.
-    if (claims.length === 0) return [];
+    const first = claims[0]!;
     return [
       {
         text: row.dataset.rowName ?? row.id,
         id: row.id,
-        claims,
-        // The row itself, not a lookup by id: another render's row may share it.
-        open: () => openWithAncestors(row),
+        count: claims.length,
+        // The row opens with its not_met claims visible and focus lands on
+        // the first (6.2, #769): the row's own toggle builds its body, the
+        // card the first claim is in is revealed, and a task later the claim
+        // takes focus, as toggles build then.
+        open: () => {
+          openWithAncestors(row);
+          // A table row's own toggle builds the body its claims are in.
+          openWithAncestors(row.querySelector("details"));
+          if (first.caseId !== undefined) revealCase(doc, first.caseId);
+          const land = (): void => {
+            const find = (): HTMLElement | undefined => {
+              const inCard =
+                first.caseId === undefined
+                  ? null
+                  : doc.getElementById(caseAddress(first.caseId));
+              return [inCard, row, root]
+                .flatMap((from) =>
+                  from === null
+                    ? []
+                    : [
+                        ...from.querySelectorAll<HTMLElement>(
+                          "[data-claim-ref]",
+                        ),
+                      ],
+                )
+                .find((node) => node.dataset.claimRef === first.id);
+            };
+            // A claim in a body no toggle has built yet: build the pending
+            // bodies, then look.
+            let drawn = find();
+            if (drawn === undefined) {
+              fillPendingBodies(root);
+              drawn = find();
+            }
+            if (drawn === undefined) return;
+            openWithAncestors(drawn);
+            if (!drawn.hasAttribute("tabindex")) drawn.tabIndex = -1;
+            drawn.focus?.({ preventScroll: false });
+            drawn.scrollIntoView?.();
+          };
+          const view = doc.defaultView;
+          if (view === null) land();
+          else view.setTimeout(land, 0);
+        },
       },
     ];
   });
-  // Every other not_met claim of the Result (a page whose module marks no
-  // row, or a claim the module's rows leave out) is linked on its own.
-  const loose = notMetClaimIds(result)
-    .filter((claim) => !held.has(claim))
-    .map((claim) => claimLink({ id: claim }, undefined));
-  return { rows, loose };
-}
-
-/** A claim named as the reader knows it: the session or conversation its id begins with ("task 1, trial 0"), else its id. */
-function claimWords(claim: string, words: Words): string {
-  const sep = claim.indexOf("::");
-  return sep > 0 ? caseParts(claim.slice(0, sep), words).label : claim;
 }
 
 function metRate(report: ReportNode): string {
@@ -3256,7 +3216,6 @@ function renderResultPage(result: ResultRoot, root: HTMLElement): void {
             : id,
       );
       item.dataset.claimRef = id;
-      item.id = claimAddress(id);
       if (claim?.failed) item.className = "claim-failed";
       else if (claim?.support === "unsupported")
         item.className = "claim-unsupported";
@@ -6227,19 +6186,12 @@ async function renderVerifiedContext(
   const summary = root.querySelector<HTMLElement>("[data-verify-summary]");
   if (summary !== null) summary.textContent = checked.line;
   // The first screen's counts, and a link to every Not met row (#605).
-  if (countsNode !== undefined) {
-    const links = notMetRowLinks(
-      root,
-      checkedSectionId(root),
-      strip!.words,
-      strip!.result,
+  if (countsNode !== undefined)
+    fillCoreCounts(
+      countsNode,
+      checked.counts,
+      notMetRowLinks(root, checkedSectionId(root), strip!.result),
     );
-    fillCoreCounts(countsNode, checked.counts, links.rows, links.loose);
-  }
-  // At the deepest depth everything is open, the claim links' folds too.
-  if (countsNode !== undefined && depth === "L2")
-    for (const fold of countsNode.querySelectorAll("details.counts-claims"))
-      (fold as HTMLDetailsElement).open = true;
   // The receipt's links to the core's check list (#489) open it, as the
   // banner's own link does.
   if (receipt !== undefined) {

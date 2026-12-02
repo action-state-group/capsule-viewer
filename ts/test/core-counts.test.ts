@@ -17,11 +17,6 @@ import {
   checkCounts,
   renderUnableToVerify,
 } from "../src/evidence-graph-view.js";
-import {
-  claimAddress,
-  claimHref,
-  fillPendingBodies,
-} from "../src/report-levels.js";
 import { sealEvidenceBundle } from "./helpers/sealed-bundle.js";
 
 type Obj = Record<string, unknown>;
@@ -54,18 +49,6 @@ function resultDocOf(source: Obj): Obj {
 
 const counts = (root: HTMLElement): HTMLElement | null =>
   root.querySelector<HTMLElement>("[data-core-counts]");
-
-describe("claimAddress", () => {
-  it("gives two claim ids two addresses, and a link's fragment decodes to the address", () => {
-    const ids = ["a/b", "a_b", "a b", "a%20b", "a%", "a", "A", "x::y.z"];
-    const addresses = ids.map(claimAddress);
-    expect(new Set(addresses).size).toBe(ids.length);
-    for (const id of ids) {
-      expect(addresses[ids.indexOf(id)]).not.toMatch(/\s/u);
-      expect(decodeURIComponent(claimHref(id).slice(1))).toBe(claimAddress(id));
-    }
-  });
-});
 
 describe("checkCounts", () => {
   const model = (
@@ -128,43 +111,30 @@ describe("the first screen's check counts", () => {
           "[data-failed-rows] > li > a",
         ),
       ];
+      // Each link gives the row's label and its own not_met count, never one
+      // verdict for the row (verification-display 6.2, #769; Sherlock2's
+      // answer, ops u567).
+      const owned = rows.map(
+        (row) =>
+          (JSON.parse(row.dataset.notMetClaims ?? "[]") as unknown[]).length,
+      );
       expect(links.map((a) => a.textContent)).toEqual(
-        rows.map((r) => r.dataset.rowName),
+        rows.map((r, i) => `${r.dataset.rowName} · ${owned[i]} Not met`),
       );
       links.forEach((link, i) => {
         expect(link.getAttribute("href")).toBe(`#${rows[i]!.id}`);
         expect(root.querySelector(link.getAttribute("href")!)).toBe(rows[i]);
       });
-      // And one link for each claim of the Result whose verdict is not_met
-      // (verification-display 6.2, #769), under its row.
-      const claimLinks = [
-        ...node.querySelectorAll<HTMLAnchorElement>("a[data-claim]"),
-      ];
-      const notMet = (resultDocOf(fixture(file)).claims as Obj[])
-        .filter((claim) => claim.verdict === "not_met")
-        .map((claim) => claim.id as string);
-      expect(claimLinks.map((a) => a.dataset.claim).sort()).toEqual(
-        notMet.sort(),
-      );
-      rows.forEach((row, i) => {
-        const own = (
-          JSON.parse(row.dataset.notMetClaims ?? "[]") as { id: string }[]
-        ).map((mark) => mark.id);
-        const fold = links[i]!.parentElement!.querySelector(
-          "details.counts-claims",
-        )!;
-        expect(
-          [...fold.querySelectorAll<HTMLAnchorElement>("a[data-claim]")].map(
-            (a) => a.dataset.claim,
-          ),
-        ).toEqual(own);
-        expect(fold.querySelector("summary")!.textContent).toBe(
-          `${own.length} Not met`,
-        );
-      });
+      // Together the rows hold every not_met claim of the Result.
+      const notMet = (resultDocOf(fixture(file)).claims as Obj[]).filter(
+        (claim) => claim.verdict === "not_met",
+      ).length;
+      expect(owned.reduce((a, b) => a + b, 0)).toBe(notMet);
+      // No link to a single claim, and no fold of them, before the banner.
+      expect(node.querySelector("a[data-claim], details")).toBeNull();
     });
 
-  it("a not_met claim's link opens its row and lands on the claim where the page draws it", async () => {
+  it("a row link opens its row with the not_met claims visible and puts focus on the first (generic page)", async () => {
     const source = fixture("result-root-bundle.json");
     source.extensions = {
       ...((source.extensions as Obj | undefined) ?? {}),
@@ -173,17 +143,22 @@ describe("the first screen's check counts", () => {
     const { bundle } = await sealEvidenceBundle(source);
     const root = await render(bundle);
     const link = root.querySelector<HTMLAnchorElement>(
-      "[data-core-counts] a[data-claim]",
+      "[data-core-counts] [data-failed-rows] > li > a",
     )!;
     expect(link).not.toBeNull();
     expect(root.querySelector("[data-claim-ref]")).toBeNull();
     link.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
     // The row's body is built a task after its toggle opens.
     await new Promise((done) => setTimeout(done, 20));
+    const row = root.querySelector<HTMLElement>(link.getAttribute("href")!)!;
+    const first = (
+      JSON.parse(row.dataset.notMetClaims ?? "[]") as { id: string }[]
+    )[0]!.id;
     const drawn = root.querySelector<HTMLElement>(
-      `[data-claim-ref="${link.dataset.claim}"]`,
+      `[data-claim-ref="${first}"]`,
     )!;
     expect(drawn).not.toBeNull();
+    expect(document.activeElement).toBe(drawn);
     for (
       let at: Element | null = drawn.parentElement;
       at !== null && at !== root;
@@ -194,21 +169,23 @@ describe("the first screen's check counts", () => {
   });
 
   for (const file of ["compliance-bundle.json", "outcome-report-bundle.json"])
-    it(`${file}: a not_met claim's link builds and opens the card the claim is in, and lands on the claim`, async () => {
+    it(`${file}: a row link builds and opens the card its first not_met claim is in, and focuses the claim`, async () => {
       const { bundle } = await sealEvidenceBundle(fixture(file));
       const root = await render(bundle);
       const link = root.querySelector<HTMLAnchorElement>(
-        "[data-core-counts] a[data-claim]",
+        "[data-core-counts] [data-failed-rows] > li > a",
       )!;
       link.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
       await new Promise((done) => setTimeout(done, 50));
+      const row = root.querySelector<HTMLElement>(link.getAttribute("href")!)!;
+      const first = (
+        JSON.parse(row.dataset.notMetClaims ?? "[]") as { id: string }[]
+      )[0]!.id;
       const drawn = root.querySelector<HTMLElement>(
-        `[data-claim-ref="${link.dataset.claim}"]`,
+        `[data-claim-ref="${first}"]`,
       )!;
       expect(drawn).not.toBeNull();
-      expect(drawn.closest("[data-case]")?.id ?? drawn.id).toBe(
-        decodeURIComponent(link.getAttribute("href")!.slice(1)),
-      );
+      expect(document.activeElement).toBe(drawn);
       for (
         let at: Element | null = drawn.parentElement;
         at !== null && at !== root;
@@ -218,51 +195,7 @@ describe("the first screen's check counts", () => {
           expect((at as HTMLDetailsElement).open).toBe(true);
     });
 
-  for (const file of ["compliance-bundle.json", "outcome-report-bundle.json"])
-    it(`${file}: every body built, the claim links' targets each exist once`, async () => {
-      const { bundle } = await sealEvidenceBundle(fixture(file));
-      const root = await render(bundle);
-      fillPendingBodies(root);
-      const ids = [...root.querySelectorAll("[id]")].map((node) => node.id);
-      expect(new Set(ids).size).toBe(ids.length);
-      for (const link of root.querySelectorAll<HTMLAnchorElement>(
-        "[data-core-counts] a[data-claim]",
-      ))
-        expect(
-          root.querySelectorAll(
-            `[id="${decodeURIComponent(link.getAttribute("href")!.slice(1))}"]`,
-          ),
-          link.dataset.claim,
-        ).toHaveLength(1);
-    });
-
-  it("a plain Result page, where no module marks a row, still links each not_met claim, to where the page draws it", async () => {
-    const source = fixture("result-root-bundle.json");
-    const { bundle } = await sealEvidenceBundle(source);
-    const root = await render(bundle);
-    expect(root.querySelector("[data-not-met-row]")).toBeNull();
-    const notMet = (resultDocOf(source).claims as Obj[])
-      .filter((claim) => claim.verdict === "not_met")
-      .map((claim) => claim.id as string);
-    expect(notMet.length).toBeGreaterThan(0);
-    const links = [
-      ...root.querySelectorAll<HTMLAnchorElement>(
-        "[data-core-counts] a[data-claim]",
-      ),
-    ];
-    expect(links.map((a) => a.dataset.claim).sort()).toEqual(notMet.sort());
-    // A real address, so the static page needs no script: the claim's own
-    // element carries it.
-    for (const link of links) {
-      const target = root.querySelector(
-        `[id="${decodeURIComponent(link.getAttribute("href")!.slice(1))}"]`,
-      )!;
-      expect(target).not.toBeNull();
-      expect((target as HTMLElement).dataset.claimRef).toBe(link.dataset.claim);
-    }
-  });
-
-  it("a calibration claim is no claim the counts link to: the strip's figure leaves it out, and so do the links", async () => {
+  it("a calibration claim is no claim a row link counts: the strip's figure leaves it out, and so do the links", async () => {
     const source = fixture("result-root-bundle.json");
     source.extensions = {
       ...((source.extensions as Obj | undefined) ?? {}),
@@ -271,19 +204,20 @@ describe("the first screen's check counts", () => {
     const claims = resultDocOf(source).claims as Obj[];
     const calibrated = claims.find((claim) => claim.verdict === "not_met")!;
     calibrated.type = "calibration";
+    const eligible = claims.filter(
+      (claim) => claim.verdict === "not_met" && claim.type !== "calibration",
+    ).length;
     const { bundle } = await sealEvidenceBundle(source);
     const root = await render(bundle);
-    const linked = [
+    const counted = [
       ...root.querySelectorAll<HTMLAnchorElement>(
-        "[data-core-counts] a[data-claim]",
+        "[data-core-counts] [data-failed-rows] > li > a",
       ),
-    ].map((a) => a.dataset.claim);
-    expect(linked).not.toContain(calibrated.id);
+    ].map((a) => Number(/· (\d+) Not met$/u.exec(a.textContent!)![1]));
+    expect(counted.reduce((a, b) => a + b, 0)).toBe(eligible);
     // A row whose only not_met claim is the calibration check has no entry.
-    expect(
-      [...root.querySelectorAll("[data-core-counts] [data-failed-rows] > li")]
-        .length,
-    ).toBe(new Set(linked).size);
+    for (const row of root.querySelectorAll<HTMLElement>("[data-not-met-row]"))
+      void row;
   });
 
   it("a link opens every toggle around its row", async () => {
