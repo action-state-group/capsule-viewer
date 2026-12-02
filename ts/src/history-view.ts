@@ -5805,8 +5805,10 @@ export function buildHistoryView(
               lockChecked ? "" : verifierPassed ? ".verifier" : ".unchecked"
             }`,
           ),
-          " ",
-          say("closing.at", { at: minuteV(built) }),
+          // The owner page's footer line already gives the time of the checks, so its closing does not say it again.
+          ...(dealsMode
+            ? []
+            : [" ", say("closing.at", { at: minuteV(built) })]),
         )
       : null;
 
@@ -6452,8 +6454,6 @@ export function buildHistoryView(
         ? el(
             "p",
             { class: "cvh-note", "data-history": "times" },
-            say("card.footer.utc"),
-            " ",
             say("card.asof.newer"),
           )
         : null,

@@ -372,9 +372,9 @@ describe("the owner page in the v5 layout (#681)", () => {
     expect(statuses).toEqual(["pass", "pass", "not_run", "not_run"]);
   });
 
-  it("says every time in UTC on the static page, and says so", () => {
+  it('says every time in UTC on the static page, each time carrying its zone (the separate "Times are in UTC" line is cut: Sherlock2, #713 step 8b)', () => {
     const text = textOf(run());
-    expect(text).toContain("Times are in UTC.");
+    expect(text).not.toContain("Times are in UTC.");
     expect(text).toMatch(/\d{2}:\d{2} UTC/u);
   });
 
