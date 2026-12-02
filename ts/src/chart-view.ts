@@ -74,6 +74,7 @@ export const CHART_CSS = `
 .cv-day-section h3{margin:0 0 6px;font-size:15px}
 .cv-day-section .cv-k{margin:0 0 4px;font-size:12px;color:var(--slate)}
 .cv-day-table{border-collapse:collapse;font-size:13px}
+.cv-day-table td{overflow-wrap:anywhere}
 .cv-timeline{display:block;width:100%;min-width:560px;height:auto}
 .cv-tl-text{font-size:11px;fill:var(--ink)}
 .cv-tl-lane{font-family:ui-monospace,monospace}
@@ -89,6 +90,7 @@ path.cv-tl-good{fill:var(--person)}path.cv-tl-bad{fill:var(--bad)}path.cv-tl-ope
 .cv-cofail td[data-diagonal]{background:var(--person-l);font-weight:600}
 .cv-cofail-total{margin:0 0 8px;font-size:13px}
 @media print{.cv-view{break-inside:avoid}}
+@media (max-width:600px){.cv-cal{width:100%;min-width:0}.cv-view .cv-cal th{width:14.2857%}.cv-view .cv-cal th,.cv-view .cv-cal td{padding:2px;overflow-wrap:anywhere}.cv-cal .cv-dn,.cv-cal .cv-act,.cv-cal .cv-jdg,.cv-cal .cv-adj{font-size:10px}}
 `;
 
 // A fixed palette for series; the chart draws no colour from the spec.

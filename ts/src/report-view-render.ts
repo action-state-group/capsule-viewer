@@ -260,7 +260,7 @@ function roleCell(
   const judgment = laneOf(view, "judgment");
   const adjudication = laneOf(view, "adjudication");
   const number = el("div", "cv-dn");
-  const link = el("a", "cv-day-link", String(Number(day.slice(8))));
+  const link = el("a", "cv-day-link", day.slice(8));
   link.setAttribute("href", `#${dayId(index, day)}`);
   number.append(link);
   cell.replaceChildren(number);
