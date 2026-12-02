@@ -821,6 +821,7 @@ export const LOCKED_ENTRIES: ReadonlySet<string> = new Set([
   "prov.judge.none",
   "prov.judge.model.does-not-recompute",
   "prov.judge.model.differs",
+  "prov.judge.producer-stated",
   "prov.judge.model.partly-stated",
   "prov.judge.model.not-stated",
   "prov.judge.all-withheld",

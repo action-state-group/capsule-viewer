@@ -149,6 +149,7 @@ import {
 } from "./core-strip.js";
 import { RECORD_CONTENT_CSS, renderContent } from "./record-content.js";
 import {
+  registerStatedJudgePins,
   verifierLine,
   WITNESS_NOTICE_LINES,
   witnessNotice,
@@ -211,6 +212,7 @@ import {
   type ResultClaim,
   type ResultRoot,
 } from "@action-state-group/agent-action-capsule";
+import { readCaseDays, registerCaseDays } from "./case-day.js";
 import { caseTextNote, markCaseTextWithheld } from "./case-text-withheld.js";
 import {
   buildVerificationPageModel,
@@ -3557,11 +3559,12 @@ const reportRowsOf = memo(buildReportRows);
 // A Result root whose document is malformed makes buildResultRoot throw. The
 // throw rejects renderEvidenceGraph before anything is written, exactly as
 // before the registry: a malformed Result is refused, never rendered as one.
-const resultRootOf = memo(async (context: VerifiedBundleContext) =>
-  (await isResultRoot(context))
-    ? markCaseTextWithheld(await buildResultRoot(context))
-    : undefined,
-);
+const resultRootOf = memo(async (context: VerifiedBundleContext) => {
+  if (!(await isResultRoot(context))) return undefined;
+  const root = markCaseTextWithheld(await buildResultRoot(context));
+  registerStatedJudgePins(root, resultDocument(context, root));
+  return root;
+});
 // EvidenceGraphError means "no evaluation-summary graph here" (the module
 // declines and the fallback renders); any other error propagates.
 const evidenceGraphOf = memo(async (context: VerifiedBundleContext) => {
@@ -4244,6 +4247,16 @@ export interface RenderEvidenceGraphOptions {
    * was not checked.
    */
   readonly verifierHint?: string;
+  /**
+   * For a Result over a case set (capsule-viewer#828): each case's UTC day
+   * (`YYYY-MM-DD`) by the id of the `case_bundle` record a claim cites, as
+   * evidencebook's report build decides it (the day of the case's first
+   * source row). A conversation is drawn under its case's day in place of
+   * the day its cited reports state; the page invents no day. An entry that
+   * is not a calendar day is ignored; a Result whose claims cite none of
+   * these records is dated as before.
+   */
+  readonly caseDays?: Readonly<Record<string, string>>;
   /**
    * Whose copy the record pages (level 3) are written for: `own` is the
    * holder's own preview, in the second person; `shared` (the default) is a
@@ -5454,6 +5467,8 @@ async function renderVerifiedContext(
   const charted = options.charts !== undefined && options.charts.length > 0;
   if (verified) {
     const result = await resultRootOf(context);
+    if (result !== undefined)
+      registerCaseDays(result, readCaseDays(options.caseDays));
     const grouping = contractReportGroupingOf(bundle);
     const words =
       result === undefined && !charted
