@@ -203,7 +203,7 @@ describe("the one witness line is the core's", () => {
         { status: "failed", reason: "x" },
         "failed",
         "fail",
-        "Your capsulectl could not confirm the time-stamp on your own book.",
+        "Your verifier could not confirm the time-stamp on your own book.",
       ],
       [
         { status: "withheld" },

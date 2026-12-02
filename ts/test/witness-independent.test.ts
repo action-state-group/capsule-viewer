@@ -214,7 +214,7 @@ describe("the witness's directory entry on an x-deal-v1 keep page (#508)", () =>
         "failed",
         "Witness time stamp from Example Witness: didn't verify",
         "Witness time stamp from Example Witness: didn't verify",
-        "Your capsulectl could not confirm the witness's time-stamp on your own book.",
+        "Your verifier could not confirm the witness's time-stamp on your own book.",
       ],
       [
         "withheld",
@@ -251,7 +251,7 @@ describe("the witness's directory entry on an x-deal-v1 keep page (#508)", () =>
     expect(host.textContent).not.toContain(NOT_LISTED);
     const root = await fullPage(v1Report(witnessed));
     expect(checkRow(root)).toContain(
-      "Your capsulectl could not confirm the time-stamp on your own book.",
+      "Your verifier could not confirm the time-stamp on your own book.",
     );
     expect(root.textContent).not.toContain(NOT_LISTED);
     expect(root.textContent).not.toContain(LINE_NOT_LISTED);
