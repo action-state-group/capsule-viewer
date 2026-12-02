@@ -365,9 +365,12 @@ function renderAggregate(result: ResultRoot, w: Words): DocumentFragment {
     " · ",
   );
   marked(
-    w.p("front.agg.unknown", unknown.drawn, {
-      n: fmt(unknown.drawn),
-    }),
+    // With none, the line does not explain a zero (Sherlock2, #769).
+    unknown.drawn === 0
+      ? w.t("front.agg.unknown.none", { n: fmt(0) })
+      : w.p("front.agg.unknown", unknown.drawn, {
+          n: fmt(unknown.drawn),
+        }),
     "unknown_count",
     unknown,
   );
