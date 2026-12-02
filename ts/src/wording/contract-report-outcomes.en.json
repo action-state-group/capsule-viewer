@@ -102,6 +102,8 @@
     "lines.pf.case-record.from-claims": "{record} (cited by every claim of this conversation; the reports that name it are withheld)",
     "lines.pf.dated-by": "Dated by",
     "lines.pf.judge-pin": "Judge pin",
+    "lines.pf.judge-pin.report": "{digest}, read from this case's report",
+    "lines.pf.judge-pin.producer": "{digest}, stated by the Result's producer on this case's claims; no report of this case in this copy states it",
     "lines.pf.judge-pin.recomputed": "{digest} = {model}, prompt {prompt}, axes {axes} (recomputed on this page)",
     "lines.pf.h.each-report": "Each rule's sealed report",
     "lines.pf.col.rule": "Rule",
