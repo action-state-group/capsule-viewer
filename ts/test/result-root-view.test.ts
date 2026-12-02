@@ -130,7 +130,7 @@ it("a claim not yet in force is shown in its own section, after the in-force buc
 // default (rule R13, withheld is shown as withheld): the judged rows say the
 // conversation text they were judged on is not in this copy.
 const CASE_TEXT_NOTE =
-  "The conversation text this claim was judged on is not in this copy";
+  "The conversation text this claim was judged on is not in this copy.";
 
 async function renderCaseBundles(
   payloadsByEvidence: Record<string, string | undefined>,

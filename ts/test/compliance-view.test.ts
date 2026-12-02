@@ -1095,18 +1095,30 @@ it("the v2 page's basis note names what a v2 finding carries, not severities or 
   ).toContain("finding ids, severities, recommendations");
 });
 
-// capsule-viewer#791: a session whose tests cite a headers-only case bundle
-// says the conversation text it was judged on is not in this copy.
-it("a session judged over a case_bundle with payloads none says its text is not in this copy; with selected it does not", async () => {
+// capsule-viewer#791 (Sherlock2's wording and conditions, Buzz thread): a
+// session whose tests cite a headers-only case bundle says its text is not in
+// this copy, once, in its header and in the block that holds its tests.
+it("a session judged over a case_bundle with payloads none says its text is not in this copy, in its header; with selected or none cited it does not", async () => {
   const withheld = await sealedComplianceBundle((source) =>
     citeCaseBundle(source, "none"),
   );
   const root = expand(await render(withheld.bundle));
-  const note = root.querySelector("[data-case-text-withheld]");
-  expect(note).not.toBeNull();
-  expect(note!.textContent).toContain(
-    "The conversation text this claim was judged on is not in this copy",
-  );
+  const sessions = [...root.querySelectorAll<HTMLElement>("article.session")];
+  expect(sessions.length).toBeGreaterThan(0);
+  for (const session of sessions) {
+    const note = session.querySelector<HTMLElement>(
+      ".conv-h [data-case-text-withheld]",
+    );
+    expect(note).not.toBeNull();
+    expect(note!.textContent).toBe(
+      "The text of this conversation is not in this copy.",
+    );
+    expect(note!.closest(".conv-slot")).toBeNull();
+    expect(session.querySelectorAll("[data-case-text-withheld]")).toHaveLength(
+      1,
+    );
+    expect(session.querySelector("[data-crit]")).not.toBeNull();
+  }
   const carried = await sealedComplianceBundle((source) =>
     citeCaseBundle(source, "selected"),
   );

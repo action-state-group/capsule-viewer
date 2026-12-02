@@ -2572,30 +2572,41 @@ it("draws no first footnote for a bundle with no records list, and still the oth
   expect(root.textContent ?? "").toBeTruthy();
 });
 
-// capsule-viewer#791: a conversation whose rules cite a headers-only case
-// bundle says the conversation text it was judged on is not in this copy.
-it("a conversation judged over a case_bundle with payloads none says its text is not in this copy; with selected it does not", async () => {
+// capsule-viewer#791 (Sherlock2's wording and conditions, Buzz thread): a
+// conversation judged over a headers-only case bundle says its text is not in
+// this copy, once, in its header (seen with the block folded) and in the same
+// block as its rules (so a reader who lands on one rule still sees it).
+it("a conversation judged over a case_bundle with payloads none says its text is not in this copy, in its header; with selected or none cited it does not", async () => {
   const withheld = await sealedOutcomeReportBundle((source) =>
     citeCaseBundle(source, "none"),
   );
   const root = await render(withheld.bundle);
   expand(root);
-  const first = root.querySelector<HTMLElement>("article.conv")!;
-  const conv = open(first);
-  expect(
-    conv.querySelector("[data-case-text-withheld]")!.textContent,
-  ).toContain(
-    "The conversation text this claim was judged on is not in this copy",
-  );
+  const convs = [...root.querySelectorAll<HTMLElement>("article.conv")];
+  expect(convs.length).toBeGreaterThan(0);
+  for (const conv of convs) {
+    // folded: the note is in the header, outside the lazy body
+    const note = conv.querySelector<HTMLElement>(
+      ".conv-h [data-case-text-withheld]",
+    );
+    expect(note).not.toBeNull();
+    expect(note!.textContent).toBe(
+      "The text of this conversation is not in this copy.",
+    );
+    expect(note!.closest(".conv-slot")).toBeNull();
+    expect(conv.querySelectorAll("[data-case-text-withheld]")).toHaveLength(1);
+  }
+  // opened: the rules are in the block that carries the note, once
+  const conv = open(convs[0]!);
+  expect(conv.querySelector("tr[data-crit]")).not.toBeNull();
+  expect(conv.querySelectorAll("[data-case-text-withheld]")).toHaveLength(1);
   const carried = await sealedOutcomeReportBundle((source) =>
     citeCaseBundle(source, "selected"),
   );
   const other = await render(carried.bundle);
   expand(other);
-  open(other.querySelector<HTMLElement>("article.conv")!);
   expect(other.querySelector("[data-case-text-withheld]")).toBeNull();
   const none = await render((await sealedOutcomeReportBundle()).bundle);
   expand(none);
-  open(none.querySelector<HTMLElement>("article.conv")!);
   expect(none.querySelector("[data-case-text-withheld]")).toBeNull();
 });

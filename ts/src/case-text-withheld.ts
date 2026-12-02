@@ -6,8 +6,8 @@
 // condition on that default (rule R13, withheld is shown as withheld): the
 // judged rows say so.
 //
-// `markCaseTextWithheld` reads each claim once, where the Result root is
-// built; the renderers (the claims table, the contract-report layouts) ask
+// `markCaseTextWithheld` reads each claim where the Result root is built
+// and again at each exported renderer's entry (idempotent); the renderers (the claims table, the contract-report layouts) ask
 // `caseTextWithheld` and draw `caseTextNote`, so no renderer needs the
 // Result to answer. Only a disclosed header whose `statement.payloads` is
 // "none" counts: an unreadable header or statement asserts nothing.
@@ -16,8 +16,12 @@ import type {
   ResultRoot,
 } from "@action-state-group/agent-action-capsule";
 
-export const CASE_TEXT_WITHHELD_NOTE =
-  "The conversation text this claim was judged on is not in this copy: the case bundle it cites carries headers only.";
+// Sherlock2's wording (Buzz thread on #791): the mechanism ("case bundle",
+// "headers only") is not for the face of the page.
+export const CASE_TEXT_WITHHELD_CLAIM_NOTE =
+  "The conversation text this claim was judged on is not in this copy.";
+export const CASE_TEXT_WITHHELD_CONVERSATION_NOTE =
+  "The text of this conversation is not in this copy.";
 
 const withheld = new WeakSet<ResultClaim>();
 
@@ -48,14 +52,24 @@ export function caseTextWithheld(claim: ResultClaim | undefined): boolean {
   return claim !== undefined && withheld.has(claim);
 }
 
-/** The note, or undefined when no given claim was judged on withheld text. */
+/**
+ * The note, or undefined when no given claim was judged on withheld text.
+ * `claim` names one claim; `conversation` is the one note a block of rules
+ * judged over one conversation carries, drawn in the block's header so it is
+ * seen with the block folded and stays with it however a reader reaches a
+ * rule.
+ */
 export function caseTextNote(
+  kind: "claim" | "conversation",
   ...claims: readonly (ResultClaim | undefined)[]
 ): HTMLElement | undefined {
   if (!claims.some(caseTextWithheld)) return undefined;
-  const note = document.createElement("p");
+  const note = document.createElement(kind === "claim" ? "p" : "span");
   note.className = "small";
-  note.dataset.caseTextWithheld = "true";
-  note.textContent = CASE_TEXT_WITHHELD_NOTE;
+  note.dataset.caseTextWithheld = kind;
+  note.textContent =
+    kind === "claim"
+      ? CASE_TEXT_WITHHELD_CLAIM_NOTE
+      : CASE_TEXT_WITHHELD_CONVERSATION_NOTE;
   return note;
 }

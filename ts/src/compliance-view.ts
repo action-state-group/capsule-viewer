@@ -1432,6 +1432,13 @@ function renderSession(
       parts.model ?? modelText(w, session, "day", session.day),
     ),
   );
+  // One note for the session's judged tests, in the header: seen with the
+  // block folded, and with the block however a test is reached.
+  const withheldNote = caseTextNote(
+    "conversation",
+    ...session.tests.map((t) => t.claim),
+  );
+  if (withheldNote !== undefined) head.append(withheldNote);
   item.append(head);
   const body = el("div", "conv-slot");
   item.append(body);
@@ -1447,8 +1454,6 @@ function sessionBody(
 ): HTMLElement {
   const names = testNames(model, w);
   const body = el("div", "conv-b");
-  const withheldNote = caseTextNote(...session.tests.map((t) => t.claim));
-  if (withheldNote !== undefined) body.append(withheldNote);
   body.append(el("h4", "", w.t("groups.h.test-by-test")));
   for (const test of session.tests) {
     const box = el("div", "ck");

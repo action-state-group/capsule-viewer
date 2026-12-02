@@ -496,7 +496,7 @@ function claimItem(
   const claimBox = el("div", "claim");
   claimBox.append(el("div", "claim-head", ""), claimProofs(claim, w));
   claimBox.firstElementChild!.append(head);
-  const withheldNote = caseTextNote(claim);
+  const withheldNote = caseTextNote("claim", claim);
   item.append(
     claimBox,
     ...(withheldNote === undefined ? [] : [withheldNote]),

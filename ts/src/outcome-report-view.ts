@@ -718,6 +718,13 @@ function renderConversation(
     ),
   );
   head.append(el("span", "cmodel", parts.model ?? ""));
+  // One note for the conversation's judged rules, in the header: seen with
+  // the block folded, and with the block however a rule is reached.
+  const withheldNote = caseTextNote(
+    "conversation",
+    ...conversation.criteria.map((c) => c.claim),
+  );
+  if (withheldNote !== undefined) head.append(withheldNote);
   item.append(head);
   const body = el("div", "conv-slot");
   item.append(body);
@@ -739,12 +746,6 @@ function conversationBody(
   );
   sentence.dataset.why = conversationStatus(conversation, model.gating);
   body.append(sentence);
-  // One note for the conversation's judged rows, not one per rule.
-  const withheldNote = caseTextNote(
-    ...conversation.criteria.map((c) => c.claim),
-  );
-  if (withheldNote !== undefined) body.append(withheldNote);
-
   // Rule by rule, in plain words
   body.append(el("h4", "", w.t("lines.h.rule-by-rule")));
   // The judge's notes and the rule wording are shown per rule only when the

@@ -3108,7 +3108,7 @@ function renderClaim(
     note.dataset.claimMissing = String(claim.missing.length);
     host.append(note);
   }
-  const withheldNote = caseTextNote(claim);
+  const withheldNote = caseTextNote("claim", claim);
   if (withheldNote !== undefined) host.append(withheldNote);
   host.append(element("h4", "Presentation"));
   const carrier = element("dl");
@@ -3184,6 +3184,7 @@ export const CARD_UNFIT_NOTE =
 // shows as a `count mismatch` marker beside it. Each claim keeps its own
 // tier and grade on its row.
 function renderResultPage(result: ResultRoot, root: HTMLElement): void {
+  markCaseTextWithheld(result);
   const section = element("section");
   section.dataset.page = "result";
   section.append(element("h1", "Evidence result"));
@@ -3310,7 +3311,7 @@ function renderResultPage(result: ResultRoot, root: HTMLElement): void {
       type.append(" · ");
       appendCloseState(type, claim.close, "span");
     }
-    const withheldNote = caseTextNote(claim);
+    const withheldNote = caseTextNote("claim", claim);
     if (withheldNote !== undefined) type.append(withheldNote);
     tr.append(tier, grade, type);
     table.append(tr);
