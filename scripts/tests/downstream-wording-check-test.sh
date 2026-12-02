@@ -83,6 +83,21 @@ if out="$(run)"; then fail "a removed JSON label passed: $out"; fi
 case "$out" in *"capsule-cli:readme.md:1:"*) ;; *) fail "JSON label not reported: $out" ;; esac
 git -C "$repo" checkout -q -- go/receipt/wording-en.json
 
+# A three-letter pack label is searched too, and a renamed wording file keeps its old strings.
+echo 'the Met column' > "$down/capsule-cli/table.md"
+sed -i.bak 's/"Plain label"/"Met"/' "$repo/go/receipt/wording-en.json" && rm "$repo/go/receipt/wording-en.json.bak"
+git -C "$repo" commit -q -am met && git -C "$repo" update-ref refs/remotes/origin/main HEAD
+sed -i.bak 's/"Met"/"Done"/' "$repo/go/receipt/wording-en.json" && rm "$repo/go/receipt/wording-en.json.bak"
+if out="$(run)"; then fail "a removed short label passed: $out"; fi
+case "$out" in *"capsule-cli:table.md:1:"*) ;; *) fail "short label not reported: $out" ;; esac
+git -C "$repo" mv go/receipt/wording-en.json go/receipt/wording-fr.json
+if out="$(run)"; then fail "a renamed file with a changed string passed: $out"; fi
+git -C "$repo" reset -q --hard && git -C "$repo" clean -fdq
+git -C "$repo" mv go/receipt/wording-en.json go/receipt/wording-fr.json
+out="$(run)" || fail "a pure rename failed: $out"
+git -C "$repo" reset -q --hard && git -C "$repo" clean -fdq
+sed -i.bak 's/Time-stamped by {witness}/Witness time stamp: {witness}/' "$repo/ts/src/words.ts" && rm "$repo/ts/src/words.ts.bak"
+
 # A repository that cannot be searched is skipped by default and fails under --strict.
 sed -i.bak 's/Time-stamped by {witness}/Witness time stamp: {witness}/' "$repo/ts/src/words.ts" && rm "$repo/ts/src/words.ts.bak"
 rm -rf "$down/evidencebook-skills"

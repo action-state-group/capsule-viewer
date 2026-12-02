@@ -26,7 +26,7 @@
 # counts as removed when the changed wording files hold fewer copies of it
 # after the change than before, so a string moved between files is not
 # removed. Code strings must have 8+ characters and a space; strings in JSON
-# wording packs need 4+ characters. A string with placeholders ({x}, ${x},
+# wording packs need 3+ characters. A string with placeholders ({x}, ${x},
 # %s) is searched by each literal piece.
 #
 # Exit: 0 clean, acknowledged or skipped; 1 an unacknowledged hit; 2 usage.
@@ -100,7 +100,7 @@ def show(rev, path):
         return ""
 
 
-changed = [p for p in git("diff", "--name-only", base, "--", *SPECS).splitlines() if p]
+changed = [p for p in git("diff", "--name-only", "--no-renames", base, "--", *SPECS).splitlines() if p]
 before, after = collections.Counter(), collections.Counter()
 origin = {}
 for path in changed:
@@ -124,7 +124,7 @@ for s, n in before.items():
         seg = seg.strip(" \t,.;:")
         if not any(ch.isalpha() for ch in seg) or "\n" in seg:
             continue
-        if len(seg) < (4 if json_pack else 8) or (not json_pack and " " not in seg):
+        if len(seg) < (3 if json_pack else 8) or (not json_pack and " " not in seg):
             continue
         if seg not in seen:
             seen.add(seg)
