@@ -178,8 +178,8 @@ describe.skipIf(executablePath === undefined)(
             (await tab.evaluate(`[...document.querySelectorAll(".cvh-row .cvh-stamps")].map((ul) => [...ul.querySelectorAll(".cvh-stamp")].map((li) => {
             const box = (sel) => { const e = li.querySelector(sel); return e ? e.getBoundingClientRect() : null; };
             const m = box(".cvh-stamp-mark"), n = box(".cvh-stamp-name"), l = box(".cvh-stamp-line");
-            const r = li.getBoundingClientRect();
-            return { w: m.width, h: m.height, nameRight: n.left >= m.right, lineBelow: l === null || l.height === 0 || l.top >= n.bottom, top: r.top, bottom: r.bottom,
+            const r = m;
+            return { w: m.width, h: m.height, nameRight: n.left >= m.right, lineBelow: l === null || l.height === 0 || l.top >= n.bottom, lineWide: l === null || l.height === 0 || l.width >= li.parentElement.getBoundingClientRect().width - 2, named: l === null || l.height === 0 || li.querySelector('.cvh-stamp-line').textContent.startsWith(li.querySelector('.cvh-stamp-name').textContent + ': '), rowH: li.parentElement.getBoundingClientRect().height, top: r.top, bottom: r.bottom,
               after: getComputedStyle(li.querySelector(".cvh-stamp-name"), "::after").content,
               sr: [...li.querySelectorAll(".cvh-sr")].every((e) => e.textContent.trim() !== "") };
           }))`)) as {
@@ -187,6 +187,9 @@ describe.skipIf(executablePath === undefined)(
               h: number;
               nameRight: boolean;
               lineBelow: boolean;
+              lineWide: boolean;
+              named: boolean;
+              rowH: number;
               top: number;
               bottom: number;
               after: string;
@@ -196,10 +199,14 @@ describe.skipIf(executablePath === undefined)(
           for (const stamps of rows) {
             expect(stamps.length).toBe(3);
             stamps.forEach((r, i) => {
-              expect(r.w).toBe(22);
-              expect(r.h).toBe(22);
+              expect(r.w).toBe(18);
+              expect(r.h).toBe(18);
               expect(r.nameRight).toBe(true);
               expect(r.lineBelow).toBe(true);
+              // The found sentence is full width under the marks and names its mark; the stamps block, with the longest found sentences of the card goldens, stays under 160 px at 393 and 115 px at 1280.
+              expect(r.lineWide).toBe(true);
+              expect(r.named).toBe(true);
+              expect(r.rowH).toBeLessThanOrEqual(width >= 1280 ? 115 : 160);
               expect(r.after).toBe("none");
               expect(r.sr).toBe(true);
               void i;
