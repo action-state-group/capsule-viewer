@@ -170,7 +170,7 @@ describe("the witness's directory entry on an x-deal-v1 keep page (#508)", () =>
         // The row says who checked it and when (#790); the witness is named in the tip and on rung 7 (#693 step 5).
         expect(text, `${why}: ${where}`).toMatch(
           where === "stamp"
-            ? /Public time-stamp · checked by your capsulectl at /
+            ? /Public time-stamp · checked by your verifier at /
             : NAMED,
         );
         expect(text.includes(sentence), `${why}: ${where}`).toBe(notListed);
@@ -190,7 +190,7 @@ describe("the witness's directory entry on an x-deal-v1 keep page (#508)", () =>
       const host = await alone(v1Copy(), v1Report(witnessed));
       expect(stampText(host).includes(NOT_LISTED), why).toBe(notListed);
       expect(proofRow(host), why).toMatch(
-        /Public time-stamp · checked by your capsulectl at /,
+        /Public time-stamp · checked by your verifier at /,
       );
       expect(proofRow(host).includes(NOT_LISTED), why).toBe(notListed);
     }
@@ -292,7 +292,7 @@ describe("a witness the reader's directory marks as its own (u655)", () => {
         // The row says who checked it and when (#790); the witness is named in the tip and on rung 7 (#693 step 5).
         expect(text, `${why}: ${where}`).toMatch(
           where === "stamp"
-            ? /Public time-stamp · checked by your capsulectl at /
+            ? /Public time-stamp · checked by your verifier at /
             : NAMED,
         );
         expect(text.includes(sentence), `${why}: ${where}`).toBe(notListed);
