@@ -168,7 +168,7 @@ describe.skipIf(executablePath === undefined)(
       });
 
     for (const width of [393, 1280])
-      it(`at ${width}px a deal row's stamps are small marks with the name beside them, one per line, not 104 px discs`, async () => {
+      it(`at ${width}px a deal row's stamps are small marks with the name beside them, on one line or two, not 104 px discs`, async () => {
         const file = join(DIR, "card-yours.html");
         const tab = await browser.newPage({ viewport: { width, height: 900 } });
         try {
@@ -202,10 +202,11 @@ describe.skipIf(executablePath === undefined)(
               expect(r.lineBelow).toBe(true);
               expect(r.after).toBe("none");
               expect(r.sr).toBe(true);
-              // One stamp per line: each starts at or below the end of the one before it.
-              if (i > 0)
-                expect(r.top).toBeGreaterThanOrEqual(stamps[i - 1]!.bottom);
+              void i;
             });
+            // The three marks share one line where they fit (1280) and wrap to at most two lines at 393.
+            const lines = new Set(stamps.map((r) => Math.round(r.top / 4)));
+            expect(lines.size).toBeLessThanOrEqual(width >= 1280 ? 1 : 2);
           }
           // Negative control: the Backed by stamps keep their 56 px circles, so the check can fail.
           const backed = (await tab.evaluate(
