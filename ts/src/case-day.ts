@@ -43,7 +43,7 @@ export function readCaseDays(value: unknown): CaseDays | undefined {
 
 const registered = new WeakMap<ResultRoot, CaseDays>();
 
-/** Remember the page's case days for its Result root, where the page's options are read (idempotent). */
+/** Remember the page's case days for this render's Result root (a copy made per render, so renders never share them). */
 export function registerCaseDays(
   result: ResultRoot,
   days: CaseDays | undefined,
@@ -77,11 +77,12 @@ export function caseDayOf(
     for (const ref of claim.evidence) {
       const day = days.get(ref.digest);
       if (day === undefined) continue;
-      // The builder keys a day by a case_bundle record; a disclosed header
-      // of any other type (a report, the case_set) is not one.
+      // The builder keys a day by a case_bundle record: its disclosed header
+      // must say so (a report, the case_set, a withheld or missing record is
+      // not one).
       const record = result.records.get(ref.digest);
       if (
-        record?.agentInput.state === "disclosed" &&
+        record?.agentInput.state !== "disclosed" ||
         recordTypeOf(record.agentInput.payload) !== "case_bundle"
       )
         continue;

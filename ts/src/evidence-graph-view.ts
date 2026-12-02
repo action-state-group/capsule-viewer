@@ -212,7 +212,7 @@ import {
   type ResultClaim,
   type ResultRoot,
 } from "@action-state-group/agent-action-capsule";
-import { readCaseDays, registerCaseDays } from "./case-day.js";
+import { readCaseDays, type CaseDays } from "./case-day.js";
 import { caseTextNote, markCaseTextWithheld } from "./case-text-withheld.js";
 import {
   buildVerificationPageModel,
@@ -3610,6 +3610,8 @@ type WordedHost = PresentationHost & {
   readonly receipts?: ReceiptsInput;
   /** When this page ran its check, and whose copy it is (`RenderEvidenceGraphOptions.trust`). */
   readonly trust?: TrustOptions;
+  /** The case days of a case-set Result (`RenderEvidenceGraphOptions.caseDays`, read), for this render alone. */
+  readonly caseDays?: CaseDays;
 };
 
 /**
@@ -3663,6 +3665,7 @@ const resultOutcomeReportModule: PresentationModule<
       (host as WordedHost).contract,
       undefined,
       (host as WordedHost).trust,
+      (host as WordedHost).caseDays,
     );
   },
 };
@@ -3699,6 +3702,7 @@ const resultComplianceModule: PresentationModule<
       (host as WordedHost).contract,
       undefined,
       (host as WordedHost).trust,
+      (host as WordedHost).caseDays,
     );
   },
 };
@@ -3862,6 +3866,7 @@ const contractReportModule: PresentationModule<ContractReportModel> = {
       (host as WordedHost).contract,
       (host as WordedHost).receipts,
       (host as WordedHost).trust,
+      (host as WordedHost).caseDays,
     );
   },
 };
@@ -5467,8 +5472,6 @@ async function renderVerifiedContext(
   const charted = options.charts !== undefined && options.charts.length > 0;
   if (verified) {
     const result = await resultRootOf(context);
-    if (result !== undefined)
-      registerCaseDays(result, readCaseDays(options.caseDays));
     const grouping = contractReportGroupingOf(bundle);
     const words =
       result === undefined && !charted
@@ -5972,6 +5975,9 @@ async function renderVerifiedContext(
           : { verifierHint: options.verifierHint }),
       },
       ...(contract.checked === undefined ? {} : { contract: contract.checked }),
+      ...(readCaseDays(options.caseDays) === undefined
+        ? {}
+        : { caseDays: readCaseDays(options.caseDays)! }),
       ...(options.receipts === undefined
         ? {}
         : {

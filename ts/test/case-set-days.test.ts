@@ -11,7 +11,15 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { renderEvidenceGraph } from "../src/browser.js";
+import type {
+  ResultClaim,
+  ResultRoot,
+} from "@action-state-group/agent-action-capsule";
+import {
+  buildVerifiedBundleContext,
+  renderEvidenceGraph,
+} from "../src/browser.js";
+import { caseDayOf, registerCaseDays } from "../src/case-day.js";
 import {
   CASE_SET_ID,
   caseBundleId,
@@ -196,5 +204,53 @@ describe("a day keyed by a record that is not a case_bundle", () => {
     });
     for (const header of sessionDays(root))
       expect(header).not.toContain("2025-06-03");
+  });
+});
+
+describe("renders never share a page's case days", () => {
+  it("two renders of one verified context: one with caseDays, one without, in parallel", async () => {
+    const source = fixture("compliance-bundle.json");
+    const [a] = conversationsOf(source);
+    makeCaseSet(source);
+    const { bundle, ids } = await sealEvidenceBundle(source);
+    const context = await buildVerifiedBundleContext(bundle);
+    const dated = document.body.appendChild(document.createElement("main"));
+    const plain = document.body.appendChild(document.createElement("main"));
+    await Promise.all([
+      renderEvidenceGraph(context, dated, undefined, {
+        caseDays: { [ids[caseBundleId(a!)]!]: "2025-06-03" },
+      }),
+      renderEvidenceGraph(context, plain),
+    ]);
+    expect(sessionDays(dated).some((h) => h.includes("2025-06-03"))).toBe(true);
+    for (const header of sessionDays(plain))
+      expect(header).not.toContain("2025-06-03");
+  });
+});
+
+describe("caseDayOf takes a day only from a disclosed case_bundle header", () => {
+  const record = (state: string, payload: unknown): unknown => ({
+    agentInput: { state, payload },
+  });
+  const result = (records: Record<string, unknown>) =>
+    ({
+      claims: [],
+      records: new Map(Object.entries(records)),
+    }) as unknown as ResultRoot;
+  const claim = (digest: string) =>
+    ({ evidence: [{ digest }] }) as unknown as ResultClaim;
+  it.each([
+    [
+      "a disclosed case_bundle header",
+      record("disclosed", { record_type: "case_bundle" }),
+      "2025-06-03",
+    ],
+    ["a withheld record", record("withheld", undefined), undefined],
+    ["a disclosed report", record("disclosed", { period: "x" }), undefined],
+    ["a missing record", undefined, undefined],
+  ])("%s", (_name, rec, want) => {
+    const root = result(rec === undefined ? {} : { d: rec });
+    registerCaseDays(root, new Map([["d", "2025-06-03"]]));
+    expect(caseDayOf(root, [claim("d")])).toBe(want);
   });
 });
