@@ -689,7 +689,14 @@ export function recordAddress(recordId: string): string {
 
 /** The address of a claim where the page draws it: the first screen's links to a not_met claim point here (#769). */
 export function claimAddress(claimId: string): string {
-  return `claim-${claimId.replace(/[^A-Za-z0-9_.:-]/gu, "_")}`;
+  // Injective: two claim ids never share an address. Only the characters an
+  // id cannot hold (white space) and the escape itself are escaped.
+  return `claim-${claimId.replace(/[\s%]/gu, (c) => `%${c.charCodeAt(0).toString(16).padStart(2, "0")}`)}`;
+}
+
+/** A link's fragment (`#...`) to a claim's address, percent-encoded as `caseHref` does. */
+export function claimHref(claimId: string): string {
+  return `#${encodeURIComponent(claimAddress(claimId))}`;
 }
 
 /** The address of a number on the page, beside `recordAddress`: the core's "Cited by" links point here. */

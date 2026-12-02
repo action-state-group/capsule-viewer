@@ -17,7 +17,11 @@ import {
   checkCounts,
   renderUnableToVerify,
 } from "../src/evidence-graph-view.js";
-import { fillPendingBodies } from "../src/report-levels.js";
+import {
+  claimAddress,
+  claimHref,
+  fillPendingBodies,
+} from "../src/report-levels.js";
 import { sealEvidenceBundle } from "./helpers/sealed-bundle.js";
 
 type Obj = Record<string, unknown>;
@@ -50,6 +54,18 @@ function resultDocOf(source: Obj): Obj {
 
 const counts = (root: HTMLElement): HTMLElement | null =>
   root.querySelector<HTMLElement>("[data-core-counts]");
+
+describe("claimAddress", () => {
+  it("gives two claim ids two addresses, and a link's fragment decodes to the address", () => {
+    const ids = ["a/b", "a_b", "a b", "a%20b", "a%", "a", "A", "x::y.z"];
+    const addresses = ids.map(claimAddress);
+    expect(new Set(addresses).size).toBe(ids.length);
+    for (const id of ids) {
+      expect(addresses[ids.indexOf(id)]).not.toMatch(/\s/u);
+      expect(decodeURIComponent(claimHref(id).slice(1))).toBe(claimAddress(id));
+    }
+  });
+});
 
 describe("checkCounts", () => {
   const model = (
@@ -238,7 +254,9 @@ describe("the first screen's check counts", () => {
     // A real address, so the static page needs no script: the claim's own
     // element carries it.
     for (const link of links) {
-      const target = root.querySelector(link.getAttribute("href")!)!;
+      const target = root.querySelector(
+        `[id="${decodeURIComponent(link.getAttribute("href")!.slice(1))}"]`,
+      )!;
       expect(target).not.toBeNull();
       expect((target as HTMLElement).dataset.claimRef).toBe(link.dataset.claim);
     }

@@ -162,6 +162,7 @@ import {
   caseAddress,
   caseHref,
   claimAddress,
+  claimHref,
   deferBody,
   fillPendingBodies,
   revealCase,
@@ -2226,7 +2227,7 @@ function notMetRowLinks(
     return {
       text: claimWords(claim, words),
       claim,
-      href: caseId === undefined ? `#${claimAddress(claim)}` : caseHref(caseId),
+      href: caseId === undefined ? claimHref(claim) : caseHref(caseId),
       open: () => {
         if (row !== undefined) {
           openWithAncestors(row);
