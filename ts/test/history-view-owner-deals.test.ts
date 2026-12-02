@@ -349,8 +349,8 @@ describe("the owner page in the v5 layout (#681)", () => {
     );
     expect(tally).toEqual([
       "0 of this page's checks passed",
-      "○ 3 not checked here",
-      "0 failed",
+      " · 3 not checked here",
+      " · 0 failed",
     ]);
   });
 
@@ -521,10 +521,15 @@ describe("the owner page in the v5 layout (#681)", () => {
     expect(page.querySelector(".cvh-trust-block > h2")?.textContent).toBe(
       "Checks",
     );
-    // The one count: what passed of what was counted; "none" is said beside it and is not counted (#790).
-    expect(page.querySelector('[data-history="count"]')?.textContent).toMatch(
-      /^✓ \d+ passed · not countersigned$/u,
+    // The one count is the tally strip: what passed of what was counted, with no tick on a zero; "none" is a plain fact line
+    // outside it and is not counted (#790, #825).
+    expect(page.querySelector('[data-history="tally"]')?.textContent).toMatch(
+      /^(✓ )?\d+ of (this page's )?\d*\s*checks? passed · \d+ not checked( here)? · \d+ failed$/u,
     );
+    expect(page.querySelector('[data-history="count-fact"]')?.textContent).toBe(
+      "No countersignature",
+    );
+    expect(page.querySelector('[data-history="count"]')).toBeNull();
     expect(page.querySelector('[data-history="ran"]')).toBeNull();
     expect(page.textContent).not.toContain("This page ran");
     expect(page.querySelector('[data-history="legend"]')).not.toBeNull();
