@@ -1119,9 +1119,12 @@ function conversationProofs(
           digest: producerPins.join(", "),
         })
       : caseOwnPins(conversation, runInfo) !== undefined
-        ? w.t("lines.pf.judge-pin.report", {
-            digest: caseOwnPins(conversation, runInfo)!.join(", "),
-          })
+        ? w.t(
+            caseOwnPins(conversation, runInfo)!.length > 1
+              ? "lines.pf.judge-pin.reports"
+              : "lines.pf.judge-pin.report",
+            { digest: caseOwnPins(conversation, runInfo)!.join(", ") },
+          )
         : runInfo.judgePinDigest === undefined || !caseReadsPin(conversation)
           ? pinNotShown(runInfo, w)
           : runInfo.judgePinRecomputes === true &&
@@ -3202,23 +3205,25 @@ export async function drawLines(
   // L0, what matters, after the core's strip (the mock-judge mark and the
   // sealed aggregate, core-strip.ts): the header, then the per-conversation
   // lines, each opening its list.
-  levels.L0.append(renderLegend(w));
+  const caseSet = caseDays !== undefined || casePeriodOf(result) !== undefined;
+  // A report.sh page opens with its legend; a case-set page follows the
+  // sample, which puts the legend after the pack card (capsule-viewer#862).
+  if (!caseSet) levels.L0.append(renderLegend(w));
   const sheet = el("div", "sheet");
   const pad = el("div", "pad");
   // Notes that explain a figure sit under the sheet, in small type, never
   // between the reader and the figures.
   const notes = el("aside", "footnotes");
   notes.dataset.section = "footnotes";
-  // A case-set page follows the sample's order for what the viewer draws: the
-  // title, then the calendar, then the pack card (capsule-viewer#862); a
-  // report.sh page is drawn as before, its calendar among the details.
-  const caseSet = caseDays !== undefined || casePeriodOf(result) !== undefined;
-  if (caseSet) {
-    renderTitle(pad, model, w);
-    renderCalendar(pad, model, w);
-  }
+  // A case-set page follows the site sample's order for what the viewer
+  // draws: the title, the pack card, the legend, what happened, then Day by
+  // day as the sample's step 4 (capsule-viewer#862); a report.sh page is
+  // drawn as before, its calendar among the details.
+  if (caseSet) renderTitle(pad, model, w);
   renderMeta(pad, model, w, notes, casePeriodOf(result), caseSet);
+  if (caseSet) pad.append(renderLegend(w));
   renderLines(pad, model, runInfo, w, notes, levels.L0open);
+  if (caseSet) renderCalendar(pad, model, w);
   renderCanvasNotes(notes, model, bundle, w);
   if (notes.childElementCount > 0) pad.append(notes);
   sheet.append(pad);

@@ -140,14 +140,24 @@ describe.skipIf(executablePath === undefined)(
               (a.compareDocumentPosition(b) &
                 Node.DOCUMENT_POSITION_FOLLOWING) !==
                 0;
+            // The sample's order: the headline, the title, the pack card, the
+            // legend after it, what happened, then Day by day (its step 4).
             return (
               before(at("p.headline"), at("h1.inv-title")) &&
-              before(at("h1.inv-title"), at('[data-section="calendar"]')) &&
+              before(at("h1.inv-title"), at('[data-section="meta"] .party')) &&
+              before(at('[data-section="meta"] .party'), at("[data-covers]")) &&
               before(
-                at('[data-section="calendar"]'),
-                at('[data-section="meta"] .party'),
+                at("[data-covers]"),
+                at('[data-legend="words-and-toggles"]'),
               ) &&
-              before(at('[data-section="meta"] .party'), at("[data-covers]"))
+              before(
+                at('[data-legend="words-and-toggles"]'),
+                at('[data-section="lines"]'),
+              ) &&
+              before(
+                at('[data-section="lines"]'),
+                at('[data-section="calendar"]'),
+              )
             );
           })(),
         };
@@ -488,7 +498,8 @@ describe.skipIf(executablePath === undefined)(
     it("says a case's pin is the producer's when no report of that case states it, and reads it from the report when one does", async () => {
       const { bundle, options, cases } = await nested({ cases: 2 });
       const seen = await openDeep(bundle, options, cases.slice(0, 3));
-      const producer = "stated by the Result's producer on this case's claims";
+      const producer =
+        "stated by the Result's producer on this conversation's claims";
       // Case 3 has no nested bundle: its claims carry only the producer's pin.
       expect(has(seen.proofs[cases[2]!], producer)).toBe(true);
       // Cases 1 and 2 read their pin from their reports.
