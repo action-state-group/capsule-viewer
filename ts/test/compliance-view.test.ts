@@ -15,6 +15,7 @@ import { DEFAULT_WORDS } from "../src/contract-report-wording.js";
 import { ladderWords } from "./helpers/ladder-pack.js";
 import type { ObligationModel, ObligationRowModel } from "../src/compliance.js";
 import { sealEvidenceBundle } from "./helpers/sealed-bundle.js";
+import { citeCaseBundle } from "./helpers/case-bundle.js";
 
 type Obj = Record<string, unknown>;
 
@@ -1092,4 +1093,25 @@ it("the v2 page's basis note names what a v2 finding carries, not severities or 
   expect(
     v1.querySelector<HTMLElement>('[data-basis="terms"]')!.textContent,
   ).toContain("finding ids, severities, recommendations");
+});
+
+// capsule-viewer#791: a session whose tests cite a headers-only case bundle
+// says the conversation text it was judged on is not in this copy.
+it("a session judged over a case_bundle with payloads none says its text is not in this copy; with selected it does not", async () => {
+  const withheld = await sealedComplianceBundle((source) =>
+    citeCaseBundle(source, "none"),
+  );
+  const root = expand(await render(withheld.bundle));
+  const note = root.querySelector("[data-case-text-withheld]");
+  expect(note).not.toBeNull();
+  expect(note!.textContent).toContain(
+    "The conversation text this claim was judged on is not in this copy",
+  );
+  const carried = await sealedComplianceBundle((source) =>
+    citeCaseBundle(source, "selected"),
+  );
+  const other = expand(await render(carried.bundle));
+  expect(other.querySelector("[data-case-text-withheld]")).toBeNull();
+  const plain = expand(await render((await sealedComplianceBundle()).bundle));
+  expect(plain.querySelector("[data-case-text-withheld]")).toBeNull();
 });

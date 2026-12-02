@@ -11,6 +11,7 @@ import {
   sourcedList,
 } from "./report-marks.js";
 import { upperFirstVisible } from "./history-marks.js";
+import { caseTextNote } from "./case-text-withheld.js";
 import type { BundleVerificationResult } from "@action-state-group/agent-action-capsule";
 import {
   disclosureOf,
@@ -738,6 +739,11 @@ function conversationBody(
   );
   sentence.dataset.why = conversationStatus(conversation, model.gating);
   body.append(sentence);
+  // One note for the conversation's judged rows, not one per rule.
+  const withheldNote = caseTextNote(
+    ...conversation.criteria.map((c) => c.claim),
+  );
+  if (withheldNote !== undefined) body.append(withheldNote);
 
   // Rule by rule, in plain words
   body.append(el("h4", "", w.t("lines.h.rule-by-rule")));

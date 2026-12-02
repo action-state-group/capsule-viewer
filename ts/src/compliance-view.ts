@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: BSD-3-Clause
+import { caseTextNote } from "./case-text-withheld.js";
 import {
   modelDerived,
   modelRef,
@@ -1446,6 +1447,8 @@ function sessionBody(
 ): HTMLElement {
   const names = testNames(model, w);
   const body = el("div", "conv-b");
+  const withheldNote = caseTextNote(...session.tests.map((t) => t.claim));
+  if (withheldNote !== undefined) body.append(withheldNote);
   body.append(el("h4", "", w.t("groups.h.test-by-test")));
   for (const test of session.tests) {
     const box = el("div", "ck");

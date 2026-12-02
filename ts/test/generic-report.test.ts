@@ -19,6 +19,7 @@ import {
 } from "../src/contract-report-wording.js";
 import { nestingProblems } from "../src/report-levels.js";
 import { sealEvidenceBundle } from "./helpers/sealed-bundle.js";
+import { citeCaseBundle } from "./helpers/case-bundle.js";
 
 type Obj = Record<string, unknown>;
 
@@ -303,4 +304,25 @@ it("a pack cannot swap the tier-section titles or retitle the not-yet-in-force s
     }),
   ).not.toEqual([]);
   expect(problems({ "generic.later.title": "met" })).not.toEqual([]);
+});
+
+// capsule-viewer#791: each claim of a report whose cited case_bundle record
+// carries headers only says the conversation text is not in this copy.
+it("a claim citing a case_bundle with payloads none says its conversation text is not in this copy; selected and no case_bundle do not", async () => {
+  const withheld = source();
+  citeCaseBundle(withheld, "none");
+  const none = await draw(withheld);
+  const notes = none.querySelectorAll("[data-case-text-withheld]");
+  expect(notes.length).toBe(3);
+  expect(notes[0]!.textContent).toContain(
+    "The conversation text this claim was judged on is not in this copy",
+  );
+  const selected = source();
+  citeCaseBundle(selected, "selected");
+  expect(
+    (await draw(selected)).querySelector("[data-case-text-withheld]"),
+  ).toBeNull();
+  expect(
+    (await draw(source())).querySelector("[data-case-text-withheld]"),
+  ).toBeNull();
 });

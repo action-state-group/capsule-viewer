@@ -14,6 +14,7 @@ import { jsonDigest } from "@action-state-group/agent-action-capsule";
 import { DEFAULT_WORDS } from "../src/contract-report-wording.js";
 import { sealEvidenceBundle } from "./helpers/sealed-bundle.js";
 import { ladderWords } from "./helpers/ladder-pack.js";
+import { citeCaseBundle } from "./helpers/case-bundle.js";
 
 type Obj = Record<string, unknown>;
 
@@ -2569,4 +2570,32 @@ it("draws no first footnote for a bundle with no records list, and still the oth
   );
   expect(kinds).not.toContain("records");
   expect(root.textContent ?? "").toBeTruthy();
+});
+
+// capsule-viewer#791: a conversation whose rules cite a headers-only case
+// bundle says the conversation text it was judged on is not in this copy.
+it("a conversation judged over a case_bundle with payloads none says its text is not in this copy; with selected it does not", async () => {
+  const withheld = await sealedOutcomeReportBundle((source) =>
+    citeCaseBundle(source, "none"),
+  );
+  const root = await render(withheld.bundle);
+  expand(root);
+  const first = root.querySelector<HTMLElement>("article.conv")!;
+  const conv = open(first);
+  expect(
+    conv.querySelector("[data-case-text-withheld]")!.textContent,
+  ).toContain(
+    "The conversation text this claim was judged on is not in this copy",
+  );
+  const carried = await sealedOutcomeReportBundle((source) =>
+    citeCaseBundle(source, "selected"),
+  );
+  const other = await render(carried.bundle);
+  expand(other);
+  open(other.querySelector<HTMLElement>("article.conv")!);
+  expect(other.querySelector("[data-case-text-withheld]")).toBeNull();
+  const none = await render((await sealedOutcomeReportBundle()).bundle);
+  expand(none);
+  open(none.querySelector<HTMLElement>("article.conv")!);
+  expect(none.querySelector("[data-case-text-withheld]")).toBeNull();
 });
