@@ -90,7 +90,8 @@ path.cv-tl-good{fill:var(--person)}path.cv-tl-bad{fill:var(--bad)}path.cv-tl-ope
 .cv-cofail td[data-diagonal]{background:var(--person-l);font-weight:600}
 .cv-cofail-total{margin:0 0 8px;font-size:13px}
 @media print{.cv-view{break-inside:avoid}}
-@media screen and (max-width:600px){.cv-cal{width:100%;min-width:0}.cv-view .cv-cal th{width:14.2857%}.cv-view .cv-cal th,.cv-view .cv-cal td{padding:2px;overflow-wrap:anywhere}.cv-cal .cv-dn,.cv-cal .cv-act,.cv-cal .cv-jdg,.cv-cal .cv-adj{font-size:10px}}
+.cv-view .cv-cal th{width:14.2857%}
+@media screen and (max-width:600px){.cv-cal{width:100%;min-width:0}.cv-view .cv-cal th,.cv-view .cv-cal td{padding:2px;overflow-wrap:anywhere}.cv-view .cv-cal td{font-size:10px}.cv-cal .cv-dn,.cv-cal .cv-act,.cv-cal .cv-jdg,.cv-cal .cv-adj{font-size:10px}.cv-cal .cv-ev summary{overflow-wrap:break-word;font-size:9px;margin-left:-2px}}
 `;
 
 // A fixed palette for series; the chart draws no colour from the spec.

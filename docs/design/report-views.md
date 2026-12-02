@@ -162,9 +162,9 @@ days outside the month are empty cells. A cell holds the day (`DD`) and:
   number (Sherlock2's what, capsule-viewer#819).
 
 The table is the text alternative, so there is no hidden SVG. Print keeps the
-table. A calendar fits a phone's width with all seven weekdays (below 600 px
-its columns share the width equally and its cells use a smaller type and wrap
-long words), and a day section's record links wrap inside their cell; the
+table. A calendar's seven columns are equal in width, and it fits a phone's
+width with all seven weekdays (on a screen below 600 px its cells use 10 px type
+and wrap long words, "Show evidence" only between its words), and a day section's record links wrap inside their cell; the
 other views' tables scroll inside their own container (the same wrapper the
 chart table uses). Weekday headers are core words.
 
