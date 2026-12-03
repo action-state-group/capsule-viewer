@@ -246,8 +246,12 @@ const wordingFallback = (
 /** Whether every claim on the page was judged on text this copy withholds,
  * so the reports that would state the rule wording are not carried (#889). */
 function allWordingWithheld(model: LinesModel): boolean {
-  const claims = model.conversations.flatMap((c) =>
-    c.criteria.flatMap((k) => (k.claim === undefined ? [] : [k.claim])),
+  // Every claim the page draws, the not-yet-in-force ones included: one
+  // shown claim keeps the old wording (#931 review round 4).
+  const claims = [...model.conversations, ...model.notYetInForce].flatMap((c) =>
+    [...c.criteria, ...c.notYetInForce].flatMap((k) =>
+      k.claim === undefined ? [] : [k.claim],
+    ),
   );
   return claims.length > 0 && claims.every((c) => caseTextWithheld(c));
 }
@@ -2716,11 +2720,23 @@ function renderCalendar(
   for (const day of model.days) {
     if (gaps && previous !== undefined && isDay(day.date))
       for (const empty of daysBetween(previous, day.date)) {
+        // A day whose only cases are not yet in force is not in the days,
+        // but it holds cases (#931 review round 4).
+        if (model.notYetInForce.some((c) => c.dated.date === empty)) continue;
         const item = el("div", "day");
         item.dataset.day = empty;
         item.dataset.noCases = "true";
         item.append(
-          el("div", "dn", modelDerived(w, "gapday", [[model.days]], empty)),
+          el(
+            "div",
+            "dn",
+            modelDerived(
+              w,
+              "gapday",
+              [[model.days], [model.notYetInForce]],
+              empty,
+            ),
+          ),
           el("div", "v", w.t("chart.no_cases")),
         );
         list.append(item);

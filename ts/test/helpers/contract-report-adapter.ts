@@ -428,6 +428,25 @@ export function deriveReport(
           )
           .toLocaleString()
       : null;
+  if (how === "gapday") {
+    // outcome-report-view.ts renderCalendar: a day strictly between two of
+    // the report's consecutive days that no day, and no not-yet-in-force
+    // conversation, holds.
+    const days = Array.isArray(v)
+      ? v.map((d) => (d as { date?: string }).date ?? "")
+      : [];
+    const later = Array.isArray(values[1]) ? values[1] : [];
+    const text = el?.textContent ?? "";
+    const between = days.some(
+      (d, i) => i > 0 && days[i - 1]! < text && text < d,
+    );
+    const held =
+      days.includes(text) ||
+      later.some(
+        (c) => (c as { dated?: { date?: string } }).dated?.date === text,
+      );
+    return /^\d{4}-\d{2}-\d{2}$/u.test(text) && between && !held ? text : null;
+  }
   if (how === "firstyear") {
     // The year of the first day of the report's days (outcome-report-view.ts reportTitle).
     const date = Array.isArray(v)

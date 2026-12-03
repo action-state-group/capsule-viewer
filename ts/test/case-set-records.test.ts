@@ -30,6 +30,8 @@ import {
   caseBundleId,
   conversationsOf,
   makeCaseSet,
+  nestCases,
+  statePins,
 } from "./helpers/case-set.js";
 import { sealEvidenceBundle } from "./helpers/sealed-bundle.js";
 
@@ -301,4 +303,81 @@ describe("a case-set page's title and Day by day follow its period", () => {
     expect(empty?.textContent).toBe("2025-06-03No cases");
     root.remove();
   }, 60000);
+});
+
+// Review round 4 of #931: a case whose every claim is not yet in force is not
+// among the report's days, but it is a case. A page that shows such a case's
+// reports does not say the reports are withheld, and its day is not drawn as
+// a day with no cases.
+describe("a not-yet-in-force case on a case-set page (#931 round 4)", () => {
+  it("keeps the page's wording lines and its day out of No cases", async () => {
+    const source = fixture("outcome-report-bundle.json");
+    const conversations = conversationsOf(source);
+    makeCaseSet(source, { from: "2025-06-01", to: "2025-06-30" });
+    await statePins(source, () => "mock");
+    // The first case is shown (a nested bundle); every other is withheld.
+    await nestCases(source, { cases: 1 });
+    // applies_from is one per requirement: one requirement is later for
+    // every case, and the first case keeps only that requirement's claim, so
+    // every claim it has is later.
+    const first = conversations[0]!;
+    const doc = ((source.disclosures as Obj).result as Obj).agent_input as Obj;
+    const claims = doc.claims as Obj[];
+    const later = String(claims[0]!.requirement_ref);
+    const dropped = new Set<string>();
+    const laterIds = new Set<string>();
+    doc.claims = claims.filter((claim) => {
+      const id = String(claim.id);
+      if (claim.requirement_ref === later) {
+        claim.applies_from = "2099-01-01";
+        laterIds.add(id);
+        return true;
+      }
+      if (id.startsWith(`${first}::`)) {
+        dropped.add(id);
+        return false;
+      }
+      return true;
+    });
+    const aggregate = doc.aggregate as Obj;
+    const buckets = aggregate.buckets as Record<string, string[]>;
+    let moved = 0;
+    for (const key of Object.keys(buckets)) {
+      const kept = buckets[key]!.filter(
+        (id) => !laterIds.has(id) && !dropped.has(id),
+      );
+      moved += buckets[key]!.length - kept.length;
+      buckets[key] = kept;
+    }
+    const coverage = aggregate.coverage as Obj;
+    coverage.evaluated_population =
+      (coverage.evaluated_population as number) - moved;
+    coverage.not_yet_in_force = laterIds.size;
+    const sealed = await sealEvidenceBundle(source);
+    const caseDays: Record<string, string> = {};
+    for (const [i, c] of conversations.entries())
+      caseDays[sealed.ids[caseBundleId(c)]!] =
+        i === 0 ? "2025-06-05" : i < 20 ? "2025-06-03" : "2025-06-07";
+    const root = openAll(await render(sealed.bundle as Obj, { caseDays }));
+    const drawn = [
+      ...root.querySelectorAll<HTMLElement>('[data-section="calendar"] .day'),
+    ].map(
+      (d) => `${d.dataset.day}${d.dataset.noCases === "true" ? " none" : ""}`,
+    );
+    expect(drawn).toEqual([
+      "2025-06-03",
+      "2025-06-04 none",
+      "2025-06-06 none",
+      "2025-06-07",
+    ]);
+    // One shown case's reports: the rule list and the wording note do not
+    // say the reports are withheld (each withheld case's own gap line still
+    // does).
+    const terms = root.querySelector<HTMLElement>('[data-section="terms"]')!;
+    expect(terms).not.toBeNull();
+    expect(terms.textContent).not.toContain(
+      "This copy withholds the judge's reports",
+    );
+    root.remove();
+  }, 120000);
 });

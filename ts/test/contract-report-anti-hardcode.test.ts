@@ -112,7 +112,7 @@ const CASE_SET_KNOWN_COUNTS: Readonly<Record<string, readonly number[]>> = {
   "eu-case-set-none": [2, 0, 8],
 };
 
-/** The caseDays a case-set case is drawn with: each case_bundle record on its own day. */
+/** The caseDays a case-set case is drawn with: each case_bundle record on its own day, 2025-06-02 left empty so Day by day draws a day with no cases (#931). */
 function caseDaysOf(bundle: Obj): Record<string, string> | undefined {
   const disclosures = bundle.disclosures as Record<string, Obj>;
   const ids = Object.keys(disclosures)
@@ -125,7 +125,7 @@ function caseDaysOf(bundle: Obj): Record<string, string> | undefined {
   return Object.fromEntries(
     ids.map((id, i) => [
       id,
-      `2025-06-${String(1 + (i % 28)).padStart(2, "0")}`,
+      `2025-06-${String(1 + (i % 28) + (i % 28 >= 1 ? 1 : 0)).padStart(2, "0")}`,
     ]),
   );
 }
