@@ -337,6 +337,16 @@ describe("the EU page's six blocks on the real eu-week case set (#943)", () => {
     ).not.toBeNull();
   });
 
+  it("keeps the lines evidencebook-skills' quickstart guide asserts on the eu-week page", async () => {
+    const page = text(await week());
+    expect(page).toContain("checked against 36 requirements");
+    // A browser's text puts a space between the row's state and its note;
+    // textContent does not.
+    expect(page).toMatch(
+      /Could not be checked ?Not evaluable against the agent on tau2 data/u,
+    );
+  });
+
   it("in-force obligations no session decided are listed under the cards with their counts, never dropped", async () => {
     const root = await week();
     const items = [
