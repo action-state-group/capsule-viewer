@@ -2372,12 +2372,19 @@ function drawCardParts(f: CardFrame): CardParts {
       );
 
   // A sent card's received disputes (#900, Steven's ruling A, Sherlock2's words): one line under the counts, read from
-  // the card's own tally and never computed, naming every outcome it counts (the adverse one first) and no deal
-  // count, since one deal can carry several disputes. A card with none, the holder's own page and a failed card draw
-  // none. Raised disputes are the holder's own actions, not a signal about them, and are not drawn.
+  // the card's own tally and never computed: the total, then each outcome it counts in parentheses (the adverse one
+  // first), and no deal count, since one deal can carry several disputes. A card with none, the holder's own page and a
+  // failed card draw none. Raised disputes are the holder's own actions, not a signal about them, and are not drawn.
+  // Where sample deals are mixed in and not split out, the tally cannot be split from them either, so, as for the
+  // outcome counts, a notice says the counts are not shown (Sherlock2, ops u568).
   const disputesLine = (): HistoryElement | null => {
     const d = obj.disputesReceived;
     if (owner || d === undefined || d.of === 0) return null;
+    const attrs = {
+      class: "cvh-hero-note",
+      "data-history": "disputes-received",
+    };
+    if (unsplit) return el("p", attrs, say("card.disputes.sample_unsplit"));
     const num = (k: DisputeOutcome | "of", n: number): string => {
       const ref = obj.refs?.[`dr:${k}`];
       const text = grouped(String(n));
@@ -2387,7 +2394,7 @@ function drawCardParts(f: CardFrame): CardParts {
       name === undefined ? `${k}.unnamed` : k;
     return el(
       "p",
-      { class: "cvh-hero-note", "data-history": "disputes-received" },
+      attrs,
       say("card.disputes.received", { n: num("of", d.of) }) +
         DISPUTE_OUTCOMES.filter((k) => d[k] > 0)
           .map((k) =>
@@ -2398,7 +2405,7 @@ function drawCardParts(f: CardFrame): CardParts {
               { n: num(k, d[k]), name: nameV },
             ),
           )
-          .join("") +
+          .join(say("card.disputes.sep")) +
         say("card.disputes.end"),
     );
   };

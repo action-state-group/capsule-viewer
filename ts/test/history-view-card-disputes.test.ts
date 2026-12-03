@@ -76,7 +76,7 @@ describe("a sent card's received disputes (#900)", () => {
   it("Kestrel's card, ruled against, says so in the decided words under its counts", () => {
     const p = page(kestrelPage());
     expect(line(p)).toBe(
-      "Disputes received from other parties, across all counted deals: 1, 1 ruled against Kestrel Print.",
+      "Disputes received from other parties, across all counted deals: 1 (1 ruled against Kestrel Print).",
     );
     // the real deal's count is still the card's, beside the line
     expect(p.querySelector('[data-history="top-line"]')?.textContent).toContain(
@@ -90,12 +90,12 @@ describe("a sent card's received disputes (#900)", () => {
       notes.indexOf("As Kestrel Print reported.") + 1,
     );
     // no deal count is put on the disputes: one deal can carry several
-    expect(line(p)).not.toMatch(/\bof\b|deals?:? \d+ /u);
+    expect(line(p)).not.toMatch(/\bof \d+|\d+ deals?\b/u);
   });
 
   it("a card with no name for its holder says them", () => {
     expect(line(page(kestrelPage({ holder: {} })))).toBe(
-      "Disputes received from other parties, across all counted deals: 1, 1 ruled against them.",
+      "Disputes received from other parties, across all counted deals: 1 (1 ruled against them).",
     );
   });
 
@@ -113,10 +113,10 @@ describe("a sent card's received disputes (#900)", () => {
       ),
     );
     expect(line(p)).toBe(
-      "Disputes received from other parties, across all counted deals: 10, 2 ruled against Kestrel Print, 3 still open, 2 ruled for Kestrel Print, 1 split, 1 no finding, 1 withdrawn.",
+      "Disputes received from other parties, across all counted deals: 10 (2 ruled against Kestrel Print, 3 still open, 2 ruled for Kestrel Print, 1 split, 1 no finding, 1 withdrawn).",
     );
     expect(line(page(withReceived(tally({ for: 1 }), { holder: {} })))).toBe(
-      "Disputes received from other parties, across all counted deals: 1, 1 ruled for them.",
+      "Disputes received from other parties, across all counted deals: 1 (1 ruled for them).",
     );
   });
 
@@ -128,10 +128,36 @@ describe("a sent card's received disputes (#900)", () => {
     expect(el).toMatch(/disputes\/received\/by_outcome\/against/u);
   });
 
+  it("with sample deals mixed in and not split out, a notice says the dispute counts are not shown", () => {
+    // the card's tally cannot be split from the sample deals, as its outcome counts cannot (Sherlock2, ops u568)
+    const { sample_outcomes: _so, ...unsplit } = kestrelPage();
+    const p = page(unsplit);
+    expect(line(p)).toBe(
+      "Dispute counts not shown: this history includes sample deals.",
+    );
+    expect(p.textContent).not.toContain("ruled against");
+    // a card with no received disputes has nothing to withhold: no notice
+    const zero = { ...standardPage("small-and-zero-shared"), sample: 1 };
+    expect(line(page(zero))).toBeUndefined();
+  });
+
+  it("the counted tile is plural for any count but 1 (#911)", () => {
+    const p = page(standardPage("small-and-zero-shared"));
+    expect(
+      p.querySelector('[data-tile="counted"] .cvh-tile-label')?.textContent,
+    ).toBe("Deals counted");
+    expect(
+      page(kestrelPage()).querySelector('[data-tile="counted"] .cvh-tile-label')
+        ?.textContent,
+    ).toBe("Deal counted");
+  });
+
   it("a card that did not verify shows no dispute words", () => {
     const p = page(kestrelPage({ verdict: "INVALID" }));
     expect(line(p)).toBeUndefined();
     expect(p.textContent).not.toMatch(/dispute/iu);
+    // nor the seal's words: they follow the counts' rule (#910, Sherlock2 u568)
+    expect(p.textContent).not.toContain("Didn't go as agreed");
   });
 
   it("a card with no received disputes is drawn as before: no line", () => {

@@ -50,14 +50,14 @@ describe("the module page's received disputes (#900)", () => {
   it("Kestrel's card, verified here, says it was ruled against, naming no one (the sealed card names no holder)", async () => {
     const p = await open(readJson(KESTREL));
     expect(line(p)).toBe(
-      "Disputes received from other parties, across all counted deals: 1, 1 ruled against them.",
+      "Disputes received from other parties, across all counted deals: 1 (1 ruled against them).",
     );
   });
 
   it("a card with one open received dispute says it is still open", async () => {
     const p = await open(readJson(join(DATA, "person-shared.bundle.json")));
     expect(line(p)).toBe(
-      "Disputes received from other parties, across all counted deals: 1, 1 still open.",
+      "Disputes received from other parties, across all counted deals: 1 (1 still open).",
     );
   });
 

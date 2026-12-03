@@ -57,7 +57,7 @@ function scriptedPage(iife: string, input: unknown): string {
 }
 
 const LINE =
-  "Disputes received from other parties, across all counted deals: 1, 1 ruled against Kestrel Print.";
+  "Disputes received from other parties, across all counted deals: 1 (1 ruled against Kestrel Print).";
 const WIDTHS = [
   { width: 393, height: 852 },
   { width: 1280, height: 900 },

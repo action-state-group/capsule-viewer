@@ -605,10 +605,10 @@ holder's own book does not carry.
   this page, so a counts-only page can never embed or offer private entries.
   The card read is the record the bundle's `root` names (the first record when
   the bundle has no `root`); a `root` that names no record is refused. The
-  seal's words ("Didn't go as agreed") show above the count line, not only to a
-  screen reader (capsule-viewer#910; the holder's own card keeps them for
-  screen readers). The counted tile reads "Deal counted" for one deal
-  (capsule-viewer#911). On a phone (480 px and narrower) a check row's state
+  seal's words ("Didn't go as agreed") show above the count line on a card
+  that verified, not only to a screen reader (capsule-viewer#910; the holder's
+  own card keeps them for screen readers). The counted tile reads "Deal counted" for one deal
+  and "Deals counted" for any other count (capsule-viewer#911). On a phone (480 px and narrower) a check row's state
   sits under the check's name, so the name never breaks mid-word
   (capsule-viewer#912).
 - **Received disputes on Their History** (capsule-viewer#900): under "As
@@ -616,12 +616,16 @@ holder's own book does not carry.
   SH §5.4: disputes on the holder's counted deals that the holder key did not
   raise, each outcome what the resolution found for the holder) in one line,
   read from the card and never computed: "Disputes received from other parties,
-  across all counted deals: 1, 1 ruled against Kestrel Print." Each outcome the
-  tally counts follows, only when it is not zero, the adverse one first:
-  ruled against, still open, ruled for, split, no finding, withdrawn; with no
-  name for the holder it says "them". The line names no deal count ("of N
-  deals"): one deal can carry several disputes. A card with no received
-  disputes, a card that did not verify and the holder's own page draw no line;
+  across all counted deals: 1 (1 ruled against Kestrel Print)." Each outcome
+  the tally counts follows in the parentheses, only when it is not zero, the
+  adverse one first: ruled against, still open, ruled for, split, no finding,
+  withdrawn; with no name for the holder it says "them". The line names no deal
+  count ("of N deals"): one deal can carry several disputes. Where sample deals
+  are mixed in and not split out (the outcome counts are then not shown either),
+  the tally cannot be split from them, so the line is "Dispute counts not shown:
+  this history includes sample deals.", and only when the card counts a
+  received dispute. A card with no received disputes, a card that did not
+  verify and the holder's own page draw no line;
   on a sent card that verified, a `disputes` that is there but is not a tally
   refuses the page rather than reading as none. The module page (a card opened
   through the page host) draws the same line wherever it draws the counts.
@@ -631,8 +635,11 @@ holder's own book does not carry.
   counts are already signed in the card the holder chose to send, so a page a
   buyer reads or forwards does not hide a ruling the card carries, and Q3's
   counts-only holds. `disputes.raised` is left out on purpose: it records the
-  holder's own actions, not a signal about the holder (Sherlock2); `by_forum`
-  is not drawn either.
+  holder's own actions, not a signal about the holder (Sherlock2,
+  `buzz://message?channel=0d760ea3-529d-4dec-b309-24184967f8e0&id=91d1168898fc60065d23e5f0af8faba09fd2683c2d787da429e857a32c786c2c&thread=1a21b06dc17be95594e8c119c37f611407f4591545b0ba8559c15fc89840a36e`);
+  `by_forum` is not drawn either. Sherlock2 confirmed the words
+  (`buzz://message?channel=0d760ea3-529d-4dec-b309-24184967f8e0&id=9e3cfee86203cbfcf08dfec728fd924b800768a5a97293914d71f0b1f2c88042&thread=31c72ac9d110d7c2df7d72cb35acefa32b39ca9dbab084095fb5cddf53f794d4`,
+  ops u568).
 - `deals` (Your History only) adds, per entry id, what the entry does not carry
   and the holder's own book does: the agreement's `terms.item`, its agreed
   amount (AAC SH §5.2 names the entry's amount the agreed amount, but the
