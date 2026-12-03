@@ -324,17 +324,31 @@ export function deriveReport(
   }
   // compliance-view.ts decorateCalendar (#943): a card obligation's sessions on the calendar day the figure
   // sits in, the day's sessions being the cases its activity count cites (each a disclosed `case` record).
-  const dayMark = /^daymark:(.+):(met|not_met|not_evaluable)$/u.exec(how);
+  const notEvaluable = /^obne:(.+)$/u.exec(how);
+  if (notEvaluable !== null) {
+    const obligation = (
+      (inputs?.model as { obligations?: ObligationModel[] } | undefined)
+        ?.obligations ?? []
+    ).find((o) => o.key === notEvaluable[1]);
+    if (!Array.isArray(v) || obligation === undefined) return null;
+    return obligationSessionCounts(
+      v as Session[],
+      obligation,
+    ).notEvaluable.toLocaleString();
+  }
+  const dayMark = /^daymark:(.+):(met|not_met|unverified|not_evaluable)$/u.exec(
+    how,
+  );
   if (dayMark !== null) {
+    // The day's section in the mark's own calendar, and every lane's cites
+    // there (only sealed case records name a case).
     const day = el?.closest("td[data-day]")?.getAttribute("data-day");
     const section = el
-      ?.closest('[data-section="charts"]')
+      ?.closest("figure.cv-view")
       ?.querySelector(`section[data-day-section="${day ?? ""}"]`);
-    const cites =
-      section
-        ?.querySelector('[data-lane="activity"] [data-cites]')
-        ?.getAttribute("data-cites")
-        ?.split(" ") ?? [];
+    const cites = [
+      ...(section?.querySelectorAll("[data-lane] [data-cites]") ?? []),
+    ].flatMap((n) => n.getAttribute("data-cites")?.split(" ") ?? []);
     const disclosures = (
       inputs?.bundle as { disclosures?: Record<string, unknown> } | undefined
     )?.disclosures;
@@ -363,7 +377,9 @@ export function deriveReport(
         ? n.met
         : dayMark[2] === "not_met"
           ? n.notMet
-          : n.notEvaluable
+          : dayMark[2] === "unverified"
+            ? n.unverified
+            : n.notEvaluable
     ).toLocaleString();
   }
   if (how === "rowcount")

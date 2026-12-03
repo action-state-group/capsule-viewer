@@ -257,9 +257,10 @@ export interface ComplianceComparison {
   readonly here: number;
   readonly there: number;
   readonly inBoth: number;
-  readonly onlyHere: number;
-  readonly onlyThere: number;
-  readonly conversationDiffers: number;
+  /** The books on one side only and the conversations that differ, when the producer lists them. */
+  readonly onlyHere?: number;
+  readonly onlyThere?: number;
+  readonly conversationDiffers?: number;
   /** The producer's own note, when no Result was compared. */
   readonly note?: string;
 }
@@ -271,6 +272,12 @@ export interface RegradePair {
   readonly judge: TestVerdict;
   /** The person's label from the cited human-rating/v1 record, when the bundle discloses it. */
   readonly person?: string;
+  /**
+   * True when the claim cites the rated report itself; false when it cites a
+   * case bundle (a case set), so the claim-to-report link is the producer's
+   * statement, which a page that does not open the case cannot check.
+   */
+  readonly checked: boolean;
 }
 
 export interface ComplianceRegrades {
@@ -857,9 +864,6 @@ function readComparison(
       here: 0,
       there: 0,
       inBoth: 0,
-      onlyHere: 0,
-      onlyThere: 0,
-      conversationDiffers: 0,
       ...(note === undefined ? {} : { note }),
     };
   return {
@@ -869,10 +873,29 @@ function readComparison(
     here,
     there,
     inBoth,
-    onlyHere: len(x.only_here) ?? 0,
-    onlyThere: len(x.only_there) ?? 0,
-    conversationDiffers: len(x.conversation_differs) ?? 0,
+    ...optional("onlyHere", len(x.only_here)),
+    ...optional("onlyThere", len(x.only_there)),
+    ...optional("conversationDiffers", len(x.conversation_differs)),
   };
+}
+
+const optional = <K extends string>(
+  key: K,
+  v: number | undefined,
+): Partial<Record<K, number>> =>
+  v === undefined ? {} : ({ [key]: v } as Record<K, number>);
+
+/** A disclosed case_bundle record (a case set's case), whose nested reports this card does not open. */
+function isCaseBundle(
+  records: ReadonlyMap<string, CitedRecord>,
+  digest: string,
+): boolean {
+  const input = records.get(digest)?.agentInput;
+  return (
+    input?.state === "disclosed" &&
+    isObject(input.payload) &&
+    input.payload.record_type === "case_bundle"
+  );
 }
 
 /** A cited human-rating/v1 record's body, when the bundle discloses it. */
@@ -898,10 +921,13 @@ const decided = (v: string | undefined): boolean =>
 /**
  * `x-human-regrades` (evidencebook-skills run_case_set.py): each pair is drawn
  * only when it checks against the sealed records: its judged claim is one this
- * card counts, its `calibration_claim` is a calibration claim of this Result
- * citing the `rating`, and, when the rating is disclosed, the report it rated
- * (`case.digest`) is the pair's `report`. A pair that fails is `refused`, never
- * drawn; a withheld rating is drawn with no person's verdict.
+ * card counts and cites the pair's `report` (or, on a case set, a case bundle:
+ * then the link is the producer's statement, `checked: false`), its
+ * `calibration_claim` is a calibration claim of this Result citing the
+ * `rating`, the rating is not already in another pair, and, when the rating is
+ * disclosed, the report it rated (`case.digest`) is the pair's `report`. A
+ * pair that fails is `refused`, never drawn; a withheld rating is drawn with no
+ * person's verdict.
  */
 function readRegrades(
   doc: ObjectValue | undefined,
@@ -916,6 +942,7 @@ function readRegrades(
   const byId = new Map(claims.map((p) => [p.claim.id, p]));
   const pairs: RegradePair[] = [];
   let refused = 0;
+  const seen = new Set<string>();
   for (const pair of Array.isArray(x.pairs) ? x.pairs : []) {
     const claimId = isObject(pair) ? asString(pair.claim) : undefined;
     const rating = isObject(pair) ? asString(pair.rating) : undefined;
@@ -926,11 +953,18 @@ function readRegrades(
     const body =
       rating === undefined ? undefined : ratingBody(result.records, rating);
     const rated = isObject(body?.case) ? asString(body.case.digest) : undefined;
+    const cites = parsed?.claim.evidence ?? [];
+    const checked =
+      report !== undefined && cites.some((e) => e.digest === report);
+    const linked =
+      checked || cites.some((e) => isCaseBundle(result.records, e.digest));
     if (
       parsed === undefined ||
       parsed.claim.tier !== "judged" ||
       rating === undefined ||
       report === undefined ||
+      seen.has(rating) ||
+      !linked ||
       cal === undefined ||
       cal.type !== CALIBRATION_CLAIM ||
       !cal.evidence.some((e) => e.digest === rating) ||
@@ -939,12 +973,14 @@ function readRegrades(
       refused += 1;
       continue;
     }
+    seen.add(rating);
     const person = body === undefined ? undefined : asString(body.label);
     pairs.push({
       claimId: parsed.claim.id,
       obligationKey: parsed.obligationKey,
       judge: drawnVerdict(parsed.claim),
       ...(person === undefined ? {} : { person }),
+      checked,
     });
   }
   const compared = pairs.filter((p) => decided(p.judge) && decided(p.person));
@@ -985,26 +1021,30 @@ function buildStatements(
 
 /**
  * One obligation's sessions among `sessions`, by verdict (#943 block 6): each
- * session counts once, not met when any of its tests under the obligation is,
- * else not evaluable when any is, else met when any is.
+ * session counts once, by sessionStatus's order: not met when any of its tests
+ * under the obligation is, else could not be verified when any failed or is
+ * unsupported, else not evaluable when any is, else met when any is.
  */
 export function obligationSessionCounts(
   sessions: readonly Session[],
   obligation: ObligationModel,
-): { met: number; notMet: number; notEvaluable: number } {
+): { met: number; notMet: number; unverified: number; notEvaluable: number } {
   const ids = new Set(obligation.rows.map((r) => r.criterionId));
   let met = 0;
   let notMet = 0;
   let notEvaluable = 0;
+  let unverified = 0;
   for (const s of sessions) {
     const verdicts = s.tests
       .filter((t) => ids.has(t.criterionId))
       .map((t) => t.verdict);
     if (verdicts.includes("not_met")) notMet += 1;
+    else if (verdicts.includes("failed") || verdicts.includes("unsupported"))
+      unverified += 1;
     else if (verdicts.includes("not_evaluable")) notEvaluable += 1;
     else if (verdicts.includes("met")) met += 1;
   }
-  return { met, notMet, notEvaluable };
+  return { met, notMet, unverified, notEvaluable };
 }
 
 /** What the card reads beside the Result root and its presentation block (#943). */

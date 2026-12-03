@@ -636,7 +636,7 @@
     "groups.eu.pin.rubric": "Rubric",
     "groups.eu.pin.rubric.value": "v{version}, one for the whole pack",
     "groups.eu.pin.adjudication": "Adjudication",
-    "groups.eu.reports.h": "Two reports over the same sessions",
+    "groups.eu.reports.h": "This report beside its companion report",
     "groups.eu.reports.lede": "This report reads the sessions obligation by obligation, as n of m sessions, never one overall percentage. Every result is met, not met or not evaluable, and what is recomputed from the record is kept apart from what a judge decided.",
     "groups.eu.reports.same.one": "Compared member by member, these are the same {n} session (case book and conversation) as the {pack} report {result}. Each report seals its own set of cases; the comparison is the producer's, stated in this Result.",
     "groups.eu.reports.same.other": "Compared member by member, these are the same {n} sessions (case book and conversation) as the {pack} report {result}. Each report seals its own set of cases; the comparison is the producer's, stated in this Result.",
@@ -665,6 +665,11 @@
     "groups.eu.row.rule": "Rule {id}",
     "groups.eu.both-tiers": "Never blended: this obligation has recomputed rows and judged rows, and each is counted on its own.",
     "groups.eu.cal.none": "Calibration (judged rows): no blind re-grade of these rows is in the window this Result searched.",
+    "groups.eu.undecided.h": "Also in force, not evaluable in any session here",
+    "groups.eu.undecided.count": ": {n} sessions not evaluable",
+    "groups.eu.cal.unstated": "Calibration (judged rows): not stated.",
+    "groups.eu.cal.uncompared": "Calibration (judged rows): re-grades of these rows are stated, but none has both a person's and the judge's met or not met to compare here.",
+    "groups.eu.cal.awaiting": "Calibration (judged rows): re-grades are in the window this Result searched, but no calibration summary carries them yet.",
     "groups.eu.cal.pairs": "Calibration (judged rows): a person re-graded {n} of these blind; {k} agreed with the judge.",
     "groups.eu.cal.tail": " Recomputed rows are not sampled: they recompute.",
     "groups.eu.drill": "Drill into the sealed sessions",
@@ -681,8 +686,9 @@
     "groups.eu.judge.summary": "{k} of {n} judged results a person re-checked blind agreed with the judge.",
     "groups.eu.judge.unread.one": "{n} re-grade is not in this comparison: its person's label is not disclosed here, or one side is not evaluable.",
     "groups.eu.judge.unread.other": "{n} re-grades are not in this comparison: their person's label is not disclosed here, or one side is not evaluable.",
+    "groups.eu.judge.stated": "On a case set, which report each judged claim rests on is the producer's statement: the report sits inside a case bundle this page does not open.",
     "groups.eu.judge.empty": "No re-grade is stated in this Result.",
-    "groups.eu.day.title": "{article}: {met} met · {not_met} not met · {undecided} not evaluable",
+    "groups.eu.day.title": "{article}: {met} met · {not_met} not met · {unverified} could not be verified · {undecided} not evaluable",
     "groups.eu.week": "Weekly human check: not stated. This Result carries no adjudication by week."
   }
 }

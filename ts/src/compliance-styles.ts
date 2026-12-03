@@ -158,18 +158,23 @@ export const COMPLIANCE_CSS =
 .cc .eu-row .counts{margin:4px 0 0;font-size:14px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
 .cc .eu-card .blend,.cc .eu-card .cal{font-size:13px;color:var(--slate);margin:8px 0 0}
 .cc .eu-card .drill{display:inline-block;margin-top:10px;font-weight:600;font-size:14px}
-.cc > .eu-judge .matrix{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px;max-width:520px;margin:12px 0}
-.cc .eu-judge .mh{font-size:12px;color:var(--slate);align-self:end}
-.cc .eu-judge .mh.row{align-self:center}
+.cc > .eu-judge .matrix{border-collapse:separate;border-spacing:6px;max-width:520px;margin:6px -6px}
+.cc .eu-judge .mh{font-size:12px;font-weight:400;color:var(--slate);text-align:left;vertical-align:bottom;padding:0}
+.cc .eu-judge .mh.row{vertical-align:middle;padding-right:6px}
 .cc .eu-judge .mc{border-radius:10px;padding:10px 12px;font-size:12.5px}
 .cc .eu-judge .mc b{display:block;font-family:Georgia,Cambria,serif;font-size:22px;color:var(--navy)}
 .cc .eu-judge .mc.agree{background:var(--ok-l)}
 .cc .eu-judge .mc.differ{background:var(--gold-l)}
 .cc .eu-charts{margin:0 0 16px}
 .cc .eu-dm{display:flex;flex-direction:column;gap:1px;margin-top:2px}
-.cc .eu-dm .dm{display:flex;gap:3px;font-size:10px;line-height:1.2;font-style:normal}
+.cc .eu-dm .dm{font-size:10px;line-height:1.2;font-style:normal}
+.cc .eu-dm .dmv{display:flex;gap:3px}
+.cc .eu-undecided{margin:14px 0 0;padding:14px 18px;border:1px solid var(--line);border-radius:12px}
+.cc .eu-undecided ul{margin:6px 0 0;padding-left:18px;font-size:13.5px;line-height:1.6}
+.cc .eu-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .cc .eu-dm .dm b{font-weight:600;color:var(--slate);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:7em}
 .cc .eu-dm .dm i{font-style:normal;font-variant-numeric:tabular-nums}
 .cc .eu-dm .dm i.m{color:var(--ok)}.cc .eu-dm .dm i.x{color:var(--bad)}.cc .eu-dm .dm i.u{color:#8A93A6}
+.cc .eu-dm .dm i.v{color:#8A6A2F}
 @media (max-width:760px){.cc .eu-tiles{grid-template-columns:1fr 1fr}.cc .eu-tiers{grid-template-columns:1fr}.cc .eu-card .ct{grid-template-columns:1fr}.cc .eu-card .art{justify-self:start;max-width:none}.cc .eu-card .applies{justify-self:start;max-width:none}}
 `;

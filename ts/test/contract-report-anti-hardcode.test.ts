@@ -875,3 +875,74 @@ function resultDocumentOf(bundle: unknown): unknown {
   if (input === undefined) return undefined;
   return "statement" in input && "book_id" in input ? input.statement : input;
 }
+
+describe("a book-form Result's claims carry their source pointers (#950)", () => {
+  const resolvePointer = (doc: unknown, ptr: string): unknown =>
+    ptr
+      .split("/")
+      .slice(1)
+      .map((k) => k.replace(/~1/gu, "/").replace(/~0/gu, "~"))
+      .reduce<unknown>(
+        (at, k) =>
+          at !== null && typeof at === "object"
+            ? (at as Record<string, unknown>)[k]
+            : undefined,
+        doc,
+      );
+
+  it("each claim of the real eu-week case set points at its claim in the book header's statement", async () => {
+    const bundle = JSON.parse(
+      readFileSync(
+        resolve(process.cwd(), "test/testdata/eu-case-set-week.bundle.json"),
+        "utf8",
+      ),
+    ) as Record<string, unknown>;
+    const result = await buildResultRoot(bundle);
+    expect(result.form).toBe("book");
+    registerClaims(result.claims, bundle, result);
+    for (const claim of result.claims) {
+      const ptr = claimPointer(claim)!;
+      expect(ptr, claim.id).toMatch(
+        new RegExp(
+          `^/disclosures/${String(bundle.root)}/agent_input/statement/claims/\\d+$`,
+          "u",
+        ),
+      );
+      expect(
+        (resolvePointer(bundle, ptr) as { id?: unknown } | undefined)?.id,
+      ).toBe(claim.id);
+    }
+  });
+
+  it("the drawn page's claim values point into the statement's claims", async () => {
+    const root = document.body.appendChild(document.createElement("main"));
+    await renderEvidenceGraph(
+      JSON.parse(
+        readFileSync(
+          resolve(process.cwd(), "test/testdata/eu-case-set-week.bundle.json"),
+          "utf8",
+        ),
+      ),
+      root,
+      undefined,
+      {},
+    );
+    const ptrs = [...root.querySelectorAll("[data-ptr]")].flatMap((n) =>
+      (n.getAttribute("data-ptr") ?? "").split(" "),
+    );
+    expect(ptrs.some((p) => p.includes("/agent_input/statement/claims/"))).toBe(
+      true,
+    );
+    expect(ptrs.some((p) => /\/agent_input\/claims\//u.test(p))).toBe(false);
+  });
+
+  it("a payload-form Result keeps its pointers at agent_input/claims", async () => {
+    const c = cases.find((x) => x.name === "generic")!;
+    const bundle = await sealed(c);
+    const result = await buildResultRoot(bundle);
+    expect(result.form).toBe("payload");
+    registerClaims(result.claims, bundle, result);
+    for (const claim of result.claims)
+      expect(claimPointer(claim)).toMatch(/\/agent_input\/claims\/\d+$/u);
+  });
+});

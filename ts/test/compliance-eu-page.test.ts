@@ -95,8 +95,11 @@ function withRegrades(
     withheld?: boolean;
   }[],
   state = "rated",
+  /** The producer's case-set shape: each judged claim cites its case bundle, not the report (run_case_set.py). */
+  caseSet = false,
 ): Obj {
   const source = testdata("compliance-bundle.json");
+  if (caseSet) makeCaseSet(source);
   const doc = resultDoc(source);
   const claims = doc.claims as Obj[];
   const records = source.records as Obj[];
@@ -330,6 +333,55 @@ describe("the EU page's six blocks on the real eu-week case set (#943)", () => {
       root.querySelector('[data-weekly-human-check="not-stated"]'),
     ).not.toBeNull();
   });
+
+  it("in-force obligations no session decided are listed under the cards with their counts, never dropped", async () => {
+    const root = await week();
+    const items = [
+      ...root.querySelectorAll<HTMLElement>(
+        "[data-undecided-obligations] li[data-obligation]",
+      ),
+    ];
+    expect(items.map((li) => li.dataset.obligation)).toContain("art4");
+    for (const li of items) {
+      expect(text(li)).toMatch(/: \d+ sessions not evaluable$/u);
+      const href = li.querySelector("a")!.getAttribute("href")!;
+      expect(root.querySelector(href), href).not.toBeNull();
+    }
+  });
+
+  it("two calendars over the same days: each marks only its own day tiles", async () => {
+    const options = testdata("eu-case-set-week.options.json");
+    const charts = options.charts as Obj[];
+    options.charts = [
+      charts[0]!,
+      structuredClone(charts[0]!),
+      ...charts.slice(1),
+    ];
+    const root = await draw(testdata("eu-case-set-week.bundle.json"), options);
+    const figures = [
+      ...root.querySelectorAll<HTMLElement>(
+        "[data-charts-slot] figure.cv-view",
+      ),
+    ].filter((f) => f.querySelector("td.cv-day") !== null);
+    expect(figures.length).toBe(2);
+    const marked = (f: HTMLElement): number[] =>
+      [...f.querySelectorAll<HTMLElement>("td.cv-day")].map(
+        (td) => td.querySelectorAll(".eu-dm").length,
+      );
+    expect(marked(figures[0]!)).toEqual(marked(figures[1]!));
+    expect(Math.max(...marked(figures[0]!))).toBe(1);
+  });
+
+  it("a day mark says its counts in words a screen reader reads", async () => {
+    const root = await week();
+    const mark = root.querySelector<HTMLElement>("td.cv-day .eu-dm .dm")!;
+    expect(text(mark.querySelector(".eu-sr"))).toMatch(
+      /^\S+: \d+ met · \d+ not met · \d+ could not be verified · \d+ not evaluable$/u,
+    );
+    expect(mark.querySelector(".dmv")!.getAttribute("aria-hidden")).toBe(
+      "true",
+    );
+  });
 });
 
 describe("the EU page on a single Result and on a case set built over it (#943)", () => {
@@ -473,7 +525,123 @@ describe("the judge checked by people, from the Result's x-human-regrades (#943)
   });
 });
 
+describe("re-grade pairs are checked before they count (#943 review)", () => {
+  it("a rating stated twice counts once; a pair whose claim does not cite the report is refused", async () => {
+    const source = withRegrades([
+      { alias: "r1", claim: ART5_S1, report: "s1.art5", label: "met" },
+    ]);
+    const regrades = resultDoc(source)["x-human-regrades"] as Obj;
+    const pairs = regrades.pairs as Obj[];
+    // The same rating again, and the same rating moved onto s2's claim,
+    // which cites s2's report, not s1's.
+    pairs.push({ ...pairs[0]! }, { ...pairs[0]!, claim: ART5_S2 });
+    const { bundle } = await sealEvidenceBundle(source);
+    const root = await draw(bundle);
+    expect(tiles(root).agreement).toBe("1 of 1");
+    expect(text(root.querySelector('[data-section="human-checks"]'))).toContain(
+      "2 re-grades are not in this comparison",
+    );
+    expect(root.querySelector("[data-pairs-stated]")).toBeNull();
+  });
+
+  it("the producer's case-set shape: pairs drawn, and the claim-to-report link said to be the producer's", async () => {
+    const source = withRegrades(
+      [
+        { alias: "r1", claim: ART5_S1, report: "s1.art5", label: "met" },
+        { alias: "r2", claim: ART5_S2, report: "s2.art5", label: "met" },
+      ],
+      "rated",
+      true,
+    );
+    const { bundle } = await sealEvidenceBundle(source);
+    const root = await draw(bundle);
+    expect(tiles(root).agreement).toBe("1 of 2");
+    expect(root.querySelector("[data-matrix]")).not.toBeNull();
+    expect(text(root.querySelector("[data-pairs-stated]"))).toContain(
+      "the producer's statement",
+    );
+    expect(
+      root.querySelector<HTMLElement>(
+        'article[data-obligation="art5"] [data-calibration]',
+      )!.dataset.calibration,
+    ).toBe("pairs");
+  });
+
+  it("the matrix is a table: each count reads with its judge column and person row", async () => {
+    const source = withRegrades([
+      { alias: "r1", claim: ART5_S1, report: "s1.art5", label: "met" },
+    ]);
+    const { bundle } = await sealEvidenceBundle(source);
+    const root = await draw(bundle);
+    const table = root.querySelector("table[data-matrix]")!;
+    expect(
+      [...table.querySelectorAll('th[scope="col"]')].map((n) => text(n)),
+    ).toEqual(["Judge: met", "Judge: not met"]);
+    expect(
+      [...table.querySelectorAll('th[scope="row"]')].map((n) => text(n)),
+    ).toEqual(["Person: met", "Person: not met"]);
+  });
+});
+
+describe("a card's calibration line says what the Result states, never none for an unread re-grade (#943 review)", () => {
+  const line = (root: HTMLElement, key: string): string =>
+    root.querySelector<HTMLElement>(
+      `article[data-obligation="${key}"] [data-calibration]`,
+    )!.dataset.calibration!;
+
+  it("no x-human-regrades: not stated", async () => {
+    const { bundle } = await sealEvidenceBundle(
+      testdata("compliance-bundle.json"),
+    );
+    const root = await draw(bundle);
+    expect(line(root, "art5")).toBe("unstated");
+  });
+
+  it("a withheld rating of these rows: stated, but nothing to compare", async () => {
+    const source = withRegrades([
+      {
+        alias: "r1",
+        claim: ART5_S1,
+        report: "s1.art5",
+        label: "met",
+        withheld: true,
+      },
+    ]);
+    const { bundle } = await sealEvidenceBundle(source);
+    const root = await draw(bundle);
+    expect(line(root, "art5")).toBe("uncompared");
+  });
+
+  it("re-grades awaiting their summary: awaiting, not none", async () => {
+    const { bundle } = await sealEvidenceBundle(
+      withRegrades([], "rated_awaiting_summary"),
+    );
+    const root = await draw(bundle);
+    expect(line(root, "art5")).toBe("awaiting");
+  });
+});
+
 describe("the comparison when the members differ (#943)", () => {
+  it("same_members with member counts that disagree is not said to be the same sessions; unlisted differences read not stated", async () => {
+    const source = testdata("compliance-bundle.json");
+    resultDoc(source)["x-case-set-comparison"] = {
+      companion_pack: "airline-support-outcomes@1.6.1",
+      result: "f".repeat(64),
+      same_members: true,
+      members: { here: 2, there: 3, in_both: 2 },
+    };
+    const { bundle } = await sealEvidenceBundle(source);
+    const root = await draw(bundle);
+    const compared = root.querySelector<HTMLElement>("[data-comparison]")!;
+    expect(compared.dataset.comparison).toBe("differs");
+    expect(text(compared)).toContain(
+      "not stated only here, not stated only there, not stated whose conversation differs",
+    );
+    expect(text(root.querySelector('[data-section="reports"]'))).not.toContain(
+      "over the same sessions",
+    );
+  });
+
   it("says the sessions in both and those whose conversation differs, as the producer's statement", async () => {
     const source = testdata("compliance-bundle.json");
     resultDoc(source)["x-case-set-comparison"] = {

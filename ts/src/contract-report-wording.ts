@@ -782,6 +782,8 @@ export const LOCKED_ENTRIES: ReadonlySet<string> = new Set([
   "groups.eu.reports.lede",
   "groups.eu.both-tiers",
   "groups.eu.cal.tail",
+  "groups.eu.cal.unstated",
+  "groups.eu.judge.stated",
   "groups.eu.judge.lede",
   "groups.eu.week",
   // An Outcomes case-set page's tiles name a conversation's status
@@ -1559,7 +1561,7 @@ export const DEFAULT_PACK_SHA256: Readonly<
   Record<ContractReportGrouping, string>
 > = Object.freeze({
   lines: "715aba677c94cf7b774c81400fe1860758d433132bf741416716b983a03bc8c3",
-  groups: "cb85c1c2ca555b9a482b5166c91ae21c38dd14107caf2a4ae0b48419e88e5b8c",
+  groups: "38318529c63d8bcda386872da6aab76bcb0715b92e7806b1c1dc44e0267e5fd0",
   generic: "34207af18a3e743b40eceb0e25515e22e45ded62b04849a162910998aca9c264",
 });
 

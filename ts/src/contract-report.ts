@@ -354,7 +354,7 @@ export async function renderContractReport(
     }),
   );
   // Each claim's place in the bundle, so a value the card reads from one names its source (#533).
-  registerClaims(result.claims, bundle);
+  registerClaims(result.claims, bundle, result);
   const frame = FRAMES[input.grouping];
   // One frame per host region, so the frame's scoped stylesheet applies in
   // each; the stylesheet itself is written once, in L0. A bare element (an

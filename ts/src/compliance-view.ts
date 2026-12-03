@@ -15,6 +15,7 @@ import type { BundleVerificationResult } from "@action-state-group/agent-action-
 import {
   buildComplianceModel,
   obligationSessionCounts,
+  type ComplianceComparison,
   type ComplianceGiven,
   type ComplianceModel,
   type ComplianceFindingModel,
@@ -2231,6 +2232,18 @@ function renderPins(host: HTMLElement, model: ComplianceModel, w: Words): void {
   host.append(pins);
 }
 
+/** A comparison count the producer may leave out: its number, else "not stated". */
+function countOrNot(
+  w: Words,
+  c: ComplianceComparison,
+  key: "onlyHere" | "onlyThere" | "conversationDiffers",
+): string {
+  const v = c[key];
+  return v === undefined
+    ? w.t("groups.eu.not-stated")
+    : modelText(w, c, key, fmt(v), "number");
+}
+
 /** Block 2: what this report is beside its companion, and the two tiers. */
 function renderReports(
   host: HTMLElement,
@@ -2252,7 +2265,7 @@ function renderReports(
           ? w.t("groups.eu.not-stated")
           : modelText(w, c, "note", c.note),
     });
-  else if (c.sameMembers)
+  else if (c.sameMembers && c.here === c.inBoth && c.there === c.inBoth)
     line = w.p("groups.eu.reports.same", c.inBoth, {
       n: modelText(w, c, "inBoth", fmt(c.inBoth), "number"),
       pack: modelText(w, c, "companionPack", c.companionPack),
@@ -2265,15 +2278,9 @@ function renderReports(
       both: modelText(w, c, "inBoth", fmt(c.inBoth), "number"),
       here: modelText(w, c, "here", fmt(c.here), "number"),
       there: modelText(w, c, "there", fmt(c.there), "number"),
-      only_here: modelText(w, c, "onlyHere", fmt(c.onlyHere), "number"),
-      only_there: modelText(w, c, "onlyThere", fmt(c.onlyThere), "number"),
-      differs: modelText(
-        w,
-        c,
-        "conversationDiffers",
-        fmt(c.conversationDiffers),
-        "number",
-      ),
+      only_here: countOrNot(w, c, "onlyHere"),
+      only_there: countOrNot(w, c, "onlyThere"),
+      differs: countOrNot(w, c, "conversationDiffers"),
     });
   const compared = el("p", "compared", line);
   compared.dataset.comparison =
@@ -2281,7 +2288,7 @@ function renderReports(
       ? "absent"
       : c.result === undefined
         ? "none"
-        : c.sameMembers
+        : c.sameMembers && c.here === c.inBoth && c.there === c.inBoth
           ? "same"
           : "differs";
   section.append(compared);
@@ -2367,6 +2374,16 @@ export function isCardObligation(o: ObligationModel): boolean {
   );
 }
 
+/** An in-force obligation no session decided, though some have its tests: listed under the cards, never dropped. */
+function isUndecidedInForce(o: ObligationModel): boolean {
+  return (
+    o.mapped &&
+    o.applicability.status === "in_force" &&
+    !isCardObligation(o) &&
+    o.rows.some((r) => r.byTier.some((t) => t.notEvaluable > 0))
+  );
+}
+
 function tierRow(
   host: HTMLElement,
   row: ObligationRowModel,
@@ -2381,18 +2398,18 @@ function tierRow(
   box.dataset.tier = t.tier;
   const head = el("div", "rh");
   head.append(tierBadge(t.tier, w), " ", rowName(w, "b", "", row));
-  if (row.ruleId !== undefined) {
-    const rule = el("span", "rule");
-    rule.append(
-      producerText(
-        w,
-        w.t("groups.eu.row.rule", {
-          id: modelText(w, row, "ruleId", row.ruleId),
-        }),
-      ),
-    );
-    head.append(" ", rule);
-  }
+  const rule = el("span", "rule");
+  rule.append(
+    row.ruleId === undefined
+      ? w.t("groups.eu.row.rule", { id: w.t("groups.eu.not-stated") })
+      : producerText(
+          w,
+          w.t("groups.eu.row.rule", {
+            id: modelText(w, row, "ruleId", row.ruleId),
+          }),
+        ),
+  );
+  head.append(" ", rule);
   box.append(head);
   if (row.desc !== undefined)
     box.append(
@@ -2455,7 +2472,8 @@ function renderObligationCards(
   w: Words,
 ): void {
   const cards = model.obligations.filter(isCardObligation);
-  if (cards.length === 0) return;
+  const undecided = model.obligations.filter(isUndecidedInForce);
+  if (cards.length === 0 && undecided.length === 0) return;
   const wrap = el("div", "eu-cards");
   wrap.dataset.section = "obligation-cards";
   wrap.append(
@@ -2530,11 +2548,27 @@ function renderObligationCards(
           (p.judge === "met" || p.judge === "not_met") &&
           (p.person === "met" || p.person === "not_met"),
       );
+      // No number unless pairs compare: a stated pair that cannot be read
+      // here, or re-grades awaiting their summary, are never "none".
+      const calState =
+        compared.length > 0
+          ? "pairs"
+          : regrades === undefined
+            ? "unstated"
+            : pairs.length > 0
+              ? "uncompared"
+              : regrades.state === "rated_awaiting_summary"
+                ? "awaiting"
+                : regrades.state === "none" ||
+                    regrades.state === "sampled_none_rated" ||
+                    regrades.state === "rated"
+                  ? "none"
+                  : "unstated";
       const cal = el(
         "p",
         "cal",
-        (compared.length === 0
-          ? w.t("groups.eu.cal.none")
+        (calState !== "pairs"
+          ? w.t(`groups.eu.cal.${calState}`)
           : w.t("groups.eu.cal.pairs", {
               n: modelDerived(
                 w,
@@ -2550,7 +2584,7 @@ function renderObligationCards(
               ),
             })) + w.t("groups.eu.cal.tail"),
       );
-      cal.dataset.calibration = compared.length === 0 ? "none" : "pairs";
+      cal.dataset.calibration = calState;
       body.append(cal);
     }
     const drill = el("a", "drill", w.t("groups.eu.drill"));
@@ -2561,6 +2595,37 @@ function renderObligationCards(
     body.append(drill);
     card.append(body);
     wrap.append(card);
+  }
+  if (undecided.length > 0) {
+    const box = el("div", "eu-undecided");
+    box.dataset.undecidedObligations = String(undecided.length);
+    box.append(el("p", "eu-k", w.t("groups.eu.undecided.h")));
+    const list = el("ul", "");
+    for (const o of undecided) {
+      const li = el("li", "");
+      li.dataset.obligation = o.key;
+      const a = el("a", "");
+      a.setAttribute("href", `#${obligationAnchor(o.key)}`);
+      a.append(
+        producerText(w, modelText(w, o, "article", o.article)),
+        " ",
+        maybeProducer(w, "span", "", modelText(w, o, "title", o.title), true),
+      );
+      li.append(
+        a,
+        w.t("groups.eu.undecided.count", {
+          n: modelDerived(
+            w,
+            `obne:${o.key}`,
+            [[model.sessions]],
+            fmt(obligationSessionCounts(model.sessions, o).notEvaluable),
+          ),
+        }),
+      );
+      list.append(li);
+    }
+    box.append(list);
+    wrap.append(box);
   }
   host.append(wrap);
 }
@@ -2603,29 +2668,38 @@ function renderJudgeChecked(
   if (r.compared > 0) {
     const cell = (judge: string, person: string): number =>
       r.pairs.filter((p) => p.judge === judge && p.person === person).length;
-    const grid = el("div", "matrix");
+    // A table, so each count reads with its judge column and person row.
+    const grid = el("table", "matrix");
     grid.dataset.matrix = "";
-    const corner = el("div", "mh");
-    grid.append(
-      corner,
-      el("div", "mh", w.t("groups.eu.judge.judge-met")),
-      el("div", "mh", w.t("groups.eu.judge.judge-not-met")),
-    );
+    const head = el("tr", "");
+    head.append(el("td", "mh"));
+    for (const key of [
+      "groups.eu.judge.judge-met",
+      "groups.eu.judge.judge-not-met",
+    ]) {
+      const th = el("th", "mh", w.t(key));
+      th.setAttribute("scope", "col");
+      head.append(th);
+    }
+    const thead = el("thead", "");
+    thead.append(head);
+    const tbody = el("tbody", "");
     for (const person of ["met", "not_met"] as const) {
-      grid.append(
-        el(
-          "div",
-          "mh row",
-          w.t(
-            person === "met"
-              ? "groups.eu.judge.person-met"
-              : "groups.eu.judge.person-not-met",
-          ),
+      const tr = el("tr", "");
+      const th = el(
+        "th",
+        "mh row",
+        w.t(
+          person === "met"
+            ? "groups.eu.judge.person-met"
+            : "groups.eu.judge.person-not-met",
         ),
       );
+      th.setAttribute("scope", "row");
+      tr.append(th);
       for (const judge of ["met", "not_met"] as const) {
         const n = cell(judge, person);
-        const box = el("div", `mc ${judge === person ? "agree" : "differ"}`);
+        const box = el("td", `mc ${judge === person ? "agree" : "differ"}`);
         box.dataset.judge = judge;
         box.dataset.person = person;
         box.append(
@@ -2646,9 +2720,11 @@ function renderJudgeChecked(
             ),
           ),
         );
-        grid.append(box);
+        tr.append(box);
       }
+      tbody.append(tr);
     }
+    grid.append(thead, tbody);
     section.append(grid);
     const agreement = el(
       "p",
@@ -2660,6 +2736,11 @@ function renderJudgeChecked(
     );
     agreement.dataset.agreement = "";
     section.append(agreement);
+  }
+  if (r.pairs.some((p) => !p.checked)) {
+    const stated = el("p", "na", w.t("groups.eu.judge.stated"));
+    stated.dataset.pairsStated = "";
+    section.append(stated);
   }
   const unread = r.pairs.length - r.compared + r.refused;
   if (unread > 0)
@@ -2690,6 +2771,48 @@ function renderJudgeChecked(
   host.append(section);
 }
 
+/** One obligation's mark on a calendar day: its key and counts, said in full for a screen reader. */
+function dayMark(
+  o: ObligationModel,
+  n: ReturnType<typeof obligationSessionCounts>,
+  model: ComplianceModel,
+  w: Words,
+): HTMLElement {
+  const mark = el("span", "dm");
+  mark.dataset.obligation = o.key;
+  mark.dataset.met = String(n.met);
+  mark.dataset.notMet = String(n.notMet);
+  mark.dataset.unverified = String(n.unverified);
+  mark.dataset.notEvaluable = String(n.notEvaluable);
+  const count = (verdict: string, v: number): string =>
+    modelDerived(w, `daymark:${o.key}:${verdict}`, [[model.sessions]], fmt(v));
+  // The words a screen reader reads; the short marks beside them are hidden
+  // from it.
+  const said = el(
+    "span",
+    "eu-sr",
+    w.t("groups.eu.day.title", {
+      article: modelText(w, o, "key", o.key),
+      met: count("met", n.met),
+      not_met: count("not_met", n.notMet),
+      unverified: count("unverified", n.unverified),
+      undecided: count("not_evaluable", n.notEvaluable),
+    }),
+  );
+  const shown = el("span", "dmv");
+  shown.setAttribute("aria-hidden", "true");
+  shown.append(el("b", "", modelText(w, o, "key", o.key)));
+  for (const [cls, verdict, v] of [
+    ["m", "met", n.met],
+    ["x", "not_met", n.notMet],
+    ["v", "unverified", n.unverified],
+    ["u", "not_evaluable", n.notEvaluable],
+  ] as const)
+    if (v > 0) shown.append(el("i", cls, count(verdict, v)));
+  mark.append(said, shown);
+  return mark;
+}
+
 /**
  * Block 6's marks (#943): on each calendar day, each card obligation's
  * sessions that day, by verdict. The day's sessions are the cases the
@@ -2705,63 +2828,37 @@ function decorateCalendar(
 ): void {
   const cards = model.obligations.filter(isCardObligation);
   if (cards.length === 0) return;
-  for (const section of slot.querySelectorAll<HTMLElement>(
-    "section[data-day-section]",
-  )) {
-    const day = section.dataset.daySection!;
-    const cell =
-      [...slot.querySelectorAll<HTMLElement>("td.cv-day")].find(
-        (td) => td.dataset.day === day,
-      ) ?? null;
-    const cites =
-      section
-        .querySelector<HTMLElement>('[data-lane="activity"] [data-cites]')
-        ?.dataset.cites?.split(" ") ?? [];
-    const cases = new Set(cites.flatMap((id) => caseOf.get(id) ?? []));
-    const sessions = model.sessions.filter((s) => cases.has(s.conversationId));
-    if (cell === null || sessions.length === 0) continue;
-    const marks = el("div", "eu-dm");
-    marks.dataset.euDay = day;
-    for (const o of cards) {
-      const n = obligationSessionCounts(sessions, o);
-      if (n.met + n.notMet + n.notEvaluable === 0) continue;
-      const mark = el("span", "dm");
-      mark.dataset.obligation = o.key;
-      mark.dataset.met = String(n.met);
-      mark.dataset.notMet = String(n.notMet);
-      mark.dataset.notEvaluable = String(n.notEvaluable);
-      mark.title = stripMarks(
-        w.t("groups.eu.day.title", {
-          article: o.article,
-          met: fmt(n.met),
-          not_met: fmt(n.notMet),
-          undecided: fmt(n.notEvaluable),
-        }),
+  // Each calendar on its own: a day's section marks only its own figure's
+  // tile, so two calendars over one day never share marks.
+  for (const figure of slot.querySelectorAll<HTMLElement>("figure.cv-view"))
+    for (const section of figure.querySelectorAll<HTMLElement>(
+      "section[data-day-section]",
+    )) {
+      const day = section.dataset.daySection!;
+      const cell =
+        [...figure.querySelectorAll<HTMLElement>("td.cv-day")].find(
+          (td) => td.dataset.day === day,
+        ) ?? null;
+      // Every lane's cited records that are sealed `case` records: `caseOf`
+      // holds only those, so a lane is never read by its id.
+      const cites = [
+        ...section.querySelectorAll<HTMLElement>("[data-lane] [data-cites]"),
+      ].flatMap((n) => n.dataset.cites?.split(" ") ?? []);
+      const cases = new Set(cites.flatMap((id) => caseOf.get(id) ?? []));
+      const sessions = model.sessions.filter((s) =>
+        cases.has(s.conversationId),
       );
-      mark.append(el("b", "", modelText(w, o, "key", o.key)));
-      for (const [cls, verdict, count] of [
-        ["m", "met", n.met],
-        ["x", "not_met", n.notMet],
-        ["u", "not_evaluable", n.notEvaluable],
-      ] as const)
-        if (count > 0)
-          mark.append(
-            el(
-              "i",
-              cls,
-              modelDerived(
-                w,
-                `daymark:${o.key}:${verdict}`,
-                [[model.sessions]],
-                fmt(count),
-              ),
-            ),
-          );
-      marks.append(mark);
+      if (cell === null || sessions.length === 0) continue;
+      const marks = el("div", "eu-dm");
+      marks.dataset.euDay = day;
+      for (const o of cards) {
+        const n = obligationSessionCounts(sessions, o);
+        if (n.met + n.notMet + n.unverified + n.notEvaluable === 0) continue;
+        marks.append(dayMark(o, n, model, w));
+      }
+      // Drawn after the card's own marks were expanded (contract-report.ts).
+      if (marks.childElementCount > 0) cell.append(expandMarksIn(marks));
     }
-    // Drawn after the card's own marks were expanded (contract-report.ts).
-    if (marks.childElementCount > 0) cell.append(expandMarksIn(marks));
-  }
   const week = el("p", "cv-k eu-week", w.t("groups.eu.week"));
   week.dataset.weeklyHumanCheck = "not-stated";
   slot.append(expandMarksIn(week));
