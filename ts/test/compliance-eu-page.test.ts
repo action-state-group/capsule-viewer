@@ -598,6 +598,14 @@ describe("re-grade pairs are checked before they count (#943 review)", () => {
     const root = await draw(bundle);
     expect(tiles(root).agreement).toBe("1 of 2");
     expect(root.querySelector("[data-matrix]")).not.toBeNull();
+    // The calibration claim under the pack's own -calibration@1 is not a
+    // second pack: the EU page and one pack in the core's line (#943).
+    expect(root.querySelector('[data-page="compliance"]')).not.toBeNull();
+    expect(text(root.querySelector(".core-kicker"))).toContain(
+      "eu-ai-act-obligations v0.1.0",
+    );
+    expect(text(root)).not.toContain("packs");
+    expect(text(root)).not.toContain("don't fit the report layout");
     expect(text(root.querySelector("[data-pairs-stated]"))).toContain(
       "the producer's statement",
     );

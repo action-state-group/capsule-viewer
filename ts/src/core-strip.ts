@@ -503,9 +503,26 @@ const shortDigest = (digest: string): string =>
  */
 export function renderCoreIdentity(model: CoreStripModel): HTMLElement {
   const { result, words: w } = model;
-  const refs = [
-    ...new Set(result.claims.filter((c) => !c.later).map((c) => c.contractRef)),
-  ];
+  // A calibration claim under a pack's own `<pack>-calibration@1`
+  // (evidencebook-skills calibration_claims.py) checks that pack's judge; it
+  // is not another pack (#943).
+  const all = new Set(
+    result.claims.filter((c) => !c.later).map((c) => c.contractRef),
+  );
+  const refs = [...all].filter(
+    (ref) =>
+      !result.claims.some(
+        (c) =>
+          isCalibration(c) &&
+          c.contractRef === ref &&
+          [...all].some(
+            (other) =>
+              other !== ref &&
+              other.lastIndexOf("@") > 0 &&
+              ref === `${other.slice(0, other.lastIndexOf("@"))}-calibration@1`,
+          ),
+      ),
+  );
   const kicker: string[] = [w.t("front.core.label")];
   if (refs.length === 1) {
     const at = refs[0]!.lastIndexOf("@");
