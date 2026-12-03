@@ -464,6 +464,15 @@ describe("#556 H1: X1 and V9", () => {
     );
     for (const name of ["card-yours", "card-yours-v1", "card-yours-sample"])
       expect(top(cases[name]), name).not.toMatch(/as agreed/u);
+    // The owner's all-met endings keep "met": card-yours-v1's 5 deals (3 held, 1 not, 1 undecided) with sample splits
+    // that leave only held deals counted.
+    const ownAllMet = (sample: number, held: number) => ({
+      ...(clone(cases["card-yours-v1"]) as Json),
+      sample,
+      sample_outcomes: { held, did_not_hold: 1, undecided: 1 },
+    });
+    expect(top(ownAllMet(2, 0))).toBe("3 deals, every one was met.");
+    expect(top(ownAllMet(4, 2))).toBe("1 deal, and it was met.");
   });
 
   it('#597: a deal row never says "Not final yet"; that is a count label, and the row names why it is open', () => {

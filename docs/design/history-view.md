@@ -588,7 +588,9 @@ holder's own book does not carry.
 - The counts are the card's own `outcomes` tally (and `not_counted`'s
   `no_witness_time`, "waiting for a time-stamp"), never computed by the view,
   so whatever the card counts (shop_preauth purchases included, #372) is what
-  the page says, with "As <name> reported." under them. The holder's own card
+  the page says, less the sample deals when the input gives their outcomes
+  (`sample_outcomes`; with sample deals and no such split the page says no
+  outcome counts), with "As <name> reported." under them. The holder's own card
   uses the outcome words of the tiles under them ("24 deals, 0 not met, 2 not
   final yet", "every one was met"; outcome words per #556 and #597). A card
   someone was sent uses Steven's own count words, as the demo's chat does
