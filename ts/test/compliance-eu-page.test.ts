@@ -398,7 +398,8 @@ describe("the EU page's six blocks on the real eu-week case set (#943)", () => {
     ];
     expect(lists.length).toBeGreaterThan(0);
     // Each line names only its non-zero counts (Sherlock2, #953).
-    const part = "\\d+ (?:met|not met|could not be verified|not evaluable|out of scope)";
+    const part =
+      "\\d+ (?:met|not met|could not be verified|not evaluable|out of scope)";
     for (const list of lists)
       for (const li of list.querySelectorAll<HTMLElement>(
         "li[data-obligation]",
