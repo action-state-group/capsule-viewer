@@ -303,7 +303,8 @@ export interface GeometryMeasure {
   readonly backgrounds: {
     page: string;
     header: string | null;
-    cards: string[];
+    /** Each card (tag and classes) with what is behind it, one entry per distinct pair. */
+    cards: { card: string; behind: string }[];
   } | null;
   /** V11: visible texts under 4.5:1, by element and text. */
   readonly lowContrast: {
@@ -432,14 +433,21 @@ export function measureGeometry([anchors, contrast]: readonly [
     };
     backgrounds = {
       page: behind(document.body, "page") ?? "unmeasured",
-      header: header === null ? null : behind(header, "header"),
-      // Behind a card is what its parent paints: the card's own fill is its own.
+      // A header on a background image is there but unmeasured: it is
+      // reported as unmeasured, not as missing.
+      header:
+        header === null ? null : (behind(header, "header") ?? "unmeasured"),
+      // Behind a card is what its parent paints: the card's own fill is its
+      // own. Each card is named by its tag and classes, so a band behind one
+      // card never stands for a band behind another of the same colour.
       cards: [
-        ...new Set(
-          cards
-            .map((c) => behind(c.parentElement!, "card"))
-            .filter((c): c is string => c !== null),
-        ),
+        ...new Map(
+          cards.flatMap((c) => {
+            const at = behind(c.parentElement!, "card");
+            const card = `${c.tagName.toLowerCase()}.${[...c.classList].join(".")}`;
+            return at === null ? [] : [[`${card}|${at}`, { card, behind: at }]];
+          }),
+        ).values(),
       ],
     };
   }
@@ -563,12 +571,14 @@ export function geometryViolations(m: GeometryMeasure): string[] {
     // Keyed by the colour found, so an entry for one band never covers
     // another colour behind another card.
     if (b.header === null) out.push("V10-background:no header block");
-    else if (b.header !== b.page)
+    else if (b.header !== "unmeasured" && b.header !== b.page)
       out.push(`V10-background:header on ${b.header} (page ${b.page})`);
     if (b.cards.length === 0) out.push("V10-background:no card");
     for (const c of b.cards)
-      if (c !== b.page)
-        out.push(`V10-background:card on ${c} (page ${b.page})`);
+      if (c.behind !== b.page)
+        out.push(
+          `V10-background:card ${c.card} on ${c.behind} (page ${b.page})`,
+        );
   }
   // Keyed by the colour pair, the texts it covers in the detail: one KNOWN
   // entry names one pair of colours that fails (a panel that did not switch,

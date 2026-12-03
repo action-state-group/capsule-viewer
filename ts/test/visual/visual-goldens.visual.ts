@@ -408,28 +408,36 @@ describe("the pixel goldens of the nine page kinds (#879)", () => {
       }
     });
 
-    /** The fresh page, unchanged, and one computed value on it: what a mutation is made relative to. */
+    /** The fresh page, unchanged, with one computed value of an element and its left edge: what a mutation is measured against. */
     const control = async (
       selector: string,
       property: string,
-    ): Promise<{ image: Buffer; value: string }> => {
+    ): Promise<{ image: Buffer; value: string; left: number }> => {
       const tab = await open(deal(), 393, "light");
       try {
-        const value = await tab.evaluate(
-          ([s, p]) =>
-            getComputedStyle(document.querySelector(s)!).getPropertyValue(p),
+        const [value, left] = await tab.evaluate(
+          ([s, p]) => {
+            const e = document.querySelector(s)!;
+            return [
+              getComputedStyle(e).getPropertyValue(p),
+              e.getBoundingClientRect().left,
+            ] as const;
+          },
           [selector, property] as const,
         );
-        return { image: await shot(tab), value };
+        return { image: await shot(tab), value, left };
       } finally {
         await tab.context().close();
       }
     };
 
+    // Each mutation is measured against a fresh control drawn in the same
+    // run, so a stale golden can neither make it pass nor fail; the control
+    // itself matches the golden (the test above).
     it("the receipt moved right by 1 CSS px fails on its pixels, at the same size", async () => {
       const region = '[data-region="L0"]';
-      // A move of 1 px from where it is now: the region has no transform of
-      // its own, so translateX(1px) moves it by exactly 1 px.
+      // The region has no transform of its own, so translateX(1px) moves it
+      // by exactly 1 px; its left edge is read back to show it moved.
       const before = await control(region, "transform");
       expect(before.value).toBe("none");
       const tab = await open(deal(), 393, "light", {
@@ -438,9 +446,12 @@ describe("the pixel goldens of the nine page kinds (#879)", () => {
         value: "translateX(1px)",
       });
       try {
-        const moved = await shot(tab);
-        expect(judge(KEY, before.image, moved).sameSize).toBe(true);
-        const verdict = judge(KEY, golden(), moved);
+        const left = await tab.evaluate(
+          (s) => document.querySelector(s)!.getBoundingClientRect().left,
+          region,
+        );
+        expect(left - before.left).toBe(1);
+        const verdict = judge(KEY, before.image, await shot(tab));
         expect(verdict.sameSize, verdict.message).toBe(true);
         expect(verdict.ok, verdict.message).toBe(false);
       } finally {
@@ -461,13 +472,12 @@ describe("the pixel goldens of the nine page kinds (#879)", () => {
       });
       try {
         const taller = await shot(tab);
-        expect(decodePng(taller).height).toBe(
-          decodePng(before.image).height + 1,
-        );
-        const verdict = judge(KEY, golden(), taller);
+        const height = decodePng(before.image).height;
+        expect(decodePng(taller).height).toBe(height + 1);
+        const verdict = judge(KEY, before.image, taller);
         expect(verdict.sameSize).toBe(false);
         expect(verdict.ok).toBe(false);
-        expect(verdict.message).toMatch(/its golden 393x\d+ px/u);
+        expect(verdict.message).toContain(`its golden 393x${height} px`);
       } finally {
         await tab.context().close();
       }

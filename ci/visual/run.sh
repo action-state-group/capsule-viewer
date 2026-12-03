@@ -15,6 +15,9 @@ repo="$(cd "$here/../.." && pwd)"
 . "$here/env"
 
 if [ "${CV_VISUAL_INSIDE:-}" != 1 ]; then
+  # Failure images are this run's only: an earlier run's are gone before
+  # Docker starts, so a run that fails before drawing leaves none behind.
+  rm -rf "$repo/ts/test/visual/out"
   command -v docker >/dev/null || {
     echo "error: the pixel goldens run in the pinned image ($VISUAL_IMAGE) through Docker; install Docker Desktop or Colima (docs/visual-goldens.md)" >&2
     exit 1
@@ -48,8 +51,7 @@ give_back() {
   return 0
 }
 trap give_back EXIT
-# Failure images are this run's only: an earlier run's are gone before any
-# step that can fail.
+# Inside too, for a run that starts here directly.
 rm -rf "$repo/ts/test/visual/out"
 export FONTCONFIG_FILE="$here/fonts.conf"
 export TZ=America/Chicago LANG=C.UTF-8

@@ -926,9 +926,37 @@ describe.skipIf(executablePath === undefined)(
  * the issue that fixes it. Page code is not changed here.
  */
 export const GEOMETRY_KNOWN: Record<string, string> = {
-  "receipt-bilateral|1280|dark|V10-background:card on rgb(44, 53, 62)":
+  "receipt-bilateral|1280|dark|V10-background:card dl.cv-metrics on rgb(44, 53, 62)":
     "#896: a tinted band behind the bilateral cards",
-  "receipt-bilateral|1280|dark|V10-background:card on rgb(58, 49, 34)":
+  "receipt-bilateral|1280|dark|V10-background:card dl.cv-metrics on rgb(58, 49, 34)":
+    "#896: a tinted band behind the bilateral cards",
+  "receipt-bilateral|1280|dark|V10-background:card section.cv-section on rgb(44, 53, 62)":
+    "#896: a tinted band behind the bilateral cards",
+  "receipt-bilateral|1280|dark|V10-background:card section.cv-section on rgb(58, 49, 34)":
+    "#896: a tinted band behind the bilateral cards",
+  "receipt-bilateral|1280|light|V10-background:card dl.cv-metrics on rgb(237, 241, 244)":
+    "#896: a tinted band behind the bilateral cards",
+  "receipt-bilateral|1280|light|V10-background:card dl.cv-metrics on rgb(248, 234, 204)":
+    "#896: a tinted band behind the bilateral cards",
+  "receipt-bilateral|1280|light|V10-background:card section.cv-section on rgb(237, 241, 244)":
+    "#896: a tinted band behind the bilateral cards",
+  "receipt-bilateral|1280|light|V10-background:card section.cv-section on rgb(248, 234, 204)":
+    "#896: a tinted band behind the bilateral cards",
+  "receipt-bilateral|393|dark|V10-background:card dl.cv-metrics on rgb(44, 53, 62)":
+    "#896: a tinted band behind the bilateral cards",
+  "receipt-bilateral|393|dark|V10-background:card dl.cv-metrics on rgb(58, 49, 34)":
+    "#896: a tinted band behind the bilateral cards",
+  "receipt-bilateral|393|dark|V10-background:card section.cv-section on rgb(44, 53, 62)":
+    "#896: a tinted band behind the bilateral cards",
+  "receipt-bilateral|393|dark|V10-background:card section.cv-section on rgb(58, 49, 34)":
+    "#896: a tinted band behind the bilateral cards",
+  "receipt-bilateral|393|light|V10-background:card dl.cv-metrics on rgb(237, 241, 244)":
+    "#896: a tinted band behind the bilateral cards",
+  "receipt-bilateral|393|light|V10-background:card dl.cv-metrics on rgb(248, 234, 204)":
+    "#896: a tinted band behind the bilateral cards",
+  "receipt-bilateral|393|light|V10-background:card section.cv-section on rgb(237, 241, 244)":
+    "#896: a tinted band behind the bilateral cards",
+  "receipt-bilateral|393|light|V10-background:card section.cv-section on rgb(248, 234, 204)":
     "#896: a tinted band behind the bilateral cards",
   "receipt-bilateral|1280|dark|V11-contrast:rgb(107, 116, 130) on rgb(18, 18, 18)":
     "#899: in a light-dark host these receipt parts do not switch to dark",
@@ -946,14 +974,6 @@ export const GEOMETRY_KNOWN: Record<string, string> = {
     "#899: in a light-dark host these receipt parts do not switch to dark",
   "receipt-bilateral|1280|dark|V11-contrast:rgb(46, 125, 91) on rgb(227, 241, 234)":
     "#899: in a light-dark host these receipt parts do not switch to dark",
-  "receipt-bilateral|1280|light|V10-background:card on rgb(237, 241, 244)":
-    "#896: a tinted band behind the bilateral cards",
-  "receipt-bilateral|1280|light|V10-background:card on rgb(248, 234, 204)":
-    "#896: a tinted band behind the bilateral cards",
-  "receipt-bilateral|393|dark|V10-background:card on rgb(44, 53, 62)":
-    "#896: a tinted band behind the bilateral cards",
-  "receipt-bilateral|393|dark|V10-background:card on rgb(58, 49, 34)":
-    "#896: a tinted band behind the bilateral cards",
   "receipt-bilateral|393|dark|V11-contrast:rgb(107, 116, 130) on rgb(18, 18, 18)":
     "#899: in a light-dark host these receipt parts do not switch to dark",
   "receipt-bilateral|393|dark|V11-contrast:rgb(138, 106, 47) on rgb(18, 18, 18)":
@@ -970,10 +990,6 @@ export const GEOMETRY_KNOWN: Record<string, string> = {
     "#899: in a light-dark host these receipt parts do not switch to dark",
   "receipt-bilateral|393|dark|V11-contrast:rgb(46, 125, 91) on rgb(227, 241, 234)":
     "#899: in a light-dark host these receipt parts do not switch to dark",
-  "receipt-bilateral|393|light|V10-background:card on rgb(237, 241, 244)":
-    "#896: a tinted band behind the bilateral cards",
-  "receipt-bilateral|393|light|V10-background:card on rgb(248, 234, 204)":
-    "#896: a tinted band behind the bilateral cards",
   "receipt-deal|1280|dark|V11-contrast:rgb(107, 116, 130) on rgb(18, 18, 18)":
     "#899: in a light-dark host these receipt parts do not switch to dark",
   "receipt-deal|1280|dark|V11-contrast:rgb(238, 241, 243) on rgb(228, 236, 247)":
@@ -1208,9 +1224,12 @@ describe.skipIf(executablePath === undefined)(
         scheme === "dark",
       ] as const);
       if (scheme === "dark")
-        expect(geometry.texts, `${page.id}: V11 measured text`).toBeGreaterThan(
-          0,
-        );
+        // V11 looked at some text: measured, or reported as unmeasured.
+        expect(
+          geometry.texts +
+            geometry.unmeasured.filter((u) => u.startsWith("V11")).length,
+          `${page.id}: V11 looked at text`,
+        ).toBeGreaterThan(0);
       const out = geometryViolations(geometry);
       const closed = await tab.evaluate(measureWidth);
       for (let i = 0; i < 20; i++) {
@@ -1341,17 +1360,31 @@ describe.skipIf(executablePath === undefined)(
           ),
         ).toContain("V10-background:header on rgb(250, 249, 246)");
       });
-      it("V10 and V11: a gradient behind the header fails as unmeasured", async () => {
+      it("V10: a gradient behind the header fails as unmeasured, not as missing", async () => {
+        const found = await injected(
+          "receipt-deal",
+          "light",
+          anchors.header,
+          "background-image",
+          "linear-gradient(rgb(250, 249, 246), rgb(255, 255, 255))",
+        );
         expect(
-          (
-            await injected(
-              "receipt-deal",
-              "light",
-              anchors.header,
-              "background-image",
-              "linear-gradient(rgb(250, 249, 246), rgb(255, 255, 255))",
-            )
-          ).some((v) => v.startsWith("V10-V11-unmeasured:V10 header:")),
+          found.some((v) => v.startsWith("V10-V11-unmeasured:V10 header:")),
+          found.join("\n"),
+        ).toBe(true);
+        expect(found).not.toContain("V10-background:no header block");
+      });
+      it("V11: text on a gradient in dark fails as unmeasured", async () => {
+        const found = await injected(
+          "history-owner",
+          "dark",
+          history.region,
+          "background-image",
+          "linear-gradient(rgb(238, 241, 243), rgb(255, 255, 255))",
+        );
+        expect(
+          found.some((v) => v.startsWith("V10-V11-unmeasured:V11 text:")),
+          found.join("\n"),
         ).toBe(true);
       });
       it("V11: dim text on the dark page", async () => {
