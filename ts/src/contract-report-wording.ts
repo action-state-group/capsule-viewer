@@ -774,6 +774,13 @@ export const LOCKED_ENTRIES: ReadonlySet<string> = new Set([
   "front.agg.bucket.not_met",
   "front.agg.bucket.not_evaluable",
   "front.agg.bucket.out_of_scope",
+  // A case-set page's tiles name a conversation's status (case-tiles.ts):
+  // a pack cannot make one read as another.
+  ...["lines", "groups"].flatMap((g) =>
+    ["resolved", "missed", "unverified", "undecided", "nothing-applied"].map(
+      (status) => `${g}.tile.${status}`,
+    ),
+  ),
   // The CORE line and the headline state what the Result is and what its
   // sessions did, so a pack cannot reword them ("generated" must not become
   // "closed").
@@ -1524,9 +1531,9 @@ export interface WordingSource {
 export const DEFAULT_PACK_SHA256: Readonly<
   Record<ContractReportGrouping, string>
 > = Object.freeze({
-  lines: "3889d2b01d4cd774b482ea62b1ee6639d87e450730d61f4223642f164747e7bd",
-  groups: "4ca9dc7601dd1d450313b880e1b4a62bb9cb38346c7896c6d05938f84eefd74c",
-  generic: "2a8b11a1286ad9f5dbd04d89088e02ed71291b128b2f370c5a94812815c93fe7",
+  lines: "b329dc0a529d8acf08844baea5510b9b504893a6f111043ba8a8ce79261f1349",
+  groups: "c14affca9ee38de101c128af89834ac3c362bddc02559fe5af7fc68e6cbc00b1",
+  generic: "00accdcf87d24e7a46c8ffc3155cf3d0e324506c811b3bfd7c725a6679279866",
 });
 
 export interface Words {
