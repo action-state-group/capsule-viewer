@@ -175,9 +175,25 @@ export function isCaseSet(result: ResultRoot): boolean {
 export function caseSetDaysOf(
   result: ResultRoot,
   days: CaseDays | undefined,
-): { readonly days: ReadonlySet<string> } | undefined {
+):
+  | {
+      readonly days: ReadonlySet<string>;
+      /**
+       * Each day's cases (#942), in claim order: the case id is the one the
+       * Result's claims carry before `::` (the id the report cards are
+       * addressed by, `caseHref`), and `record` the case_bundle record that
+       * dates it.
+       */
+      readonly cases: ReadonlyMap<
+        string,
+        readonly { readonly id: string; readonly record: string }[]
+      >;
+    }
+  | undefined {
   if (days === undefined) return undefined;
   const found = new Set<string>();
+  const cases = new Map<string, { id: string; record: string }[]>();
+  const seen = new Set<string>();
   for (const claim of result.claims)
     for (const ref of claim.evidence) {
       const day = days.get(ref.digest);
@@ -186,8 +202,19 @@ export function caseSetDaysOf(
       if (
         record?.agentInput.state === "disclosed" &&
         recordTypeOf(record.agentInput.payload) === "case_bundle"
-      )
+      ) {
         found.add(day);
+        // A claim id with no `::` names no conversation
+        // (agent-action-capsule's parseClaimGrouping).
+        const sep = typeof claim.id === "string" ? claim.id.indexOf("::") : -1;
+        if (sep === -1) continue;
+        const id = claim.id.slice(0, sep);
+        if (seen.has(id)) continue;
+        seen.add(id);
+        const list = cases.get(day) ?? [];
+        list.push({ id, record: ref.digest });
+        cases.set(day, list);
+      }
     }
-  return found.size === 0 ? undefined : { days: found };
+  return found.size === 0 ? undefined : { days: found, cases };
 }

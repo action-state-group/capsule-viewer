@@ -18,7 +18,13 @@ import {
   withheldCaseOf,
   withheldSealedDay,
 } from "./case-text-withheld.js";
-import { casePeriodOf, caseDaysOf, isCaseSet, isDay } from "./case-day.js";
+import {
+  casePeriodOf,
+  caseDaysOf,
+  caseSetDaysOf,
+  isCaseSet,
+  isDay,
+} from "./case-day.js";
 import { renderCaseTiles } from "./case-tiles.js";
 import type { BundleVerificationResult } from "@action-state-group/agent-action-capsule";
 import {
@@ -1801,6 +1807,8 @@ function renderMeta(
   stated?: { readonly from: string; readonly to: string },
   /** A page that draws its title elsewhere (renderTitle) leaves it out of the pack card. */
   titleApart = false,
+  /** The core's calendar states the dating under its grid (#942): the footnotes say it no second time. */
+  datedElsewhere = false,
 ): void {
   const section = el("section", "");
   section.dataset.section = "meta";
@@ -1901,7 +1909,7 @@ function renderMeta(
   checked.append(covers);
   row2.append(checked, details);
   section.append(row2);
-  if (note !== undefined) {
+  if (note !== undefined && !datedElsewhere) {
     const label = el("p", "date-note", note);
     label.dataset.dateNote = model.dating.basis;
     notes.append(label);
@@ -1941,15 +1949,20 @@ function renderLinesTiles(
   });
   const tile = (status: ConversationStatus, always: boolean) => {
     const n = count(status);
+    const shown = modelDerived(
+      w,
+      `convstatus:${status}`,
+      [[model.conversations]],
+      fmtCount(n),
+    );
     return {
       status,
       label: w.t(`lines.tile.${status}`),
-      shown: modelDerived(
-        w,
-        `convstatus:${status}`,
-        [[model.conversations]],
-        fmtCount(n),
-      ),
+      // The Result table below states no count a tile states (#942), so a
+      // tile carries the percentage option the table's column did.
+      shown: model.options.percentages
+        ? fmtShare(n, model.totalCount, true, w)
+        : shown,
       count: n,
       of,
       always,
@@ -1981,6 +1994,13 @@ function renderLines(
   w: Words,
   notes: HTMLElement,
   opening: HTMLElement,
+  /**
+   * The case tiles above state each status's count (a case-set page), so
+   * the table states them no second time (#942): its status rows keep their
+   * label, help and drill, and only the rows no tile counts (held, added)
+   * keep a count.
+   */
+  tiled = false,
 ): void {
   const section = el("section", "");
   section.dataset.section = "lines";
@@ -1993,10 +2013,7 @@ function renderLines(
   opening.append(headline);
   const thead = document.createElement("thead");
   const headRow = document.createElement("tr");
-  headRow.append(
-    element("th", w.t("lines.col.result")),
-    el("th", "n", w.t("lines.lines.col.conversations")),
-  );
+  headRow.append(element("th", w.t("lines.col.result")));
   thead.append(headRow);
   table.append(thead);
   const tbody = document.createElement("tbody");
@@ -2131,6 +2148,11 @@ function renderLines(
         modelText(w, model, "addedCount", fmtCount(model.addedCount), "number"),
       ),
     );
+  const tiledKeys = new Set(["resolved", "missed", "unverified", "undecided"]);
+  const counted = (key: string): boolean => !tiled || !tiledKeys.has(key);
+  const columns = lines.some((l) => counted(l.key)) ? 2 : 1;
+  if (columns === 2)
+    headRow.append(el("th", "n", w.t("lines.lines.col.conversations")));
   for (const line of lines) {
     const tr = document.createElement("tr");
     tr.dataset.line = line.key;
@@ -2168,7 +2190,12 @@ function renderLines(
         );
       desc.append(details);
     }
-    tr.append(desc, el("td", "n", line.shown));
+    if (counted(line.key)) tr.append(desc, el("td", "n", line.shown));
+    else {
+      if (columns === 2) (desc as HTMLTableCellElement).colSpan = 2;
+      tr.dataset.countIn = "tiles";
+      tr.append(desc);
+    }
     tbody.append(tr);
   }
   table.append(tbody);
@@ -3468,6 +3495,11 @@ export async function drawLines(
   w: Words,
   tierOf?: TierOf,
   trust?: TrustOptions,
+  /**
+   * The core drew the producer's checked calendar on this page (#942): the
+   * page's one calendar is that one, so Day by day is not drawn beside it.
+   */
+  coreCalendar = false,
 ): Promise<void> {
   const built = outcomeModelOf(result, options);
   const model: LinesModel =
@@ -3503,13 +3535,23 @@ export async function drawLines(
     renderLinesTiles(pad, model, w);
     renderTitle(pad, model, w, casePeriodOf(result));
   }
-  renderMeta(pad, model, w, notes, casePeriodOf(result), caseSet);
-  renderLines(pad, model, runInfo, w, notes, levels.L0open);
+  renderMeta(
+    pad,
+    model,
+    w,
+    notes,
+    casePeriodOf(result),
+    caseSet,
+    // The core says it only on a case-set page (evidence-graph-view.ts
+    // caseDatingNote), so the footnote is dropped only there.
+    coreCalendar && caseSetDaysOf(result, caseDaysOf(result)) !== undefined,
+  );
+  renderLines(pad, model, runInfo, w, notes, levels.L0open, caseSet);
   renderCanvasNotes(notes, model, bundle, w);
   if (notes.childElementCount > 0) pad.append(notes);
   // The notes stay directly under the result table they explain; Day by day
   // follows them.
-  if (caseSet) renderCalendar(pad, model, w, true);
+  if (caseSet && !coreCalendar) renderCalendar(pad, model, w, true);
   sheet.append(pad);
   levels.L0.append(sheet);
   // Same customer in this report (Outcomes frame 5), when the Result carries
@@ -3538,7 +3580,7 @@ export async function drawLines(
   levels.L1.append(renderTrustSection(checks, bundle, w, trust, claims));
 
   // L2, module detail after the core's verification section.
-  if (!caseSet) renderCalendar(levels.L2, model, w);
+  if (!caseSet && !coreCalendar) renderCalendar(levels.L2, model, w);
   renderProducerNote(levels.L2, model, w);
   renderReportProofs(levels.L2, model, runInfo, bundle, verified, w);
   if (caseSet) levels.L2.append(renderLegend(w));

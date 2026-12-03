@@ -243,7 +243,29 @@ day that ran has a section under the grid: the heading (weekday, month, day,
 count, judged), the lanes' counts with Show evidence, and a table of the
 activity lane's records (time in UTC from the chart's time field, and a link to
 the record in the bundle). A day that did not run has no section and is not a
-link. The nouns and verbs (`calendar.activity`, `calendar.class.*`,
+link, unless it holds a case of a case-set page: then its section says Not run,
+counts nothing and lists the case (capsule-viewer#942).
+
+**The one calendar of a report page (capsule-viewer#942).** A whole tile is one
+link to its day's section, the day number stretched over the tile, so a click
+anywhere on it or Enter on its focused number opens the section; only a day
+whose section lists something (a case, or a record of the activity lane) is a
+link, and a day with no data, a No cases day and an outside-period day link
+nowhere. A calendar with no lane role keeps its counts and Show evidence
+controls in its tiles and no tile is a link. On a case-set page each day's
+section lists that day's cases first ("Cases this day"), each a link to its
+card on the report (`#case-<id>`, the id the Result's claims carry before
+`::`); where the page draws no card for a case, the click opens its record.
+Under the grid the page says once how its days are dated (the report's own
+dating statement: source time or record time, the sealed day or span, the
+time zone caveat), never on each tile, and how many of the Result's cases fall
+outside the calendar's window, of how many ("{n} of {total} cases are dated
+outside this calendar's window"). The legend names the ◆ only when some tile
+draws one. When the core draws a checked calendar, the
+Outcomes report draws no Day by day of its own beside it; with none (no chart
+passed, or one the checker refused) its Day by day stays the page's calendar.
+A producer that passes two calendar views gets two grids, each its own
+evidence with its own caption; the viewer adds none (Sherlock2, #942 thread). The nouns and verbs (`calendar.activity`, `calendar.class.*`,
 `calendar.adj.*`, `calendar.legend.*`) are wording-pack words: the default packs
 say "cases", "met" and "not met", and a pack such as Terms Pack's overrides
 them ("conversations", "resolved", "missed").

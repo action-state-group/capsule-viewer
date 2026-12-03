@@ -296,6 +296,8 @@ export async function renderContractReport(
   receipts?: ReceiptsInput,
   trust?: TrustOptions,
   caseDays?: CaseDays,
+  /** The core drew a checked calendar on this page; the module draws none beside it (#942). */
+  coreCalendar = false,
 ): Promise<void> {
   // This render's own Result root: the page's case days belong to this
   // render, never to the root a context caches for every render of it.
@@ -467,6 +469,7 @@ export async function renderContractReport(
       w,
       tierOf,
       trust,
+      coreCalendar,
     );
   else if (input.grouping === "groups")
     await drawGroups(

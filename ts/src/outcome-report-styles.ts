@@ -43,7 +43,7 @@ export const OUTCOME_REPORT_CSS =
 .oi .meta{width:320px;flex:none;font-size:14px}
 .oi .meta div{display:grid;grid-template-columns:130px 1fr}
 .oi .meta span:first-child{color:var(--slate)}
-.oi .meta span:last-child{text-align:right;word-break:break-all;min-width:0}
+.oi .meta span:last-child{text-align:right;overflow-wrap:anywhere;min-width:0}
 .oi .meta code{font-size:12.5px}
 .oi table.lines{width:100%;border-collapse:collapse;margin-top:40px;font-size:14.5px}
 .oi table.lines th{text-align:left;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--slate);border-bottom:2px solid var(--navy);padding:8px 10px}
@@ -225,7 +225,7 @@ export const OUTCOME_REPORT_CSS =
   // it wins over the card's older rules above. The page colour is the
   // shell's (emitter-shell.html), so the frame itself stays transparent.
   `
-.oi{background:transparent;display:flow-root}
+.oi{background:transparent;display:flow-root;--inset:var(--aac-report-box,18px)}
 .oi .sheet{margin:16px auto;border:1px solid var(--line);border-radius:var(--r);box-shadow:none}
 .oi .sheet .pad{padding:40px var(--inset)}
 .oi .sec{margin:0 auto 16px;padding:32px var(--inset);border:1px solid var(--line);border-radius:var(--r);box-shadow:none}
