@@ -776,7 +776,7 @@ absent or `{}`: "History card", "Copy made for you" and the key line, "Signed by
 signed this card" says the same). With `holder.name` the page is "History · <name>" as
 before and draws no key line; the holder's own page (`reader: owner`) is always named.
 A card someone was sent may instead carry `holder.listed_name`, the name the holder's own
-listing gives (#923, Sherlock2's u705): it changes the heading only, to "History · <name>
+listing gives (#923, u705 (PM)): it changes the heading only, to "History · <name>
 (name from its listing, not checked)" (`card.title.listed`; a product caller words its
 source through its overlay, such as the ARD demo's "name from its ARD listing"), and the
 key line and "As its holder reported." stay. The caller passes it only where the card's
