@@ -14,6 +14,7 @@ import { chromium, type Browser } from "playwright-core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { emitEvidenceGraphHtml } from "../src/emitter.js";
 import {
+  CASE_SET_ID,
   caseBundleId,
   conversationsOf,
   makeCaseSet,
@@ -129,6 +130,7 @@ interface Seen {
       readonly for: string | null;
       readonly cites: number;
       readonly listed: number;
+      readonly cited: readonly string[];
     }[];
   };
   readonly rows: readonly string[];
@@ -288,6 +290,10 @@ describe.skipIf(executablePath === undefined)(
                 cites: (action?.dataset.cites ?? "").split(" ").filter(Boolean)
                   .length,
                 listed: action?.querySelectorAll("li[data-cited]").length ?? 0,
+                cited: [
+                  ...(action?.querySelectorAll<HTMLElement>("li[data-cited]") ??
+                    []),
+                ].map((item) => item.dataset.cited!),
               };
             }),
           },
@@ -324,11 +330,15 @@ describe.skipIf(executablePath === undefined)(
     }
 
     /** The EU case-set page (groups), sealed without a period and given no days: still a case set. */
-    async function eu(): Promise<{ bundle: unknown; options: Obj }> {
+    async function eu(): Promise<{
+      bundle: unknown;
+      options: Obj;
+      ids: Readonly<Record<string, string>>;
+    }> {
       const source = euWithOutOfScope();
       makeCaseSet(source);
-      const { bundle } = await sealEvidenceBundle(source);
-      return { bundle, options: {} };
+      const { bundle, ids } = await sealEvidenceBundle(source);
+      return { bundle, options: {}, ids };
     }
 
     for (const width of [393, 1280]) {
@@ -380,7 +390,7 @@ describe.skipIf(executablePath === undefined)(
       }, 90000);
 
       it(`EU case-set page at ${width} px: session tiles, header and lede, out of scope folded, one word for Not met`, async () => {
-        const { bundle, options } = await eu();
+        const { bundle, options, ids } = await eu();
         const seen = await open(bundle, options, width);
         expect(seen.refusal).toBeNull();
         expect(seen.violations).toEqual([]);
@@ -432,6 +442,15 @@ describe.skipIf(executablePath === undefined)(
         expect(seen.fold.evidence[0]!.cites).toBeGreaterThan(0);
         expect(seen.fold.evidence[0]!.listed).toBe(
           seen.fold.evidence[0]!.cites,
+        );
+        // The records the folded name's claims cite: each session's case
+        // record and the case set, nothing else.
+        expect([...seen.fold.evidence[0]!.cited].sort()).toEqual(
+          [
+            ids[caseBundleId("tau2:airline:task-0:trial-0")]!,
+            ids[caseBundleId("tau2:airline:task-1:trial-0")]!,
+            ids[CASE_SET_ID]!,
+          ].sort(),
         );
         expect(seen.rows).not.toContain("art50.disclosure_before_first_turn");
         expect(seen.rows).toContain("art5.no_manipulation_or_deception");
