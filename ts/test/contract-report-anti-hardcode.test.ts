@@ -104,8 +104,13 @@ const caseSetNames = new Set(CASE_SET_CASES.map((c) => c.name));
 const CASE_SET_KNOWN = [
   /^unmarked text "The text of this conversation is not in this copy\." @ /u,
   /^card\.span: \{(from|to)\} has no source @ div\[data-period=case-set\]/u,
-  /^unmarked text " \(\d+\)" @ div\[class=cv-ev-body\] > ul\[class=cv-ev-list\] > li\[data-cited=[0-9a-f]+\] > a\[\]$/u,
+  /^unmarked text " \(2\)" @ div\[class=cv-ev-body\] > ul\[class=cv-ev-list\] > li\[data-cited=[0-9a-f]+\] > a\[\]$/u,
 ];
+/** How many of each CASE_SET_KNOWN problem main draws on each case-set fixture. */
+const CASE_SET_KNOWN_COUNTS: Readonly<Record<string, readonly number[]>> = {
+  "outcome-case-set-none": [336, 2, 27],
+  "eu-case-set-none": [2, 0, 8],
+};
 
 /** The caseDays a case-set case is drawn with: each case_bundle record on its own day. */
 function caseDaysOf(bundle: Obj): Record<string, string> | undefined {
@@ -216,16 +221,86 @@ describe("every contract report case: each text node is a pack word or a value r
     it(
       c.name,
       async () => {
+        const problems = problemsIn(await drawn(c));
+        if (!caseSetNames.has(c.name)) {
+          expect(problems).toEqual([]);
+          return;
+        }
+        // Each known problem is tolerated only as many times as main draws
+        // it on this fixture: one more copy anywhere fails.
+        const counts = CASE_SET_KNOWN.map(
+          (known) => problems.filter((p) => known.test(p)).length,
+        );
+        expect(counts).toEqual(CASE_SET_KNOWN_COUNTS[c.name]);
         expect(
-          problemsIn(await drawn(c)).filter(
-            (p) =>
-              !caseSetNames.has(c.name) ||
-              !CASE_SET_KNOWN.some((known) => known.test(p)),
-          ),
+          problems.filter((p) => !CASE_SET_KNOWN.some((k) => k.test(p))),
         ).toEqual([]);
       },
       120_000,
     );
+});
+
+describe("a case-set page's proofs name their own conversation's case record and day (#889)", () => {
+  /** The model object a `model:` pointer's field belongs to. */
+  const owner = (model: unknown, ptr: string): unknown =>
+    ptr
+      .slice("model:".length)
+      .split("/")
+      .slice(1, -1)
+      .reduce<unknown>(
+        (at, k) =>
+          at === null || typeof at !== "object"
+            ? undefined
+            : (at as Record<string, unknown>)[
+                k.replace(/~1/gu, "/").replace(/~0/gu, "~")
+              ],
+        model,
+      );
+  /** Each proof value's owner, against the conversation its proofs are for. */
+  const bindings = (d: Drawn): [Element, string, unknown, string][] =>
+    d.regions.flatMap((region) =>
+      [...region.querySelectorAll<HTMLElement>("[data-proofs-for]")].flatMap(
+        (proofs) =>
+          [
+            ...proofs.querySelectorAll<HTMLElement>(
+              '[data-ptr$="/withheldCaseId"], [data-ptr$="/judgedDay"]',
+            ),
+          ].map(
+            (v) =>
+              [
+                v,
+                v.dataset.ptr!,
+                (
+                  owner(d.inputs.model, v.dataset.ptr!) as
+                    | { conversationId?: unknown }
+                    | undefined
+                )?.conversationId,
+                proofs.dataset.proofsFor!,
+              ] as [Element, string, unknown, string],
+          ),
+      ),
+    );
+  for (const c of CASE_SET_CASES)
+    it(c.name, async () => {
+      const d = await drawn(c);
+      const all = bindings(d);
+      // Every conversation's proofs name its record and its day.
+      expect(all.length).toBeGreaterThan(
+        d.regions.flatMap((r) => [...r.querySelectorAll("[data-proofs-for]")])
+          .length,
+      );
+      expect(all.filter(([, , got, want]) => got !== want)).toEqual([]);
+      // A value bound to another conversation's model object is caught.
+      const [first, ptr] = all[0]!;
+      const other = all.find(
+        ([, p, got]) =>
+          got !== all[0]![2] && p.endsWith(ptr.slice(ptr.lastIndexOf("/"))),
+      )!;
+      first.setAttribute("data-ptr", other[1]);
+      expect(
+        bindings(d).filter(([, , got, want]) => got !== want),
+      ).toHaveLength(1);
+    });
 });
 
 describe("the check refuses text that is not the pack's or the copy's, on the contract report", () => {
