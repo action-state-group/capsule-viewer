@@ -453,13 +453,12 @@ function caseLinks(
     link.append(code(c.id));
     link.addEventListener("click", (event) => {
       revealCase(link, c.id);
-      if (
-        c.record === undefined ||
-        link.ownerDocument.getElementById(caseAddress(c.id)) !== null
-      )
-        return;
+      if (link.ownerDocument.getElementById(caseAddress(c.id)) !== null) return;
+      // No card for this case (a case with only rules not yet in force): its
+      // record when one names it, else the page stays where it is rather
+      // than jump to an address that holds nothing.
       event.preventDefault();
-      revealRecord(link, c.record);
+      if (c.record !== undefined) revealRecord(link, c.record);
     });
     item.append(link);
     list.append(item);

@@ -420,4 +420,22 @@ describe("the calendar's day links and day cases (#942)", () => {
     expect(figure.querySelector(".cv-legend .cv-diamond")).not.toBeNull();
     // A view whose ◆ lane draws nothing names no ◆: report-one-calendar.test.ts.
   });
+  it("a case with no card and no record to fall back on stays put when clicked", async () => {
+    const headers = viewHeaders();
+    const days = withCases(headers);
+    const cases = new Map(days.cases);
+    cases.set("2026-09-02", [{ id: "no-card" }]);
+    const figure = await draw(cellsCalendar(headers), headers, {
+      ...days,
+      cases,
+    });
+    document.body.append(figure);
+    const link = figure.querySelector<HTMLAnchorElement>(
+      '[data-day-section="2026-09-02"] a[data-case="no-card"]',
+    )!;
+    const click = new MouseEvent("click", { bubbles: true, cancelable: true });
+    link.dispatchEvent(click);
+    expect(click.defaultPrevented).toBe(true);
+    figure.remove();
+  });
 });

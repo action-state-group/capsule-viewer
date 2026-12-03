@@ -28,7 +28,7 @@ export const CHART_ATTRIBUTE = "data-chart";
 /** The charts' stylesheet: one of CORE_RUNTIME_STYLES, so the page's CSP lists its hash. */
 export const CHART_CSS = `
 .cv-charts{${OUTCOME_FRAME_VARS}max-width:1080px;margin:0 auto 16px;color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
-.cv-chart{margin:0 0 16px;padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.cv-chart{margin:0 0 16px;padding:14px var(--aac-report-box,18px);border:1px solid var(--line);border-radius:10px;background:#fff}
 .cv-chart svg{display:block;width:100%;height:auto;max-height:280px}
 .cv-chart figcaption{font-size:13px;color:var(--slate);margin:6px 0 8px}
 .cv-chart .cv-chart-derived{display:inline-block;margin:0 0 8px;padding:2px 8px;border:1px solid var(--line);border-radius:8px;background:var(--cream);font-size:12px}

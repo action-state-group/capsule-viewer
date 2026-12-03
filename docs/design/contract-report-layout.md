@@ -368,9 +368,10 @@ report, take one shared layout; the EU pages keep their content and counts
   on `#app.cv-shell-chrome`). Every block, the core's (strip, counts,
   opening line, banner, witness notice, identity, charts, the folded check
   section) and the module's, starts at the column's left edge and ends at its
-  right one; a box, the core's or a report card, pads its content by 18 px
-  (`--aac-report-box`, which the report cards' `--inset` now reads), so text
-  inside every box starts at one edge too. The page
+  right one; a box, the core's, a chart's or a report card, pads its content
+  by 18 px (`--aac-report-box`, which the report cards' `--inset` now reads),
+  so text inside every box starts at one edge too. The one exception is the
+  strip and banner, whose text starts after the core's square mark. The page
   is white, as the target's. The direct-child order the frame guard checks
   is unchanged and no wrapper is added.
 - Tiles are as tall as their counts (`align-items:start`); the out-of-scope
