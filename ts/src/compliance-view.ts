@@ -2502,8 +2502,10 @@ function renderObligationCards(
     const art = el("span", "art");
     // An article with a long aside ("..., not an obligation of ...") takes the
     // header's whole first row instead of wrapping in the narrow slot.
-    if (shortLabel(o.article) !== o.article && o.article.length > 32)
+    if (shortLabel(o.article) !== o.article && o.article.length > 32) {
       art.classList.add("wide");
+      top.classList.add("wa");
+    }
     art.append(producerText(w, modelText(w, o, "article", o.article)));
     const title = el("div", "ctt");
     title.append(
@@ -2853,24 +2855,29 @@ function dayMark(
   );
   label.title = o.article;
   mark.append(label);
+  // Each count carries its own symbol (✓ ✗ ? – ○), so the verdicts are told
+  // apart without colour (asg-tester, #953); the legend explains them.
   for (const [cls, verdict, v] of [
     ["m", "met", n.met],
     ["x", "not_met", n.notMet],
     ["v", "unverified", n.unverified],
     ["u", "not_evaluable", n.notEvaluable],
+    ["o", "out_of_scope", n.outOfScope],
   ] as const)
     if (v > 0)
       mark.append(
-        " • ",
+        " ",
         el(
           "i",
           cls,
-          modelDerived(
-            w,
-            `daymark:${o.key}:${verdict}`,
-            [[model.sessions]],
-            fmt(v),
-          ),
+          w.t(`groups.eu.dm.${verdict}`, {
+            n: modelDerived(
+              w,
+              `daymark:${o.key}:${verdict}`,
+              [[model.sessions]],
+              fmt(v),
+            ),
+          }),
         ),
       );
   return mark;

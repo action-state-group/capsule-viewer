@@ -437,7 +437,11 @@ describe("the EU page's six blocks on the real eu-week case set (#943)", () => {
     const mark = root.querySelector<HTMLElement>(
       'td.cv-day .dm[data-obligation="airline_rules"]',
     );
-    expect(text(mark)).toMatch(/^Airline rules(?: • \d+)+$/u);
+    expect(text(mark)).toMatch(/^Airline rules(?: [✓✗?–○]\d+)+$/u);
+    // Out of scope is a count of its own on the tile too: Friday 7 Nov.
+    expect(
+      [...root.querySelectorAll("td.cv-day .dm i.o")].map((i) => text(i)),
+    ).toContain("○1");
     expect(mark?.querySelector("b")?.title).toMatch(/^Airline rules \(/u);
     // A long article takes the card header's whole first row.
     expect(
@@ -446,6 +450,9 @@ describe("the EU page's six blocks on the real eu-week case set (#943)", () => {
     expect(
       root.querySelector('article[data-obligation="art5"] .art.wide'),
     ).toBeNull();
+    expect(
+      root.querySelector('article[data-obligation="practice"] .ct.wa'),
+    ).not.toBeNull();
     for (const mark of root.querySelectorAll("td.cv-day .dm"))
       expect(mark.getAttribute("aria-hidden")).toBe("true");
     expect(root.querySelector(".eu-legend")).not.toBeNull();

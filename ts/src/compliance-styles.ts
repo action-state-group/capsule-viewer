@@ -138,7 +138,7 @@ export const COMPLIANCE_CSS =
 .cc .eu-cards{margin:0 0 16px}
 .cc .eu-cards > h2{font-size:21px;margin:8px 0 6px}
 .cc .eu-card{background:#fff;border:1px solid var(--line);border-radius:var(--r);margin:0 0 12px;overflow:hidden}
-.cc .eu-card .art.wide{grid-column:1/-1;max-width:none;justify-self:start}
+.cc .eu-card .art.wide{grid-column:1/-1;max-width:none;justify-self:start}.cc .eu-card .ct.wa .ctt{grid-column:1/3}.cc .eu-card .ct.wa .applies{grid-column:3}
 .cc .eu-card .ct{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:start;padding:18px var(--inset);border-bottom:1px solid var(--line)}
 .cc .eu-card .art{font-family:Georgia,Cambria,serif;font-weight:700;color:#fff;background:var(--navy);border-radius:8px;padding:4px 10px;font-size:14px;max-width:220px;overflow-wrap:anywhere}
 .cc .eu-card .ctt h3{font-size:18px}
@@ -168,7 +168,7 @@ export const COMPLIANCE_CSS =
 .cc .eu-judge .mc.differ{background:var(--gold-l)}
 .cc .eu-charts{margin:0 0 16px}
 .cc .eu-dm{display:flex;flex-direction:column;gap:1px;margin-top:2px}
-.cc .eu-dm .dm{font-size:10px;line-height:1.2;font-style:normal}
+.cc .eu-dm .dm{font-size:10px;line-height:1.2;font-style:normal;max-width:100%;overflow:hidden}
 .cc .eu-dm .dmv{display:flex;gap:3px}
 .cc .eu-day-obs{margin:8px 0 10px}
 .cc .eu-day-obs ul{margin:4px 0 0;padding-left:18px;font-size:13px;line-height:1.5}
@@ -176,9 +176,9 @@ export const COMPLIANCE_CSS =
 @media screen and (max-width:600px){.cc .eu-dm,.cc .eu-legend{display:none}}
 .cc .eu-undecided{margin:14px 0 0;padding:14px 18px;border:1px solid var(--line);border-radius:12px}
 .cc .eu-undecided ul{margin:6px 0 0;padding-left:18px;font-size:13.5px;line-height:1.6}
-.cc .eu-dm .dm b{font-weight:600;color:var(--slate);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:9em}
+.cc .eu-dm .dm b{font-weight:600;color:var(--slate);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;display:inline-block;vertical-align:bottom}
 .cc .eu-dm .dm i{font-style:normal;font-variant-numeric:tabular-nums}
 .cc .eu-dm .dm i.m{color:var(--ok)}.cc .eu-dm .dm i.x{color:var(--bad)}.cc .eu-dm .dm i.u{color:#8A93A6}
-.cc .eu-dm .dm i.v{color:#8A6A2F}
+.cc .eu-dm .dm i.v{color:#8A6A2F}.cc .eu-dm .dm i.o{color:#8A93A6}
 @media (max-width:760px){.cc .eu-tiles{grid-template-columns:1fr 1fr}.cc .eu-tiers{grid-template-columns:1fr}.cc .eu-card .ct{grid-template-columns:1fr}.cc .eu-card .art{justify-self:start;max-width:none}.cc .eu-card .applies{justify-self:start;max-width:none}}
 `;
