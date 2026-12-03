@@ -354,7 +354,7 @@ export interface CaseSetDays {
   /** Each day's cases: the id a report card is addressed by, and the case_bundle record (#942). */
   readonly cases?: ReadonlyMap<
     string,
-    readonly { readonly id: string; readonly record: string }[]
+    readonly { readonly id: string; readonly record?: string }[]
   >;
   /**
    * The Result's dating, said once under the calendar (#942, Sherlock2:
@@ -425,18 +425,25 @@ function noCaseDays(
   return out;
 }
 
-/** One day's section: its heading, its counts with Show evidence, and the records it counts. */
 /**
  * A day's cases (#942): each links to its card on the report (`caseHref`),
  * opened on every click, a repeated one too; where the page draws no card
  * for it, the click opens the case's record instead.
  */
 function dayCases(
-  cases: readonly { readonly id: string; readonly record: string }[],
+  cases: readonly { readonly id: string; readonly record?: string }[],
   w: Words,
 ): HTMLElement {
   const wrap = el("div", "cv-day-cases");
   wrap.append(el("p", "cv-k", w.p("calendar.day.cases", cases.length)));
+  wrap.append(caseLinks(cases));
+  return wrap;
+}
+
+/** The cases as a list of links to their cards (dayCases). */
+function caseLinks(
+  cases: readonly { readonly id: string; readonly record?: string }[],
+): HTMLElement {
   const list = el("ul");
   for (const c of cases) {
     const item = el("li");
@@ -446,24 +453,28 @@ function dayCases(
     link.append(code(c.id));
     link.addEventListener("click", (event) => {
       revealCase(link, c.id);
-      if (link.ownerDocument.getElementById(caseAddress(c.id)) !== null) return;
+      if (
+        c.record === undefined ||
+        link.ownerDocument.getElementById(caseAddress(c.id)) !== null
+      )
+        return;
       event.preventDefault();
       revealRecord(link, c.record);
     });
     item.append(link);
     list.append(item);
   }
-  wrap.append(list);
-  return wrap;
+  return list;
 }
 
+/** One day's section: its heading, its cases, its counts with Show evidence, and the records it counts. */
 function daySection(
   view: CheckedCalendar,
   index: number,
   day: string,
   w: Words,
   dated: boolean,
-  cases: readonly { readonly id: string; readonly record: string }[] = [],
+  cases: readonly { readonly id: string; readonly record?: string }[] = [],
   /** A Not run day that holds a case: its section says so and counts nothing. */
   notRun = false,
 ): HTMLElement {
@@ -640,20 +651,25 @@ export function renderCalendar(
     figure.append(note);
   }
   const all = [...(cases?.cases?.values() ?? [])].flat();
+  // The cases the window leaves out, listed so each still opens (#942).
   const outside = [...(cases?.cases?.entries() ?? [])]
     .filter(([day]) => !inWindow.has(day))
-    .reduce((n, [, list]) => n + list.length, 0);
-  if (outside > 0) {
-    const note = el(
-      "p",
-      "cv-k",
-      w.p("calendar.cases-outside", outside, {
-        n: String(outside),
-        total: String(all.length),
-      }),
+    .flatMap(([, list]) => list);
+  if (outside.length > 0) {
+    const wrap = el("div", "cv-day-cases");
+    wrap.dataset.casesOutside = String(outside.length);
+    wrap.append(
+      el(
+        "p",
+        "cv-k",
+        w.p("calendar.cases-outside", outside.length, {
+          n: String(outside.length),
+          total: String(all.length),
+        }),
+      ),
+      caseLinks(outside),
     );
-    note.dataset.casesOutside = String(outside);
-    figure.append(note);
+    figure.append(wrap);
   }
   if (hasRoles) {
     figure.append(legendOf(view, w, figure.querySelector(".cv-adj") !== null));

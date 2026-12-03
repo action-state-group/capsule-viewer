@@ -67,6 +67,31 @@ describe("one calendar on a report page (#942)", () => {
     expect(root.querySelectorAll('[data-section="calendar"]').length).toBe(1);
     expect(root.querySelector(".date-note")).not.toBeNull();
     expect(root.querySelector("[data-dating]")).toBeNull();
+    // Its tiles open their day's conversations: a tile with any is one link
+    // to its day's list, whose conversations link to their cards.
+    const cal = root.querySelector<HTMLElement>('[data-section="calendar"]')!;
+    const linked = [...cal.querySelectorAll<HTMLElement>(".day[data-linked]")];
+    expect(linked.length).toBeGreaterThan(0);
+    for (const tile of linked) {
+      const href = tile.querySelector("a.day-link")!.getAttribute("href")!;
+      const list = cal.querySelector<HTMLElement>(`[id="${href.slice(1)}"]`)!;
+      expect(list.dataset.dayList).toBe(tile.dataset.day);
+      expect(list.querySelectorAll("a[data-case]").length).toBe(
+        Number(tile.dataset.total),
+      );
+    }
+    for (const tile of cal.querySelectorAll<HTMLElement>(
+      ".day:not([data-linked])",
+    ))
+      expect(tile.querySelector("a")).toBeNull();
+    const ids = [...cal.querySelectorAll<HTMLElement>("a[data-case]")].map(
+      (a) => a.dataset.case,
+    );
+    expect(ids.length).toBe(Object.keys(options.caseDays as Obj).length);
+    for (const a of cal.querySelectorAll<HTMLAnchorElement>("a[data-case]"))
+      expect(a.getAttribute("href")).toBe(
+        `#case-${encodeURIComponent(a.dataset.case!)}`,
+      );
   }, 60000);
 
   it("a calendar the checker refuses draws no calendar: the module's Day by day stays", async () => {

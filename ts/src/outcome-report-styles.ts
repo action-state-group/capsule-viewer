@@ -63,6 +63,15 @@ export const OUTCOME_REPORT_CSS =
 .oi .cal{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
 .oi .day{border:1px solid var(--line);border-radius:10px;padding:8px 9px;min-height:84px;background:#fff;position:relative}
 .oi .day .dn{font-size:12px;color:var(--slate)}
+.oi .day[data-linked]{cursor:pointer}
+.oi .day .day-link{color:inherit;text-decoration:none}
+.oi .day[data-linked] .day-link::after{content:"";position:absolute;inset:0;border-radius:10px}
+.oi .day[data-linked]:hover{border-color:var(--gold)}
+.oi .day[data-linked] .day-link:focus-visible{outline:none}
+.oi .day[data-linked]:focus-within{outline:2px solid var(--navy);outline-offset:1px}
+.oi .day-list{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
+.oi .day-list h3{font-size:15px;margin:0 0 4px}
+.oi .day-list ul{margin:4px 0 0;padding-left:18px}
 .oi .day .v{font-weight:700;font-size:17px;color:var(--navy);font-variant-numeric:tabular-nums}
 .oi .day .v small{font-weight:400;color:var(--slate);font-size:12px}
 .oi .day .amt{font-size:11px;color:var(--slate);font-variant-numeric:tabular-nums}

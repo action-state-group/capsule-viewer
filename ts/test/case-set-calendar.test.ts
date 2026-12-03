@@ -361,9 +361,15 @@ describe("the calendar's day links and day cases (#942)", () => {
     ].flat().length;
     const note = figure.querySelector<HTMLElement>("[data-cases-outside]")!;
     expect(note.dataset.casesOutside).toBe("2");
-    expect(note.textContent).toBe(
-      `2 of ${String(total)} cases are dated outside this calendar's window; the report lists them with the rest.`,
+    expect(note.querySelector(".cv-k")!.textContent).toBe(
+      `2 of the ${String(total)} dated cases fall outside this calendar's window:`,
     );
+    // Each is listed, so it still opens its card.
+    expect(
+      [...note.querySelectorAll<HTMLElement>("a[data-case]")].map(
+        (a) => a.dataset.case,
+      ),
+    ).toEqual(["case-2026-10-02-x0", "case-2026-10-02-x1"]);
     const inside = await draw(
       cellsCalendar(headers),
       headers,

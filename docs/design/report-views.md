@@ -258,12 +258,17 @@ card on the report (`#case-<id>`, the id the Result's claims carry before
 `::`); where the page draws no card for a case, the click opens its record.
 Under the grid the page says once how its days are dated (the report's own
 dating statement: source time or record time, the sealed day or span, the
-time zone caveat), never on each tile, and how many of the Result's cases fall
-outside the calendar's window, of how many ("{n} of {total} cases are dated
-outside this calendar's window"). The legend names the ◆ only when some tile
-draws one. When the core draws a checked calendar, the
-Outcomes report draws no Day by day of its own beside it; with none (no chart
-passed, or one the checker refused) its Day by day stays the page's calendar.
+time zone caveat), never on each tile, and how many of the cases the page
+dates fall outside the calendar's window, of how many ("{n} of the {total}
+dated cases fall outside this calendar's window:"), followed by those cases'
+links. A case is listed on the day its card gives it: when its records give two
+days it is listed on none, as its card dates it on none; its record fallback is
+the dating record that names it. The legend names the ◆ only when some tile
+draws one. When the core draws a checked calendar, the Outcomes report draws no
+Day by day of its own beside it; with none (no chart passed, or one the checker
+refused) its Day by day stays the page's calendar, and there too a tile with
+conversations is one link to its day's list of conversations under the grid,
+each opening its card.
 A producer that passes two calendar views gets two grids, each its own
 evidence with its own caption; the viewer adds none (Sherlock2, #942 thread). The nouns and verbs (`calendar.activity`, `calendar.class.*`,
 `calendar.adj.*`, `calendar.legend.*`) are wording-pack words: the default packs

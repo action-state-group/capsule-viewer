@@ -1198,14 +1198,32 @@ describe.skipIf(executablePath === undefined)(
           await tab.waitForFunction((d) => location.hash.endsWith(d), nextDay, {
             timeout: 10000,
           });
-          // A case in the day's list opens its card, a second click too.
+          // A case in the day's list opens its card, and opens it again
+          // after the reader closed it, with the fragment unchanged (so no
+          // hashchange can do it in the click's place).
           const link = section.locator(".cv-day-cases a").first();
           for (let i = 0; i < 2; i++) {
+            if (i === 1)
+              expect(
+                await tab.evaluate((id) => {
+                  const card = document.getElementById(`case-${id}`)!;
+                  let closed = 0;
+                  for (
+                    let d = card.parentElement!.closest("details");
+                    d !== null;
+                    d = d.parentElement!.closest("details")
+                  ) {
+                    d.open = false;
+                    closed++;
+                  }
+                  return closed > 0 && !card.checkVisibility();
+                }, ids[0]!),
+              ).toBe(true);
             await link.click();
             expect(
               await tab.evaluate((id) => {
                 const card = document.getElementById(`case-${id}`);
-                return card !== null && card.getClientRects().length > 0;
+                return card !== null && card.checkVisibility();
               }, ids[0]!),
             ).toBe(true);
           }

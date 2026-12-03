@@ -71,7 +71,14 @@ export function caseDayOf(
   claims: readonly ResultClaim[],
 ): string | undefined {
   const days = registered.get(result);
-  if (days === undefined) return undefined;
+  return days === undefined ? undefined : oneDayOf(result, claims, days);
+}
+
+function oneDayOf(
+  result: ResultRoot,
+  claims: readonly ResultClaim[],
+  days: ReadonlyMap<string, string>,
+): string | undefined {
   const found = new Set<string>();
   for (const claim of claims)
     for (const ref of claim.evidence) {
@@ -186,35 +193,70 @@ export function caseSetDaysOf(
        */
       readonly cases: ReadonlyMap<
         string,
-        readonly { readonly id: string; readonly record: string }[]
+        readonly { readonly id: string; readonly record?: string }[]
       >;
     }
   | undefined {
   if (days === undefined) return undefined;
   const found = new Set<string>();
-  const cases = new Map<string, { id: string; record: string }[]>();
-  const seen = new Set<string>();
-  for (const claim of result.claims)
+  // A claim id with no `::` names no conversation (agent-action-capsule's
+  // parseClaimGrouping); the rest are grouped by the case they name.
+  const byCase = new Map<string, ResultClaim[]>();
+  for (const claim of result.claims) {
     for (const ref of claim.evidence) {
       const day = days.get(ref.digest);
-      if (day === undefined) continue;
       const record = result.records.get(ref.digest);
       if (
+        day !== undefined &&
         record?.agentInput.state === "disclosed" &&
         recordTypeOf(record.agentInput.payload) === "case_bundle"
-      ) {
+      )
         found.add(day);
-        // A claim id with no `::` names no conversation
-        // (agent-action-capsule's parseClaimGrouping).
-        const sep = typeof claim.id === "string" ? claim.id.indexOf("::") : -1;
-        if (sep === -1) continue;
-        const id = claim.id.slice(0, sep);
-        if (seen.has(id)) continue;
-        seen.add(id);
-        const list = cases.get(day) ?? [];
-        list.push({ id, record: ref.digest });
-        cases.set(day, list);
-      }
     }
+    const sep = typeof claim.id === "string" ? claim.id.indexOf("::") : -1;
+    if (sep === -1) continue;
+    const id = claim.id.slice(0, sep);
+    byCase.set(id, [...(byCase.get(id) ?? []), claim]);
+  }
+  const cases = new Map<string, { id: string; record?: string }[]>();
+  for (const [id, claims] of byCase) {
+    // The card's own rule (caseDayOf): one day, or none when the case's
+    // records give two, so the calendar never dates a case the card does not.
+    const day = oneDayOf(result, claims, days);
+    if (day === undefined) continue;
+    const record = caseRecordOf(result, claims, id, day, days);
+    const list = cases.get(day) ?? [];
+    list.push(record === undefined ? { id } : { id, record });
+    cases.set(day, list);
+  }
   return found.size === 0 ? undefined : { days: found, cases };
+}
+
+/**
+ * The case_bundle record that dates a case on `day` and names it
+ * (`statement.case`, bare or `urn:`): the record a calendar's case link
+ * opens when the page draws no card for the case (#942). Undefined when
+ * none, or more than one, does.
+ */
+function caseRecordOf(
+  result: ResultRoot,
+  claims: readonly ResultClaim[],
+  id: string,
+  day: string,
+  days: ReadonlyMap<string, string>,
+): string | undefined {
+  const named = new Set<string>();
+  for (const claim of claims)
+    for (const ref of claim.evidence) {
+      if (days.get(ref.digest) !== day) continue;
+      const record = result.records.get(ref.digest);
+      if (record?.agentInput.state !== "disclosed") continue;
+      const payload = record.agentInput.payload;
+      if (recordTypeOf(payload) !== "case_bundle") continue;
+      const statement = (payload as { statement?: { case?: unknown } })
+        .statement;
+      const said = statement?.case;
+      if (said === id || said === `urn:${id}`) named.add(ref.digest);
+    }
+  return named.size === 1 ? [...named][0] : undefined;
 }

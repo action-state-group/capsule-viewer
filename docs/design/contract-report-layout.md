@@ -386,8 +386,9 @@ report, take one shared layout; the EU pages keep their content and counts
   count, its judged line and a bar; seven columns at 393 px with the number
   and the bar alone). The Outcomes report draws no Day by day beside it. A
   whole day tile opens its day's section, by mouse and by keyboard; the
-  section lists the day's conversations, each opening its card. A day with
-  no data links nowhere; No cases, Not run and outside-period days keep their
+  section lists the day's conversations, each opening its card (on a page
+  with no producer calendar, the module's Day by day tiles do the same). A
+  day with no data links nowhere; No cases, Not run and outside-period days keep their
   states. The dating ("source says", the time zone caveat, the sealed span)
   is said once under the grid, and the cases outside the window are counted
   there, of how many (Sherlock2's rulings in the #942 thread,

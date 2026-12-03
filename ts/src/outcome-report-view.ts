@@ -62,6 +62,8 @@ import {
   assuranceRow,
   withheldMark,
   reportSummary,
+  caseHref,
+  revealCase,
   type Worded,
 } from "./report-levels.js";
 import { buildVerificationPageModel } from "@action-state-group/agent-action-capsule";
@@ -2779,7 +2781,19 @@ function renderCalendar(
     item.dataset.day = day.date;
     item.dataset.resolved = String(resolved);
     item.dataset.total = String(day.conversations.length);
-    item.append(el("div", "dn", modelText(w, day, "date", day.date)));
+    // A whole tile opens its day's conversations, listed under the grid
+    // (#942): the date is a link the stylesheet stretches over the tile, so
+    // a click anywhere on it or Enter on the focused date opens the list.
+    const date = modelText(w, day, "date", day.date);
+    if (day.conversations.length > 0 && isDay(day.date)) {
+      const link = el("a", "day-link");
+      link.setAttribute("href", `#${calDayId(day.date)}`);
+      link.append(date);
+      item.dataset.linked = "";
+      const dn = el("div", "dn");
+      dn.append(link);
+      item.append(dn);
+    } else item.append(el("div", "dn", date));
     if (note !== undefined) {
       const bases = new Set(day.conversations.map((c) => c.dated.basis));
       if (bases.has("source")) {
@@ -2851,7 +2865,48 @@ function renderCalendar(
     list.append(item);
   }
   section.append(list);
+  for (const day of model.days)
+    if (day.conversations.length > 0 && isDay(day.date))
+      section.append(dayConversations(day, w));
   host.append(section);
+}
+
+/** The id of a Day by day tile's list of conversations (#942). */
+const calDayId = (date: string): string => `oi-day-${date}`;
+
+/**
+ * One day's conversations under the Day by day grid (#942), each a link to
+ * its card on the report that opens it, a repeated click too.
+ */
+function dayConversations(
+  day: LinesModel["days"][number],
+  w: Words,
+): HTMLElement {
+  const date = day.date;
+  const conversations = day.conversations;
+  const wrap = el("div", "day-list");
+  wrap.id = calDayId(date);
+  wrap.dataset.dayList = date;
+  wrap.append(el("h3", "", modelText(w, day, "date", day.date)));
+  wrap.append(
+    el("p", "small", w.p("calendar.day.cases", conversations.length)),
+  );
+  const items = element("ul");
+  for (const c of conversations) {
+    const id = c.conversationId;
+    const link = element("a");
+    link.setAttribute("href", caseHref(id));
+    link.dataset.case = id;
+    link.append(
+      el("code", "", modelText(w, c, "conversationId", c.conversationId)),
+    );
+    link.addEventListener("click", () => revealCase(link, id));
+    const li = element("li");
+    li.append(link);
+    items.append(li);
+  }
+  wrap.append(items);
+  return wrap;
 }
 
 // ---------------------------------------------------------------------------
