@@ -279,3 +279,291 @@ export function layoutViolations(
   }
   return out;
 }
+
+/**
+ * The geometry rules of capsule-viewer#879, measured on the nine page kinds
+ * (visual-pages.ts) at 393 and 1280 px, in every scheme the page has:
+ *
+ * - V9: a receipt's header block and its main-column card text start at one
+ *   left edge (named text anchors per template, RECEIPT_ANCHORS);
+ * - V10: the page background behind a receipt's header block and behind its
+ *   cards is the host page's own background (the cards keep their own fill;
+ *   a band painted behind the header, the #873 cream band, fails);
+ * - V11: in dark, every visible text reaches 4.5:1 against the background it
+ *   is actually drawn on: each ancestor's background composited over the
+ *   canvas, the text's own alpha, and every ancestor's opacity applied.
+ *
+ * V3 (no sideways scroll) runs on the nine too, through `measureWidth`, with
+ * every toggle opened and every lazily built body built first (`openAll`).
+ */
+export interface GeometryMeasure {
+  /** V9: the left edge of each anchor's first visible text; null when the anchor matched nothing. */
+  readonly edges: { header: number | null; card: number | null } | null;
+  /** V10: the host page's background, and the one behind the header block and behind each card. */
+  readonly backgrounds: {
+    page: string;
+    header: string | null;
+    cards: string[];
+  } | null;
+  /** V11: visible texts under 4.5:1, by element and text. */
+  readonly lowContrast: {
+    where: string;
+    ratio: number;
+    fg: string;
+    bg: string;
+  }[];
+  /** V11: visible texts whose background is an image or gradient, so not measured. */
+  readonly unmeasured: number;
+  /** V11: visible texts measured. */
+  readonly texts: number;
+}
+
+/** Runs in the page. */
+export function measureGeometry([anchors, contrast]: readonly [
+  { header: string; card: string } | null,
+  boolean,
+]): GeometryMeasure {
+  type RGBA = [number, number, number, number];
+  const parse = (css: string): RGBA => {
+    const m = css.match(/[\d.]+/g)?.map(Number) ?? [0, 0, 0, 0];
+    return [
+      m[0] ?? 0,
+      m[1] ?? 0,
+      m[2] ?? 0,
+      css.startsWith("rgba") ? (m[3] ?? 1) : 1,
+    ];
+  };
+  const over = (top: RGBA, under: RGBA): RGBA => {
+    const a = top[3];
+    return [
+      top[0] * a + under[0] * (1 - a),
+      top[1] * a + under[1] * (1 - a),
+      top[2] * a + under[2] * (1 - a),
+      1,
+    ];
+  };
+  const mix = (inner: RGBA, backdrop: RGBA, o: number): RGBA => [
+    inner[0] * o + backdrop[0] * (1 - o),
+    inner[1] * o + backdrop[1] * (1 - o),
+    inner[2] * o + backdrop[2] * (1 - o),
+    1,
+  ];
+  const css = (c: RGBA): string =>
+    `rgb(${Math.round(c[0])}, ${Math.round(c[1])}, ${Math.round(c[2])})`;
+  // The canvas behind <html>: the system Canvas colour of the root's scheme.
+  const probe = document.createElement("div");
+  probe.style.background = "Canvas";
+  document.documentElement.append(probe);
+  const canvas = parse(getComputedStyle(probe).backgroundColor);
+  probe.remove();
+  /** The chain from <html> down to `e`, each with the colour behind it, its own background and its opacity. */
+  const chain = (e: Element) => {
+    const list: Element[] = [];
+    for (let at: Element | null = e; at !== null; at = at.parentElement)
+      list.unshift(at);
+    let behind = canvas;
+    let image = false;
+    const out = list.map((el) => {
+      const s = getComputedStyle(el);
+      if (s.backgroundImage !== "none") image = true;
+      const before = behind;
+      behind = over(parse(s.backgroundColor), behind);
+      return { before, after: behind, opacity: Number(s.opacity) };
+    });
+    return { out, image };
+  };
+  /** The colour `e` and its ancestors paint, opacity applied: what is behind `e`'s content. */
+  const backdrop = (e: Element): string => {
+    const { out } = chain(e);
+    let c = out[out.length - 1]!.after;
+    for (let i = out.length - 1; i >= 0; i--)
+      if (out[i]!.opacity < 1) c = mix(c, out[i]!.before, out[i]!.opacity);
+    return css(c);
+  };
+  const firstText = (root: Element): Text | null => {
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    for (let n = walker.nextNode(); n !== null; n = walker.nextNode()) {
+      if ((n.textContent ?? "").trim() === "") continue;
+      const range = document.createRange();
+      range.selectNodeContents(n);
+      const r = range.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) return n as Text;
+    }
+    return null;
+  };
+  const textLeft = (selector: string): number | null => {
+    const e = document.querySelector(selector);
+    const t = e === null ? null : firstText(e);
+    if (t === null) return null;
+    const range = document.createRange();
+    range.selectNodeContents(t);
+    return range.getClientRects()[0]?.left ?? null;
+  };
+  const label = (e: Element): string => {
+    const attrs = Array.from(e.attributes)
+      .filter((a) => /^(data-|class$)/u.test(a.name))
+      .slice(0, 2)
+      .map((a) => `${a.name}=${a.value.slice(0, 30)}`)
+      .join(" ");
+    return `${e.tagName.toLowerCase()}[${attrs}]`;
+  };
+  let edges: GeometryMeasure["edges"] = null;
+  let backgrounds: GeometryMeasure["backgrounds"] = null;
+  if (anchors !== null) {
+    edges = { header: textLeft(anchors.header), card: textLeft(anchors.card) };
+    const header = document.querySelector(anchors.header);
+    const cards = Array.from(
+      document.querySelectorAll(
+        '[data-receipt-module] [data-level="L0"] :is(.cv-rcpt-panel, .cv-metrics, .cv-section, .cv-half, details.cv-drilldown)',
+      ),
+    ).filter((c) => c.getBoundingClientRect().height > 0);
+    backgrounds = {
+      page: backdrop(document.body),
+      header: header === null ? null : backdrop(header),
+      // Behind a card is what its parent paints: the card's own fill is its own.
+      cards: [...new Set(cards.map((c) => backdrop(c.parentElement!)))],
+    };
+  }
+  const lowContrast: GeometryMeasure["lowContrast"] = [];
+  let unmeasured = 0;
+  let texts = 0;
+  if (contrast) {
+    const lum = (c: RGBA): number => {
+      const [r, g, b] = c.slice(0, 3).map((v) => {
+        const x = v / 255;
+        return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+    };
+    const seen = new Set<string>();
+    const walker = document.createTreeWalker(
+      document.body,
+      NodeFilter.SHOW_TEXT,
+    );
+    for (let n = walker.nextNode(); n !== null; n = walker.nextNode()) {
+      const p = n.parentElement;
+      const raw = (n.textContent ?? "").trim();
+      if (
+        p === null ||
+        raw === "" ||
+        p.closest("style,script,noscript") !== null
+      )
+        continue;
+      const range = document.createRange();
+      range.selectNodeContents(n);
+      const r = range.getBoundingClientRect();
+      const s = getComputedStyle(p);
+      if (r.width <= 0 || r.height <= 0 || s.visibility !== "visible") continue;
+      const { out, image } = chain(p);
+      if (image) {
+        unmeasured += 1;
+        continue;
+      }
+      texts += 1;
+      let bg = out[out.length - 1]!.after;
+      let fg = over(parse(s.color), bg);
+      for (let i = out.length - 1; i >= 0; i--)
+        if (out[i]!.opacity < 1) {
+          fg = mix(fg, out[i]!.before, out[i]!.opacity);
+          bg = mix(bg, out[i]!.before, out[i]!.opacity);
+        }
+      const [hi, lo] = [lum(fg), lum(bg)].sort((a, b) => b - a);
+      const ratio = (hi! + 0.05) / (lo! + 0.05);
+      if (ratio < 4.5) {
+        const where = `${label(p)} "${raw.replace(/\s+/gu, " ").slice(0, 24)}"`;
+        if (!seen.has(where))
+          lowContrast.push({
+            where,
+            ratio: Math.round(ratio * 100) / 100,
+            fg: css(fg),
+            bg: css(bg),
+          });
+        seen.add(where);
+      }
+    }
+  }
+  return { edges, backgrounds, lowContrast, unmeasured, texts };
+}
+
+/** Runs in the page: the page's width now (V3), what is drawn only. */
+export function measureWidth(): { sw: number; iw: number; wide: string[] } {
+  const vw = window.innerWidth;
+  const wide = Array.from(document.body.querySelectorAll("*"))
+    .filter((e) => {
+      const r = e.getBoundingClientRect();
+      return r.width > 0 && r.right > vw + 0.5;
+    })
+    .slice(0, 3)
+    .map(
+      (e) => `${e.tagName.toLowerCase()}.${String(e.className).slice(0, 30)}`,
+    );
+  return { sw: document.documentElement.scrollWidth, iw: vw, wide };
+}
+
+/**
+ * Runs in the page: opens every closed toggle as a reader does (the toggle
+ * event fires, so a body built on opening is built) and asks the page to build
+ * the bodies it builds only when they scroll near (its own `beforeprint`
+ * hook, report-levels.ts). Returns how many toggles were still closed and how
+ * many bodies are still pending; the caller repeats it after a frame until
+ * both are 0.
+ */
+export function openAll(): { closed: number; pending: number } {
+  const closed = Array.from(document.querySelectorAll("details:not([open])"));
+  for (const d of closed) (d as HTMLDetailsElement).open = true;
+  window.dispatchEvent(new Event("beforeprint"));
+  return {
+    closed: closed.length,
+    pending: document.querySelectorAll('[data-body="pending"]').length,
+  };
+}
+
+/**
+ * The geometry violations, each `<rule>:<what>` with its measured detail in
+ * parentheses; a KNOWN entry names the part before the parenthesis, so the
+ * detail (a pixel offset, a ratio) never decides which entry covers it.
+ */
+export function geometryViolations(m: GeometryMeasure): string[] {
+  const out: string[] = [];
+  if (m.edges !== null) {
+    if (m.edges.header === null) out.push("V9-anchor-missing:header");
+    if (m.edges.card === null) out.push("V9-anchor-missing:card");
+    if (
+      m.edges.header !== null &&
+      m.edges.card !== null &&
+      Math.abs(m.edges.header - m.edges.card) > 0.5
+    )
+      out.push(
+        `V9-left-edge:header vs card (header text at ${m.edges.header.toFixed(2)} px, card text at ${m.edges.card.toFixed(2)} px)`,
+      );
+  }
+  if (m.backgrounds !== null) {
+    const b = m.backgrounds;
+    if (b.header === null) out.push("V10-background:no header block");
+    else if (b.header !== b.page)
+      out.push(
+        `V10-background:header (${b.header} behind the header, page ${b.page})`,
+      );
+    if (b.cards.length === 0) out.push("V10-background:no card");
+    for (const c of b.cards)
+      if (c !== b.page)
+        out.push(`V10-background:cards (${c} behind a card, page ${b.page})`);
+  }
+  // Keyed by the colour pair, the texts it covers in the detail: one KNOWN
+  // entry names one pair of colours that fails (a panel that did not switch,
+  // a token too dim), so a text drawn in another failing pair is never
+  // covered by it, and a font or wording change does not move the key.
+  const pairs = new Map<string, { ratio: number; where: string[] }>();
+  for (const t of m.lowContrast) {
+    const pair = `${t.fg} on ${t.bg}`;
+    const at = pairs.get(pair) ?? { ratio: t.ratio, where: [] };
+    at.ratio = Math.min(at.ratio, t.ratio);
+    at.where.push(t.where);
+    pairs.set(pair, at);
+  }
+  for (const [pair, at] of pairs)
+    out.push(
+      `V11-contrast:${pair} (${at.ratio}:1 < 4.5:1; ${at.where.length} texts: ${at.where.slice(0, 3).join(", ")})`,
+    );
+  return out;
+}

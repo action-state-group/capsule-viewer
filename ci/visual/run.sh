@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
+# Run the pixel goldens of the nine page kinds (capsule-viewer#879) in the one
+# pinned render environment, ci/visual/env. On a host (a Mac, or CI before its
+# container starts) it starts that image with Docker and runs itself inside;
+# inside it, it installs ts/'s dependencies into a volume of the container's
+# own (the host's node_modules never enter), checks the Chromium build
+# playwright-core 1.64.0 pins through playwright-core's own CLI, and runs
+# vitest on test/visual/ (ts/vitest.config.ts). Arguments go to vitest; UPDATE_GOLDENS=1 passes
+# through and is the only way to rewrite a golden. docs/visual-goldens.md.
+set -euo pipefail
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+repo="$(cd "$here/../.." && pwd)"
+# shellcheck source=/dev/null
+. "$here/env"
+
+if [ "${CV_VISUAL_INSIDE:-}" != 1 ]; then
+  command -v docker >/dev/null || {
+    echo "error: the pixel goldens run in the pinned image ($VISUAL_IMAGE) through Docker; install Docker Desktop or Colima (docs/visual-goldens.md)" >&2
+    exit 1
+  }
+  user=()
+  [ "$(uname -s)" = Linux ] && user=(--user "$(id -u):$(id -g)")
+  exec docker run --rm --init --platform "linux/$VISUAL_ARCH" "${user[@]}" \
+    --ipc=host \
+    -v "$repo:/work" -v /work/ts/node_modules -w /work/ts \
+    -e CV_VISUAL_INSIDE=1 -e UPDATE_GOLDENS="${UPDATE_GOLDENS:-}" -e CI="${CI:-}" \
+    -e HOME=/tmp/home -e npm_config_cache=/tmp/npm-cache \
+    "$VISUAL_IMAGE" bash /work/ci/visual/run.sh "$@"
+fi
+
+# Inside the image. No core files: a crashed renderer would leave hundreds of
+# megabytes in ts/ (the failure itself is reported by the test).
+ulimit -c 0
+case "$(uname -m)" in
+  aarch64 | arm64) ;;
+  *) echo "error: the pixel goldens are drawn on arm64 only (ci/visual/env); this is $(uname -m)" >&2; exit 1 ;;
+esac
+export FONTCONFIG_FILE="$here/fonts.conf"
+export TZ=America/Chicago LANG=C.UTF-8
+export CV_VISUAL_ENV="$VISUAL_IMAGE"
+# Build the font cache before any page opens, so no page waits on a font scan
+# while it lays out (a late font changes the layout a page has already measured).
+fc-cache -f >/dev/null
+cd "$repo/ts"
+# --ignore-scripts: a native addon some dependency carries (better-sqlite3)
+# would build from source here, and nothing the pages draw needs one.
+npm ci --ignore-scripts --no-audit --no-fund --loglevel=error
+# The browser playwright-core 1.64.0 pins, through its own CLI: the image ships
+# it, so this only confirms it is there (and installs it if the image lost it).
+node node_modules/playwright-core/cli.js install chromium
+npx vitest run "$@"
