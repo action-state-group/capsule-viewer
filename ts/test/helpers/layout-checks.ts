@@ -415,6 +415,28 @@ export function measureGeometry([anchors, contrast]: readonly [
       .join(" ");
     return `${e.tagName.toLowerCase()}[${attrs}]`;
   };
+  /**
+   * Where an element sits inside its receipt module: each step from the
+   * module down, as tag:nth-of-type, then the element's classes. A page's
+   * fixture draws the same tree every time, so the path is stable; a card
+   * that moves leaves its KNOWN entry stale, which the stale check reports.
+   */
+  const place = (e: Element): string => {
+    const steps: string[] = [];
+    for (
+      let at: Element | null = e;
+      at !== null && !at.hasAttribute("data-receipt-module");
+      at = at.parentElement
+    ) {
+      const same = at.parentElement
+        ? [...at.parentElement.children].filter(
+            (x) => x.tagName === at!.tagName,
+          )
+        : [at];
+      steps.unshift(`${at.tagName.toLowerCase()}:${same.indexOf(at) + 1}`);
+    }
+    return `${steps.join(">")}.${[...e.classList].join(".")}`;
+  };
   const unmeasured: string[] = [];
   let edges: GeometryMeasure["edges"] = null;
   let backgrounds: GeometryMeasure["backgrounds"] = null;
@@ -438,13 +460,14 @@ export function measureGeometry([anchors, contrast]: readonly [
       header:
         header === null ? null : (behind(header, "header") ?? "unmeasured"),
       // Behind a card is what its parent paints: the card's own fill is its
-      // own. Each card is named by its tag and classes, so a band behind one
-      // card never stands for a band behind another of the same colour.
+      // own. Each card is named by its place in the receipt module (place),
+      // so a band behind one card never stands for a band behind another
+      // card, even one with the same classes and colour.
       cards: [
         ...new Map(
           cards.flatMap((c) => {
             const at = behind(c.parentElement!, "card");
-            const card = `${c.tagName.toLowerCase()}.${[...c.classList].join(".")}`;
+            const card = place(c);
             return at === null ? [] : [[`${card}|${at}`, { card, behind: at }]];
           }),
         ).values(),

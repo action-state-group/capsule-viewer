@@ -926,37 +926,37 @@ describe.skipIf(executablePath === undefined)(
  * the issue that fixes it. Page code is not changed here.
  */
 export const GEOMETRY_KNOWN: Record<string, string> = {
-  "receipt-bilateral|1280|dark|V10-background:card dl.cv-metrics on rgb(44, 53, 62)":
+  "receipt-bilateral|1280|dark|V10-background:card div:1>div:1>div:1>section:1.cv-section on rgb(44, 53, 62)":
     "#896: a tinted band behind the bilateral cards",
-  "receipt-bilateral|1280|dark|V10-background:card dl.cv-metrics on rgb(58, 49, 34)":
+  "receipt-bilateral|1280|dark|V10-background:card div:1>div:1>div:1>section:1>div:1>div:1>div:1>dl:1.cv-metrics on rgb(44, 53, 62)":
     "#896: a tinted band behind the bilateral cards",
-  "receipt-bilateral|1280|dark|V10-background:card section.cv-section on rgb(44, 53, 62)":
+  "receipt-bilateral|1280|dark|V10-background:card div:1>div:1>div:2>section:1.cv-section on rgb(58, 49, 34)":
     "#896: a tinted band behind the bilateral cards",
-  "receipt-bilateral|1280|dark|V10-background:card section.cv-section on rgb(58, 49, 34)":
+  "receipt-bilateral|1280|dark|V10-background:card div:1>div:1>div:2>section:1>div:1>div:1>div:1>dl:1.cv-metrics on rgb(58, 49, 34)":
     "#896: a tinted band behind the bilateral cards",
-  "receipt-bilateral|1280|light|V10-background:card dl.cv-metrics on rgb(237, 241, 244)":
+  "receipt-bilateral|1280|light|V10-background:card div:1>div:1>div:1>section:1.cv-section on rgb(237, 241, 244)":
     "#896: a tinted band behind the bilateral cards",
-  "receipt-bilateral|1280|light|V10-background:card dl.cv-metrics on rgb(248, 234, 204)":
+  "receipt-bilateral|1280|light|V10-background:card div:1>div:1>div:1>section:1>div:1>div:1>div:1>dl:1.cv-metrics on rgb(237, 241, 244)":
     "#896: a tinted band behind the bilateral cards",
-  "receipt-bilateral|1280|light|V10-background:card section.cv-section on rgb(237, 241, 244)":
+  "receipt-bilateral|1280|light|V10-background:card div:1>div:1>div:2>section:1.cv-section on rgb(248, 234, 204)":
     "#896: a tinted band behind the bilateral cards",
-  "receipt-bilateral|1280|light|V10-background:card section.cv-section on rgb(248, 234, 204)":
+  "receipt-bilateral|1280|light|V10-background:card div:1>div:1>div:2>section:1>div:1>div:1>div:1>dl:1.cv-metrics on rgb(248, 234, 204)":
     "#896: a tinted band behind the bilateral cards",
-  "receipt-bilateral|393|dark|V10-background:card dl.cv-metrics on rgb(44, 53, 62)":
+  "receipt-bilateral|393|dark|V10-background:card div:1>div:1>div:1>section:1.cv-section on rgb(44, 53, 62)":
     "#896: a tinted band behind the bilateral cards",
-  "receipt-bilateral|393|dark|V10-background:card dl.cv-metrics on rgb(58, 49, 34)":
+  "receipt-bilateral|393|dark|V10-background:card div:1>div:1>div:1>section:1>div:1>div:1>div:1>dl:1.cv-metrics on rgb(44, 53, 62)":
     "#896: a tinted band behind the bilateral cards",
-  "receipt-bilateral|393|dark|V10-background:card section.cv-section on rgb(44, 53, 62)":
+  "receipt-bilateral|393|dark|V10-background:card div:1>div:1>div:2>section:1.cv-section on rgb(58, 49, 34)":
     "#896: a tinted band behind the bilateral cards",
-  "receipt-bilateral|393|dark|V10-background:card section.cv-section on rgb(58, 49, 34)":
+  "receipt-bilateral|393|dark|V10-background:card div:1>div:1>div:2>section:1>div:1>div:1>div:1>dl:1.cv-metrics on rgb(58, 49, 34)":
     "#896: a tinted band behind the bilateral cards",
-  "receipt-bilateral|393|light|V10-background:card dl.cv-metrics on rgb(237, 241, 244)":
+  "receipt-bilateral|393|light|V10-background:card div:1>div:1>div:1>section:1.cv-section on rgb(237, 241, 244)":
     "#896: a tinted band behind the bilateral cards",
-  "receipt-bilateral|393|light|V10-background:card dl.cv-metrics on rgb(248, 234, 204)":
+  "receipt-bilateral|393|light|V10-background:card div:1>div:1>div:1>section:1>div:1>div:1>div:1>dl:1.cv-metrics on rgb(237, 241, 244)":
     "#896: a tinted band behind the bilateral cards",
-  "receipt-bilateral|393|light|V10-background:card section.cv-section on rgb(237, 241, 244)":
+  "receipt-bilateral|393|light|V10-background:card div:1>div:1>div:2>section:1.cv-section on rgb(248, 234, 204)":
     "#896: a tinted band behind the bilateral cards",
-  "receipt-bilateral|393|light|V10-background:card section.cv-section on rgb(248, 234, 204)":
+  "receipt-bilateral|393|light|V10-background:card div:1>div:1>div:2>section:1>div:1>div:1>div:1>dl:1.cv-metrics on rgb(248, 234, 204)":
     "#896: a tinted band behind the bilateral cards",
   "receipt-bilateral|1280|dark|V11-contrast:rgb(107, 116, 130) on rgb(18, 18, 18)":
     "#899: in a light-dark host these receipt parts do not switch to dark",
@@ -1359,6 +1359,26 @@ describe.skipIf(executablePath === undefined)(
             "rgb(250, 249, 246)",
           ),
         ).toContain("V10-background:header on rgb(250, 249, 246)");
+      });
+      it("V10: a known band's colour behind another card of the same classes is a new violation", async () => {
+        // The bilateral Joins section is a section.cv-section like each
+        // party's, and rgb(237, 241, 244) is a known band behind a party's
+        // section (#896); painted behind Joins (the L0 level it sits in), it
+        // is a key no KNOWN entry covers.
+        const found = await injected(
+          "receipt-bilateral",
+          "light",
+          '[data-receipt-module] [data-level="L0"]',
+          "background-color",
+          "rgb(237, 241, 244)",
+        );
+        const fresh = found.filter(
+          (v) =>
+            v.startsWith("V10-background:card ") &&
+            /section:\d+\.cv-section on rgb\(237, 241, 244\)$/u.test(key(v)) &&
+            GEOMETRY_KNOWN[`receipt-bilateral|393|light|${v}`] === undefined,
+        );
+        expect(fresh.length, found.join("\n")).toBeGreaterThan(0);
       });
       it("V10: a gradient behind the header fails as unmeasured, not as missing", async () => {
         const found = await injected(
