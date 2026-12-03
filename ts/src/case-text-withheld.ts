@@ -145,9 +145,7 @@ export function withheldSealedDay(
     caseDaysOf(result)?.get(found.recordId) === undefined ||
     claims.length === 0 ||
     !claims.every((claim) => caseTextWithheld(claim)) ||
-    claims.some(
-      (claim) => reportSealedDay(result.records, claim) !== undefined,
-    )
+    claims.some((claim) => reportSealedDay(result.records, claim) !== undefined)
   )
     return undefined;
   return found.sealedDay;
