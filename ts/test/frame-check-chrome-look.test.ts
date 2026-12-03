@@ -92,7 +92,12 @@ describe.skipIf(executablePath === undefined)(
       reducedMotion: "reduce" | "no-preference",
       chrome: boolean,
       restyle?: "render" | "timer",
-    ): Promise<{ kept: boolean; body: string; settledInRender: boolean }> {
+    ): Promise<{
+      kept: boolean;
+      body: string;
+      settledInRender: boolean;
+      restyledOnPage?: boolean;
+    }> {
       const context = await browser.newContext({ reducedMotion });
       try {
         const page = await context.newPage();
@@ -120,6 +125,7 @@ describe.skipIf(executablePath === undefined)(
             ).Frame;
             const PAGE = "rgb(238, 240, 243)";
             let settledInRender = false;
+            let restyledOnPage = false;
             const registry = new PresentationRegistry();
             registry.register({
               manifest: {
@@ -164,7 +170,13 @@ describe.skipIf(executablePath === undefined)(
                 if (restyle === "render") {
                   host.L1.append(style);
                   requestAnimationFrame(() => style.remove());
-                } else setTimeout(() => host.L1.append(style), 0);
+                } else
+                  setTimeout(() => {
+                    // Drawn while the module is still on the page, so only
+                    // the check after the page settles can catch it.
+                    restyledOnPage = marker.isConnected;
+                    host.L1.append(style);
+                  }, 0);
               },
             });
             const root = document.getElementById("app")!;
@@ -173,6 +185,7 @@ describe.skipIf(executablePath === undefined)(
               kept: root.querySelector("[data-test-module]") !== null,
               body: getComputedStyle(document.body).backgroundColor,
               settledInRender,
+              ...(restyle === "timer" ? { restyledOnPage } : {}),
             };
           },
           { bundle, chrome, restyle },
@@ -203,6 +216,7 @@ describe.skipIf(executablePath === undefined)(
         it(`refuses a chrome page whose module restyles the body on the ${restyle}, with reduced motion ${reducedMotion}`, async () => {
           const drawn = await render(reducedMotion, true, restyle);
           expect(drawn.settledInRender).toBe(true);
+          if (restyle === "timer") expect(drawn.restyledOnPage).toBe(true);
           expect(drawn.kept).toBe(false);
         });
     }
