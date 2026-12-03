@@ -276,6 +276,9 @@ function dayNumber(
   }
   const link = el("a", "cv-day-link", day.slice(8));
   link.setAttribute("href", `#${dayId(index, day)}`);
+  // Named by the section it opens ("Monday, November 3 · 2 cases · ..."),
+  // not by the bare day number a screen reader would say (#942).
+  link.setAttribute("aria-labelledby", `${dayId(index, day)}-h`);
   number.append(link);
   cell.dataset.linked = "";
   return number;
@@ -535,7 +538,9 @@ function daySection(
     if (judgment !== undefined)
       heading.push(judgedLine(tallyOf(judgment, day), w));
   }
-  section.append(el("h3", undefined, heading.join(" · ")));
+  const h3 = el("h3", undefined, heading.join(" · "));
+  h3.id = `${dayId(index, day)}-h`;
+  section.append(h3);
   if (cases.length > 0) section.append(dayCases(cases, w));
   if (notRun) return section;
 

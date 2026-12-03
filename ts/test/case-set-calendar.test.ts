@@ -495,4 +495,23 @@ describe("the calendar's day links and day cases (#942)", () => {
       ["task 7, trial 1", "tau2:airline:task-7:trial-1"],
     ]);
   });
+  it("a day link is named by the heading of the section it opens, not by its bare number", async () => {
+    const headers = viewHeaders();
+    const days = withCases(headers);
+    const figure = await draw(cellsCalendar(headers), headers, days);
+    const links = [
+      ...figure.querySelectorAll<HTMLAnchorElement>("a.cv-day-link"),
+    ];
+    expect(links.length).toBeGreaterThan(0);
+    for (const link of links) {
+      const name = figure.querySelector(
+        `[id="${link.getAttribute("aria-labelledby")}"]`,
+      );
+      expect(name?.tagName).toBe("H3");
+      expect(name!.closest("section")!.id).toBe(
+        link.getAttribute("href")!.slice(1),
+      );
+      expect(name!.textContent).toContain(String(Number(link.textContent)));
+    }
+  });
 });
