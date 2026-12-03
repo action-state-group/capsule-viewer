@@ -70,6 +70,17 @@ describe("the module page's received disputes (#900)", () => {
     expect(p.textContent).not.toMatch(/disputes received/iu);
   });
 
+  it("a card that carries no signature draws no dispute words, though its counts are drawn", async () => {
+    const b = readJson(join(DATA, "person-shared.bundle.json"));
+    const root = b.records.find((r: Json) => r.capsule_id === b.root);
+    delete root.signature;
+    delete root.key_id;
+    const p = await open(b);
+    expect(p.querySelector('[data-history="top-line"]')).not.toBeNull();
+    expect(line(p)).toBeUndefined();
+    expect(p.textContent).not.toMatch(/disputes received/iu);
+  });
+
   it("a card its own check refuses draws no dispute words", async () => {
     const p = await open(
       readJson(join(DATA, "neg-percentage-member.bundle.json")),

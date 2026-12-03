@@ -1396,6 +1396,8 @@ const DISPUTE_OUTCOMES = [
   "withdrawn",
 ] as const;
 type DisputeOutcome = (typeof DISPUTE_OUTCOMES)[number];
+/** The classes of process that resolve a dispute (AAC SH §5.4). */
+const DISPUTE_FORUMS = ["auto", "network", "rail", "external"] as const;
 /** A dispute tally's `of` and its `by_outcome` counts. */
 type DisputeTally = { readonly of: number } & Readonly<
   Record<DisputeOutcome, number>
@@ -1429,6 +1431,23 @@ function readReceivedDisputes(card: Record<string, Json>): {
   if (of === undefined || byOf !== of || n.some((x) => x === undefined))
     return bad;
   if (n.reduce<number>((a, x) => a + (x ?? 0), 0) !== of) return bad;
+  // by_forum is not drawn, but it counts the same disputes (SH §5.4), so it must be a tally of them too, as the
+  // card's own check holds (standard-history-card.ts): a card whose two counts of its disputes disagree is refused.
+  const bf = rd["by_forum"];
+  if (
+    !isObj(bf) ||
+    Object.keys(bf).some(
+      (k) => k !== "of" && !(DISPUTE_FORUMS as readonly string[]).includes(k),
+    ) ||
+    count(bf["of"]) !== of
+  )
+    return bad;
+  const f = DISPUTE_FORUMS.map((k) => count(bf[k]));
+  if (
+    f.some((x) => x === undefined) ||
+    f.reduce<number>((a, x) => a + (x ?? 0), 0) !== of
+  )
+    return bad;
   return {
     disputesReceived: {
       of,
@@ -3941,8 +3960,13 @@ function moduleCardObject(mc: ModuleCard): CardObject {
     asOf: typeof asOf === "string" ? parseInstant(asOf) : undefined,
     deals,
     // A module card is drawn only after the card's own check accepted it, and that check refuses a `disputes` that
-    // is not a partitioned tally (standard-history-card.ts), so a bad tally never reaches a drawn module page.
-    ...readReceivedDisputes(card as Record<string, Json>),
+    // is not a partitioned tally (standard-history-card.ts), so a bad tally never reaches a drawn module page. Its
+    // received disputes are said only when this page's own signature check passed: a card is drawn without a
+    // signature (NOT_PRESENT, NOT_CHECKED), and a dispute line is never drawn on a card nobody verified (Sherlock2,
+    // ops u568).
+    ...(mc.frame.signature.status === "PASS"
+      ? readReceivedDisputes(card as Record<string, Json>)
+      : {}),
   };
 }
 

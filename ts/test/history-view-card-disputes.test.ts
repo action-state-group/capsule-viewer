@@ -210,6 +210,17 @@ describe("a sent card's received disputes (#900)", () => {
       },
     ],
     [
+      "by_forum counting the disputes differently",
+      {
+        ...tally({ against: 1 }),
+        by_forum: { auto: 0, external: 2, network: 0, of: 2, rail: 0 },
+      },
+    ],
+    [
+      "by_forum missing",
+      { of: 1, by_outcome: tally({ against: 1 }).by_outcome },
+    ],
+    [
       "an outcome the spec does not have",
       {
         ...tally({ against: 1 }),

@@ -627,8 +627,10 @@ holder's own book does not carry.
   received dispute. A card with no received disputes, a card that did not
   verify and the holder's own page draw no line;
   on a sent card that verified, a `disputes` that is there but is not a tally
-  refuses the page rather than reading as none. The module page (a card opened
-  through the page host) draws the same line wherever it draws the counts.
+  refuses the page rather than reading as none (its `by_forum`, which is not
+  drawn, must count the same disputes). The module page (a card opened through
+  the page host) draws the same line where it draws the counts and its own
+  signature check passed: a card drawn without a signature says no disputes.
   Steven's ruling A (Buzz
   `buzz://message?channel=0d760ea3-529d-4dec-b309-24184967f8e0&id=18647cbc433f378c4d75990269fd58113741677b51fa425287cb8547d2d76fce&thread=1a21b06dc17be95594e8c119c37f611407f4591545b0ba8559c15fc89840a36e`,
   action-state-ops 8719518b) on Sherlock2's PM recommendation and words: the
