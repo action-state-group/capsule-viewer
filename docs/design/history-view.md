@@ -641,7 +641,7 @@ holder's own book does not carry.
   `buzz://message?channel=0d760ea3-529d-4dec-b309-24184967f8e0&id=91d1168898fc60065d23e5f0af8faba09fd2683c2d787da429e857a32c786c2c&thread=1a21b06dc17be95594e8c119c37f611407f4591545b0ba8559c15fc89840a36e`);
   `by_forum` is not drawn either. Sherlock2 confirmed the words
   (`buzz://message?channel=0d760ea3-529d-4dec-b309-24184967f8e0&id=9e3cfee86203cbfcf08dfec728fd924b800768a5a97293914d71f0b1f2c88042&thread=31c72ac9d110d7c2df7d72cb35acefa32b39ca9dbab084095fb5cddf53f794d4`,
-  ops u568).
+  ops u571; Steven's ruling A is ops u568).
 - `deals` (Your History only) adds, per entry id, what the entry does not carry
   and the holder's own book does: the agreement's `terms.item`, its agreed
   amount (AAC SH §5.2 names the entry's amount the agreed amount, but the

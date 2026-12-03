@@ -129,7 +129,7 @@ describe("a sent card's received disputes (#900)", () => {
   });
 
   it("with sample deals mixed in and not split out, a notice says the dispute counts are not shown", () => {
-    // the card's tally cannot be split from the sample deals, as its outcome counts cannot (Sherlock2, ops u568)
+    // the card's tally cannot be split from the sample deals, as its outcome counts cannot (Sherlock2, ops u571)
     const { sample_outcomes: _so, ...unsplit } = kestrelPage();
     const p = page(unsplit);
     expect(line(p)).toBe(
@@ -156,7 +156,7 @@ describe("a sent card's received disputes (#900)", () => {
     const p = page(kestrelPage({ verdict: "INVALID" }));
     expect(line(p)).toBeUndefined();
     expect(p.textContent).not.toMatch(/dispute/iu);
-    // nor the seal's words: they follow the counts' rule (#910, Sherlock2 u568)
+    // nor the seal's words: they follow the counts' rule (#910, Sherlock2, ops u571)
     expect(p.textContent).not.toContain("Didn't go as agreed");
   });
 

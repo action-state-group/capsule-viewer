@@ -2395,7 +2395,7 @@ function drawCardParts(f: CardFrame): CardParts {
   // first), and no deal count, since one deal can carry several disputes. A card with none, the holder's own page and a
   // failed card draw none. Raised disputes are the holder's own actions, not a signal about them, and are not drawn.
   // Where sample deals are mixed in and not split out, the tally cannot be split from them either, so, as for the
-  // outcome counts, a notice says the counts are not shown (Sherlock2, ops u568).
+  // outcome counts, a notice says the counts are not shown (Sherlock2, ops u571).
   const disputesLine = (): HistoryElement | null => {
     const d = obj.disputesReceived;
     if (owner || d === undefined || d.of === 0) return null;
@@ -3962,8 +3962,8 @@ function moduleCardObject(mc: ModuleCard): CardObject {
     // A module card is drawn only after the card's own check accepted it, and that check refuses a `disputes` that
     // is not a partitioned tally (standard-history-card.ts), so a bad tally never reaches a drawn module page. Its
     // received disputes are said only when this page's own signature check passed: a card is drawn without a
-    // signature (NOT_PRESENT, NOT_CHECKED), and a dispute line is never drawn on a card nobody verified (Sherlock2,
-    // ops u568).
+    // signature (NOT_PRESENT, NOT_CHECKED), and Steven's ruling draws nothing on a card that did not verify (ops
+    // u568), and an unsigned card is one this page did not verify.
     ...(mc.frame.signature.status === "PASS"
       ? readReceivedDisputes(card as Record<string, Json>)
       : {}),
