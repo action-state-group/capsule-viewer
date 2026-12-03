@@ -426,8 +426,8 @@ CONTRACT = Move(
             "banner first, before any record: while the checks run (checking), when the state is failed\n"
             "(including a refusal under that document's section 8) or unable to verify, and on any page whose\n"
             "root is not an Evidence Result, as agent-action-capsule's `spec/verification-display-v0.md` section\n"
-            "6.2 says, in the wording agent-action-capsule#735 merged at `da5e92ef` with the qualifier clause of\n"
-            "agent-action-capsule#734.",
+            "6.2 says, in the wording agent-action-capsule#735 merged at `da5e92ef` and amended by\n"
+            "agent-action-capsule#750 at `86162f1a`.",
             "agent-action-capsule#734: section 6.2's merged wording",
         ),
         # Section 9.2: the shell mapping defers to section 9.1's Result-page

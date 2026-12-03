@@ -738,8 +738,8 @@ core's, drawn right after the strip, and a module draws no copy of them. Every o
 banner first, before any record: while the checks run (checking), when the state is failed
 (including a refusal under that document's section 8) or unable to verify, and on any page whose
 root is not an Evidence Result, as agent-action-capsule's `spec/verification-display-v0.md` section
-6.2 says, in the wording agent-action-capsule#735 merged at `da5e92ef` with the qualifier clause of
-agent-action-capsule#734.
+6.2 says, in the wording agent-action-capsule#735 merged at `da5e92ef` and amended by
+agent-action-capsule#750 at `86162f1a`.
 
 The core's part of L2 is always present and always comes before any module detail in L2. A
 module MUST NOT replace, reorder or reword it; it MAY append detail (for example a
