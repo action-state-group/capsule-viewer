@@ -1662,7 +1662,9 @@ export function datingStatement(
 ): string | undefined {
   const { basis, counts, judgedDays, zoneNotStated } = dating;
   if (basis === "judged") return undefined;
-  const sealed = w.t("card.dating.sealed", { span: span(judgedDays, w) });
+  const sealed = w.t("card.dating.sealed", {
+    span: span(judgedDays, w, spanOf(w, judgedDays)),
+  });
   const parts: string[] = [];
   if (basis === "source") parts.push(w.t("card.dating.source"));
   else if (basis === "record") parts.push(w.t("card.dating.record"));
@@ -2716,7 +2718,9 @@ function renderCalendar(host: HTMLElement, model: LinesModel, w: Words): void {
       const sealed = el(
         "div",
         "sealed",
-        w.t("lines.cal.sealed", { span: span(day.judgedDays, w) }),
+        w.t("lines.cal.sealed", {
+          span: span(day.judgedDays, w, spanOf(w, day.judgedDays)),
+        }),
       );
       sealed.dataset.sealed = day.judgedDays.join(" ");
       item.append(sealed);

@@ -31,6 +31,9 @@ import {
 import { withheldCitations } from "../src/report-levels.js";
 import { buildComplianceModel } from "../src/compliance.js";
 import { outcomeModelOf } from "../src/outcome-report-view.js";
+import { registerCaseDays } from "../src/case-day.js";
+import { markCaseTextWithheld } from "../src/case-text-withheld.js";
+import { conversationsOf, makeCaseSet } from "./helpers/case-set.js";
 import { totalsCaveats } from "../src/contract-report.js";
 import { readCompliancePresentation } from "../src/compliance-presentation.js";
 import { check } from "./helpers/receipt-anti-hardcode.js";
@@ -66,6 +69,62 @@ type Drawn = {
   inputs: ReportInputs;
 };
 
+type Obj = Record<string, unknown>;
+
+/**
+ * capsule-viewer#889, #905: case-set pages sealed --payloads none, drawn with
+ * the `caseDays` setting, so the case record and sealed day a none page reads
+ * from its case_bundle headers are checked against their sources. Each case
+ * record is committed on its own day and dated on another, so a value read
+ * from the wrong case names the wrong source.
+ */
+const CASE_SET_CASES: readonly Case[] = [
+  ["outcome-case-set-none", "outcome-report-bundle.json", "outcome-report"],
+  ["eu-case-set-none", "compliance-bundle.json", "compliance"],
+].map(([name, file, page]) => ({
+  name: name!,
+  file: file!,
+  page: page!,
+  mutate: (source: Obj) => {
+    const order = conversationsOf(source);
+    makeCaseSet(
+      source,
+      { from: "2025-06-01", to: "2025-06-30" },
+      (c) =>
+        `2025-07-${String(1 + (order.indexOf(c) % 28)).padStart(2, "0")}T08:00:00Z`,
+    );
+  },
+}));
+const caseSetNames = new Set(CASE_SET_CASES.map((c) => c.name));
+/**
+ * What a case-set page draws without a mark on main, before this check drew
+ * one: tolerated on the case-set cases only, until capsule-viewer#927 marks
+ * them. Every other problem on these cases fails.
+ */
+const CASE_SET_KNOWN = [
+  /^unmarked text "The text of this conversation is not in this copy\." @ /u,
+  /^card\.span: \{(from|to)\} has no source @ div\[data-period=case-set\]/u,
+  /^unmarked text " \(\d+\)" @ div\[class=cv-ev-body\] > ul\[class=cv-ev-list\] > li\[data-cited=[0-9a-f]+\] > a\[\]$/u,
+];
+
+/** The caseDays a case-set case is drawn with: each case_bundle record on its own day. */
+function caseDaysOf(bundle: Obj): Record<string, string> | undefined {
+  const disclosures = bundle.disclosures as Record<string, Obj>;
+  const ids = Object.keys(disclosures)
+    .filter(
+      (id) =>
+        (disclosures[id]!.agent_input as Obj | undefined)?.record_type ===
+        "case_bundle",
+    )
+    .sort();
+  return Object.fromEntries(
+    ids.map((id, i) => [
+      id,
+      `2025-06-${String(1 + (i % 28)).padStart(2, "0")}`,
+    ]),
+  );
+}
+
 async function drawn(c: Case): Promise<Drawn> {
   const wording =
     c.audience !== undefined
@@ -74,10 +133,14 @@ async function drawn(c: Case): Promise<Drawn> {
         ? inlinePack(c.layer)
         : undefined;
   const bundle = await sealed(c);
+  const caseDays = caseSetNames.has(c.name)
+    ? caseDaysOf(bundle as Obj)
+    : undefined;
   const root = document.createElement("main");
   await renderEvidenceGraph(bundle, root, undefined, {
     trust: FIXED_TRUST,
     ...(wording !== undefined ? { wording } : {}),
+    ...(caseDays !== undefined ? { caseDays } : {}),
   });
   for (;;) {
     const closed = [...root.querySelectorAll("details")].filter((d) => !d.open);
@@ -97,6 +160,13 @@ async function drawn(c: Case): Promise<Drawn> {
     ],
     inputs: await (async () => {
       const result = await buildResultRoot(bundle);
+      // The model is rebuilt as the page builds it: the claims judged on
+      // withheld text marked, and the same case days the page was given.
+      markCaseTextWithheld(result);
+      registerCaseDays(
+        result,
+        caseDays === undefined ? undefined : new Map(Object.entries(caseDays)),
+      );
       const presentation = readCompliancePresentation(bundle);
       const outcomeOptions = readOutcomeReportPresentation(bundle);
       const inputs: ReportInputs = {
@@ -138,7 +208,7 @@ const problemsIn = (d: Drawn): string[] =>
     ).map((p) => `${p.what} @ ${p.at}`),
   );
 
-const cases = CASES.filter((c) => c.page in GROUPING);
+const cases = [...CASES, ...CASE_SET_CASES].filter((c) => c.page in GROUPING);
 const DEFAULT_WORDS_FOR_TEST = wordsOf(DEFAULT_PACKS.groups);
 
 describe("every contract report case: each text node is a pack word or a value read from its source", () => {
@@ -146,7 +216,13 @@ describe("every contract report case: each text node is a pack word or a value r
     it(
       c.name,
       async () => {
-        expect(problemsIn(await drawn(c))).toEqual([]);
+        expect(
+          problemsIn(await drawn(c)).filter(
+            (p) =>
+              !caseSetNames.has(c.name) ||
+              !CASE_SET_KNOWN.some((known) => known.test(p)),
+          ),
+        ).toEqual([]);
       },
       120_000,
     );

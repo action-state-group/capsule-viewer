@@ -571,10 +571,14 @@ export function deriveReport(
           (isObj(r["evidence_record_header"]) ||
             (typeof r["capsule_id"] === "string" &&
               isObj(disclosures[r["capsule_id"]]) &&
-              Object.hasOwn(
+              (Object.hasOwn(
                 disclosures[r["capsule_id"]] as object,
                 "agent_input",
-              ))),
+              ) ||
+                Object.hasOwn(
+                  disclosures[r["capsule_id"]] as object,
+                  "agent_output",
+                )))),
       ).length;
       return (how === "disclosed" ? shown : v.length - shown).toLocaleString();
     }

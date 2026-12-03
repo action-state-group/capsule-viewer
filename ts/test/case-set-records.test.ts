@@ -117,6 +117,15 @@ describe("recordSplit", () => {
     ).toEqual({ disclosed: 1, headerOnly: 2 });
   });
 
+  it("counts a record whose entry discloses only its output as shown", () => {
+    expect(
+      recordSplit({
+        records: [{ capsule_id: "a" }, { capsule_id: "b" }],
+        disclosures: { a: { agent_output: {} } },
+      }),
+    ).toEqual({ disclosed: 1, headerOnly: 1 });
+  });
+
   it("counts a record that carries its header inline as shown", () => {
     expect(
       recordSplit({

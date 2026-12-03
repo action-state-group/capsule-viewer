@@ -162,9 +162,9 @@ export const sourcedDerived = (
 /**
  * capsule-viewer#906: how many of a bundle's records it shows and how many
  * travel sealed, or undefined when the bundle has no records list or every
- * record is shown. A record is shown when the bundle gives its header: a
- * disclosure entry carrying its `agent_input`, or the header the record
- * carries inline (`evidence_record_header`, chart-dataset.ts). The others are
+ * record is shown. A record is shown when the bundle shows any of it: a
+ * disclosure entry carrying its `agent_input` or `agent_output`, or the
+ * header the record carries inline (`evidence_record_header`, chart-dataset.ts). The others are
  * the digest-only capsules evidencebook carries beside the selected records
  * so that the book's membership can be proved (evidencebook bundle.go), so the
  * record count follows the bundle, not the report's period: a week built
@@ -182,9 +182,9 @@ export function recordSplit(
     disclosures === null
   )
     return undefined;
-  // Shown: a disclosure entry that carries the record's input, as the
-  // verifier reads one (an empty entry is not a disclosure), or a header the
-  // record carries inline.
+  // Shown: a disclosure entry that carries the record's input or output, as
+  // the verifier reads one (an empty entry is not a disclosure), or a header
+  // the record carries inline.
   const disclosed = records.filter((r) => {
     // chart-dataset.ts RECORD_HEADER_MEMBER, spelled here so the marks
     // module stays free of the chart reader.
@@ -198,7 +198,8 @@ export function recordSplit(
     return (
       typeof entry === "object" &&
       entry !== null &&
-      Object.hasOwn(entry, "agent_input")
+      (Object.hasOwn(entry, "agent_input") ||
+        Object.hasOwn(entry, "agent_output"))
     );
   }).length;
   const headerOnly = records.length - disclosed;
