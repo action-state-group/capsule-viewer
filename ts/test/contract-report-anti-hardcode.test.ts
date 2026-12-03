@@ -30,11 +30,11 @@ import {
 } from "../src/report-marks.js";
 import { withheldCitations } from "../src/report-levels.js";
 import { buildComplianceModel } from "../src/compliance.js";
+import { outcomeModelOf } from "../src/outcome-report-view.js";
 import { totalsCaveats } from "../src/contract-report.js";
 import { readCompliancePresentation } from "../src/compliance-presentation.js";
 import { check } from "./helpers/receipt-anti-hardcode.js";
 import {
-  buildOutcomeReportModel,
   buildResultRoot,
   type Conversation,
   bundleDigest,
@@ -113,7 +113,9 @@ async function drawn(c: Case): Promise<Drawn> {
         ...(c.page === "outcome-report" && outcomeOptions !== undefined
           ? {
               model: plainModel(
-                buildOutcomeReportModel(result, outcomeOptions),
+                // The page's own model: agent-action-capsule's, with what a
+                // --payloads none case record says (#889).
+                outcomeModelOf(result, outcomeOptions),
               ),
             }
           : {}),

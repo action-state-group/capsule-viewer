@@ -159,6 +159,73 @@ export const sourcedDerived = (
   srcs: readonly string[],
   text: string,
 ): string => (w.marked === true ? derivedText(how, srcs, text) : text);
+/**
+ * capsule-viewer#906: how many of a bundle's records it discloses and how many
+ * it carries as headers only (no disclosure entry), or undefined when the
+ * bundle has no records list or no header-only record. A bundle can carry
+ * records of its book that its report does not use, as headers, so the record
+ * count follows the bundle, not the report's period: a week built after its
+ * month can carry more.
+ */
+export function recordSplit(
+  bundle: unknown,
+): { readonly disclosed: number; readonly headerOnly: number } | undefined {
+  const b = bundle as { records?: unknown; disclosures?: unknown } | null;
+  const records = b?.records;
+  const disclosures = b?.disclosures;
+  if (
+    !Array.isArray(records) ||
+    typeof disclosures !== "object" ||
+    disclosures === null
+  )
+    return undefined;
+  // Disclosed: a disclosure entry that carries the record's input, as the
+  // verifier reads one; an empty entry is not a disclosure.
+  const disclosed = records.filter((r) => {
+    const id = (r as { capsule_id?: unknown } | null)?.capsule_id;
+    if (typeof id !== "string" || !Object.hasOwn(disclosures, id)) return false;
+    const entry = (disclosures as Record<string, unknown>)[id];
+    return (
+      typeof entry === "object" &&
+      entry !== null &&
+      Object.hasOwn(entry, "agent_input")
+    );
+  }).length;
+  const headerOnly = records.length - disclosed;
+  return headerOnly === 0 ? undefined : { disclosed, headerOnly };
+}
+
+/** The sentence `key` says of a bundle's record split, with a leading space and each count marked as recomputed from the bundle, or "" when every record is disclosed. */
+export function recordSplitText(
+  w: {
+    readonly marked?: boolean;
+    t(key: string, values?: Record<string, string>): string;
+  },
+  key: string,
+  bundle: unknown,
+): string {
+  const split = recordSplit(bundle);
+  if (split === undefined) return "";
+  const srcs = ["bundle:/records", "bundle:/disclosures"];
+  return (
+    " " +
+    w.t(key, {
+      disclosed: sourcedDerived(
+        w,
+        "disclosed",
+        srcs,
+        split.disclosed.toLocaleString(),
+      ),
+      headers: sourcedDerived(
+        w,
+        "headeronly",
+        srcs,
+        split.headerOnly.toLocaleString(),
+      ),
+    })
+  );
+}
+
 export const sourcedList = (
   w: { readonly marked?: boolean },
   items: readonly string[],

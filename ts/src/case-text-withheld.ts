@@ -15,6 +15,7 @@ import type {
   ResultClaim,
   ResultRoot,
 } from "@action-state-group/agent-action-capsule";
+import { isDay } from "./case-day.js";
 
 // Sherlock2's wording (Buzz thread on #791): the mechanism ("case bundle",
 // "headers only") is not for the face of the page.
@@ -72,4 +73,55 @@ export function caseTextNote(
       ? CASE_TEXT_WITHHELD_CLAIM_NOTE
       : CASE_TEXT_WITHHELD_CONVERSATION_NOTE;
   return note;
+}
+
+/**
+ * capsule-viewer#889: what a `--payloads none` page can say of a case from
+ * what travels, when no report says it: the one `case_bundle` record the
+ * conversation's claims cite (its id, the case record a `selected` page
+ * names, #888) and the UTC day its disclosed header says it was committed,
+ * the day the case record was sealed (evidencebook `book case set seal`).
+ * Undefined unless the claims cite exactly one distinct disclosed
+ * case_bundle record, sealed with `payloads: "none"`, whose
+ * `statement.case` is this conversation (`<id>` or `urn:<id>`), so another
+ * case's record or day is never shown. `sealedDay` is absent when
+ * `committed_at` is not an RFC 3339 UTC time on a real calendar day.
+ */
+export interface WithheldCase {
+  readonly recordId: string;
+  readonly sealedDay?: string;
+}
+
+const COMMITTED = /^(\d{4}-\d{2}-\d{2})T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/u;
+
+export function withheldCaseOf(
+  result: ResultRoot,
+  claims: readonly ResultClaim[],
+  conversationId: string,
+): WithheldCase | undefined {
+  const ids = new Set<string>();
+  for (const claim of claims)
+    for (const ref of claim.evidence) {
+      const record = result.records.get(ref.digest);
+      if (record?.agentInput.state !== "disclosed") continue;
+      if (object(record.agentInput.payload).record_type === "case_bundle")
+        ids.add(ref.digest);
+    }
+  if (ids.size !== 1) return undefined;
+  const recordId = [...ids][0]!;
+  const header = object(result.records.get(recordId)!.agentInput.payload);
+  const statement = object(header.statement);
+  if (
+    statement.payloads !== "none" ||
+    (statement.case !== conversationId &&
+      statement.case !== `urn:${conversationId}`)
+  )
+    return undefined;
+  const day =
+    typeof header.committed_at === "string"
+      ? COMMITTED.exec(header.committed_at)?.[1]
+      : undefined;
+  return day !== undefined && isDay(day)
+    ? { recordId, sealedDay: day }
+    : { recordId };
 }

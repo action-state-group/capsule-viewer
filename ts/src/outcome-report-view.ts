@@ -9,10 +9,15 @@ import {
   sourcedDerived,
   plain,
   sourcedList,
+  recordSplitText,
 } from "./report-marks.js";
 import { upperFirstVisible } from "./history-marks.js";
-import { caseTextNote } from "./case-text-withheld.js";
-import { casePeriodOf, caseDaysOf, isCaseSet } from "./case-day.js";
+import {
+  caseTextNote,
+  caseTextWithheld,
+  withheldCaseOf,
+} from "./case-text-withheld.js";
+import { casePeriodOf, caseDaysOf, isCaseSet, isDay } from "./case-day.js";
 import { renderCaseTiles } from "./case-tiles.js";
 import type { BundleVerificationResult } from "@action-state-group/agent-action-capsule";
 import {
@@ -843,7 +848,14 @@ function conversationBody(
       w.t(
         wordings.includes("mixed")
           ? "lines.gap.wording.mixed"
-          : "lines.gap.wording.none",
+          : // Judged on text this copy withholds: the reports that would
+            // state the wording are not carried (#889).
+            conversation.criteria.some((c) => c.claim !== undefined) &&
+              conversation.criteria.every(
+                (c) => c.claim === undefined || caseTextWithheld(c.claim),
+              )
+            ? "lines.gap.wording.withheld"
+            : "lines.gap.wording.none",
       ),
     );
   if (!hasNotes)
@@ -887,6 +899,7 @@ function conversationBody(
             noNote: noNoteText(criterion, w),
             judgePinDigest: criterion.judgePinDigest,
             reportState: criterion.reportState,
+            wordingWithheld: caseTextWithheld(criterion.claim),
           },
         ];
       }),
@@ -1096,10 +1109,20 @@ function conversationProofs(
     w.t("lines.pf.case"),
     modelText(w, conversation, "conversationId", conversation.conversationId),
   ]);
+  const withheldRecord = withheldCaseRecord(conversation);
   rows.push([
     w.t("card.pf.case-record"),
     conversation.sourceCapsuleId === undefined
-      ? w.t("card.pf.case-record.not-stated")
+      ? withheldRecord === undefined
+        ? w.t("card.pf.case-record.not-stated")
+        : w.t("card.pf.case-record.withheld", {
+            record: modelText(
+              w,
+              conversation,
+              "withheldCaseId",
+              withheldRecord,
+            ),
+          })
       : caseRecordText(
           conversation.caseFrom === "claims"
             ? w.t("lines.pf.case-record.from-claims", {
@@ -1134,7 +1157,16 @@ function conversationProofs(
       ]);
     rows.push([
       w.t("card.pf.judged-sealed"),
-      modelText(w, conversation, "judgedDay", conversation.judgedDay),
+      sealedByCase.has(conversation)
+        ? w.t("card.pf.judged-sealed.case-record", {
+            day: modelText(
+              w,
+              conversation,
+              "judgedDay",
+              conversation.judgedDay,
+            ),
+          })
+        : modelText(w, conversation, "judgedDay", conversation.judgedDay),
     ]);
   }
   rows.push([
@@ -3210,7 +3242,7 @@ function renderCanvasNotes(
           fmtCount(model.totalCount),
           "number",
         ),
-      }),
+      }) + recordSplitText(w, "lines.fn.records.split", bundle),
     );
   note(
     "resolved",
@@ -3237,6 +3269,76 @@ function statesTiers(model: LinesModel): boolean {
   );
 }
 
+/** The conversations whose sealed day is their case record's, since their reports are withheld. */
+const sealedByCase = new WeakSet<Conversation>();
+
+/**
+ * The case record of a conversation whose reports are withheld (#889), when
+ * what travels names it: `outcomeModelOf` sets it on the model's own
+ * conversation, so the page marks it as the model's field.
+ */
+export const withheldCaseRecord = (c: Conversation): string | undefined =>
+  (c as { withheldCaseId?: string }).withheldCaseId;
+
+/**
+ * The page's Outcomes model: agent-action-capsule's, with what a
+ * `--payloads none` case-set page reads from the case records that travel
+ * (capsule-viewer#889). A conversation no report names a case record for
+ * names its one cited none case_bundle record; one dated by its case
+ * (caseDays) whose reports date no judging takes that record's sealed day as
+ * the day sealed. Nothing else changes, and a report always wins.
+ */
+export function outcomeModelOf(
+  result: ResultRoot,
+  options: OutcomeReportOptions,
+): OutcomeReportModel {
+  // A case-set Result: each conversation is dated by its case's first source
+  // day, which the page was given (case-day.ts); the grouping into days is
+  // agent-action-capsule's, so the day is handed to it, never re-dated here.
+  const caseDays = caseDaysOf(result);
+  const built = buildOutcomeReportModel(
+    result,
+    caseDays === undefined
+      ? options
+      : // `caseDays` is agent-action-capsule's option for this (the pinned
+        // release that has it is the one this page needs).
+        ({
+          ...options,
+          caseDays: Object.fromEntries(caseDays),
+        } as OutcomeReportOptions),
+  );
+  let changed = false;
+  for (const c of [...built.conversations, ...built.notYetInForce]) {
+    const claims = [...c.criteria, ...c.notYetInForce].flatMap((cr) =>
+      cr.claim === undefined ? [] : [cr.claim],
+    );
+    const found = withheldCaseOf(result, claims, c.conversationId);
+    if (found === undefined) continue;
+    if (c.sourceCapsuleId === undefined)
+      (c as { withheldCaseId?: string }).withheldCaseId = found.recordId;
+    if (
+      found.sealedDay !== undefined &&
+      c.dated.basis !== "judged" &&
+      !isDay(c.judgedDay)
+    ) {
+      (c as { judgedDay: string }).judgedDay = found.sealedDay;
+      sealedByCase.add(c);
+      changed = true;
+    }
+  }
+  if (!changed) return built;
+  const daysOf = (list: readonly Conversation[]): string[] =>
+    [...new Set(list.map((c) => c.judgedDay))].sort();
+  return {
+    ...built,
+    dating: { ...built.dating, judgedDays: daysOf(built.conversations) },
+    days: built.days.map((d) => ({
+      ...d,
+      judgedDays: daysOf(d.conversations),
+    })),
+  };
+}
+
 /**
  * Draw the `lines` grouping into `wrapper` (contract-report.ts made it and
  * put its stylesheet in it). Every word is `w`'s.
@@ -3257,21 +3359,7 @@ export async function drawLines(
   tierOf?: TierOf,
   trust?: TrustOptions,
 ): Promise<void> {
-  // A case-set Result: each conversation is dated by its case's first source
-  // day, which the page was given (case-day.ts); the grouping into days is
-  // agent-action-capsule's, so the day is handed to it, never re-dated here.
-  const caseDays = caseDaysOf(result);
-  const built = buildOutcomeReportModel(
-    result,
-    caseDays === undefined
-      ? options
-      : // `caseDays` is agent-action-capsule's option for this (the pinned
-        // release that has it is the one this page needs).
-        ({
-          ...options,
-          caseDays: Object.fromEntries(caseDays),
-        } as OutcomeReportOptions),
-  );
+  const built = outcomeModelOf(result, options);
   const model: LinesModel =
     tierOf === undefined
       ? built

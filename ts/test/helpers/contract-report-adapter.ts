@@ -560,6 +560,20 @@ export function deriveReport(
     }
     case "len":
       return Array.isArray(v) ? v.length.toLocaleString() : null;
+    case "disclosed":
+    case "headeronly": {
+      // report-marks.ts recordSplit: the bundle's records with and without a disclosure entry (capsule-viewer#906).
+      const disclosures = values[1];
+      if (!Array.isArray(v) || !isObj(disclosures)) return null;
+      const shown = v.filter(
+        (r) =>
+          isObj(r) &&
+          typeof r["capsule_id"] === "string" &&
+          isObj(disclosures[r["capsule_id"]]) &&
+          Object.hasOwn(disclosures[r["capsule_id"]] as object, "agent_input"),
+      ).length;
+      return (how === "disclosed" ? shown : v.length - shown).toLocaleString();
+    }
     default:
       return undefined;
   }
