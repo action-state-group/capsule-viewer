@@ -134,6 +134,13 @@ function check(key: string, actual: Buffer): void {
     `golden ${golden} is not committed; run UPDATE_GOLDENS=1 ci/visual/run.sh`,
   ).toBe(true);
   const verdict = judge(key, readFileSync(golden), actual);
+  // The measurement the tolerance rests on (docs/visual-goldens.md,
+  // Tolerance): every run prints, per image, how far it is from its golden
+  // with no tolerance at all, so a CI log shows the two ends' real distance.
+  const exact = compareImages(readFileSync(golden), actual);
+  console.log(
+    `visual-measure ${key}: ${exact.sameSize ? "same size" : "size differs"}, ${exact.differing} pixels differ at all, largest channel difference ${exact.maxDelta}`,
+  );
   if (!verdict.ok) {
     mkdirSync(OUT, { recursive: true });
     const fresh = join(OUT, `${key}.actual.png`);
