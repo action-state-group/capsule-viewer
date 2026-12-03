@@ -287,7 +287,7 @@ describe("a case-set page's title and Day by day follow its period", () => {
       "Outcome report, June 2025",
     );
     month.remove();
-  }, 60000);
+  });
 
   it("Day by day lists the days between its dated days that hold no case, as No cases", async () => {
     const root = await page({ from: "2025-06-01", to: "2025-06-07" });
@@ -302,7 +302,7 @@ describe("a case-set page's title and Day by day follow its period", () => {
     );
     expect(empty?.textContent).toBe("2025-06-03No cases");
     root.remove();
-  }, 60000);
+  });
 });
 
 // Review round 4 of #931: a case whose every claim is not yet in force is not
@@ -379,5 +379,5 @@ describe("a not-yet-in-force case on a case-set page (#931 round 4)", () => {
       "This copy withholds the judge's reports",
     );
     root.remove();
-  }, 120000);
+  });
 });
