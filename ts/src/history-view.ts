@@ -1377,6 +1377,66 @@ interface CardObject {
   readonly waiting: number;
   readonly asOf: Instant | undefined;
   readonly deals: readonly CardDeal[] | undefined;
+  /** The card's own `disputes.received` tally (AAC SH §5.4), when the card carries `disputes`. */
+  readonly disputesReceived?: DisputeTally;
+  /** Why the card's `disputes` is not a tally: refused only on the page that would draw it (a sent card that verified). */
+  readonly disputesBad?: string;
+}
+
+/**
+ * What a dispute's resolution found for the holder (AAC SH §5.4), in the order a sent card's line names them:
+ * the adverse finding first (capsule-viewer#900, Steven's ruling A).
+ */
+const DISPUTE_OUTCOMES = [
+  "against",
+  "open",
+  "for",
+  "split",
+  "no_finding",
+  "withdrawn",
+] as const;
+type DisputeOutcome = (typeof DISPUTE_OUTCOMES)[number];
+/** A dispute tally's `of` and its `by_outcome` counts. */
+type DisputeTally = { readonly of: number } & Readonly<
+  Record<DisputeOutcome, number>
+>;
+
+/**
+ * The card's `disputes.received` (AAC SH §5.4: disputes on the holder's counted deals that the holder key did not
+ * raise; each outcome is what the resolution found for the holder). A card without `disputes` has none to draw; a
+ * `disputes` that is there but is not a tally (a missing side, a bucket that is not a count, buckets that do not add up
+ * to `of`) is named, never read as zero.
+ */
+function readReceivedDisputes(card: Record<string, Json>): {
+  disputesReceived?: DisputeTally;
+  disputesBad?: string;
+} {
+  if (!("disputes" in card)) return {};
+  const bad = { disputesBad: "its card's received disputes are not a tally" };
+  const d = card["disputes"];
+  const rd = isObj(d) ? d["received"] : undefined;
+  const bo = isObj(rd) ? rd["by_outcome"] : undefined;
+  if (!isObj(rd) || !isObj(bo)) return bad;
+  if (
+    Object.keys(bo).some(
+      (k) => k !== "of" && !(DISPUTE_OUTCOMES as readonly string[]).includes(k),
+    )
+  )
+    return bad;
+  const of = count(rd["of"]);
+  const byOf = count(bo["of"]);
+  const n = DISPUTE_OUTCOMES.map((k) => count(bo[k]));
+  if (of === undefined || byOf !== of || n.some((x) => x === undefined))
+    return bad;
+  if (n.reduce<number>((a, x) => a + (x ?? 0), 0) !== of) return bad;
+  return {
+    disputesReceived: {
+      of,
+      ...(Object.fromEntries(
+        DISPUTE_OUTCOMES.map((k, i) => [k, n[i]!]),
+      ) as Record<DisputeOutcome, number>),
+    },
+  };
 }
 
 /** An instant with the card pointer it was read from. */
@@ -1405,7 +1465,15 @@ function readCardDoc(r: Reader, doc: Json): CardObject | undefined {
   };
   if (!isObj(doc)) return bad("is not a bundle");
   const records = doc["records"];
-  const root = Array.isArray(records) ? records[0] : undefined;
+  // The card is the bundle's root record: the one its `root` names, which need not be the first (a bundle that
+  // carries earlier cards lists them before it); a bundle without `root` keeps its card first.
+  const rootId = doc["root"];
+  const ri =
+    typeof rootId === "string" && Array.isArray(records)
+      ? records.findIndex((x) => isObj(x) && x["capsule_id"] === rootId)
+      : 0;
+  if (ri < 0) return bad("its root names no record it carries");
+  const root = Array.isArray(records) ? records[ri] : undefined;
   if (!isObj(root)) return bad("has no root record");
   const cid = root["capsule_id"];
   const disclosures = doc["disclosures"];
@@ -1443,10 +1511,11 @@ function readCardDoc(r: Reader, doc: Json): CardObject | undefined {
     return bad("its card's outcomes are not a tally");
   const nc = card["not_counted"];
   const waiting = isObj(nc) ? (count(nc["no_witness_time"]) ?? 0) : 0;
+  const dr = readReceivedDisputes(card);
   const keyId = typeof root["key_id"] === "string" ? root["key_id"] : "";
   const signedAt =
     typeof root["timestamp"] === "string"
-      ? atCard(parseInstant(root["timestamp"]), "/records/0/timestamp")
+      ? atCard(parseInstant(root["timestamp"]), `/records/${ri}/timestamp`)
       : undefined;
   const cardP = `/disclosures/${seg(cid as string)}/agent_input`;
   const extP = "/extensions/x-standard-history~1v0";
@@ -1571,7 +1640,7 @@ function readCardDoc(r: Reader, doc: Json): CardObject | undefined {
   }
   return {
     refs: {
-      keyId: "card:/records/0/key_id",
+      keyId: `card:/records/${ri}/key_id`,
       derivation: `card:${cardP}/derivation`,
       deals: `card:${extP}/deals`,
       of: `card:${cardP}/outcomes/of`,
@@ -1579,12 +1648,20 @@ function readCardDoc(r: Reader, doc: Json): CardObject | undefined {
       didNotHold: `card:${cardP}/outcomes/did_not_hold`,
       undecided: `card:${cardP}/outcomes/undecided`,
       waiting: `card:${cardP}/not_counted/no_witness_time`,
+      ...Object.fromEntries(
+        DISPUTE_OUTCOMES.map((k) => [
+          `dr:${k}`,
+          `card:${cardP}/disputes/received/by_outcome/${k}`,
+        ]),
+      ),
+      "dr:of": `card:${cardP}/disputes/received/of`,
     },
     derivation,
     keyId,
     signedAt,
     outcomes: { of, held, didNotHold, undecided },
     waiting,
+    ...dr,
     asOf,
     deals,
   };
@@ -1788,6 +1865,14 @@ function buildCardPage(
     );
 
   const obj = text !== undefined ? readCardObject(r, text) : undefined;
+  // A sent card that verified draws its received disputes (#900), so one whose tally does not read is refused rather
+  // than drawn as if it had none; the owner's page and a card that did not verify draw no dispute line.
+  if (
+    obj?.disputesBad !== undefined &&
+    reader === "recipient" &&
+    verdict === "VALID"
+  )
+    r.refuse("input.machine.text", obj.disputesBad);
   if (obj && reader === "recipient" && obj.deals !== undefined)
     r.refuse(
       "input.machine.text",
@@ -2278,6 +2363,38 @@ function drawCardParts(f: CardFrame): CardParts {
         ),
       );
 
+  // A sent card's received disputes (#900, Steven's ruling A, Sherlock2's words): one line under the counts, read from
+  // the card's own tally and never computed, naming every outcome it counts (the adverse one first) and no deal
+  // count, since one deal can carry several disputes. A card with none, the holder's own page and a failed card draw
+  // none. Raised disputes are the holder's own actions, not a signal about them, and are not drawn.
+  const disputesLine = (): HistoryElement | null => {
+    const d = obj.disputesReceived;
+    if (owner || d === undefined || d.of === 0) return null;
+    const num = (k: DisputeOutcome | "of", n: number): string => {
+      const ref = obj.refs?.[`dr:${k}`];
+      const text = grouped(String(n));
+      return ref === undefined ? text : markedDerived("grouped", [ref], text);
+    };
+    const named = (k: string): string =>
+      name === undefined ? `${k}.unnamed` : k;
+    return el(
+      "p",
+      { class: "cvh-hero-note", "data-history": "disputes-received" },
+      say("card.disputes.received", { n: num("of", d.of) }) +
+        DISPUTE_OUTCOMES.filter((k) => d[k] > 0)
+          .map((k) =>
+            say(
+              k === "against" || k === "for"
+                ? named(`card.disputes.${k}`)
+                : `card.disputes.${k}`,
+              { n: num(k, d[k]), name: nameV },
+            ),
+          )
+          .join("") +
+        say("card.disputes.end"),
+    );
+  };
+
   // The top line: the card's counts, as its holder reported them.
   const oc = real;
   const counts = unsplit
@@ -2347,6 +2464,7 @@ function drawCardParts(f: CardFrame): CardParts {
               ? say("card.reported.unnamed")
               : say("card.reported", { name: nameV }),
         ),
+        disputesLine(),
         obj.waiting > 0
           ? el(
               "p",
@@ -3796,6 +3914,9 @@ function moduleCardObject(mc: ModuleCard): CardObject {
     waiting: num(nc["no_witness_time"]),
     asOf: typeof asOf === "string" ? parseInstant(asOf) : undefined,
     deals,
+    // A module card is drawn only after the card's own check accepted it, and that check refuses a `disputes` that
+    // is not a partitioned tally (standard-history-card.ts), so a bad tally never reaches a drawn module page.
+    ...readReceivedDisputes(card as Record<string, Json>),
   };
 }
 
