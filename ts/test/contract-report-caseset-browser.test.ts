@@ -59,9 +59,15 @@ const testdata = (name: string): Obj =>
  * force (stays in the readiness section, never folded). The aggregate is
  * recomputed from the claims, as the producer seals it.
  */
-function euWithOutOfScope(): Obj {
+function euWithOutOfScope(onlySession?: string): Obj {
   const source = testdata("compliance-bundle.json");
   const doc = ((source.disclosures as Obj).result as Obj).agent_input as Obj;
+  // One session only: keep that session's claims (the rest of the bundle
+  // stays, uncited).
+  if (onlySession !== undefined)
+    doc.claims = (doc.claims as Obj[]).filter((c) =>
+      String(c.id).startsWith(`${onlySession}::`),
+    );
   const claims = doc.claims as Obj[];
   for (const claim of claims) {
     const ref = claim.requirement_ref as string;
@@ -470,6 +476,24 @@ describe.skipIf(executablePath === undefined)(
         expect(seen.lede).toContain("the sessions behind its Not met results");
       }, 90000);
     }
+
+    it('an EU case set of one session folds into "the only session", never "all 1 session"', async () => {
+      const source = euWithOutOfScope("tau2:airline:task-0:trial-0");
+      makeCaseSet(source);
+      const { bundle } = await sealEvidenceBundle(source);
+      const seen = await open(bundle, {}, 393);
+      expect(seen.refusal).toBeNull();
+      expect(seen.violations).toEqual([]);
+      expect(seen.tiles.total).toBe("1");
+      // art50 and art5 are both out of scope in task 0, its only session.
+      expect(seen.fold.text).toBe(
+        "2 requirements were out of scope (did not arise) in the only session:",
+      );
+      expect([...seen.fold.items].sort()).toEqual([
+        "art5.no_manipulation_or_deception",
+        "art50.disclosure_before_first_turn",
+      ]);
+    }, 90000);
 
     it("report.sh pages keep their layout: no tiles, the legend first in L0, no fold", async () => {
       for (const name of [

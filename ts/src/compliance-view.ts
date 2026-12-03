@@ -648,21 +648,27 @@ function renderOutOfScopeFold(
     el(
       "p",
       "",
-      w.p("groups.oos-fold", rows.length, {
-        n: fmt(rows.length),
-        sessions: count(
-          w,
-          "session",
-          model.totalSessions,
-          modelText(
+      // One session: "in the only session", never "in all 1 session"
+      // (Sherlock2's copy review of capsule-viewer#921).
+      w.p(
+        model.totalSessions === 1 ? "groups.oos-fold.only" : "groups.oos-fold",
+        rows.length,
+        {
+          n: fmt(rows.length),
+          sessions: count(
             w,
-            model,
-            "totalSessions",
-            fmt(model.totalSessions),
-            "number",
+            "session",
+            model.totalSessions,
+            modelText(
+              w,
+              model,
+              "totalSessions",
+              fmt(model.totalSessions),
+              "number",
+            ),
           ),
-        ),
-      }),
+        },
+      ),
     ),
   );
   const list = document.createElement("ul");

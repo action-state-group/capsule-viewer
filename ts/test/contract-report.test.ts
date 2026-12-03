@@ -1109,7 +1109,7 @@ it("a pack word of one GUARDED_CATEGORY must not read like a word of a different
   // each given a clean word from a DIFFERENT set ("met" would already collide
   // with its own set's met verdict in DISTINCT), so only the category check
   // can catch it
-  const CLEAN_WORD = { lines: "resolved", groups: "no exceptions" } as const;
+  const CLEAN_WORD = { lines: "resolved", groups: "0 Not met" } as const;
   for (const [grouping, key] of SIX_KEYS)
     expect(
       wordingProblems(
