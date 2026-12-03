@@ -165,6 +165,11 @@ describe("a --payloads none session on the EU AI Act card (#889)", () => {
     );
     expect(text).toContain("(its contents are withheld in this copy)");
     expect(text).not.toContain("not stated by the reports");
+    // The requirement's wording is in the withheld reports, not missing.
+    expect(text).toContain(
+      "This copy withholds the judge's reports, so it cannot show the rule's wording the judge was given.",
+    );
+    expect(text).not.toContain("no cited report states it");
   });
 
   it("a case record with no commit time names the record and invents no day", async () => {

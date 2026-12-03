@@ -122,6 +122,7 @@
     "groups.od.wording.sealed": "Wording run (sealed): {text}",
     "groups.od.wording.mixed": "Wording not stated: the cited reports state different wordings.",
     "groups.od.wording.unstated": "Wording not stated: no cited report states it.",
+    "groups.od.wording.withheld": "This copy withholds the judge's reports, so it cannot show the rule's wording the judge was given.",
     "groups.exceptions.h": "Where requirements were Not met",
     "groups.exceptions.sep": ": not met in ",
     "groups.session.ref": "{session}: its full card is shown once, under another requirement. Go to it.",

@@ -1895,6 +1895,16 @@ function renderSessionProofs(
   host.append(part);
 }
 
+/** Whether every claim judged under `criterionId` was judged on text this copy withholds (case-text-withheld.ts). */
+function wordingWithheld(model: ComplianceModel, criterionId: string): boolean {
+  const claims = model.sessions.flatMap((s) =>
+    s.tests.flatMap((t) =>
+      t.criterionId === criterionId && t.claim !== undefined ? [t.claim] : [],
+    ),
+  );
+  return claims.length > 0 && claims.every((c) => caseTextWithheld(c));
+}
+
 function renderObligationDetails(
   host: HTMLElement,
   model: ComplianceModel,
@@ -1974,7 +1984,12 @@ function renderObligationDetails(
             : w.t(
                 row.wording.source === "mixed"
                   ? "groups.od.wording.mixed"
-                  : "groups.od.wording.unstated",
+                  : // Every claim of the requirement was judged on text this
+                    // copy withholds: its wording is in the withheld
+                    // reports (#889).
+                    wordingWithheld(model, row.criterionId)
+                    ? "groups.od.wording.withheld"
+                    : "groups.od.wording.unstated",
               ),
         ),
       );
