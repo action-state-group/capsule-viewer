@@ -6,7 +6,7 @@
 # clears ts/test/visual/out of the checkout it sits in): a VM one byte under
 # 3.5 GiB is refused and never reaches `docker run`; one at 3.5 GiB, and a
 # 4 GiB Colima VM, reach it; a failing `docker info` fails with its own error
-# shown and never reaches `docker run`.
+# shown and never reaches `docker run`, and so does an answer that is no number.
 set -euo pipefail
 src="$(git rev-parse --show-toplevel)/ci/visual"
 work="$(mktemp -d)"
@@ -24,6 +24,7 @@ case "$1" in
     if [ "$FAKE_MEM" = fail ]; then echo "Cannot connect to the Docker daemon (fake)" >&2; exit 1; fi
     echo "$FAKE_MEM" ;;
   run) exit 0 ;;
+  context) echo fake-context ;;
 esac
 SH
 chmod +x "$work/bin/docker"
@@ -52,12 +53,12 @@ check() {
   fi
 }
 
-check two-gib 2054766592 1 0 "need at least 3.5 GiB"
-check just-under 3758096383 1 0 "colima start --memory 4"
+check two-gib 2054766592 1 0 "context 'fake-context' has 2054766592 bytes"
+check just-under 3758096383 1 0 "colima start <profile> --memory 4"
 check at-floor 3758096384 0 1
 check colima-4g 4095569920 0 1
 check info-fails fail 1 0 "Cannot connect to the Docker daemon (fake)"
-check not-a-number "" 1 0 "need at least 3.5 GiB"
+check not-a-number "" 1 0 "gave no memory size"
 
 if [ "$fails" -ne 0 ]; then
   echo "visual-run-memory-test: $fails case(s) failed" >&2

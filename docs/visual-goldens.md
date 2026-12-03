@@ -65,13 +65,13 @@ pulls about 2 GB. The Docker VM needs at least 3.5 GiB of memory, and
 `ci/visual/run.sh` refuses to start below that: in Colima's default 2 GiB VM
 the kernel killed Chrome mid-run in 11 of 20 runs, while a 4 GiB VM passed 10
 of 10 with the container peaking at 1.28 GiB (capsule-viewer#951). An existing
-2 GiB Colima VM is resized with `colima stop` and `colima start --memory 4`.
-To leave the default VM alone, start a second profile (`colima start visual
---memory 4`) and run `DOCKER_CONTEXT=colima-visual ci/visual/run.sh`; the
-context must be a local VM that mounts this checkout at the same path, as Colima
-and Docker Desktop do for your home directory. Note that `colima start` makes
-the profile it starts the current Docker context; run `docker context use
-colima` afterwards to put the default back.
+2 GiB Colima VM is resized with `colima stop` and `colima start --memory 4`
+(for a named profile, `colima stop <profile>` and `colima start <profile>
+--memory 4`). To leave the default VM alone, start a second profile without
+making it the current Docker context (`colima start visual --memory 4
+--activate=false`) and run `DOCKER_CONTEXT=colima-visual ci/visual/run.sh`;
+the context must be a local VM that mounts this checkout at the same path, as
+Colima and Docker Desktop do for your home directory.
 An Intel Mac would need emulation and is refused by the architecture check.
 
 ## When a golden differs
