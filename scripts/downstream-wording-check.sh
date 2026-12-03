@@ -30,6 +30,8 @@
 #                        "repo:path:line: [string]" (a "- " list marker or
 #                        backticks around it are allowed), so an old audit
 #                        of another change does not carry over
+#   DOWNSTREAM_WORDING_ACK  space-separated URLs, each read exactly like one
+#                        --ack (the documented check takes no arguments)
 #   --pr-number N        this branch's pull request number (default: gh pr view)
 #   --comment-file ID=FILE  read comment ID's body from FILE (tests)
 #   --ack PR_URL         a downstream pull request for the hit repository; the
@@ -70,6 +72,11 @@ downstream=(
 
 base=""
 acks=()
+# DOWNSTREAM_WORDING_ACK: space-separated URLs, each read exactly like one --ack. It lets the documented check
+# (`scripts/ci-local.sh`, with no arguments: .asg-local-check) take an ack before a branch has a pull request whose
+# body could carry it, so the pass can be recorded before the first push.
+read -r -a env_acks <<< "${DOWNSTREAM_WORDING_ACK:-}" || true
+acks+=("${env_acks[@]+"${env_acks[@]}"}")
 body_file=""
 pr_number=""
 comment_files=()

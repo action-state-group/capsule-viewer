@@ -8,6 +8,9 @@
 # still-said string, or a common phrase another string still says, is not removed; a short label in a JSON pack is
 # searched; an unreachable repository is skipped, or fails under --strict.
 set -euo pipefail
+# ci-local.sh runs this test with the caller's DOWNSTREAM_WORDING_ACK in the environment; the cases below set it
+# themselves where they test it.
+unset DOWNSTREAM_WORDING_ACK
 
 export GIT_AUTHOR_NAME=test GIT_AUTHOR_EMAIL=test@example.invalid
 export GIT_COMMITTER_NAME=test GIT_COMMITTER_EMAIL=test@example.invalid
@@ -142,6 +145,15 @@ if out="$(iapi "$(issue891 891 "$quoted")" '' 1 --ack "$i1")"; then fail "an iss
 case "$out" in *"is not a comment on an issue"*) ;; *) fail "unreadable issue not reported: $out" ;; esac
 if out="$(iapi "$(issue891 891 "$quoted")" '{"number":892}' "" --ack "$i1")"; then fail "an issue read under another number passed: $out"; fi
 if out="$(iapi "$(issue891 700 "$quoted")" '{"number":891}' "" --ack "$i1")"; then fail "a comment of another issue passed: $out"; fi
+# DOWNSTREAM_WORDING_ACK is read exactly like --ack, so the documented check (scripts/ci-local.sh, no arguments) can
+# take the ack before the first push: the same audit passes, and a stale one or a pull request's comment fails.
+eapi() { (cd "$repo" && PATH="$work/bin:$PATH" FAKE_COMMENT_JSON="$1" FAKE_ISSUE_JSON="$2" DOWNSTREAM_WORDING_ACK="$3" "$script" --repos-dir "$down" 2>&1); }
+out="$(eapi "$(issue891 891 "$quoted")" '{"number":891}' "$i1")" || fail "an issue audit given by DOWNSTREAM_WORDING_ACK failed: $out"
+case "$out" in *"acknowledged by the audit comment"*) ;; *) fail "env ack not reported: $out" ;; esac
+if out="$(eapi "$(issue891 891 "$stale")" '{"number":891}' "$i1")"; then fail "a stale audit given by DOWNSTREAM_WORDING_ACK passed: $out"; fi
+if out="$(eapi "$(issue891 891 "$quoted")" '{"number":891,"pull_request":{}}' "$i1")"; then fail "a pull request's comment given by DOWNSTREAM_WORDING_ACK passed: $out"; fi
+out="$(eapi "" "" "https://github.com/action-state-group/capsule-cli/pull/9 https://github.com/action-state-group/evidencebook-skills/pull/733")" || fail "two downstream pull requests in DOWNSTREAM_WORDING_ACK failed: $out"
+case "$out" in *"acknowledged by a downstream pull request"*) ;; *) fail "env pull-request ack not reported: $out" ;; esac
 # --comment-file does not stand in for an issue's comment: the owner and type checks still read the API.
 if out="$(iapi "" '{"number":891}' "" --comment-file 222="$work/audit.md" --ack "$i1")"; then fail "a --comment-file body acknowledged through an issue URL: $out"; fi
 echo "Audit: $i1" > "$work/body-issue.md"
