@@ -231,6 +231,7 @@ describe.skipIf(executablePath === undefined)(
               )!;
               const header = module.querySelector('[data-surface="header"]')!;
               const asof = module.querySelector('[data-surface="asof"]')!;
+              const closing = module.querySelector('[data-surface="closing"]')!;
               const card = module.querySelector(".cv-rcpt-panel")!;
               const bars = [...document.querySelectorAll(".cv-shell-bar")];
               return {
@@ -243,6 +244,8 @@ describe.skipIf(executablePath === undefined)(
                 barBoxes: bars.map(box),
                 headerText: textLeft(header.querySelector(".cv-rcpt-title")!),
                 asofText: textLeft(asof),
+                closing: effective(closing),
+                closingText: textLeft(closing),
                 cardText: textLeft(card.firstElementChild!),
                 cardBox: box(card),
                 headerInk: getComputedStyle(
@@ -282,6 +285,9 @@ describe.skipIf(executablePath === undefined)(
             // The label and the as-of line start where the card's own text starts (its padding and border).
             expect(Math.abs(got.headerText - got.cardText)).toBeLessThan(0.5);
             expect(Math.abs(got.asofText - got.cardText)).toBeLessThan(0.5);
+            // So does the closing line under the cards.
+            expect(got.closing).toBe(got.pageBackground);
+            expect(Math.abs(got.closingText - got.cardText)).toBeLessThan(0.5);
             expect(got.cardText - got.cardBox.left).toBeGreaterThan(16);
             // The bars span the card's width: the pill ends at the card's edge.
             for (const bar of got.barBoxes as Box[]) {
