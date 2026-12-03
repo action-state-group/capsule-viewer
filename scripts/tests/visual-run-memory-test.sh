@@ -14,7 +14,7 @@ trap 'rm -rf "$work"' EXIT
 
 mkdir -p "$work/repo/ci/visual" "$work/repo/ts/test/visual/out" "$work/bin"
 cp "$src/run.sh" "$src/env" "$work/repo/ci/visual/"
-# The fake docker logs each subcommand and answers `info` from FAKE_MEM, or
+# The fake docker logs each subcommand and answers `info` with FAKE_MEM and a context name, or
 # fails it when FAKE_MEM is "fail".
 cat > "$work/bin/docker" <<'SH'
 #!/usr/bin/env bash
@@ -22,9 +22,8 @@ echo "$1" >> "$FAKE_LOG"
 case "$1" in
   info)
     if [ "$FAKE_MEM" = fail ]; then echo "Cannot connect to the Docker daemon (fake)" >&2; exit 1; fi
-    echo "$FAKE_MEM" ;;
+    echo "$FAKE_MEM fake-context" ;;
   run) exit 0 ;;
-  context) echo fake-context ;;
 esac
 SH
 chmod +x "$work/bin/docker"

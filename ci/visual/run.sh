@@ -28,16 +28,19 @@ if [ "${CV_VISUAL_INSIDE:-}" != 1 ]; then
   # at 1.28 GiB beside about 0.7 GiB of dockerd. 3.5 GiB admits a
   # `colima start --memory 4` VM, which reports a little under 4 GiB.
   min_mem=3758096384
-  mem="$(docker info --format '{{.MemTotal}}')" || {
+  # One docker info answer gives both, so the context the error names is the
+  # one measured.
+  info="$(docker info --format '{{.MemTotal}} {{.ClientInfo.Context}}')" || {
     echo "error: docker info failed, so the Docker VM's memory is unknown (docs/visual-goldens.md)" >&2
     exit 1
   }
+  mem="${info%% *}" context="${info#* }"
   if ! [[ "$mem" =~ ^[0-9]+$ ]]; then
     echo "error: docker info gave no memory size ('$mem'), so the Docker VM's memory is unknown (docs/visual-goldens.md)" >&2
     exit 1
   fi
   if [ "$mem" -lt "$min_mem" ]; then
-    echo "error: the Docker VM of context '$(docker context show 2>/dev/null || echo unknown)' has $mem bytes of memory; the pixel goldens need at least 3.5 GiB, or the kernel kills Chrome mid-run (capsule-viewer#951)." >&2
+    echo "error: the Docker VM of context '$context' has $mem bytes of memory; the pixel goldens need at least 3.5 GiB, or the kernel kills Chrome mid-run (capsule-viewer#951)." >&2
     echo "  Give that VM 4 GiB: for a Colima profile, colima stop <profile> and colima start <profile> --memory 4 (the default profile's context is 'colima'; profile P's is 'colima-P'); for Docker Desktop, its memory setting. Or run with DOCKER_CONTEXT=<context> naming a local arm64 VM of 4 GiB that mounts this checkout at the same path (docs/visual-goldens.md)." >&2
     exit 1
   fi
