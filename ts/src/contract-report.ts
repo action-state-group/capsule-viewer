@@ -481,6 +481,7 @@ export async function renderContractReport(
       w,
       tierOf,
       trust,
+      coreCalendar,
     );
   else
     await drawGeneric(

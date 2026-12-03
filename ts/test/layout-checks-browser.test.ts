@@ -1162,6 +1162,26 @@ describe.skipIf(executablePath === undefined)(
           expect(await tab.locator('[data-section="calendar"]').count()).toBe(
             0,
           );
+          // The grid fits its box: no sideways scroll inside it (the
+          // tester's hand look at f0a615b5 found 6 px at 1280), and its first
+          // tile starts at the box's text edge, as the target's grid does.
+          const fit = await tab.locator("table.cv-cal").evaluate((table) => {
+            const wrap = table.parentElement!;
+            const view = table.closest(".cv-view")!;
+            const cell = table.querySelector("td.cv-day")!;
+            const pad = parseFloat(getComputedStyle(view).paddingLeft);
+            return {
+              scroll: wrap.scrollWidth - wrap.clientWidth,
+              edge: Math.round(
+                cell.getBoundingClientRect().left -
+                  view.getBoundingClientRect().left -
+                  view.clientLeft -
+                  pad,
+              ),
+            };
+          });
+          expect(fit.scroll).toBe(0);
+          expect(Math.abs(fit.edge)).toBeLessThanOrEqual(1);
           const linked = tab.locator("td.cv-day[data-linked]");
           expect(await linked.count()).toBeGreaterThan(0);
           expect(

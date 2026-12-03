@@ -43,7 +43,7 @@ export const OUTCOME_REPORT_CSS =
 .oi .meta{width:320px;flex:none;font-size:14px}
 .oi .meta div{display:grid;grid-template-columns:130px 1fr}
 .oi .meta span:first-child{color:var(--slate)}
-.oi .meta span:last-child{text-align:right;overflow-wrap:anywhere;min-width:0}
+.oi .meta span:last-child{text-align:right;overflow-wrap:break-word;min-width:0}
 .oi .meta code{font-size:12.5px}
 .oi table.lines{width:100%;border-collapse:collapse;margin-top:40px;font-size:14.5px}
 .oi table.lines th{text-align:left;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--slate);border-bottom:2px solid var(--navy);padding:8px 10px}
@@ -238,11 +238,11 @@ export const OUTCOME_REPORT_CSS =
 .oi .sheet{margin:16px auto;border:1px solid var(--line);border-radius:var(--r);box-shadow:none}
 .oi .sheet .pad{padding:40px var(--inset)}
 .oi .sec{margin:0 auto 16px;padding:32px var(--inset);border:1px solid var(--line);border-radius:var(--r);box-shadow:none}
-.oi .sec.rp{padding:32px var(--inset)}
+.oi .sec.rp{padding:0}.oi .sec.rp>details.lv2{border:0;background:transparent;margin:0}.oi .sec.rp>details.lv2>summary{padding:16px var(--inset)}.oi .sec.rp>details.lv2>summary~*{margin:0 var(--inset) var(--inset)}
 .oi .pnote{margin:0 auto 16px;padding:24px calc(var(--inset) - 5px);border-radius:var(--r)}
 @media (min-width:821px){.oi table.rules th{white-space:nowrap}}
 .oi table.rules tr.grp td{font-family:inherit;font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--slate);padding-top:22px;border-bottom:1px solid var(--line)}
-@media (max-width:820px){.oi .sheet .pad,.oi .sec,.oi .sec.rp{padding:24px var(--inset)}}
+@media (max-width:820px){.oi .sheet .pad,.oi .sec:not(.rp){padding:24px var(--inset)}}
 .oi table.rules tr.tier td{padding-top:28px;border-bottom:2px solid var(--navy)}
 .oi table.rules tr.tier b{display:block;font-family:Georgia,Cambria,serif;font-size:19px;color:var(--navy)}
 .oi table.rules tr.tier small{display:block;color:var(--slate);font-size:12.5px;margin-top:3px}

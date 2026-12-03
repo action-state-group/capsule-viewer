@@ -18,6 +18,7 @@ import type {
 import { CHART_ATTRIBUTE, valueEvidence } from "./chart-view.js";
 import {
   caseAddress,
+  caseParts,
   caseHasHome,
   caseHref,
   recordAddress,
@@ -437,13 +438,17 @@ function dayCases(
 ): HTMLElement {
   const wrap = el("div", "cv-day-cases");
   wrap.append(el("p", "cv-k", w.p("calendar.day.cases", cases.length)));
-  wrap.append(caseLinks(cases));
+  wrap.append(caseLinks(cases, w));
   return wrap;
 }
 
-/** The cases as a list of links to their cards (dayCases). */
+/**
+ * The cases as a list of links to their cards (dayCases), each named as its
+ * card names it ("task 6, trial 0", `caseParts`), its id kept as the title.
+ */
 function caseLinks(
   cases: readonly { readonly id: string; readonly record?: string }[],
+  w: Words,
 ): HTMLElement {
   const list = el("ul");
   for (const c of cases) {
@@ -452,7 +457,12 @@ function caseLinks(
     link.setAttribute("href", caseHref(c.id));
     link.dataset.case = c.id;
     if (c.record !== undefined) link.dataset.record = c.record;
-    link.append(code(c.id));
+    const { label } = caseParts(c.id, w);
+    if (label === c.id) link.append(code(c.id));
+    else {
+      link.append(label);
+      link.title = c.id;
+    }
     link.addEventListener("click", (event) => {
       revealCase(link, c.id);
       if (link.ownerDocument.getElementById(caseAddress(c.id)) !== null) return;
@@ -614,7 +624,11 @@ export function renderCalendar(
       d.setUTCFullYear(y, m, 0);
       return d.getUTCDate();
     })();
+    // Only the weeks that hold a day of the report's window are drawn, so a
+    // week report is one row, not its whole month (#942, Sherlock2); a day
+    // outside the window in such a week is drawn muted.
     let row = el("tr");
+    let rowInWindow = false;
     for (let pad = 0; pad < weekdayOf(first1); pad++)
       row.append(el("td", "cv-pad"));
     for (let n = 1; n <= last; n++) {
@@ -635,11 +649,15 @@ export function renderCalendar(
         for (const lane of view.lanes)
           cell.append(laneCell(lane, index, day, w));
       row.append(cell);
+      if (inWindow.has(day)) rowInWindow = true;
       if (weekdayOf(day) === 6 || n === last) {
-        tbody.append(row);
+        if (rowInWindow) tbody.append(row);
+        rowInWindow = false;
         row = el("tr");
       }
     }
+    // A month with no day of the report's window draws no table.
+    if (tbody.childElementCount === 0) continue;
     table.append(thead, tbody);
     scroll.append(table);
   }
@@ -668,7 +686,7 @@ export function renderCalendar(
           total: String(all.length),
         }),
       ),
-      caseLinks(outside),
+      caseLinks(outside, w),
     );
     figure.append(wrap);
   }

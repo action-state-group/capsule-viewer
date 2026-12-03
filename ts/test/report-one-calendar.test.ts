@@ -58,6 +58,19 @@ describe("one calendar on a report page (#942)", () => {
     ].map((a) => a.dataset.case);
     expect(listed.length).toBe(Object.keys(options.caseDays as Obj).length);
     expect(new Set(listed).size).toBe(listed.length);
+    // The grid draws only the weeks that hold a day of the window (#942,
+    // Sherlock2): every drawn row has an in-window day, and a day outside
+    // the window in such a week is marked to be drawn muted.
+    const rows = [...root.querySelectorAll("table.cv-cal tbody tr")];
+    const inWindow = (tr: Element) =>
+      tr.querySelector("td.cv-day:not([data-outside])") !== null;
+    expect(rows.length).toBeGreaterThan(0);
+    expect(rows.length).toBeLessThanOrEqual(2);
+    expect(rows.every(inWindow)).toBe(true);
+    expect(
+      root.querySelectorAll("table.cv-cal td.cv-day:not([data-outside])")
+        .length,
+    ).toBe(7);
   }, 60000);
 
   it("the same week with no chart: the module's Day by day is the calendar and the footnotes say the dating", async () => {
