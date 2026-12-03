@@ -470,7 +470,7 @@ describe.skipIf(executablePath === undefined)(
         expect(
           has(
             seen.proofs[c],
-            "2025-07-01, the day the case record was sealed; the judge's reports, which would date the judging, are withheld in this copy",
+            "2025-07-01: the day the case record was sealed. The judging itself is not dated here, because this copy withholds the judge's reports.",
           ),
         ).toBe(true);
         expect(
@@ -481,7 +481,7 @@ describe.skipIf(executablePath === undefined)(
       expect(
         has(
           seen.text,
-          "This copy withholds the judge's reports, so it cannot show the rule's wording as the judge was given it.",
+          "This copy withholds the judge's reports, so it cannot show the rule's wording the judge was given.",
         ),
       ).toBe(true);
       expect(has(seen.text, "no report in it states the wording")).toBe(false);
@@ -507,7 +507,7 @@ describe.skipIf(executablePath === undefined)(
         expect(
           has(
             seen.proofs[c],
-            `${days[i]!}, the day the case record was sealed`,
+            `${days[i]!}: the day the case record was sealed`,
           ),
         ).toBe(true);
         for (const [j, other] of cases.slice(0, 3).entries()) {

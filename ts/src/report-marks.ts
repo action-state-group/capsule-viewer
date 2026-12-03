@@ -161,7 +161,7 @@ export const sourcedDerived = (
 ): string => (w.marked === true ? derivedText(how, srcs, text) : text);
 /**
  * capsule-viewer#906: how many of a bundle's records it shows and how many
- * travel sealed, or undefined when the bundle has no records list or every
+ * are included sealed, or undefined when the bundle has no records list or every
  * record is shown. A record is shown when the bundle shows any of it: a
  * disclosure entry carrying its `agent_input` or `agent_output`, or the
  * header the record carries inline (`evidence_record_header`, chart-dataset.ts). The others are

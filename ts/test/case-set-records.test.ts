@@ -75,7 +75,7 @@ function openAll(root: HTMLElement): HTMLElement {
 }
 
 const SPLIT =
-  /Of these records, this copy shows ([\d,]+); the other ([\d,]+) travel sealed, with nothing of them shown, so that the book's membership can be proved\. The count follows what the bundle carries, not the report's period, so a report of a shorter period can show more records\./u;
+  /This copy shows ([\d,]+) of these records\. The other ([\d,]+) are included sealed, with nothing of them shown, so that the book's membership can be proved\. The count follows what the bundle carries, not the report's period, so a report of a shorter period can show more records\./u;
 
 describe("the records footnote of a week and a month from one shelf (#906)", () => {
   for (const [page, file] of [
@@ -161,7 +161,7 @@ describe("a --payloads none session on the EU AI Act card (#889)", () => {
     );
     const text = openAll(await render(bundle, { caseDays })).textContent!;
     expect(text).toContain(
-      "2025-07-01, the day the case record was sealed; the judge's reports, which would date the judging, are withheld in this copy",
+      "2025-07-01: the day the case record was sealed. The judging itself is not dated here, because this copy withholds the judge's reports.",
     );
     expect(text).toContain("(its contents are withheld in this copy)");
     expect(text).not.toContain("not stated by the reports");
