@@ -5566,7 +5566,11 @@ export function buildHistoryView(
     checks.some((c) => c.status === "pass" && c.ranBy !== undefined);
   const trustShown = dealsMode
     ? trustRows
-        .filter((r) => !(r.status !== undefined && BADGE_OF_CHECK.has(r.id)))
+        // The badge rows stand for their checks; with no badge rows (a page of sample deals only) the checks keep their own rows.
+        .filter(
+          (r) =>
+            noTotals || !(r.status !== undefined && BADGE_OF_CHECK.has(r.id)),
+        )
         .map((r) => {
           const check = CHECK_OF_BADGE[r.id];
           const status =

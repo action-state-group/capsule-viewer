@@ -733,6 +733,19 @@ describe("sample deals on the owner page (capsule-viewer#871)", () => {
       "Plus 11 sample deals, marked below and not counted",
     );
     expect(page.querySelector('[data-history="badges"]')).toBeNull();
+    // a check that failed is still said, with no fraction beside it
+    const failing = clone(input);
+    const witness = (failing["checks"] as Json[]).find(
+      (c) => c["id"] === "witness",
+    );
+    witness!["status"] = "fail";
+    const failed = pageOf(failing);
+    expect(
+      failed
+        .querySelector('[data-trust-row="witness"]')
+        ?.getAttribute("data-state"),
+    ).toBe("failed");
+    expect(failed.textContent).not.toMatch(/\b0 of 0\b/u);
     expect(page.textContent).not.toMatch(/\b0 of 0\b/u);
     expect(page.textContent).not.toMatch(/\b11 of 11\b/u);
   });
