@@ -19,7 +19,12 @@
 #                        repository as repo:path:line with why it does not
 #                        consume the viewer string; every hit of that repository
 #                        must be named in it, else it does not acknowledge it
-#                        (a false positive audited by hand, #837)
+#                        (a false positive audited by hand, #837); passed to
+#                        --ack, a comment on an issue of this repository
+#                        (.../issues/N#issuecomment-ID, N not a pull request)
+#                        counts the same way, since a branch has no pull
+#                        request before its first push and the push needs
+#                        this check to pass (the wording change's issue)
 #   --pr-number N        this branch's pull request number (default: gh pr view)
 #   --comment-file ID=FILE  read comment ID's body from FILE (tests)
 #   --ack PR_URL         a downstream pull request for the hit repository; the
@@ -314,18 +319,38 @@ while IFS= read -r a; do
     # request's comment, another pull request's audit) is ignored here and keeps its pull-request acknowledgment.
     strict=0
     for x in "${acks[@]+"${acks[@]}"}"; do [ "$x" = "$a" ] && strict=1; done
-    if [ -z "$pr_number" ]; then pr_number="$(gh pr view --json number -q .number 2>/dev/null || true)"; fi
-    if [ -z "$pr_number" ] || [ "$cpr" != "$pr_number" ] || [ "$crepo" != "action-state-group/capsule-viewer" ]; then
-      [ "$strict" = 0 ] && continue
-      echo "downstream-wording-check: FAIL: comment $a is not on this pull request (${pr_number:-no pull request found} of action-state-group/capsule-viewer)" >&2
-      exit 1
+    # An audit comment on an issue of this repository, passed to --ack, counts too: a branch has no pull request
+    # before its first push, and the push needs this check to pass, so the audit goes on the wording change's issue.
+    on_issue=0
+    if [ "$strict" = 1 ] && [ "${BASH_REMATCH[2]}" = issues ] && [ "$crepo" = "action-state-group/capsule-viewer" ]; then
+      on_issue=1
+    fi
+    if [ "$on_issue" = 0 ]; then
+      if [ -z "$pr_number" ]; then pr_number="$(gh pr view --json number -q .number 2>/dev/null || true)"; fi
+      if [ -z "$pr_number" ] || [ "$cpr" != "$pr_number" ] || [ "$crepo" != "action-state-group/capsule-viewer" ]; then
+        [ "$strict" = 0 ] && continue
+        echo "downstream-wording-check: FAIL: comment $a is not on this pull request (${pr_number:-no pull request found} of action-state-group/capsule-viewer) or on an issue of it" >&2
+        exit 1
+      fi
     fi
     cbody=""
     for cf in "${comment_files[@]+"${comment_files[@]}"}"; do
       [ "${cf%%=*}" = "$cid" ] && cbody="$(cat "${cf#*=}")"
     done
+    if [ -z "$cbody" ] && [ "$on_issue" = 1 ] &&
+      gh api "repos/$crepo/issues/$cpr" 2>/dev/null </dev/null | python3 -I -c '
+import json, sys
+try:
+    sys.exit(0 if "pull_request" in json.load(sys.stdin) else 1)
+except ValueError:
+    sys.exit(0)
+'; then
+      # An /issues/N URL that names a pull request (or cannot be read) is not an issue's audit.
+      echo "downstream-wording-check: FAIL: $a is not a comment on an issue of action-state-group/capsule-viewer" >&2
+      exit 1
+    fi
     if [ -z "$cbody" ]; then
-      # The comment must belong to this pull request: its issue_url ends in /issues/N.
+      # The comment must belong to the pull request or issue its URL names: its issue_url ends in /issues/N.
       cbody="$(gh api "repos/$crepo/issues/comments/$cid" 2>/dev/null </dev/null | python3 -I -c '
 import json, sys
 try:
@@ -338,7 +363,7 @@ if str(c.get("issue_url", "")).endswith("/issues/" + sys.argv[1]):
     fi
     if [ -z "$cbody" ]; then
       [ "$strict" = 0 ] && continue
-      echo "downstream-wording-check: FAIL: comment $a was not found on this pull request" >&2
+      echo "downstream-wording-check: FAIL: comment $a was not found on the pull request or issue it names" >&2
       exit 1
     fi
     printf '%s\n' "$cbody" >> "$tmp/audit.txt"
@@ -367,7 +392,7 @@ for line in open(hits, encoding="utf-8"):
 PYM
 )"
   if [ -s "$tmp/audit.txt" ] && [ -z "$missing" ]; then
-    echo "downstream-wording-check: $repo acknowledged by the audit comment of this pull request"
+    echo "downstream-wording-check: $repo acknowledged by the audit comment"
   else
     if [ -s "$tmp/audit.txt" ] && [ -n "$missing" ]; then
       echo "downstream-wording-check: the audit comment does not name:$missing" >&2

@@ -97,8 +97,14 @@ echo 'expect(page).toContain("Time-stamped by")' > "$down/evidencebook-skills/e2
 mkdir -p "$work/bin"
 cat > "$work/bin/gh" <<'GH'
 #!/usr/bin/env bash
-# fake gh: `gh api repos/R/issues/comments/ID` prints $FAKE_COMMENT_JSON; anything else prints nothing
-if [ "${1:-}" = api ]; then printf '%s\n' "${FAKE_COMMENT_JSON:-}"; fi
+# fake gh: `gh api repos/R/issues/N` prints $FAKE_ISSUE_JSON (default: an issue); `gh api repos/R/issues/comments/ID`
+# prints $FAKE_COMMENT_JSON; anything else prints nothing
+if [ "${1:-}" = api ]; then
+  case "${2:-}" in
+    repos/*/issues/comments/*) printf '%s\n' "${FAKE_COMMENT_JSON:-}" ;;
+    repos/*/issues/*) printf '%s\n' "${FAKE_ISSUE_JSON:-{\"number\":1\}}" ;;
+  esac
+fi
 exit 0
 GH
 chmod +x "$work/bin/gh"
@@ -108,8 +114,25 @@ other="{\"issue_url\":\"https://api.github.com/repos/action-state-group/capsule-
 api() { (cd "$repo" && PATH="$work/bin:$PATH" FAKE_COMMENT_JSON="$1" "$script" --repos-dir "$down" --pr-number 837 --ack "$c1" 2>&1); }
 out="$(api "$good")" || fail "a comment of this pull request read from the API failed: $out"
 if out="$(api "$other")"; then fail "a comment of another pull request read from the API passed: $out"; fi
-case "$out" in *"was not found on this pull request"*) ;; *) fail "other-PR API comment not reported: $out" ;; esac
+case "$out" in *"was not found on the pull request or issue it names"*) ;; *) fail "other-PR API comment not reported: $out" ;; esac
 if out="$(api "")"; then fail "an unreadable API comment passed: $out"; fi
+
+# Before the first push there is no pull request: an audit comment on an issue of this repository, passed to --ack,
+# acknowledges the hits it names; the same link only in the body, an /issues/N URL that is a pull request, or a
+# comment of another issue does not.
+i1=https://github.com/action-state-group/capsule-viewer/issues/891#issuecomment-222
+out="$(run --comment-file 222="$work/audit.md" --ack "$i1")" || fail "an issue audit comment naming the hit failed: $out"
+case "$out" in *"acknowledged by the audit comment"*) ;; *) fail "issue audit ack not reported: $out" ;; esac
+if out="$(run --comment-file 222="$work/audit-none.md" --ack "$i1")"; then fail "an issue audit comment naming no hit passed: $out"; fi
+echo "Audit: $i1" > "$work/body-issue.md"
+if out="$(run --comment-file 222="$work/audit.md" --pr-body-file "$work/body-issue.md")"; then fail "an issue audit comment only in the body passed: $out"; fi
+if out="$(run --comment-file 222="$work/audit.md" --ack https://github.com/action-state-group/capsule-cli/issues/891#issuecomment-222)"; then fail "an issue comment of another repository passed: $out"; fi
+issue891="{\"issue_url\":\"https://api.github.com/repos/action-state-group/capsule-viewer/issues/891\",\"body\":\"$body\"}"
+iapi() { (cd "$repo" && PATH="$work/bin:$PATH" FAKE_COMMENT_JSON="$1" FAKE_ISSUE_JSON="$2" "$script" --repos-dir "$down" --ack "$i1" 2>&1); }
+out="$(iapi "$issue891" '{"number":891}')" || fail "an issue audit comment read from the API failed: $out"
+if out="$(iapi "$issue891" '{"number":891,"pull_request":{}}')"; then fail "a pull request's comment through an /issues/ URL passed: $out"; fi
+case "$out" in *"is not a comment on an issue"*) ;; *) fail "pull-request /issues/ URL not reported: $out" ;; esac
+if out="$(iapi "$other" '{"number":891}')"; then fail "a comment of another issue passed: $out"; fi
 
 # A pull request of another repository does not.
 if out="$(run --ack https://github.com/action-state-group/capsule-cli/pull/9)"; then
