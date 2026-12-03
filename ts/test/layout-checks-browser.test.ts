@@ -19,7 +19,13 @@
  * job fails without one). receipt-page-checks-browser.test.ts keeps the
  * receipt-only rules (V2, V5, V6) and its own screen limits for the R1 kinds.
  */
-import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { chromium, type Browser, type Page } from "playwright-core";
@@ -43,7 +49,10 @@ import {
 } from "./helpers/layout-checks.js";
 import { MODES } from "./helpers/layout-modes.js";
 import { launchChromium } from "./helpers/hang-ceiling.js";
+import { sealEvidenceBundle } from "./helpers/sealed-bundle.js";
 import {
+  hostPage,
+  LIGHT_DARK_HOST,
   RECEIPT_ANCHORS,
   SCHEME_ONLY_HOST,
   visualPages,
@@ -1074,7 +1083,9 @@ describe.skipIf(executablePath === undefined)(
     // V9 compares the header with the first card only. On the v0 receipts
     // every plain line of L0 (the title, the checked line, the lines beside
     // the tiles, the private banner) takes the tile's inset, so each starts
-    // where the tile's text does (#895).
+    // where the tile's text does (#895). A line's start is its content edge:
+    // a pill or badge a line begins with (the verified pill, PRIVATE) is a
+    // box that starts there and keeps its own padding, as the tile does.
     for (const id of [
       "receipt-seller",
       "receipt-provider",
@@ -1156,6 +1167,107 @@ describe.skipIf(executablePath === undefined)(
             await tab.context().close();
           }
         }, 120000);
+
+    // A record's page and its disclosed conversation (record-content.ts) in
+    // a dark host: the chat's turns and the verification page's panels
+    // follow the scheme with the text they hold (#899). The report around
+    // the records declares no dark look of its own, so only the records'
+    // bodies are measured.
+    for (const [name, theme] of [
+      ["a host that sets the shell's colours", LIGHT_DARK_HOST],
+      ["a host that only declares its scheme", SCHEME_ONLY_HOST],
+    ] as const)
+      it(`a record's page and its conversation read 4.5:1 in dark, in ${name} (#899)`, async () => {
+        const source = JSON.parse(
+          readFileSync(
+            join(process.cwd(), "test", "testdata", "result-root-bundle.json"),
+            "utf8",
+          ),
+        ) as Record<string, unknown>;
+        const disclosures = source.disclosures as Record<
+          string,
+          Record<string, Record<string, unknown>>
+        >;
+        Object.assign(disclosures["case-1"]!.agent_input!, {
+          agent_interaction: {
+            messages: [
+              { role: "assistant", content: "Hi! How can I help you today?" },
+              { role: "user", content: "Please cancel EHGLP3." },
+              {
+                role: "assistant",
+                content: "Let me check it.",
+                tool_calls: [
+                  {
+                    name: "get_reservation_details",
+                    arguments: { reservation_id: "EHGLP3" },
+                  },
+                ],
+              },
+              { role: "tool", content: '{"reservation_id":"EHGLP3"}' },
+            ],
+          },
+        });
+        const { bundle } = await sealEvidenceBundle(source);
+        const page: VisualPage = {
+          id: "record-conversation",
+          template: "report",
+          fixture:
+            "ts/test/testdata/result-root-bundle.json with a conversation",
+          host: "emitEvidenceGraphHtml page, no module",
+          region: "[data-region]",
+          schemes: ["dark"],
+          probe: "none",
+          html: () => hostPage(bundle, theme),
+        };
+        const tab = await open(page, 393, "dark");
+        try {
+          for (let i = 0; i < 20; i++) {
+            const left = await tab.evaluate(openAll);
+            if (left.closed === 0 && left.pending === 0) break;
+            await tab.evaluate(
+              () =>
+                new Promise((r) => requestAnimationFrame(() => r(undefined))),
+            );
+          }
+          expect(await tab.locator(".cv-content li.turn").count()).toBe(4);
+          const m = await tab.evaluate(measureGeometry, [
+            null,
+            true,
+            ".cv-record-body",
+          ] as const);
+          expect(m.texts).toBeGreaterThan(0);
+          expect(m.unmeasured).toEqual([]);
+          expect(m.lowContrast).toEqual([]);
+        } finally {
+          await tab.context().close();
+        }
+      }, 120000);
+
+    it("a receipt prints light in a dark host: the shell, the receipt and the record pages (#899)", async () => {
+      const page = visualPages().find((p) => p.id === "receipt-provider")!;
+      const tab = await open(page, 393, "dark");
+      try {
+        await tab.evaluate(openAll);
+        await tab.emulateMedia({ media: "print" });
+        expect(
+          await tab.evaluate(() => {
+            const of = (s: string, p: string) =>
+              getComputedStyle(document.querySelector(s)!).getPropertyValue(p);
+            return {
+              scheme: of(":root", "color-scheme"),
+              receipt: of("[data-receipt-module]", "color"),
+              panel: of(".cv-l3 .l3-card", "background-color"),
+            };
+          }),
+        ).toEqual({
+          scheme: "light",
+          receipt: "rgb(32, 39, 46)",
+          panel: "rgb(255, 255, 255)",
+        });
+      } finally {
+        await tab.context().close();
+      }
+    }, 120000);
 
     describe("each rule passes a real page and fails it with one defect injected", () => {
       /** The rules found on a page at 393 with one CSSOM change, read back to prove it applied. */

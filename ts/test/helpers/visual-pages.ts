@@ -106,6 +106,10 @@ async function emitted(
   });
 }
 
+/** A bundle with no module, as a host emits it under a host theme (`themeCss`). */
+export const hostPage = (bundle: Obj, themeCss: string): Promise<string> =>
+  emitted(bundle, null, {}, themeCss);
+
 const visibleReceipt = (kind: string, version: string): string =>
   `[data-receipt-module="capsuleviewer.receipt.${kind}/${version}"]`;
 

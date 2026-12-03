@@ -327,6 +327,13 @@
         }
       }
       @media print {
+        /* Paper is light: every light-dark() colour (the shell's tokens, a
+           receipt's, a record page's) resolves light in print, whatever
+           scheme the host declares. html:root outranks a host theme's own
+           :root, which comes after this sheet. */
+        html:root {
+          color-scheme: light;
+        }
         :where(body) {
           color: #000;
           background: #fff;
