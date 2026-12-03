@@ -156,6 +156,10 @@ describe.skipIf(executablePath === undefined)(
               ) &&
               before(
                 at('[data-section="lines"]'),
+                at('[data-section="footnotes"]'),
+              ) &&
+              before(
+                at('[data-section="footnotes"]'),
                 at('[data-section="calendar"]'),
               )
             );

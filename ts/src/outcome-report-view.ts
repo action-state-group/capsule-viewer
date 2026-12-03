@@ -3223,9 +3223,11 @@ export async function drawLines(
   renderMeta(pad, model, w, notes, casePeriodOf(result), caseSet);
   if (caseSet) pad.append(renderLegend(w));
   renderLines(pad, model, runInfo, w, notes, levels.L0open);
-  if (caseSet) renderCalendar(pad, model, w);
   renderCanvasNotes(notes, model, bundle, w);
   if (notes.childElementCount > 0) pad.append(notes);
+  // The notes stay directly under the result table they explain; Day by day
+  // follows them.
+  if (caseSet) renderCalendar(pad, model, w);
   sheet.append(pad);
   levels.L0.append(sheet);
   // Same customer in this report (Outcomes frame 5), when the Result carries
