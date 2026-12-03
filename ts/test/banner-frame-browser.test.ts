@@ -131,7 +131,8 @@ for (const setting of SETTINGS)
       // frame is drawn and to its second while the module renders, as a reader
       // might. `csp` is a page style policy, and `markerStyle` the marker's
       // own style, set through the CSSOM, which no style policy blocks.
-      // `chrome` has the module ask for the compliance card's chrome.
+      // `chrome` has the module ask for the compliance card's chrome, and
+      // `transient` removes `css` on the next frame.
       async function kept(
         css: string,
         pageCss = "",
@@ -142,12 +143,14 @@ for (const setting of SETTINGS)
           late,
           hostScript,
           chrome,
+          transient,
         }: {
           csp?: string;
           markerStyle?: string;
           late?: { css: string; when: "timer" | "frame" };
           hostScript?: string;
           chrome?: boolean;
+          transient?: boolean;
         } = {},
       ): Promise<boolean> {
         // A fresh document each time: setContent reuses the document, and a
@@ -168,8 +171,16 @@ for (const setting of SETTINGS)
         if (hostScript !== undefined)
           await page.addScriptTag({ content: hostScript });
         await page.addScriptTag({ content: runtime });
-        return page.evaluate(
-          async ({ bundle, css, scroll, markerStyle, late, chrome }) => {
+        const result = await page.evaluate(
+          async ({
+            bundle,
+            css,
+            scroll,
+            markerStyle,
+            late,
+            chrome,
+            transient,
+          }) => {
             const { renderEvidenceGraph, PresentationRegistry } = (
               globalThis as unknown as {
                 Frame: {
@@ -228,8 +239,15 @@ for (const setting of SETTINGS)
                 const style = document.createElement("style");
                 style.textContent = css;
                 host.L1.append(style);
+                // Gone before the check after the page settles, so only the
+                // check right after render can see it.
+                if (transient) requestAnimationFrame(() => style.remove());
                 if (late !== undefined) {
                   const add = (): void => {
+                    // Drawn while the module is still on the page, so only the
+                    // check after the page settles can catch it.
+                    (globalThis as { lateOnPage?: boolean }).lateOnPage =
+                      marker.isConnected;
                     const later = document.createElement("style");
                     later.textContent = late.css;
                     host.L1.append(later);
@@ -245,8 +263,18 @@ for (const setting of SETTINGS)
             await renderEvidenceGraph(bundle, root, undefined, { registry });
             return root.querySelector("[data-test-module]") !== null;
           },
-          { bundle, css, scroll, markerStyle, late, chrome },
+          { bundle, css, scroll, markerStyle, late, chrome, transient },
         );
+        if (
+          late !== undefined &&
+          (await page.evaluate(
+            () => (globalThis as { lateOnPage?: boolean }).lateOnPage,
+          )) !== true
+        )
+          throw new Error(
+            "the late stylesheet was not drawn beside the module",
+          );
+        return result;
       }
 
       it("one that styles only its own content renders", async () => {
@@ -536,10 +564,11 @@ for (const setting of SETTINGS)
         ).toBe(true);
       });
 
-      it("on a chrome page, one that changes only the body's background is discarded", async () => {
+      it("on a chrome page, one that changes only the body's background is discarded by the check right after render", async () => {
         expect(
           await kept("body{background-color:#123456}", CHROME_PAGE, undefined, {
             chrome: true,
+            transient: true,
           }),
         ).toBe(false);
       });

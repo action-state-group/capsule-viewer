@@ -14,8 +14,9 @@ import { launchChromium } from "./helpers/hang-ceiling.js";
 // <body>'s background, a computed style read gave the transition's start, and
 // the look the check recorded before the module rendered was the plain body:
 // once the transition ended, the valid page was refused. The rule now starts
-// no transition, so a chrome page is kept with reduced motion on, as with it
-// off, and each page keeps its body background.
+// no such transition (0s, no delay), so a chrome page is kept with reduced
+// motion on, as with it off, each page keeps its body background, and a module
+// that restyles <body> is still refused on the shell's own stylesheet.
 
 function browserPath(): string | undefined {
   return [
@@ -83,9 +84,14 @@ describe.skipIf(executablePath === undefined)(
     // to a second) for <body> to show the page colour, as a module that loads
     // its data first might. Reports whether <body> showed it then, whether the
     // module's content was kept, and <body>'s background once rendered.
+    // `restyle` then has the module add a stylesheet that changes only
+    // <body>'s background: during render, gone on the next frame (so only the
+    // check right after render can see it), or on the next timer (so only the
+    // check after the page settles can).
     async function render(
       reducedMotion: "reduce" | "no-preference",
       chrome: boolean,
+      restyle?: "render" | "timer",
     ): Promise<{ kept: boolean; body: string; settledInRender: boolean }> {
       const context = await browser.newContext({ reducedMotion });
       try {
@@ -96,7 +102,7 @@ describe.skipIf(executablePath === undefined)(
         );
         await page.addScriptTag({ content: runtime });
         return await page.evaluate(
-          async ({ bundle, chrome }) => {
+          async ({ bundle, chrome, restyle }) => {
             const { renderEvidenceGraph, PresentationRegistry } = (
               globalThis as unknown as {
                 Frame: {
@@ -152,6 +158,13 @@ describe.skipIf(executablePath === undefined)(
                 )
                   await new Promise((done) => setTimeout(done, 10));
                 settledInRender = body() === PAGE;
+                if (restyle === undefined) return;
+                const style = document.createElement("style");
+                style.textContent = "body{background-color:#123456}";
+                if (restyle === "render") {
+                  host.L1.append(style);
+                  requestAnimationFrame(() => style.remove());
+                } else setTimeout(() => host.L1.append(style), 0);
               },
             });
             const root = document.getElementById("app")!;
@@ -162,7 +175,7 @@ describe.skipIf(executablePath === undefined)(
               settledInRender,
             };
           },
-          { bundle, chrome },
+          { bundle, chrome, restyle },
         );
       } finally {
         await context.close();
@@ -185,6 +198,13 @@ describe.skipIf(executablePath === undefined)(
           settledInRender: false,
         });
       });
+
+      for (const restyle of ["render", "timer"] as const)
+        it(`refuses a chrome page whose module restyles the body on the ${restyle}, with reduced motion ${reducedMotion}`, async () => {
+          const drawn = await render(reducedMotion, true, restyle);
+          expect(drawn.settledInRender).toBe(true);
+          expect(drawn.kept).toBe(false);
+        });
     }
   },
 );
