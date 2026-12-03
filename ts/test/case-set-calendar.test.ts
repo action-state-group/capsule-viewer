@@ -471,4 +471,28 @@ describe("the calendar's day links and day cases (#942)", () => {
     figure.remove();
     card.remove();
   });
+  it("names each case as its card does, with the model when the id has one, so two models' runs read apart", async () => {
+    const headers = viewHeaders();
+    const days = withCases(headers);
+    const cases = new Map(days.cases);
+    cases.set("2026-09-02", [
+      { id: "tau2:airline:model-a:task-6:trial-0" },
+      { id: "tau2:airline:model-b:task-6:trial-0" },
+      { id: "tau2:airline:task-7:trial-1" },
+    ]);
+    const figure = await draw(cellsCalendar(headers), headers, {
+      ...days,
+      cases,
+    });
+    const names = [
+      ...figure.querySelectorAll<HTMLAnchorElement>(
+        '[data-day-section="2026-09-02"] .cv-day-cases a[data-case]',
+      ),
+    ].map((a) => [a.textContent, a.title]);
+    expect(names).toEqual([
+      ["task 6, trial 0 model-a", "tau2:airline:model-a:task-6:trial-0"],
+      ["task 6, trial 0 model-b", "tau2:airline:model-b:task-6:trial-0"],
+      ["task 7, trial 1", "tau2:airline:task-7:trial-1"],
+    ]);
+  });
 });

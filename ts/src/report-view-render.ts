@@ -295,7 +295,10 @@ function roleCell(
   cell.replaceChildren(dayNumber(index, day, linked, cell));
   if (activity !== undefined)
     cell.append(
-      el("div", "cv-act", w.p("calendar.activity", sumOf(activity, day))),
+      countLine(
+        w.p("calendar.activity", sumOf(activity, day)),
+        sumOf(activity, day),
+      ),
     );
   if (judgment !== undefined) {
     const t = tallyOf(judgment, day);
@@ -428,6 +431,25 @@ function noCaseDays(
 }
 
 /**
+ * A tile's activity line ("2 cases"), its number in its own element: a phone
+ * shows the number alone, as the target's tile does, the words kept for a
+ * screen reader (#942).
+ */
+function countLine(text: string, n: number): HTMLElement {
+  const line = el("div", "cv-act");
+  const at = text.indexOf(String(n));
+  if (at === -1) {
+    line.textContent = text;
+    return line;
+  }
+  if (at > 0) line.append(el("span", "cv-u", text.slice(0, at)));
+  line.append(el("b", "cv-n", String(n)));
+  const rest = text.slice(at + String(n).length);
+  if (rest.length > 0) line.append(el("span", "cv-u", rest));
+  return line;
+}
+
+/**
  * A day's cases (#942): each links to its card on the report (`caseHref`),
  * opened on every click, a repeated one too; where the page draws no card
  * for it, the click opens the case's record instead.
@@ -457,10 +479,14 @@ function caseLinks(
     link.setAttribute("href", caseHref(c.id));
     link.dataset.case = c.id;
     if (c.record !== undefined) link.dataset.record = c.record;
-    const { label } = caseParts(c.id, w);
+    // The model beside the label, as the card's header has it, so two runs
+    // of one task and trial on two models read apart (#942).
+    const { label, model } = caseParts(c.id, w);
     if (label === c.id) link.append(code(c.id));
     else {
       link.append(label);
+      if (model !== undefined)
+        link.append(" ", el("span", "cv-case-model", model));
       link.title = c.id;
     }
     link.addEventListener("click", (event) => {
@@ -665,7 +691,11 @@ export function renderCalendar(
   // Said once under the grid, never on each tile (#942, Sherlock2): how the
   // days are dated, and the cases the window leaves out, of how many.
   if (cases?.note !== undefined) {
-    const note = el("p", "cv-k", cases.note);
+    // A date in it never breaks at its hyphens (#942, a phone's line).
+    const note = el("p", "cv-k");
+    for (const [i, part] of cases.note.split(/(\d{4}-\d{2}-\d{2})/u).entries())
+      if (part.length > 0)
+        note.append(i % 2 === 1 ? el("span", "cv-date", part) : part);
     note.dataset.dating = "";
     figure.append(note);
   }

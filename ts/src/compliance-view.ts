@@ -62,7 +62,8 @@ import type {
   ResultRoot,
 } from "@action-state-group/agent-action-capsule";
 import { renderLegend } from "./report-legend.js";
-import { caseDaysOf, caseSetDaysOf, isCaseSet } from "./case-day.js";
+import { isCaseSet } from "./case-day.js";
+import { stripMarks } from "./history-marks.js";
 import { renderCaseTiles } from "./case-tiles.js";
 import { provenanceLines } from "./report-provenance.js";
 import { expandableRow } from "./report-front.js";
@@ -2172,6 +2173,8 @@ export async function drawGroups(
   trust?: TrustOptions,
   /** The core drew a checked calendar on this page (#942). */
   coreCalendar = false,
+  /** The dating note the core drew under its calendar (#942). */
+  coreDating?: string,
 ): Promise<void> {
   const model = buildComplianceModel(result, presentation);
   // Each model object's place, so a value the card reads from one names its source (#533).
@@ -2211,15 +2214,18 @@ export async function drawGroups(
   levels.L1.append(renderTrustSection(checks, bundle, w, trust, claims));
 
   // L2, module detail after the core's verification section.
-  // The core says the dating under its calendar only on a case set
-  // (evidence-graph-view.ts caseDatingNote), so it is dropped only there.
+  // Dropped only when the core said this same statement under its calendar
+  // (evidence-graph-view.ts caseDatingNote, built from the Outcomes model,
+  // which can differ from this one): said once, never lost (#942).
   renderReportProofs(
     levels.L2,
     model,
     bundle,
     verified,
     w,
-    coreCalendar && caseSetDaysOf(result, caseDaysOf(result)) !== undefined,
+    coreDating !== undefined &&
+      coreDating ===
+        stripMarks(datingStatement(model.dating, model.totalSessions, w) ?? ""),
   );
   if (caseSet) levels.L2.append(renderLegend(w));
   // The page's last text (#593): after the core's section and the detail.

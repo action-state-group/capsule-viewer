@@ -11,20 +11,14 @@ import {
   sourcedList,
   recordSplitText,
 } from "./report-marks.js";
-import { upperFirstVisible } from "./history-marks.js";
+import { stripMarks, upperFirstVisible } from "./history-marks.js";
 import {
   caseTextNote,
   caseTextWithheld,
   withheldCaseOf,
   withheldSealedDay,
 } from "./case-text-withheld.js";
-import {
-  casePeriodOf,
-  caseDaysOf,
-  caseSetDaysOf,
-  isCaseSet,
-  isDay,
-} from "./case-day.js";
+import { casePeriodOf, caseDaysOf, isCaseSet, isDay } from "./case-day.js";
 import { renderCaseTiles } from "./case-tiles.js";
 import type { BundleVerificationResult } from "@action-state-group/agent-action-capsule";
 import {
@@ -3555,6 +3549,8 @@ export async function drawLines(
    * page's one calendar is that one, so Day by day is not drawn beside it.
    */
   coreCalendar = false,
+  /** The dating note the core drew under its calendar: the footnote drops the same statement (#942). */
+  coreDating?: string,
 ): Promise<void> {
   const built = outcomeModelOf(result, options);
   const model: LinesModel =
@@ -3597,9 +3593,10 @@ export async function drawLines(
     notes,
     casePeriodOf(result),
     caseSet,
-    // The core says it only on a case-set page (evidence-graph-view.ts
-    // caseDatingNote), so the footnote is dropped only there.
-    coreCalendar && caseSetDaysOf(result, caseDaysOf(result)) !== undefined,
+    // Dropped only when the core said this same statement under its
+    // calendar (evidence-graph-view.ts caseDatingNote): said once, never lost.
+    coreDating !== undefined &&
+      coreDating === stripMarks(datingNote(model, w) ?? ""),
   );
   renderLines(pad, model, runInfo, w, notes, levels.L0open, caseSet);
   renderCanvasNotes(notes, model, bundle, w);

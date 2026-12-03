@@ -3641,6 +3641,11 @@ type WordedHost = PresentationHost & {
    * producer's calendar and no second one.
    */
   readonly coreCalendar?: boolean;
+  /**
+   * The dating note the core drew under that calendar (#942), so a module
+   * drops its own statement only when it says the same thing.
+   */
+  readonly coreDating?: string;
 };
 
 /**
@@ -3696,6 +3701,7 @@ const resultOutcomeReportModule: PresentationModule<
       (host as WordedHost).trust,
       (host as WordedHost).caseDays,
       (host as WordedHost).coreCalendar === true,
+      (host as WordedHost).coreDating,
     );
   },
 };
@@ -3734,6 +3740,7 @@ const resultComplianceModule: PresentationModule<
       (host as WordedHost).trust,
       (host as WordedHost).caseDays,
       (host as WordedHost).coreCalendar === true,
+      (host as WordedHost).coreDating,
     );
   },
 };
@@ -3900,6 +3907,7 @@ const contractReportModule: PresentationModule<ContractReportModel> = {
       (host as WordedHost).trust,
       (host as WordedHost).caseDays,
       (host as WordedHost).coreCalendar === true,
+      (host as WordedHost).coreDating,
     );
   },
 };
@@ -4360,6 +4368,14 @@ async function chartDigestsOf(
  * again here even when the builder already did: a page that reaches a reader
  * with a mismatch never shows the chart.
  */
+/** The dating note the core drew under its first checked calendar, if any (#942). */
+function coreDatingOf(charts: Element | undefined | null): string | undefined {
+  return (
+    charts?.querySelector('figure[data-view="calendar"] [data-dating]')
+      ?.textContent ?? undefined
+  );
+}
+
 /** The Result's dating statement on a case-set page, or undefined when its days need none. */
 function caseDatingNote(
   sealed: ResultRoot,
@@ -6050,6 +6066,9 @@ async function renderVerifiedContext(
       ...(chartsNode?.querySelector('figure[data-view="calendar"]') == null
         ? {}
         : { coreCalendar: true }),
+      ...(coreDatingOf(chartsNode) === undefined
+        ? {}
+        : { coreDating: coreDatingOf(chartsNode)! }),
       ...(options.receipts === undefined
         ? {}
         : {

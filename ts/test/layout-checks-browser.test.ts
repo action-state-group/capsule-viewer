@@ -1182,6 +1182,62 @@ describe.skipIf(executablePath === undefined)(
           });
           expect(fit.scroll).toBe(0);
           expect(Math.abs(fit.edge)).toBeLessThanOrEqual(1);
+          // Each tile's count is one line, so a row's counts sit level; a
+          // "No cases" or "Not run" line never wraps where it shows; and no
+          // date on the page (the Period, the dating note) breaks at its
+          // hyphens (the tester's hand look at 1fc5d3cd, at 393).
+          const lines = await tab.evaluate(() => {
+            // One line: its text's line boxes all share one top.
+            // (Text inside a visually hidden element, 1 px and clipped,
+            // still reports its own line boxes, so only text whose element
+            // shows counts.)
+            const oneLine = (e: Element) => {
+              const bottoms = new Set<number>();
+              const walk = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
+              for (let t = walk.nextNode(); t !== null; t = walk.nextNode()) {
+                const box = t.parentElement!.getBoundingClientRect();
+                if (box.width <= 1 || box.height <= 1) continue;
+                const range = document.createRange();
+                range.selectNodeContents(t);
+                for (const q of range.getClientRects())
+                  if (q.width > 0) bottoms.add(Math.round(q.bottom));
+              }
+              return bottoms.size <= 1;
+            };
+            const split: string[] = [];
+            const scan = (root: Element) => {
+              const walk = document.createTreeWalker(
+                root,
+                NodeFilter.SHOW_TEXT,
+              );
+              for (let t = walk.nextNode(); t !== null; t = walk.nextNode()) {
+                const text = t.textContent ?? "";
+                for (const m of text.matchAll(/\d{4}-\d{2}-\d{2}/gu)) {
+                  const range = document.createRange();
+                  range.setStart(t, m.index);
+                  range.setEnd(t, m.index + m[0].length);
+                  const tops = new Set(
+                    [...range.getClientRects()].map((q) => Math.round(q.top)),
+                  );
+                  if (tops.size > 1) split.push(m[0]);
+                }
+              }
+            };
+            for (const e of document.querySelectorAll(
+              ".oi .meta, table.cv-cal ~ [data-dating], [data-dating]",
+            ))
+              scan(e);
+            return {
+              counts: [...document.querySelectorAll("td.cv-day .cv-act")].every(
+                oneLine,
+              ),
+              notes: [...document.querySelectorAll("td.cv-day > .cv-nr")].every(
+                oneLine,
+              ),
+              split,
+            };
+          });
+          expect(lines).toEqual({ counts: true, notes: true, split: [] });
           const linked = tab.locator("td.cv-day[data-linked]");
           expect(await linked.count()).toBeGreaterThan(0);
           expect(
