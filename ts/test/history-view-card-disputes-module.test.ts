@@ -76,7 +76,10 @@ describe("the module page's received disputes (#900)", () => {
     delete root.signature;
     delete root.key_id;
     const p = await open(b);
-    expect(p.querySelector('[data-history="top-line"]')).not.toBeNull();
+    // the card's own counts are drawn (not the failed page, which also has a top line)
+    expect(p.querySelector('[data-history="top-line"]')?.textContent).toContain(
+      "5 deals",
+    );
     expect(line(p)).toBeUndefined();
     expect(p.textContent).not.toMatch(/disputes received/iu);
   });
