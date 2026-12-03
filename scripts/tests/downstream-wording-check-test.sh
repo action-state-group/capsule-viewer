@@ -118,18 +118,21 @@ case "$out" in *"was not found on the pull request or issue it names"*) ;; *) fa
 if out="$(api "")"; then fail "an unreadable API comment passed: $out"; fi
 
 # Before the first push there is no pull request: an audit comment on an issue of this repository, passed to --ack,
-# acknowledges the hits it names when it also quotes the string each was found for. It is always read from the API:
+# acknowledges the hits it quotes exactly as this check prints them, "repo:path:line: [string]". It is always read from the API:
 # the number must read as an issue (not a pull request, and a failed read refuses it), and the comment must be that
 # issue's. The same link only in the body, an audit that names the hit without its string, or a comment of another
 # repository's issue does not acknowledge.
 i1=https://github.com/action-state-group/capsule-viewer/issues/891#issuecomment-222
-quoted='action-state-group/evidencebook-skills:e2e.ts:1 quotes Time-stamped by in a docs line, not a consumer.'
+quoted='action-state-group/evidencebook-skills:e2e.ts:1: [Time-stamped by] is a docs line, not a consumer.'
+# an old audit: the same line with another string, and the new string only elsewhere
+stale='action-state-group/evidencebook-skills:e2e.ts:1: [Old words] docs line; Time-stamped by is mentioned here.'
 issue891() { printf '{"issue_url":"https://api.github.com/repos/action-state-group/capsule-viewer/issues/%s","body":"%s"}' "$1" "$2"; }
 iapi() { (cd "$repo" && PATH="$work/bin:$PATH" FAKE_COMMENT_JSON="$1" FAKE_ISSUE_JSON="$2" FAKE_ISSUE_FAIL="${3:-}" "$script" --repos-dir "$down" "${@:4}" 2>&1); }
 out="$(iapi "$(issue891 891 "$quoted")" '{"number":891}' "" --ack "$i1")" || fail "an issue audit comment read from the API failed: $out"
 case "$out" in *"acknowledged by the audit comment"*) ;; *) fail "issue audit ack not reported: $out" ;; esac
 if out="$(iapi "$(issue891 891 "$body")" '{"number":891}' "" --ack "$i1")"; then fail "an issue audit naming the hit without its string passed: $out"; fi
 case "$out" in *"does not name"*) ;; *) fail "issue audit without the string not reported: $out" ;; esac
+if out="$(iapi "$(issue891 891 "$stale")" '{"number":891}' "" --ack "$i1")"; then fail "an old issue audit of another string at the same line passed: $out"; fi
 if out="$(iapi "$(issue891 891 "$quoted")" '{"number":891,"pull_request":{}}' "" --ack "$i1")"; then fail "a pull request's comment through an /issues/ URL passed: $out"; fi
 case "$out" in *"is not a comment on an issue"*) ;; *) fail "pull-request /issues/ URL not reported: $out" ;; esac
 if out="$(iapi "$(issue891 891 "$quoted")" '' 1 --ack "$i1")"; then fail "an issue that could not be read passed: $out"; fi

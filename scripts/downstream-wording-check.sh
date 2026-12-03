@@ -25,10 +25,10 @@
 #                        counts the same way, since a branch has no pull
 #                        request before its first push and the push needs
 #                        this check to pass (the wording change's issue); it
-#                        is read from the API, and for each hit it names it
-#                        must also quote the string the hit was found for
-#                        (the bracket in the hit line), so an old audit of
-#                        another change does not carry over
+#                        is read from the API, and must quote each hit as
+#                        this check prints it, "repo:path:line: [string]",
+#                        so an old audit of another change does not carry
+#                        over
 #   --pr-number N        this branch's pull request number (default: gh pr view)
 #   --comment-file ID=FILE  read comment ID's body from FILE (tests)
 #   --ack PR_URL         a downstream pull request for the hit repository; the
@@ -238,7 +238,7 @@ fi
 
 # 3. Search them. Prints "HIT repo:path:line: text" and "REPO owner/name".
 python3 -I - "$tmp/strings.tsv" "${dirs[@]+"${dirs[@]}"}" > "$tmp/hits.txt" <<'PY'
-import os, re, sys
+import json, os, re, sys
 
 BUILT_MARK = "default-src 'none'; script-src 'sha256-"
 
@@ -285,6 +285,8 @@ for spec in sys.argv[2:]:
                         shown[seg] = shown.get(seg, 0) + 1
                         hit_repos.add(repo)
                         print(f"HIT {repo}:{rel}:{i}: [{seg}] {line.strip()[:160]}")
+                        # the hit and its whole string, for an issue's audit to quote exactly (a string may hold "] ")
+                        print("PAIR " + json.dumps([f"{repo}:{rel}:{i}", seg]))
 for r in sorted(hit_repos):
     print(f"REPO {r}")
 PY
@@ -396,23 +398,22 @@ while read -r _ repo; do
     continue
   fi
   missing="$(python3 -I - "$tmp/hits.txt" "$tmp/audit.txt" "$tmp/audit-issue.txt" "$repo" <<'PYM'
-import re, sys
+import json, re, sys
 
 hits, audit, audit_issue, repo = sys.argv[1:5]
 text = open(audit, encoding="utf-8").read()
 issue = open(audit_issue, encoding="utf-8").read()
 for line in open(hits, encoding="utf-8"):
-    m = re.match(r"HIT (.+?:[0-9]+): \[", line)
-    if not m or not m.group(1).startswith(repo + ":"):
+    if not line.startswith("PAIR "):
         continue
-    hit = m.group(1)
+    hit, seg = json.loads(line[5:])
+    if not hit.startswith(repo + ":"):
+        continue
     # the line number ends the hit: "repo:file:1" is not named by "repo:file:12"
-    named = re.compile(re.escape(hit) + r"(?![0-9])")
-    if named.search(text):
+    if re.search(re.escape(hit) + r"(?![0-9])", text):
         continue
-    # an issue's audit names the hit and quotes the string it was found for (the bracket)
-    piece = line[m.end():].split("] ", 1)[0]
-    if named.search(issue) and piece and piece in issue:
+    # an issue's audit quotes the hit as this check prints it, with its whole string: "repo:path:line: [string]"
+    if f"{hit}: [{seg}]" in issue:
         continue
     print(hit, end=" ")
 PYM
