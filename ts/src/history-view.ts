@@ -5332,6 +5332,8 @@ export function buildHistoryView(
     drawRows &&
     nRows > 0 &&
     counted.every((x) => x.second.state === "none") &&
+    // A failed countersignature on a sample row still fails the stamp; "none" never hides it.
+    !shown.some((x) => x.second.state === "failed") &&
     statusOf("second_signature") !== "fail";
   const nShown = sampleOut
     ? inputDerived("count:real:all", ["/rows"], String(nRows))

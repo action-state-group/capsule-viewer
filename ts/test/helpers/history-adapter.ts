@@ -359,6 +359,21 @@ export function deriveHistory(
         );
       }
       // How many rows have a slot that passed; the signed slot counts only where the page's own check passed.
+      // The rows whose countersignature slot says none: the deals "the other key did not sign".
+      if (
+        how === "slotpass:second_signature_other" ||
+        how === "slotpass:real:second_signature_other"
+      ) {
+        const all = values[0];
+        if (!Array.isArray(all)) return null;
+        return String(
+          realOf(all, how.includes(":real:")).filter(
+            (r) =>
+              (r as { second_signature?: { state?: unknown } }).second_signature
+                ?.state === "none",
+          ).length,
+        );
+      }
       const m = /^slotpass:(real:)?(\w+)$/u.exec(how);
       if (m === null) return undefined;
       const allRows = values[0];

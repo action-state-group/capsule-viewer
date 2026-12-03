@@ -710,9 +710,19 @@ describe("sample deals on the owner page (capsule-viewer#871)", () => {
     for (const r of rowsOf(input).filter((x) => x["sample"] === true))
       r["witness"] = { state: "not_checked" };
     const page = pageOf(input);
-    expect(
-      page.querySelector('[data-badge="witnessed"]')?.textContent,
-    ).toMatch(/1 of 1$/u);
+    expect(page.querySelector('[data-badge="witnessed"]')?.textContent).toMatch(
+      /1 of 1$/u,
+    );
+  });
+
+  it("a failed countersignature on a sample deal still fails the stamp; it never reads none", () => {
+    const input = run();
+    rowsOf(input).filter((r) => r["sample"] === true)[0]!["second_signature"] =
+      { state: "failed" };
+    const page = pageOf(input);
+    const badge = page.querySelector('[data-badge="countersigned"]')!;
+    expect(badge.getAttribute("data-state")).toBe("failed");
+    expect(badge.textContent).not.toContain("none");
   });
 
   it("draws no 0 of 0 on a page of sample deals only: the sample line carries the page", () => {
