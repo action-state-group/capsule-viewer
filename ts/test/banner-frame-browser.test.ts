@@ -131,6 +131,7 @@ for (const setting of SETTINGS)
       // frame is drawn and to its second while the module renders, as a reader
       // might. `csp` is a page style policy, and `markerStyle` the marker's
       // own style, set through the CSSOM, which no style policy blocks.
+      // `chrome` has the module ask for the compliance card's chrome.
       async function kept(
         css: string,
         pageCss = "",
@@ -140,11 +141,13 @@ for (const setting of SETTINGS)
           markerStyle,
           late,
           hostScript,
+          chrome,
         }: {
           csp?: string;
           markerStyle?: string;
           late?: { css: string; when: "timer" | "frame" };
           hostScript?: string;
+          chrome?: boolean;
         } = {},
       ): Promise<boolean> {
         // A fresh document each time: setContent reuses the document, and a
@@ -166,7 +169,7 @@ for (const setting of SETTINGS)
           await page.addScriptTag({ content: hostScript });
         await page.addScriptTag({ content: runtime });
         return page.evaluate(
-          async ({ bundle, css, scroll, markerStyle, late }) => {
+          async ({ bundle, css, scroll, markerStyle, late, chrome }) => {
             const { renderEvidenceGraph, PresentationRegistry } = (
               globalThis as unknown as {
                 Frame: {
@@ -206,7 +209,12 @@ for (const setting of SETTINGS)
                 return true;
               },
               buildModel: () => ({}),
-              render: (_model: unknown, host: { L1: HTMLElement }) => {
+              render: (
+                _model: unknown,
+                host: { L1: HTMLElement; setChromeClass(name: string): void },
+              ) => {
+                // The compliance card's chrome, as the contract report asks for.
+                if (chrome) host.setChromeClass("cc");
                 if (scroll !== undefined)
                   document.querySelector(scroll[0])!.scrollTop = scroll[2];
                 (
@@ -237,7 +245,7 @@ for (const setting of SETTINGS)
             await renderEvidenceGraph(bundle, root, undefined, { registry });
             return root.querySelector("[data-test-module]") !== null;
           },
-          { bundle, css, scroll, markerStyle, late },
+          { bundle, css, scroll, markerStyle, late, chrome },
         );
       }
 
@@ -511,6 +519,50 @@ for (const setting of SETTINGS)
           }),
         ).toBe(true);
       });
+
+      // A chrome page: the shell paints <body> the page colour once the root
+      // has its chrome class (emitter-shell.html), and the frame was measured
+      // with that look before the module rendered. A module stylesheet that
+      // changes only <body>'s background is still caught, by the check right
+      // after render and, drawn later, by the check after the page settles
+      // (capsule-viewer#894).
+      const CHROME_PAGE =
+        ":where(body){background:#fff}:where(body:has(#app.cv-shell-chrome)){background:#eef0f3}";
+      it("on a chrome page, one that styles only its own content renders", async () => {
+        expect(
+          await kept("[data-test-module]{color:red}", CHROME_PAGE, undefined, {
+            chrome: true,
+          }),
+        ).toBe(true);
+      });
+
+      it("on a chrome page, one that changes only the body's background is discarded", async () => {
+        expect(
+          await kept("body{background-color:#123456}", CHROME_PAGE, undefined, {
+            chrome: true,
+          }),
+        ).toBe(false);
+      });
+
+      for (const when of ["timer", "frame"] as const) {
+        it(`on a chrome page, one that changes only the body's background on the next ${when} is discarded`, async () => {
+          expect(
+            await kept("", CHROME_PAGE, undefined, {
+              chrome: true,
+              late: { css: "body{background-color:#123456}", when },
+            }),
+          ).toBe(false);
+        });
+
+        it(`on a chrome page, one that styles its own content on the next ${when} renders`, async () => {
+          expect(
+            await kept("", CHROME_PAGE, undefined, {
+              chrome: true,
+              late: { css: "[data-test-module]{color:red}", when },
+            }),
+          ).toBe(true);
+        });
+      }
 
       // A hidden page draws no frames; a timer stands in for the frame, so
       // the render still finishes and a timer's drawing is still checked.
