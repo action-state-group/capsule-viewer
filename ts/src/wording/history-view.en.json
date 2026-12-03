@@ -132,6 +132,7 @@
     "card.trust.as_offered.sample": "Outcomes not shown here",
     "card.trust.heading": "How you can trust this history",
     "card.tile.counted": "Deals counted",
+    "card.tile.counted.one": "Deal counted",
     "card.tile.held": "Met",
     "card.tile.did_not_hold": "Not met",
     "card.tile.undecided": "Not final yet",

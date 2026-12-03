@@ -604,7 +604,13 @@ holder's own book does not carry.
   its gloss sit in Technical details. An object carrying deal entries is refused on
   this page, so a counts-only page can never embed or offer private entries.
   The card read is the record the bundle's `root` names (the first record when
-  the bundle has no `root`); a `root` that names no record is refused.
+  the bundle has no `root`); a `root` that names no record is refused. The
+  seal's words ("Didn't go as agreed") show above the count line, not only to a
+  screen reader (capsule-viewer#910; the holder's own card keeps them for
+  screen readers). The counted tile reads "Deal counted" for one deal
+  (capsule-viewer#911). On a phone (480 px and narrower) a check row's state
+  sits under the check's name, so the name never breaks mid-word
+  (capsule-viewer#912).
 - **Received disputes on Their History** (capsule-viewer#900): under "As
   <name> reported." the page says the card's own `disputes.received` tally (AAC
   SH §5.4: disputes on the holder's counted deals that the holder key did not

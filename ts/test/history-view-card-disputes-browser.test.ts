@@ -127,6 +127,30 @@ describe.skipIf(executablePath === undefined)(
             " ",
           ),
         ).toContain("1 deal, 1 not met");
+        // #910: the seal's words are shown, not only read to a screen reader
+        const words = page.locator('[data-history="outcome-words"]');
+        expect(await words.textContent()).toBe("Didn't go as agreed");
+        expect(await words.isVisible()).toBe(true);
+        expect((await words.boundingBox())!.height).toBeGreaterThan(8);
+        // #911: one deal counted is "Deal counted"
+        expect(
+          await page.textContent('[data-tile="counted"] .cvh-tile-label'),
+        ).toBe("Deal counted");
+        // #912: each check's name keeps to one line, never broken mid-word ("Witnesse / d" at 393)
+        const lines = await page.evaluate(() =>
+          [
+            ...document.querySelectorAll("[data-check-row] .cvh-trust-title"),
+          ].map((t) => {
+            const r = document.createRange();
+            r.selectNodeContents(t);
+            const tops = new Set(
+              [...r.getClientRects()].map((x) => Math.round(x.top)),
+            );
+            return [t.textContent, tops.size] as const;
+          }),
+        );
+        expect(lines.length).toBe(3);
+        for (const [name, n] of lines) expect(n, name ?? "").toBe(1);
         // no sideways scrolling
         expect(
           await page.evaluate(

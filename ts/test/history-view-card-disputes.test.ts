@@ -5,7 +5,7 @@
 // `disputes.received` tally and never computed, naming each outcome it counts with the adverse one first and no deal
 // count. A card with none, the holder's own page and a card that did not verify draw no dispute words; a tally that does
 // not read refuses the page that would draw it. The card is the record the bundle's `root` names.
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
@@ -27,8 +27,8 @@ const here = dirname(fileURLToPath(import.meta.url));
 // The page of a card with no received disputes, as drawn before the line existed (it adds nothing there).
 const GOLDEN = join(
   here,
-  "fixtures",
-  "history-view",
+  "goldens",
+  "history-view-disputes",
   "zero-disputes-page.html",
 );
 
@@ -140,8 +140,7 @@ describe("a sent card's received disputes (#900)", () => {
     expect(line(p)).toBeUndefined();
     expect(p.textContent).not.toMatch(/dispute/iu);
     const html = historyViewHtml(input);
-    if (process.env.UPDATE_GOLDENS === "1" || !existsSync(GOLDEN))
-      writeFileSync(GOLDEN, html);
+    if (process.env.UPDATE_GOLDENS === "1") writeFileSync(GOLDEN, html);
     expect(html).toBe(readFileSync(GOLDEN, "utf8"));
   });
 
