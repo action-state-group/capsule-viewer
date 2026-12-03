@@ -90,7 +90,7 @@ import { claimReasons } from "./claim-reasons.js";
 import { ChartRefusal, checkChart, type ChartDataset } from "./chart-spec.js";
 import { renderChart, renderChartRefused, renderCharts } from "./chart-view.js";
 import { checkView, isView } from "./report-view.js";
-import { renderView } from "./report-view-render.js";
+import { renderView, settleCaseLinks } from "./report-view-render.js";
 import {
   citesOneContract,
   renderContractReport,
@@ -6145,6 +6145,9 @@ async function renderVerifiedContext(
       refusal = "presentation-failed";
     }
   }
+  // The modules have drawn their cards (or none, on a refusal): a calendar
+  // case link with no card points at its record, or is plain text (#942).
+  settleCaseLinks(root);
   if (refusal !== undefined) {
     const note = element("p", PRESENTATION_REFUSALS[refusal]);
     note.dataset.refusal = refusal;

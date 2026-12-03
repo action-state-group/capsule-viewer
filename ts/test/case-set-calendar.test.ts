@@ -10,7 +10,11 @@
 // still prints.
 import { describe, expect, it } from "vitest";
 import { checkView } from "../src/report-view.js";
-import { renderView, type CaseSetDays } from "../src/report-view-render.js";
+import {
+  renderView,
+  settleCaseLinks,
+  type CaseSetDays,
+} from "../src/report-view-render.js";
 import { DEFAULT_WORDS } from "../src/contract-report-wording.js";
 import type { ChartDataset } from "../src/chart-spec.js";
 import { CASE_TYPE, datasetOf, datasetPlan } from "./helpers/chart-fixtures.js";
@@ -437,5 +441,34 @@ describe("the calendar's day links and day cases (#942)", () => {
     link.dispatchEvent(click);
     expect(click.defaultPrevented).toBe(true);
     figure.remove();
+  });
+  it("after the page draws its cards, a case with no card links to its record, or to nothing", async () => {
+    const headers = viewHeaders();
+    const days = withCases(headers);
+    const cases = new Map(days.cases);
+    cases.set("2026-09-02", [
+      { id: "has-card", record: "r1" },
+      { id: "no-card", record: "r2" },
+      { id: "nowhere" },
+    ]);
+    const figure = await draw(cellsCalendar(headers), headers, {
+      ...days,
+      cases,
+    });
+    const card = document.createElement("article");
+    card.id = "case-has-card";
+    document.body.append(figure, card);
+    settleCaseLinks(document.body);
+    const section = figure.querySelector('[data-day-section="2026-09-02"]')!;
+    const href = (id: string) =>
+      section.querySelector(`a[data-case="${id}"]`)?.getAttribute("href");
+    expect(href("has-card")).toBe("#case-has-card");
+    expect(href("no-card")).toBe("#record-r2");
+    expect(href("nowhere")).toBeUndefined();
+    expect(section.querySelector(".cv-day-cases")!.textContent).toContain(
+      "nowhere",
+    );
+    figure.remove();
+    card.remove();
   });
 });

@@ -18,6 +18,7 @@ import type {
 import { CHART_ATTRIBUTE, valueEvidence } from "./chart-view.js";
 import {
   caseAddress,
+  caseHasHome,
   caseHref,
   recordAddress,
   revealCase,
@@ -450,6 +451,7 @@ function caseLinks(
     const link = el("a");
     link.setAttribute("href", caseHref(c.id));
     link.dataset.case = c.id;
+    if (c.record !== undefined) link.dataset.record = c.record;
     link.append(code(c.id));
     link.addEventListener("click", (event) => {
       revealCase(link, c.id);
@@ -1144,5 +1146,23 @@ export function renderView(
       return renderCoFailure(view, index, sha256, w);
     case "by-period":
       return renderByPeriod(view, index, sha256, w, cases);
+  }
+}
+
+/**
+ * Once the page's modules have drawn their cards (#942): a calendar case
+ * link whose case has no card on the page points at the record that names
+ * the case instead, or, with none, becomes the plain case id, so no link
+ * on the page, followed or copied, leads to an address that holds nothing.
+ */
+export function settleCaseLinks(root: ParentNode): void {
+  for (const link of root.querySelectorAll<HTMLAnchorElement>(
+    ".cv-day-cases a[data-case]",
+  )) {
+    if (caseHasHome(link, link.dataset.case!)) continue;
+    const record = link.dataset.record;
+    if (record !== undefined)
+      link.setAttribute("href", `#${recordAddress(record)}`);
+    else link.replaceWith(...link.childNodes);
   }
 }
