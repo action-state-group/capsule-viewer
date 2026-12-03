@@ -5487,62 +5487,63 @@ export function buildHistoryView(
   const anchorKey = `${(rows[0]?.record ?? "page").replace(/[^A-Za-z0-9_-]/gu, "_")}`;
   const checkAnchor = (k: string): string => `cvh-check-${anchorKey}-${k}`;
   let reached = true;
-  const badges = drawRows && !noTotals
-    ? el(
-        "ul",
-        { class: "cvh-badges", "data-history": "badges" },
-        ...(["signed", "witnessed", "countersigned"] as const).map((k, i) => {
-          // The line between stamps is solid only while every stamp so far is reached (passed or reported); a gap ends it and nothing after
-          // it rejoins (the receipt's rule, #713 step 3).
-          reached =
-            reached &&
-            (badgeStates[k] === "passed" || badgeStates[k] === "reported");
-          const state =
-            k === "countersigned" && countersignNone
-              ? // Nothing exists to check, so the stamp says none, with no count (#790, Sherlock2).
-                say("badge.none")
-              : k === "countersigned" &&
-                  badgeStates[k] === "passed" &&
-                  countersigned < nRows
-                ? // A book countersigned for some deals only reads its count, not "passed" (evidencebook-skills#641).
-                  say("badge.partial", kCounter)
-                : // The v3 stamp: its state, then how many deals it covers ("Unchecked · 11 of 11" in the target; #713 step 8b).
-                  markedList(
-                    [
-                      say(`trust.state.${badgeStates[k]}`),
-                      say(
-                        "tile.fraction",
-                        {
-                          signed: kSigned,
-                          witnessed: kStamped,
-                          countersigned: kCounter,
-                        }[k],
-                      ),
-                    ],
-                    " · ",
-                  );
-          return el(
-            "li",
-            {
-              class:
-                "cvh-badge-item" +
-                (i > 0 && reached ? " cvh-badge-joined" : ""),
-              "data-badge": k,
-              "data-state": badgeStates[k],
-            },
-            // The name goes to its check in "How you can trust this history" (an arrow: it goes elsewhere, #713 tap grammar), the state is
-            // its own line beneath.
-            el(
-              "a",
-              { class: "cvh-stamp-name", href: `#${checkAnchor(k)}` },
-              say(`card.badge.${k}`),
-            ),
-            " ",
-            el("span", { class: "cvh-stamp-state" }, state),
-          );
-        }),
-      )
-    : null;
+  const badges =
+    drawRows && !noTotals
+      ? el(
+          "ul",
+          { class: "cvh-badges", "data-history": "badges" },
+          ...(["signed", "witnessed", "countersigned"] as const).map((k, i) => {
+            // The line between stamps is solid only while every stamp so far is reached (passed or reported); a gap ends it and nothing after
+            // it rejoins (the receipt's rule, #713 step 3).
+            reached =
+              reached &&
+              (badgeStates[k] === "passed" || badgeStates[k] === "reported");
+            const state =
+              k === "countersigned" && countersignNone
+                ? // Nothing exists to check, so the stamp says none, with no count (#790, Sherlock2).
+                  say("badge.none")
+                : k === "countersigned" &&
+                    badgeStates[k] === "passed" &&
+                    countersigned < nRows
+                  ? // A book countersigned for some deals only reads its count, not "passed" (evidencebook-skills#641).
+                    say("badge.partial", kCounter)
+                  : // The v3 stamp: its state, then how many deals it covers ("Unchecked · 11 of 11" in the target; #713 step 8b).
+                    markedList(
+                      [
+                        say(`trust.state.${badgeStates[k]}`),
+                        say(
+                          "tile.fraction",
+                          {
+                            signed: kSigned,
+                            witnessed: kStamped,
+                            countersigned: kCounter,
+                          }[k],
+                        ),
+                      ],
+                      " · ",
+                    );
+            return el(
+              "li",
+              {
+                class:
+                  "cvh-badge-item" +
+                  (i > 0 && reached ? " cvh-badge-joined" : ""),
+                "data-badge": k,
+                "data-state": badgeStates[k],
+              },
+              // The name goes to its check in "How you can trust this history" (an arrow: it goes elsewhere, #713 tap grammar), the state is
+              // its own line beneath.
+              el(
+                "a",
+                { class: "cvh-stamp-name", href: `#${checkAnchor(k)}` },
+                say(`card.badge.${k}`),
+              ),
+              " ",
+              el("span", { class: "cvh-stamp-state" }, state),
+            );
+          }),
+        )
+      : null;
 
   // How you can trust this history: summary pills, one row per check, then the records (node key, anchors, record
   // ids), which V5 keeps out of everything above this section.
