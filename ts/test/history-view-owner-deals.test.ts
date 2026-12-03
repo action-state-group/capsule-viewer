@@ -658,7 +658,7 @@ describe("sample deals on the owner page (capsule-viewer#871)", () => {
     const headline = page.querySelector("[data-headline]")!;
     expect(headline.nextElementSibling).toBe(cap(page));
     expect(cap(page)?.textContent).toBe(
-      "Plus 10 sample deals, marked below and not counted",
+      "Plus 10 sample deals, listed below and not counted",
     );
     // the line sits in the outcome card, before the tiles and badges
     expect(
@@ -672,7 +672,7 @@ describe("sample deals on the owner page (capsule-viewer#871)", () => {
   it("says one sample deal in the singular", () => {
     const page = pageOf(cases["owner-deals-mixed"] as Json);
     expect(cap(page)?.textContent).toBe(
-      "Plus 1 sample deal, marked below and not counted",
+      "Plus 1 sample deal, listed below and not counted",
     );
   });
 
@@ -730,7 +730,7 @@ describe("sample deals on the owner page (capsule-viewer#871)", () => {
     for (const r of rowsOf(input)) r["sample"] = true;
     const page = pageOf(input);
     expect(cap(page)?.textContent).toBe(
-      "Plus 11 sample deals, marked below and not counted",
+      "Plus 11 sample deals, listed below and not counted",
     );
     expect(page.querySelector('[data-history="badges"]')).toBeNull();
     // a check that failed is still said, with no fraction beside it
