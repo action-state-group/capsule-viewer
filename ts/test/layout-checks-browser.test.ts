@@ -45,6 +45,7 @@ import { MODES } from "./helpers/layout-modes.js";
 import { launchChromium } from "./helpers/hang-ceiling.js";
 import {
   RECEIPT_ANCHORS,
+  SCHEME_ONLY_HOST,
   visualPages,
   WIDTHS,
   type Scheme,
@@ -925,226 +926,7 @@ describe.skipIf(executablePath === undefined)(
  * `<page>|<width>|<scheme>|<violation>` (the text before its parenthesis) to
  * the issue that fixes it. Page code is not changed here.
  */
-export const GEOMETRY_KNOWN: Record<string, string> = {
-  "receipt-bilateral|1280|dark|V10-background:card div:1>div:1>div:1>section:1.cv-section on rgb(44, 53, 62)":
-    "#896: a tinted band behind the bilateral cards",
-  "receipt-bilateral|1280|dark|V10-background:card div:1>div:1>div:1>section:1>div:1>div:1>div:1>dl:1.cv-metrics on rgb(44, 53, 62)":
-    "#896: a tinted band behind the bilateral cards",
-  "receipt-bilateral|1280|dark|V10-background:card div:1>div:1>div:2>section:1.cv-section on rgb(58, 49, 34)":
-    "#896: a tinted band behind the bilateral cards",
-  "receipt-bilateral|1280|dark|V10-background:card div:1>div:1>div:2>section:1>div:1>div:1>div:1>dl:1.cv-metrics on rgb(58, 49, 34)":
-    "#896: a tinted band behind the bilateral cards",
-  "receipt-bilateral|1280|light|V10-background:card div:1>div:1>div:1>section:1.cv-section on rgb(237, 241, 244)":
-    "#896: a tinted band behind the bilateral cards",
-  "receipt-bilateral|1280|light|V10-background:card div:1>div:1>div:1>section:1>div:1>div:1>div:1>dl:1.cv-metrics on rgb(237, 241, 244)":
-    "#896: a tinted band behind the bilateral cards",
-  "receipt-bilateral|1280|light|V10-background:card div:1>div:1>div:2>section:1.cv-section on rgb(248, 234, 204)":
-    "#896: a tinted band behind the bilateral cards",
-  "receipt-bilateral|1280|light|V10-background:card div:1>div:1>div:2>section:1>div:1>div:1>div:1>dl:1.cv-metrics on rgb(248, 234, 204)":
-    "#896: a tinted band behind the bilateral cards",
-  "receipt-bilateral|393|dark|V10-background:card div:1>div:1>div:1>section:1.cv-section on rgb(44, 53, 62)":
-    "#896: a tinted band behind the bilateral cards",
-  "receipt-bilateral|393|dark|V10-background:card div:1>div:1>div:1>section:1>div:1>div:1>div:1>dl:1.cv-metrics on rgb(44, 53, 62)":
-    "#896: a tinted band behind the bilateral cards",
-  "receipt-bilateral|393|dark|V10-background:card div:1>div:1>div:2>section:1.cv-section on rgb(58, 49, 34)":
-    "#896: a tinted band behind the bilateral cards",
-  "receipt-bilateral|393|dark|V10-background:card div:1>div:1>div:2>section:1>div:1>div:1>div:1>dl:1.cv-metrics on rgb(58, 49, 34)":
-    "#896: a tinted band behind the bilateral cards",
-  "receipt-bilateral|393|light|V10-background:card div:1>div:1>div:1>section:1.cv-section on rgb(237, 241, 244)":
-    "#896: a tinted band behind the bilateral cards",
-  "receipt-bilateral|393|light|V10-background:card div:1>div:1>div:1>section:1>div:1>div:1>div:1>dl:1.cv-metrics on rgb(237, 241, 244)":
-    "#896: a tinted band behind the bilateral cards",
-  "receipt-bilateral|393|light|V10-background:card div:1>div:1>div:2>section:1.cv-section on rgb(248, 234, 204)":
-    "#896: a tinted band behind the bilateral cards",
-  "receipt-bilateral|393|light|V10-background:card div:1>div:1>div:2>section:1>div:1>div:1>div:1>dl:1.cv-metrics on rgb(248, 234, 204)":
-    "#896: a tinted band behind the bilateral cards",
-  "receipt-bilateral|1280|dark|V11-contrast:rgb(107, 116, 130) on rgb(18, 18, 18)":
-    "#899: in a light-dark host these receipt parts do not switch to dark",
-  "receipt-bilateral|1280|dark|V11-contrast:rgb(138, 106, 47) on rgb(18, 18, 18)":
-    "#899: in a light-dark host these receipt parts do not switch to dark",
-  "receipt-bilateral|1280|dark|V11-contrast:rgb(255, 255, 255) on rgb(228, 236, 247)":
-    "#899: in a light-dark host these receipt parts do not switch to dark",
-  "receipt-bilateral|1280|dark|V11-contrast:rgb(255, 255, 255) on rgb(236, 233, 225)":
-    "#899: in a light-dark host these receipt parts do not switch to dark",
-  "receipt-bilateral|1280|dark|V11-contrast:rgb(255, 255, 255) on rgb(244, 241, 234)":
-    "#899: in a light-dark host these receipt parts do not switch to dark",
-  "receipt-bilateral|1280|dark|V11-contrast:rgb(255, 255, 255) on rgb(251, 239, 217)":
-    "#899: in a light-dark host these receipt parts do not switch to dark",
-  "receipt-bilateral|1280|dark|V11-contrast:rgb(255, 255, 255) on rgb(255, 255, 255)":
-    "#899: in a light-dark host these receipt parts do not switch to dark",
-  "receipt-bilateral|1280|dark|V11-contrast:rgb(46, 125, 91) on rgb(227, 241, 234)":
-    "#899: in a light-dark host these receipt parts do not switch to dark",
-  "receipt-bilateral|393|dark|V11-contrast:rgb(107, 116, 130) on rgb(18, 18, 18)":
-    "#899: in a light-dark host these receipt parts do not switch to dark",
-  "receipt-bilateral|393|dark|V11-contrast:rgb(138, 106, 47) on rgb(18, 18, 18)":
-    "#899: in a light-dark host these receipt parts do not switch to dark",
-  "receipt-bilateral|393|dark|V11-contrast:rgb(255, 255, 255) on rgb(228, 236, 247)":
-    "#899: in a light-dark host these receipt parts do not switch to dark",
-  "receipt-bilateral|393|dark|V11-contrast:rgb(255, 255, 255) on rgb(236, 233, 225)":
-    "#899: in a light-dark host these receipt parts do not switch to dark",
-  "receipt-bilateral|393|dark|V11-contrast:rgb(255, 255, 255) on rgb(244, 241, 234)":
-    "#899: in a light-dark host these receipt parts do not switch to dark",
-  "receipt-bilateral|393|dark|V11-contrast:rgb(255, 255, 255) on rgb(251, 239, 217)":
-    "#899: in a light-dark host these receipt parts do not switch to dark",
-  "receipt-bilateral|393|dark|V11-contrast:rgb(255, 255, 255) on rgb(255, 255, 255)":
-    "#899: in a light-dark host these receipt parts do not switch to dark",
-  "receipt-bilateral|393|dark|V11-contrast:rgb(46, 125, 91) on rgb(227, 241, 234)":
-    "#899: in a light-dark host these receipt parts do not switch to dark",
-  "receipt-deal|1280|dark|V11-contrast:rgb(107, 116, 130) on rgb(18, 18, 18)":
-    "#899: in a light-dark host these receipt parts do not switch to dark",
-  "receipt-deal|1280|dark|V11-contrast:rgb(238, 241, 243) on rgb(228, 236, 247)":
-    "#899: in a light-dark host these receipt parts do not switch to dark",
-  "receipt-deal|1280|dark|V11-contrast:rgb(238, 241, 243) on rgb(236, 233, 225)":
-    "#899: in a light-dark host these receipt parts do not switch to dark",
-  "receipt-deal|1280|dark|V11-contrast:rgb(238, 241, 243) on rgb(244, 241, 234)":
-    "#899: in a light-dark host these receipt parts do not switch to dark",
-  "receipt-deal|1280|dark|V11-contrast:rgb(238, 241, 243) on rgb(251, 239, 217)":
-    "#899: in a light-dark host these receipt parts do not switch to dark",
-  "receipt-deal|1280|dark|V11-contrast:rgb(238, 241, 243) on rgb(255, 255, 255)":
-    "#899: in a light-dark host these receipt parts do not switch to dark",
-  "receipt-deal|1280|dark|V11-contrast:rgb(46, 125, 91) on rgb(227, 241, 234)":
-    "#899: in a light-dark host these receipt parts do not switch to dark",
-  "receipt-deal|393|dark|V11-contrast:rgb(107, 116, 130) on rgb(18, 18, 18)":
-    "#899: in a light-dark host these receipt parts do not switch to dark",
-  "receipt-deal|393|dark|V11-contrast:rgb(238, 241, 243) on rgb(228, 236, 247)":
-    "#899: in a light-dark host these receipt parts do not switch to dark",
-  "receipt-deal|393|dark|V11-contrast:rgb(238, 241, 243) on rgb(236, 233, 225)":
-    "#899: in a light-dark host these receipt parts do not switch to dark",
-  "receipt-deal|393|dark|V11-contrast:rgb(238, 241, 243) on rgb(244, 241, 234)":
-    "#899: in a light-dark host these receipt parts do not switch to dark",
-  "receipt-deal|393|dark|V11-contrast:rgb(238, 241, 243) on rgb(251, 239, 217)":
-    "#899: in a light-dark host these receipt parts do not switch to dark",
-  "receipt-deal|393|dark|V11-contrast:rgb(238, 241, 243) on rgb(255, 255, 255)":
-    "#899: in a light-dark host these receipt parts do not switch to dark",
-  "receipt-deal|393|dark|V11-contrast:rgb(46, 125, 91) on rgb(227, 241, 234)":
-    "#899: in a light-dark host these receipt parts do not switch to dark",
-  "receipt-provider|1280|dark|V11-contrast:rgb(107, 116, 130) on rgb(18, 18, 18)":
-    "#899: in a light-dark host these receipt parts do not switch to dark",
-  "receipt-provider|1280|dark|V11-contrast:rgb(138, 106, 47) on rgb(18, 18, 18)":
-    "#899: in a light-dark host these receipt parts do not switch to dark",
-  "receipt-provider|1280|dark|V11-contrast:rgb(138, 106, 47) on rgb(251, 239, 217)":
-    "#899: in a light-dark host these receipt parts do not switch to dark",
-  "receipt-provider|1280|dark|V11-contrast:rgb(255, 255, 255) on rgb(228, 236, 247)":
-    "#899: in a light-dark host these receipt parts do not switch to dark",
-  "receipt-provider|1280|dark|V11-contrast:rgb(255, 255, 255) on rgb(236, 233, 225)":
-    "#899: in a light-dark host these receipt parts do not switch to dark",
-  "receipt-provider|1280|dark|V11-contrast:rgb(255, 255, 255) on rgb(244, 241, 234)":
-    "#899: in a light-dark host these receipt parts do not switch to dark",
-  "receipt-provider|1280|dark|V11-contrast:rgb(255, 255, 255) on rgb(251, 239, 217)":
-    "#899: in a light-dark host these receipt parts do not switch to dark",
-  "receipt-provider|1280|dark|V11-contrast:rgb(255, 255, 255) on rgb(255, 255, 255)":
-    "#899: in a light-dark host these receipt parts do not switch to dark",
-  "receipt-provider|1280|dark|V9-left-edge:header vs card":
-    "#895: the v0 header text and the first card text start 13 px apart",
-  "receipt-provider|1280|light|V9-left-edge:header vs card":
-    "#895: the v0 header text and the first card text start 13 px apart",
-  "receipt-provider|393|dark|V11-contrast:rgb(107, 116, 130) on rgb(18, 18, 18)":
-    "#899: in a light-dark host these receipt parts do not switch to dark",
-  "receipt-provider|393|dark|V11-contrast:rgb(138, 106, 47) on rgb(18, 18, 18)":
-    "#899: in a light-dark host these receipt parts do not switch to dark",
-  "receipt-provider|393|dark|V11-contrast:rgb(138, 106, 47) on rgb(251, 239, 217)":
-    "#899: in a light-dark host these receipt parts do not switch to dark",
-  "receipt-provider|393|dark|V11-contrast:rgb(255, 255, 255) on rgb(228, 236, 247)":
-    "#899: in a light-dark host these receipt parts do not switch to dark",
-  "receipt-provider|393|dark|V11-contrast:rgb(255, 255, 255) on rgb(236, 233, 225)":
-    "#899: in a light-dark host these receipt parts do not switch to dark",
-  "receipt-provider|393|dark|V11-contrast:rgb(255, 255, 255) on rgb(244, 241, 234)":
-    "#899: in a light-dark host these receipt parts do not switch to dark",
-  "receipt-provider|393|dark|V11-contrast:rgb(255, 255, 255) on rgb(251, 239, 217)":
-    "#899: in a light-dark host these receipt parts do not switch to dark",
-  "receipt-provider|393|dark|V11-contrast:rgb(255, 255, 255) on rgb(255, 255, 255)":
-    "#899: in a light-dark host these receipt parts do not switch to dark",
-  "receipt-provider|393|dark|V3-sideways-scroll:open":
-    "#897: the provider receipt's verification page is wider than 393 px",
-  "receipt-provider|393|dark|V9-left-edge:header vs card":
-    "#895: the v0 header text and the first card text start 13 px apart",
-  "receipt-provider|393|light|V3-sideways-scroll:open":
-    "#897: the provider receipt's verification page is wider than 393 px",
-  "receipt-provider|393|light|V9-left-edge:header vs card":
-    "#895: the v0 header text and the first card text start 13 px apart",
-  "receipt-seller|1280|dark|V11-contrast:rgb(107, 116, 130) on rgb(18, 18, 18)":
-    "#899: in a light-dark host these receipt parts do not switch to dark",
-  "receipt-seller|1280|dark|V11-contrast:rgb(138, 106, 47) on rgb(18, 18, 18)":
-    "#899: in a light-dark host these receipt parts do not switch to dark",
-  "receipt-seller|1280|dark|V11-contrast:rgb(255, 255, 255) on rgb(228, 236, 247)":
-    "#899: in a light-dark host these receipt parts do not switch to dark",
-  "receipt-seller|1280|dark|V11-contrast:rgb(255, 255, 255) on rgb(236, 233, 225)":
-    "#899: in a light-dark host these receipt parts do not switch to dark",
-  "receipt-seller|1280|dark|V11-contrast:rgb(255, 255, 255) on rgb(244, 241, 234)":
-    "#899: in a light-dark host these receipt parts do not switch to dark",
-  "receipt-seller|1280|dark|V11-contrast:rgb(255, 255, 255) on rgb(251, 239, 217)":
-    "#899: in a light-dark host these receipt parts do not switch to dark",
-  "receipt-seller|1280|dark|V11-contrast:rgb(255, 255, 255) on rgb(255, 255, 255)":
-    "#899: in a light-dark host these receipt parts do not switch to dark",
-  "receipt-seller|1280|dark|V11-contrast:rgb(46, 125, 91) on rgb(227, 241, 234)":
-    "#899: in a light-dark host these receipt parts do not switch to dark",
-  "receipt-seller|1280|dark|V9-left-edge:header vs card":
-    "#895: the v0 header text and the first card text start 13 px apart",
-  "receipt-seller|1280|light|V9-left-edge:header vs card":
-    "#895: the v0 header text and the first card text start 13 px apart",
-  "receipt-seller|393|dark|V11-contrast:rgb(107, 116, 130) on rgb(18, 18, 18)":
-    "#899: in a light-dark host these receipt parts do not switch to dark",
-  "receipt-seller|393|dark|V11-contrast:rgb(138, 106, 47) on rgb(18, 18, 18)":
-    "#899: in a light-dark host these receipt parts do not switch to dark",
-  "receipt-seller|393|dark|V11-contrast:rgb(255, 255, 255) on rgb(228, 236, 247)":
-    "#899: in a light-dark host these receipt parts do not switch to dark",
-  "receipt-seller|393|dark|V11-contrast:rgb(255, 255, 255) on rgb(236, 233, 225)":
-    "#899: in a light-dark host these receipt parts do not switch to dark",
-  "receipt-seller|393|dark|V11-contrast:rgb(255, 255, 255) on rgb(244, 241, 234)":
-    "#899: in a light-dark host these receipt parts do not switch to dark",
-  "receipt-seller|393|dark|V11-contrast:rgb(255, 255, 255) on rgb(251, 239, 217)":
-    "#899: in a light-dark host these receipt parts do not switch to dark",
-  "receipt-seller|393|dark|V11-contrast:rgb(255, 255, 255) on rgb(255, 255, 255)":
-    "#899: in a light-dark host these receipt parts do not switch to dark",
-  "receipt-seller|393|dark|V11-contrast:rgb(46, 125, 91) on rgb(227, 241, 234)":
-    "#899: in a light-dark host these receipt parts do not switch to dark",
-  "receipt-seller|393|dark|V9-left-edge:header vs card":
-    "#895: the v0 header text and the first card text start 13 px apart",
-  "receipt-seller|393|light|V9-left-edge:header vs card":
-    "#895: the v0 header text and the first card text start 13 px apart",
-  "receipt-unilateral|1280|dark|V11-contrast:rgb(107, 116, 130) on rgb(18, 18, 18)":
-    "#899: in a light-dark host these receipt parts do not switch to dark",
-  "receipt-unilateral|1280|dark|V11-contrast:rgb(138, 106, 47) on rgb(18, 18, 18)":
-    "#899: in a light-dark host these receipt parts do not switch to dark",
-  "receipt-unilateral|1280|dark|V11-contrast:rgb(255, 255, 255) on rgb(228, 236, 247)":
-    "#899: in a light-dark host these receipt parts do not switch to dark",
-  "receipt-unilateral|1280|dark|V11-contrast:rgb(255, 255, 255) on rgb(236, 233, 225)":
-    "#899: in a light-dark host these receipt parts do not switch to dark",
-  "receipt-unilateral|1280|dark|V11-contrast:rgb(255, 255, 255) on rgb(244, 241, 234)":
-    "#899: in a light-dark host these receipt parts do not switch to dark",
-  "receipt-unilateral|1280|dark|V11-contrast:rgb(255, 255, 255) on rgb(251, 239, 217)":
-    "#899: in a light-dark host these receipt parts do not switch to dark",
-  "receipt-unilateral|1280|dark|V11-contrast:rgb(255, 255, 255) on rgb(255, 255, 255)":
-    "#899: in a light-dark host these receipt parts do not switch to dark",
-  "receipt-unilateral|1280|dark|V11-contrast:rgb(46, 125, 91) on rgb(227, 241, 234)":
-    "#899: in a light-dark host these receipt parts do not switch to dark",
-  "receipt-unilateral|1280|dark|V9-left-edge:header vs card":
-    "#895: the v0 header text and the first card text start 13 px apart",
-  "receipt-unilateral|1280|light|V9-left-edge:header vs card":
-    "#895: the v0 header text and the first card text start 13 px apart",
-  "receipt-unilateral|393|dark|V11-contrast:rgb(107, 116, 130) on rgb(18, 18, 18)":
-    "#899: in a light-dark host these receipt parts do not switch to dark",
-  "receipt-unilateral|393|dark|V11-contrast:rgb(138, 106, 47) on rgb(18, 18, 18)":
-    "#899: in a light-dark host these receipt parts do not switch to dark",
-  "receipt-unilateral|393|dark|V11-contrast:rgb(255, 255, 255) on rgb(228, 236, 247)":
-    "#899: in a light-dark host these receipt parts do not switch to dark",
-  "receipt-unilateral|393|dark|V11-contrast:rgb(255, 255, 255) on rgb(236, 233, 225)":
-    "#899: in a light-dark host these receipt parts do not switch to dark",
-  "receipt-unilateral|393|dark|V11-contrast:rgb(255, 255, 255) on rgb(244, 241, 234)":
-    "#899: in a light-dark host these receipt parts do not switch to dark",
-  "receipt-unilateral|393|dark|V11-contrast:rgb(255, 255, 255) on rgb(251, 239, 217)":
-    "#899: in a light-dark host these receipt parts do not switch to dark",
-  "receipt-unilateral|393|dark|V11-contrast:rgb(255, 255, 255) on rgb(255, 255, 255)":
-    "#899: in a light-dark host these receipt parts do not switch to dark",
-  "receipt-unilateral|393|dark|V11-contrast:rgb(46, 125, 91) on rgb(227, 241, 234)":
-    "#899: in a light-dark host these receipt parts do not switch to dark",
-  "receipt-unilateral|393|dark|V9-left-edge:header vs card":
-    "#895: the v0 header text and the first card text start 13 px apart",
-  "receipt-unilateral|393|light|V9-left-edge:header vs card":
-    "#895: the v0 header text and the first card text start 13 px apart",
-  "report-outcomes|393|light|V3-sideways-scroll:open":
-    "#898: the Outcomes report's table is wider than 393 px",
-};
+export const GEOMETRY_KNOWN: Record<string, string> = {};
 
 describe.skipIf(executablePath === undefined)(
   "the nine page kinds keep one edge, one background and readable dark text (#879 V3 V9 V10 V11)",
@@ -1289,6 +1071,92 @@ describe.skipIf(executablePath === undefined)(
       expect(stale, "remove a fixed page's GEOMETRY_KNOWN entry").toEqual([]);
     });
 
+    // V9 compares the header with the first card only. On the v0 receipts
+    // every plain line of L0 (the title, the checked line, the lines beside
+    // the tiles, the private banner) takes the tile's inset, so each starts
+    // where the tile's text does (#895).
+    for (const id of [
+      "receipt-seller",
+      "receipt-provider",
+      "receipt-unilateral",
+    ])
+      for (const width of WIDTHS)
+        it(`${id} at ${width} px: every plain L0 line starts at the tile text's edge (#895)`, async () => {
+          const page = visualPages().find((p) => p.id === id)!;
+          const tab = await open(page, width, "light");
+          try {
+            const edges = await tab.evaluate(() => {
+              const level = '[data-receipt-module] [data-level="L0"]';
+              // The tile's text: its first visible text node.
+              const walker = document.createTreeWalker(
+                document.querySelector(`${level} .cv-metric`)!,
+                NodeFilter.SHOW_TEXT,
+              );
+              let tile: number | null = null;
+              for (
+                let n = walker.nextNode();
+                n !== null && tile === null;
+                n = walker.nextNode()
+              ) {
+                if ((n.textContent ?? "").trim() === "") continue;
+                const range = document.createRange();
+                range.selectNodeContents(n);
+                const r = range.getClientRects()[0];
+                if (r !== undefined && r.width > 0) tile = r.left;
+              }
+              // A line's content edge: where its text starts, whatever inline
+              // box (the verified pill) its first word sits in.
+              const lines = Array.from(
+                document.querySelectorAll(
+                  `${level} > :is(h2, p), ${level} > :is([data-headline], .cv-provider-receipt) > p`,
+                ),
+              ).filter((e) => e.getBoundingClientRect().height > 0);
+              return {
+                tile,
+                lines: lines.map((e) => {
+                  const s = getComputedStyle(e);
+                  return {
+                    line: `${e.tagName.toLowerCase()} ${(e.textContent ?? "").trim().slice(0, 30)}`,
+                    at:
+                      e.getBoundingClientRect().left +
+                      parseFloat(s.borderLeftWidth) +
+                      parseFloat(s.paddingLeft),
+                  };
+                }),
+              };
+            });
+            expect(edges.tile).not.toBeNull();
+            expect(edges.lines.length).toBeGreaterThan(2);
+            for (const l of edges.lines)
+              expect(
+                Math.abs(l.at! - edges.tile!),
+                `${id} ${width}: ${l.line} at ${l.at} vs tile text at ${edges.tile}`,
+              ).toBeLessThan(0.5);
+          } finally {
+            await tab.context().close();
+          }
+        }, 120000);
+
+    // A host that declares `color-scheme: light dark` and sets none of the
+    // shell's tokens: the shell's own colours follow the scheme as one set,
+    // so no text turns light on a page that stays white and none stays dark
+    // on a verification panel that turned dark (#899). Every rule runs, with
+    // every toggle open.
+    for (const page of visualPages().filter((p) => p.template === "receipt"))
+      for (const width of WIDTHS)
+        it(`${page.id} at ${width} px, dark, in a host that only declares its scheme (#899)`, async () => {
+          const host: VisualPage = {
+            ...page,
+            html: (scheme) => page.html(scheme, SCHEME_ONLY_HOST),
+          };
+          const tab = await open(host, width, "dark");
+          try {
+            expect(await violations(tab, host, "dark")).toEqual([]);
+          } finally {
+            await tab.context().close();
+          }
+        }, 120000);
+
     describe("each rule passes a real page and fails it with one defect injected", () => {
       /** The rules found on a page at 393 with one CSSOM change, read back to prove it applied. */
       const injected = async (
@@ -1360,11 +1228,12 @@ describe.skipIf(executablePath === undefined)(
           ),
         ).toContain("V10-background:header on rgb(250, 249, 246)");
       });
-      it("V10: a known band's colour behind another card of the same classes is a new violation", async () => {
+      it("V10: a band behind two cards of the same classes is two violations, each named by its place", async () => {
         // The bilateral Joins section is a section.cv-section like each
-        // party's, and rgb(237, 241, 244) is a known band behind a party's
-        // section (#896); painted behind Joins (the L0 level it sits in), it
-        // is a key no KNOWN entry covers.
+        // party's. A band painted behind the L0 level is behind both, and
+        // each is reported under its own place in the module, so an entry
+        // for one card never covers the other (#896 was such a band behind
+        // the party sections only).
         const found = await injected(
           "receipt-bilateral",
           "light",
@@ -1372,13 +1241,12 @@ describe.skipIf(executablePath === undefined)(
           "background-color",
           "rgb(237, 241, 244)",
         );
-        const fresh = found.filter(
-          (v) =>
-            v.startsWith("V10-background:card ") &&
-            /section:\d+\.cv-section on rgb\(237, 241, 244\)$/u.test(key(v)) &&
-            GEOMETRY_KNOWN[`receipt-bilateral|393|light|${v}`] === undefined,
+        expect(found).toEqual(
+          expect.arrayContaining([
+            "V10-background:card div:1>section:1.cv-section on rgb(237, 241, 244)",
+            "V10-background:card div:1>div:1>div:1>section:1.cv-section on rgb(237, 241, 244)",
+          ]),
         );
-        expect(fresh.length, found.join("\n")).toBeGreaterThan(0);
       });
       it("V10: a gradient behind the header fails as unmeasured, not as missing", async () => {
         const found = await injected(

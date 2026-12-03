@@ -60,8 +60,12 @@ export interface VisualPage {
   readonly region: string;
   readonly schemes: readonly Scheme[];
   readonly probe: SchemeProbe;
-  /** The page for a scheme (the dark receipt adds the host's scheme declaration). */
-  html(scheme: Scheme): Promise<string>;
+  /**
+   * The page for a scheme (the dark receipt adds the host's scheme
+   * declaration). A receipt takes another host theme in `themeCss`, in place
+   * of the one its scheme picks.
+   */
+  html(scheme: Scheme, themeCss?: string): Promise<string>;
 }
 
 /**
@@ -74,6 +78,13 @@ export interface VisualPage {
  */
 export const LIGHT_DARK_HOST =
   ":root{color-scheme:light dark;--aac-bg:Canvas;--aac-fg:CanvasText;--aac-page-bg:Canvas}";
+
+/**
+ * A host that declares `color-scheme: light dark` and sets none of the
+ * shell's tokens, so the shell's own colours must follow the scheme
+ * (capsule-viewer#899).
+ */
+export const SCHEME_ONLY_HOST = ":root{color-scheme:light dark}";
 
 /**
  * A page as a host emits it: the core runtime, the module (if any), and the
@@ -175,12 +186,12 @@ export function visualPages(): VisualPage[] {
         region: visibleReceipt(r.kind, r.kind === "deal" ? "v1" : "v0"),
         schemes: ["light", "dark"],
         probe: "receipt",
-        html: (scheme) =>
+        html: (scheme, themeCss) =>
           emitted(
             r.bundle(),
             r.kind,
             r.options(),
-            scheme === "dark" ? LIGHT_DARK_HOST : "",
+            themeCss ?? (scheme === "dark" ? LIGHT_DARK_HOST : ""),
           ),
       }),
     ),
