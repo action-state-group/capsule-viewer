@@ -429,23 +429,45 @@ export function deriveReport(
           .toLocaleString()
       : null;
   if (how === "gapday") {
-    // outcome-report-view.ts renderCalendar: a day strictly between two of
-    // the report's consecutive days that no day, and no not-yet-in-force
-    // conversation, holds.
+    // outcome-report-view.ts renderCalendar: the days strictly between two
+    // of the report's consecutive days that no day, and no not-yet-in-force
+    // conversation, holds, in order. Recomputed here as a list and compared
+    // with the element's own place among the drawn empty days.
     const days = Array.isArray(v)
       ? v.map((d) => (d as { date?: string }).date ?? "")
       : [];
-    const later = Array.isArray(values[1]) ? values[1] : [];
-    const text = el?.textContent ?? "";
-    const between = days.some(
-      (d, i) => i > 0 && days[i - 1]! < text && text < d,
+    const later = new Set(
+      (Array.isArray(values[1]) ? values[1] : []).map(
+        (c) => (c as { dated?: { date?: string } }).dated?.date,
+      ),
     );
-    const held =
-      days.includes(text) ||
-      later.some(
-        (c) => (c as { dated?: { date?: string } }).dated?.date === text,
-      );
-    return /^\d{4}-\d{2}-\d{2}$/u.test(text) && between && !held ? text : null;
+    const want: string[] = [];
+    const isDate = (d: string): boolean =>
+      /^\d{4}-\d{2}-\d{2}$/u.test(d) &&
+      new Date(`${d}T00:00:00Z`).toISOString().slice(0, 10) === d;
+    let previous: string | undefined;
+    for (const d of days) {
+      if (!isDate(d)) continue;
+      if (previous !== undefined) {
+        const at = new Date(`${previous}T00:00:00Z`);
+        for (
+          at.setUTCDate(at.getUTCDate() + 1);
+          ;
+          at.setUTCDate(at.getUTCDate() + 1)
+        ) {
+          const day = at.toISOString().slice(0, 10);
+          if (day >= d) break;
+          if (!later.has(day)) want.push(day);
+        }
+      }
+      previous = d;
+    }
+    const list = el?.closest(".cal");
+    const drawn = list
+      ? [...list.querySelectorAll('[data-no-cases="true"] .dn')]
+      : [];
+    const index = drawn.findIndex((d) => el !== undefined && d.contains(el));
+    return index < 0 ? null : (want[index] ?? null);
   }
   if (how === "firstyear") {
     // The year of the first day of the report's days (outcome-report-view.ts reportTitle).

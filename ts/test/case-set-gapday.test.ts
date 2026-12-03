@@ -8,26 +8,48 @@
 import { describe, expect, it } from "vitest";
 import { deriveReport } from "./helpers/contract-report-adapter.js";
 
-const day = (text: string): Element => {
-  const el = document.createElement("data");
-  el.textContent = text;
-  return el;
+/** A drawn Day by day list with one empty-day row per text; the derivation is asked about row `at`. */
+const row = (texts: readonly string[], at: number): Element => {
+  const list = document.createElement("div");
+  list.className = "cal";
+  let target: Element | undefined;
+  for (const [i, text] of texts.entries()) {
+    const item = document.createElement("div");
+    item.className = "day";
+    item.dataset.noCases = "true";
+    const dn = document.createElement("div");
+    dn.className = "dn";
+    const value = document.createElement("data");
+    value.textContent = text;
+    dn.append(value);
+    item.append(dn);
+    list.append(item);
+    if (i === at) target = value;
+  }
+  return target!;
 };
 const days = [{ date: "2025-06-01" }, { date: "2025-06-04" }];
-const gap = (text: string, later: unknown[] = []): string | null | undefined =>
-  deriveReport("gapday", [days, later], [], undefined, day(text));
+const gap = (
+  texts: readonly string[],
+  at: number,
+  later: unknown[] = [],
+  over = days,
+): string | null | undefined =>
+  deriveReport("gapday", [over, later], [], undefined, row(texts, at));
 
 describe("the gapday derivation", () => {
-  it("passes a day between two report days that nothing holds", () => {
-    expect(gap("2025-06-02")).toBe("2025-06-02");
-    expect(gap("2025-06-03")).toBe("2025-06-03");
+  it("gives each drawn empty day the day it must be, in order", () => {
+    expect(gap(["2025-06-02", "2025-06-03"], 0)).toBe("2025-06-02");
+    expect(gap(["2025-06-02", "2025-06-03"], 1)).toBe("2025-06-03");
   });
-  it("fails a report day, a day outside the span, and a day a later conversation holds", () => {
-    expect(gap("2025-06-01")).toBeNull();
-    expect(gap("2025-06-04")).toBeNull();
-    expect(gap("2025-06-05")).toBeNull();
-    expect(gap("2025-05-31")).toBeNull();
-    expect(gap("2025-06-02", [{ dated: { date: "2025-06-02" } }])).toBeNull();
-    expect(gap("06 Jun")).toBeNull();
+  it("leaves out a day a not-yet-in-force conversation holds", () => {
+    expect(gap(["2025-06-03"], 0, [{ dated: { date: "2025-06-02" } }])).toBe(
+      "2025-06-03",
+    );
+  });
+  it("never yields a day that is not a calendar day, and an extra row has none", () => {
+    const month = [{ date: "2025-06-30" }, { date: "2025-07-02" }];
+    expect(gap(["2025-07-01"], 0, [], month)).toBe("2025-07-01");
+    expect(gap(["2025-06-31", "2025-07-01"], 1, [], month)).toBeNull();
   });
 });
