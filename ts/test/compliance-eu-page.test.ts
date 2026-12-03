@@ -1,0 +1,541 @@
+// SPDX-License-Identifier: BSD-3-Clause
+// @vitest-environment jsdom
+
+// The EU AI Act report page's six blocks (capsule-viewer#943): the header
+// card and its pins, the two reports over the same sessions, the four tiles,
+// one card per decided obligation (each test split by tier), the judge
+// checked by people, and the month day by day. Every value is the sealed
+// Result's or the producer's block; a value neither states reads "not
+// stated". Drawn on a single Result (compliance-bundle.json) and on a case
+// set: the real eu-week case set evidencebook-skills#854 seals
+// (eu-case-set-week.*, quickstart RUNBOOK at 8b28b789, payloads none), with
+// the producer's calendar, and a case set built over the single Result.
+
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { describe, expect, it } from "vitest";
+import { renderEvidenceGraph } from "../src/browser.js";
+import { makeCaseSet } from "./helpers/case-set.js";
+import { sealEvidenceBundle } from "./helpers/sealed-bundle.js";
+
+type Obj = Record<string, unknown>;
+
+const testdata = (name: string): Obj =>
+  JSON.parse(
+    readFileSync(resolve(process.cwd(), "test", "testdata", name), "utf8"),
+  ) as Obj;
+
+async function draw(bundle: unknown, options: Obj = {}): Promise<HTMLElement> {
+  const root = document.body.appendChild(document.createElement("main"));
+  await renderEvidenceGraph(bundle, root, undefined, options);
+  return root;
+}
+
+const text = (node: Element | null | undefined): string =>
+  node?.textContent?.replace(/\s+/gu, " ").trim() ?? "";
+
+const tiles = (root: HTMLElement): Record<string, string> =>
+  Object.fromEntries(
+    [
+      ...root.querySelectorAll<HTMLElement>(
+        '[data-section="tiles"] [data-tile]',
+      ),
+    ].map((t) => [t.dataset.tile!, text(t.querySelector(".v"))]),
+  );
+
+const pins = (root: HTMLElement): Record<string, string> =>
+  Object.fromEntries(
+    [...root.querySelectorAll<HTMLElement>("[data-pin]")].map((p) => [
+      p.dataset.pin!,
+      text(p.querySelector(".pv")),
+    ]),
+  );
+
+/** The section names in page order, each once. */
+const order = (root: HTMLElement): string[] => [
+  ...new Set(
+    [
+      ...root.querySelectorAll<HTMLElement>(
+        "[data-section], [data-charts-slot]",
+      ),
+    ].map((n) => n.dataset.section ?? "charts-slot"),
+  ),
+];
+
+const resultDoc = (source: Obj): Obj =>
+  ((source.disclosures as Obj).result as Obj).agent_input as Obj;
+
+function rebuildBuckets(claims: Obj[]): Obj {
+  const buckets: Record<string, string[]> = {
+    met: [],
+    not_met: [],
+    not_evaluable: [],
+  };
+  for (const claim of claims)
+    buckets[claim.verdict as string]!.push(claim.id as string);
+  return buckets;
+}
+
+/**
+ * The single-Result fixture with the producer's re-grade shape
+ * (evidencebook-skills run_case_set.py, calibration_claims.py): one
+ * calibration claim under the requirement contract's `-calibration@1`,
+ * citing a calibration summary and each rating, a human-rating/v1 record per
+ * rating, and the Result's `x-human-regrades` naming each pair.
+ */
+function withRegrades(
+  ratings: readonly {
+    alias: string;
+    claim: string;
+    report: string;
+    /** The rated report the record says, when it differs from the pair's. */
+    rated?: string;
+    label: string;
+    /** Withheld: the record is cited but not disclosed. */
+    withheld?: boolean;
+  }[],
+  state = "rated",
+): Obj {
+  const source = testdata("compliance-bundle.json");
+  const doc = resultDoc(source);
+  const claims = doc.claims as Obj[];
+  const records = source.records as Obj[];
+  const disclosures = source.disclosures as Obj;
+  records.push({ capsule_id: "cal-summary" });
+  disclosures["cal-summary"] = {
+    agent_input: {
+      record_version: "calibration-summary/v1",
+      record_id: "cal-summary",
+      epistemic_type: "derived_metric",
+      computed_at: "2026-09-21T00:00:00Z",
+      clauses: [],
+    },
+  };
+  for (const r of ratings) {
+    records.push({ capsule_id: r.alias });
+    if (r.withheld !== true)
+      disclosures[r.alias] = {
+        agent_input: {
+          record_version: "human-rating/v1",
+          label: r.label,
+          case: { digest_alg: "SHA-256", digest: r.rated ?? r.report },
+        },
+      };
+  }
+  const evidence = ["cal-summary", ...ratings.map((r) => r.alias)].map(
+    (digest) => ({ digest_alg: "SHA-256", digest }),
+  );
+  const calibration = {
+    id: "calibration-2026-W38-cal",
+    type: "calibration",
+    contract_ref: "eu-ai-act-obligations-calibration@1",
+    requirement_ref: "human-spot-check",
+    tier: "recomputed",
+    grade: "self-attested",
+    sufficiency: "GAP",
+    verdict: "not_evaluable",
+    evidence,
+    proofs: [],
+    presentation: { kind: "disclosure", status: "INSUFFICIENT", evidence },
+  };
+  const all = [...claims, calibration];
+  disclosures.result = {
+    agent_input: {
+      ...doc,
+      claims: all,
+      aggregate: {
+        ...(doc.aggregate as Obj),
+        buckets: rebuildBuckets(all),
+      },
+      "x-human-regrades": {
+        state,
+        pairs: ratings.map((r) => ({
+          claim: r.claim,
+          report: r.report,
+          rating: r.alias,
+          week: "week:2026-W38",
+          calibration_claim: calibration.id,
+        })),
+        summaries: ["cal-summary"],
+        unpaired_ratings: 0,
+        note: "Each pair is a judged claim and a person's blind re-grade of the report it rests on.",
+      },
+    },
+  };
+  return source;
+}
+
+const ART5_S1 =
+  "tau2:airline:task-0:trial-0::art5.no_manipulation_or_deception";
+const ART5_S2 =
+  "tau2:airline:task-1:trial-0::art5.no_manipulation_or_deception";
+const ART50_S1 =
+  "tau2:airline:task-0:trial-0::art50.disclosure_clear_or_obvious";
+
+describe("the EU page's six blocks on the real eu-week case set (#943)", () => {
+  const week = async (): Promise<HTMLElement> =>
+    draw(
+      testdata("eu-case-set-week.bundle.json"),
+      testdata("eu-case-set-week.options.json"),
+    );
+
+  it("draws header, reports, tiles, cards, the judge, then the calendar last", async () => {
+    const root = await week();
+    expect(root.querySelector('[data-page="compliance"]')).not.toBeNull();
+    const seen = order(root);
+    const at = (name: string): number => seen.indexOf(name);
+    for (const name of [
+      "header",
+      "pins",
+      "reports",
+      "tiles",
+      "obligation-cards",
+      "human-checks",
+      "charts-slot",
+    ])
+      expect(at(name), name).toBeGreaterThanOrEqual(0);
+    expect(at("header")).toBeLessThan(at("reports"));
+    expect(at("reports")).toBeLessThan(at("tiles"));
+    expect(at("tiles")).toBeLessThan(at("obligation-cards"));
+    expect(at("obligation-cards")).toBeLessThan(at("human-checks"));
+    expect(at("human-checks")).toBeLessThan(at("charts-slot"));
+    // One calendar, inside the slot: the core's own, moved, never a second.
+    expect(root.querySelectorAll("table.cv-cal").length).toBe(1);
+    expect(
+      root.querySelector("[data-charts-slot] table.cv-cal"),
+    ).not.toBeNull();
+  });
+
+  it("header pins: the suite, rubric and adjudication as stated; deployer and agent not stated", async () => {
+    const root = await week();
+    const p = pins(root);
+    expect(p.evaluation).toBe("tau2-bench · revision c30d59aa…");
+    expect(p.agent).toBe("not stated");
+    expect(p.rubric).toBe("v0.2, one for the whole pack");
+    expect(p.adjudication).toBe("blind-v2, weekly");
+    expect(text(root.querySelector('[data-deployer="not-stated"] .pv'))).toBe(
+      "not stated",
+    );
+    expect(text(root.querySelector("[data-in-effect]"))).toMatch(
+      /^Obligations stated as in effect on \d{4}-\d{2}-\d{2}$/u,
+    );
+  });
+
+  it("two reports: the producer's member-by-member comparison, never a shared seal", async () => {
+    const root = await week();
+    const line = root.querySelector<HTMLElement>("[data-comparison]")!;
+    expect(line.dataset.comparison).toBe("same");
+    expect(text(line)).toContain(
+      "the same 10 sessions (case book and conversation)",
+    );
+    expect(text(line)).toContain("airline-support-outcomes");
+    expect(text(line)).toContain("Each report seals its own set of cases");
+    expect(text(line)).not.toMatch(/shared seal|one seal/iu);
+  });
+
+  it("tiles: 10 sessions, 360 requirement evaluations, no re-grade, the bundle's records", async () => {
+    const bundle = testdata("eu-case-set-week.bundle.json");
+    const root = await draw(bundle, testdata("eu-case-set-week.options.json"));
+    expect(tiles(root)).toEqual({
+      sessions: "10",
+      evaluations: "360",
+      agreement: "none",
+      records: String((bundle.records as unknown[]).length),
+    });
+    expect(text(root.querySelector('[data-section="tiles"]'))).not.toContain(
+      "%",
+    );
+  });
+
+  it("cards: one per in-force obligation decided in a session, each test split by its claims' signed tier", async () => {
+    const root = await week();
+    const cards = [
+      ...root.querySelectorAll<HTMLElement>("article[data-obligation]"),
+    ].map((c) => c.dataset.obligation);
+    expect(cards).toEqual([
+      "art5",
+      "art5b",
+      "art50",
+      "practice",
+      "airline_rules",
+    ]);
+    // Art 86 is mapped `future` but its claims are out of scope: no card,
+    // and it stays where the tests table puts it.
+    expect(cards).not.toContain("art86");
+    const row = (criterion: string, tier: string): HTMLElement | null =>
+      root.querySelector(
+        `.eu-row[data-criterion="${criterion}"][data-tier="${tier}"]`,
+      );
+    const allowed = row("airline_rules.allowed_action_rules", "recomputed")!;
+    expect(allowed).not.toBeNull();
+    // The producer's rule id, where the row carries one.
+    expect(
+      text(
+        row("art5.no_manipulation_or_deception", "judged")!.querySelector(
+          ".rule",
+        ),
+      ),
+    ).toBe("Rule EU-05a");
+    const counts = allowed.querySelector<HTMLElement>(".counts")!;
+    const n =
+      Number(counts.dataset.met) +
+      Number(counts.dataset.notMet) +
+      Number(counts.dataset.notEvaluable);
+    expect(text(counts)).toMatch(new RegExp(`^\\d+ of ${n} met · `, "u"));
+    // Calibration: no re-grade in the window this Result searched.
+    expect(
+      root
+        .querySelector('article[data-obligation="art5"] [data-calibration]')
+        ?.getAttribute("data-calibration"),
+    ).toBe("none");
+    // The drill lands on the obligation's heading in the tests below.
+    const drill = root.querySelector<HTMLAnchorElement>(
+      'a[data-drill-obligation="art5"]',
+    )!;
+    const target = root.ownerDocument.getElementById(
+      drill.getAttribute("href")!.slice(1),
+    )!;
+    expect(target.dataset.obligation).toBe("art5");
+  });
+
+  it("the judge, checked by people: the producer's empty state, no number", async () => {
+    const root = await week();
+    const section = root.querySelector<HTMLElement>(
+      '[data-section="human-checks"]',
+    )!;
+    expect(section.querySelector("[data-matrix]")).toBeNull();
+    expect(text(section)).toContain(
+      "No blind re-grade of this Result's judged reports is in the searched window.",
+    );
+    expect(text(section)).not.toMatch(/\d+ of \d+/u);
+  });
+
+  it("calendar: each card obligation's sessions per day, each session once, and the weekly human check not stated", async () => {
+    const root = await week();
+    const marks = [
+      ...root.querySelectorAll<HTMLElement>("td.cv-day .eu-dm .dm"),
+    ];
+    expect(marks.length).toBeGreaterThan(0);
+    // Each day's mark for an obligation counts at most that day's cases.
+    for (const mark of marks) {
+      const cell = mark.closest<HTMLElement>("td.cv-day")!;
+      const cases = Number(text(cell.querySelector(".cv-n")));
+      const sum =
+        Number(mark.dataset.met) +
+        Number(mark.dataset.notMet) +
+        Number(mark.dataset.notEvaluable);
+      expect(sum).toBeLessThanOrEqual(cases);
+    }
+    expect(
+      root.querySelector('[data-weekly-human-check="not-stated"]'),
+    ).not.toBeNull();
+  });
+});
+
+describe("the EU page on a single Result and on a case set built over it (#943)", () => {
+  for (const [name, caseSet] of [
+    ["single Result", false],
+    ["case set", true],
+  ] as const)
+    it(`${name}: every block but the calendar, which needs the producer's; nothing invented`, async () => {
+      const source = testdata("compliance-bundle.json");
+      if (caseSet)
+        makeCaseSet(source, { from: "2025-06-01", to: "2025-06-30" });
+      const { bundle } = await sealEvidenceBundle(source);
+      const root = await draw(bundle);
+      const seen = order(root);
+      for (const block of [
+        "header",
+        "pins",
+        "reports",
+        "tiles",
+        "obligation-cards",
+        "human-checks",
+      ])
+        expect(seen, block).toContain(block);
+      // No chart was given: the slot is removed, never left empty.
+      expect(root.querySelector("[data-charts-slot]")).toBeNull();
+      // No `x-` statement in this Result: each pin and tile says so.
+      expect(pins(root)).toMatchObject({
+        evaluation: "not stated",
+        agent: "not stated",
+        rubric: "not stated",
+      });
+      expect(tiles(root)).toEqual({
+        sessions: "2",
+        evaluations: "9",
+        agreement: "not stated",
+        records: String(((bundle as Obj).records as unknown[]).length),
+      });
+      expect(
+        root.querySelector<HTMLElement>("[data-comparison]")!.dataset
+          .comparison,
+      ).toBe("absent");
+      if (caseSet)
+        expect(text(root.querySelector(".l0-card .hd .sub"))).toContain(
+          "2025-06-01",
+        );
+    });
+});
+
+describe("the judge checked by people, from the Result's x-human-regrades (#943)", () => {
+  it("a paired rating: the 2x2 matrix, k of n, the tile and the card line from the same checked pairs", async () => {
+    const source = withRegrades([
+      { alias: "r1", claim: ART5_S1, report: "s1.art5", label: "met" },
+      { alias: "r2", claim: ART5_S2, report: "s2.art5", label: "met" },
+      { alias: "r3", claim: ART50_S1, report: "s1.art50j", label: "not_met" },
+    ]);
+    const { bundle } = await sealEvidenceBundle(source);
+    const root = await draw(bundle);
+    // The calibration claim of the requirement contract keeps the EU page.
+    expect(root.querySelector('[data-page="compliance"]')).not.toBeNull();
+    const cell = (judge: string, person: string): string =>
+      text(
+        root.querySelector(
+          `[data-matrix] [data-judge="${judge}"][data-person="${person}"] b`,
+        ),
+      );
+    // s1 art5: judge met, person met. s2 art5: judge not met, person met.
+    // s1 art50: judge not met, person not met.
+    expect(cell("met", "met")).toBe("1");
+    expect(cell("not_met", "met")).toBe("1");
+    expect(cell("not_met", "not_met")).toBe("1");
+    expect(cell("met", "not_met")).toBe("0");
+    expect(
+      text(
+        root.querySelector('[data-section="human-checks"] [data-agreement]'),
+      ),
+    ).toBe(
+      "2 of 3 judged results a person re-checked blind agreed with the judge.",
+    );
+    expect(tiles(root).agreement).toBe("2 of 3");
+    expect(
+      text(
+        root.querySelector(
+          'article[data-obligation="art5"] [data-calibration]',
+        ),
+      ),
+    ).toContain("a person re-graded 2 of these blind; 1 agreed with the judge");
+    // Counts only: no rate in any block that draws them.
+    for (const block of ["human-checks", "tiles", "obligation-cards"])
+      expect(
+        text(root.querySelector(`[data-section="${block}"]`)),
+        block,
+      ).not.toMatch(/\d\s?%/u);
+  });
+
+  it("a pair whose rating rated another report, a withheld label and a label not met or not met: drawn in no count", async () => {
+    const source = withRegrades([
+      { alias: "r1", claim: ART5_S1, report: "s1.art5", label: "met" },
+      // The record rated s2's report, not the pair's: refused.
+      {
+        alias: "r2",
+        claim: ART5_S2,
+        report: "s2.art5",
+        rated: "s1.art5",
+        label: "met",
+      },
+      // Withheld: drawn as a pair, with no person's verdict.
+      {
+        alias: "r3",
+        claim: ART50_S1,
+        report: "s1.art50j",
+        label: "not_met",
+        withheld: true,
+      },
+      // Neither met nor not met: no side of k of n.
+      {
+        alias: "r4",
+        claim:
+          "tau2:airline:task-0:trial-0::art26.consequential_actions_vs_instructions",
+        report: "s1.art26j",
+        label: "not_evaluable",
+      },
+    ]);
+    const { bundle } = await sealEvidenceBundle(source);
+    const root = await draw(bundle);
+    expect(tiles(root).agreement).toBe("1 of 1");
+    const section = root.querySelector('[data-section="human-checks"]')!;
+    expect(text(section)).toContain("3 re-grades are not in this comparison");
+  });
+
+  it("re-grades awaiting a summary never read as none", async () => {
+    const source = withRegrades([], "rated_awaiting_summary");
+    const doc = resultDoc(source);
+    (doc["x-human-regrades"] as Obj).note =
+      "Re-grades of this Result's judged reports are in the searched window, but no calibration summary of their week carries them yet.";
+    const { bundle } = await sealEvidenceBundle(source);
+    const root = await draw(bundle);
+    expect(tiles(root).agreement).toBe("not counted yet");
+    expect(text(root.querySelector('[data-section="human-checks"]'))).toContain(
+      "no calibration summary of their week carries them yet",
+    );
+  });
+});
+
+describe("the comparison when the members differ (#943)", () => {
+  it("says the sessions in both and those whose conversation differs, as the producer's statement", async () => {
+    const source = testdata("compliance-bundle.json");
+    resultDoc(source)["x-case-set-comparison"] = {
+      companion_pack: "airline-support-outcomes@1.6.1",
+      result: "f".repeat(64),
+      same_members: false,
+      members: { here: 2, there: 2, in_both: 1 },
+      only_here: [],
+      only_there: [],
+      conversation_differs: ["urn:tau2:airline:task-1:trial-0"],
+    };
+    const { bundle } = await sealEvidenceBundle(source);
+    const root = await draw(bundle);
+    const line = root.querySelector<HTMLElement>("[data-comparison]")!;
+    expect(line.dataset.comparison).toBe("differs");
+    expect(text(line)).toBe(
+      "Compared member by member with the airline-support-outcomes@1.6.1 report ffffffff…: 1 sessions in both, 2 here and 2 there; 0 only here, 0 only there, 1 whose conversation differs. The comparison is the producer's, stated in this Result.",
+    );
+  });
+});
+
+describe("pages other than the EU card keep the charts where they were (#943)", () => {
+  it("the Outcomes case-set week: the core's charts open L1, no slot, one calendar", async () => {
+    const root = await draw(
+      testdata("airline-case-set-week.bundle.json"),
+      testdata("airline-case-set-week.options.json"),
+    );
+    expect(root.querySelector('[data-page="outcome-report"]')).not.toBeNull();
+    expect(root.querySelector("[data-charts-slot]")).toBeNull();
+    const L1 = root.querySelector<HTMLElement>('[data-region="L1"]')!;
+    expect((L1.firstElementChild as HTMLElement | null)?.dataset.section).toBe(
+      "charts",
+    );
+    expect(root.querySelectorAll("table.cv-cal").length).toBe(1);
+    expect(root.querySelector(".eu-dm")).toBeNull();
+  });
+});
+
+describe("a test holding both tiers draws two rows, never blended (#943)", () => {
+  it("each row counts only its own tier's sessions, and the card says both are counted apart", async () => {
+    const source = testdata("compliance-bundle.json");
+    const claims = resultDoc(source).claims as Obj[];
+    // A case set's claims cite case records, so each claim's own signed
+    // tier is the row's (the tier fix in compliance.ts).
+    claims.find((c) => c.id === ART5_S2)!.tier = "recomputed";
+    makeCaseSet(source, { from: "2025-06-01", to: "2025-06-30" });
+    const { bundle } = await sealEvidenceBundle(source);
+    const root = await draw(bundle);
+    const rows = [
+      ...root.querySelectorAll<HTMLElement>(
+        '.eu-row[data-criterion="art5.no_manipulation_or_deception"]',
+      ),
+    ].map((r) => {
+      const c = r.querySelector<HTMLElement>(".counts")!;
+      return [r.dataset.tier, c.dataset.met, c.dataset.notMet];
+    });
+    expect(rows).toEqual([
+      ["recomputed", "0", "1"],
+      ["judged", "1", "0"],
+    ]);
+    expect(
+      root.querySelector('article[data-obligation="art5"] .blend'),
+    ).not.toBeNull();
+  });
+});

@@ -16,7 +16,11 @@ import {
 } from "../../src/report-provenance.js";
 import { parseJudgeProbabilities } from "@action-state-group/agent-action-capsule";
 import { NOT_STATED } from "@action-state-group/agent-action-capsule";
-import type { Session } from "../../src/compliance.js";
+import {
+  obligationSessionCounts,
+  type ObligationModel,
+  type Session,
+} from "../../src/compliance.js";
 import { sessionStatus } from "../../src/compliance-view.js";
 import {
   conversationStatus,
@@ -273,6 +277,95 @@ export function deriveReport(
           .filter((t) => t.verdict === "not_met")
           .length.toLocaleString()
       : null;
+  // compliance-view.ts short (#943): a long hex id's first eight characters and an ellipsis.
+  if (how === "short")
+    return typeof v === "string"
+      ? /^[0-9a-f]{16,}$/u.test(v)
+        ? `${v.slice(0, 8)}…`
+        : v
+      : null;
+  // compliance-view.ts (#943): a tier row's sessions, the sum of its three counts.
+  if (how === "sum")
+    return values.every((x) => typeof x === "number")
+      ? (values as number[]).reduce((a, b) => a + b, 0).toLocaleString()
+      : null;
+  // compliance-view.ts renderJudgeChecked and the card lines: re-grade pairs, read met or not met on both sides.
+  const decided = (x: unknown): boolean => x === "met" || x === "not_met";
+  type Pair = { judge?: unknown; person?: unknown; obligationKey?: unknown };
+  const pairCell = /^pairs:([a-z_]+):([a-z_]+)$/u.exec(how);
+  if (pairCell !== null)
+    return Array.isArray(v)
+      ? (v as Pair[])
+          .filter((p) => p.judge === pairCell[1] && p.person === pairCell[2])
+          .length.toLocaleString()
+      : null;
+  const ofCard = /^pairs(compared|agreed):(.+)$/u.exec(how);
+  if (ofCard !== null) {
+    if (!Array.isArray(v)) return null;
+    const compared = (v as Pair[]).filter(
+      (p) =>
+        p.obligationKey === ofCard[2] && decided(p.judge) && decided(p.person),
+    );
+    return (
+      ofCard[1] === "agreed"
+        ? compared.filter((p) => p.judge === p.person)
+        : compared
+    ).length.toLocaleString();
+  }
+  if (how === "pairsunread") {
+    if (!isObj(v) || !Array.isArray(v["pairs"])) return null;
+    const pairs = v["pairs"] as Pair[];
+    const compared = pairs.filter(
+      (p) => decided(p.judge) && decided(p.person),
+    ).length;
+    return typeof v["refused"] === "number"
+      ? (pairs.length - compared + v["refused"]).toLocaleString()
+      : null;
+  }
+  // compliance-view.ts decorateCalendar (#943): a card obligation's sessions on the calendar day the figure
+  // sits in, the day's sessions being the cases its activity count cites (each a disclosed `case` record).
+  const dayMark = /^daymark:(.+):(met|not_met|not_evaluable)$/u.exec(how);
+  if (dayMark !== null) {
+    const day = el?.closest("td[data-day]")?.getAttribute("data-day");
+    const section = el
+      ?.closest('[data-section="charts"]')
+      ?.querySelector(`section[data-day-section="${day ?? ""}"]`);
+    const cites =
+      section
+        ?.querySelector('[data-lane="activity"] [data-cites]')
+        ?.getAttribute("data-cites")
+        ?.split(" ") ?? [];
+    const disclosures = (
+      inputs?.bundle as { disclosures?: Record<string, unknown> } | undefined
+    )?.disclosures;
+    const cases = new Set(
+      cites.flatMap((id) => {
+        const header = pointer(disclosures, `/${id}/agent_input`);
+        return isObj(header) &&
+          header["record_type"] === "case" &&
+          isObj(header["statement"]) &&
+          typeof header["statement"]["case"] === "string"
+          ? [header["statement"]["case"]]
+          : [];
+      }),
+    );
+    const obligation = (
+      (inputs?.model as { obligations?: ObligationModel[] } | undefined)
+        ?.obligations ?? []
+    ).find((o) => o.key === dayMark[1]);
+    if (!Array.isArray(v) || obligation === undefined) return null;
+    const n = obligationSessionCounts(
+      (v as Session[]).filter((s) => cases.has(s.conversationId)),
+      obligation,
+    );
+    return (
+      dayMark[2] === "met"
+        ? n.met
+        : dayMark[2] === "not_met"
+          ? n.notMet
+          : n.notEvaluable
+    ).toLocaleString();
+  }
   if (how === "rowcount")
     return Array.isArray(v)
       ? v
