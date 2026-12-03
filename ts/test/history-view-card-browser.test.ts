@@ -276,6 +276,38 @@ describe.skipIf(executablePath === undefined)(
           await context.close();
         });
 
+    // #923: a listing's name heads the card; the longest one the input holds (200 characters, no space) still fits.
+    for (const width of [360, 393])
+      it(`a listed name of 200 characters fits ${width} CSS px, heading whole and nothing sideways`, async () => {
+        const input = {
+          ...cases["card-theirs-listed"],
+          holder: { listed_name: "K".repeat(200) },
+        };
+        const url = write(
+          `listed-long-${width}.html`,
+          scriptedPage(iife, input),
+        );
+        const context = await browser.newContext({
+          viewport: { width, height: 900 },
+        });
+        const page = await context.newPage();
+        await page.goto(url);
+        await page.waitForSelector('[data-history="footer"]');
+        expect(await page.textContent("h1")).toBe(
+          `History · ${"K".repeat(200)} (name from its listing, not checked)`,
+        );
+        const fit = await page.evaluate(() => {
+          const h1 = document.querySelector("h1")!.getBoundingClientRect();
+          return {
+            wide: document.documentElement.scrollWidth - window.innerWidth,
+            right: h1.right - window.innerWidth,
+          };
+        });
+        expect(fit.wide).toBeLessThanOrEqual(0);
+        expect(fit.right).toBeLessThanOrEqual(0);
+        await context.close();
+      });
+
     // #681: the owner's v5 page, as the ARD demo sends Kestrel's rows.
     for (const width of [360, 393, 1280])
       it(`the owner's deals page fits ${width} CSS px, with no word broken in two`, async () => {
