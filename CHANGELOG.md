@@ -13,10 +13,10 @@ here. The format follows
 
 Everything merged to main after ts 0.30.0 that changes the package. The pull requests in this release:
 
-- #856 feat(history)!: a deal row takes the raw amount, drawn with amountText; the host money string is refused (#841)
+- #856 feat(history)!: a deal row takes the raw amount, drawn with amountText; the host money string is refused (#841), reverted by #860 in this release
 - #859 feat(views): a page over a case set draws each case's day, its period and its mock judge
-- #860 revert: a deal row takes the raw amount (#856), re-lands with evidencebook-skills#772 (#841)
-- #867 feat(views): a page over a case set reads each cited case's nested bundle; the calendar comes before the pack card (#862)
+- #860 revert: a deal row takes the raw amount (#856); it re-lands later with evidencebook-skills#772 (#841), so this release keeps the host money string
+- #867 feat(views): a page over a case set reads each cited case's nested bundle; the page follows the site sample's order, with Day by day after the result and its notes (#862)
 - #875 feat(history-view): the owner page says its sample deals under the headline and totals only the real ones (#871)
 - #876 fix(receipt): the header block sits on the page's own background, inset like the card (#873)
 
