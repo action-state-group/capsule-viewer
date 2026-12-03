@@ -797,6 +797,10 @@ export const LOCKED_ENTRIES: ReadonlySet<string> = new Set([
   "groups.headline.unverified",
   "groups.headline.undecided",
   "groups.headline.nothing-applied",
+  // The fold names requirements that were out of scope in every session
+  // (capsule-viewer#892): a pack cannot make them read as met.
+  "groups.oos-fold.one",
+  "groups.oos-fold.other",
   // The worst line names a verdict, so a pack cannot reword it.
   "groups.ob.worst.not_met",
   "groups.ob.worst.unverified",
@@ -896,6 +900,7 @@ export const LOCKED_ENTRIES: ReadonlySet<string> = new Set([
   "card.gap.notes.some-withheld",
   "card.gap.notes.none",
   "card.pf.case-record.not-stated",
+  "card.pf.case-record.holds-transcript",
   "card.pf.dated",
   "card.pf.dated.no-zone",
   "card.pf.input-digest.verified",

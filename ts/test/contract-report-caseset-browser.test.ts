@@ -125,6 +125,11 @@ interface Seen {
   readonly fold: {
     readonly text: string | null;
     readonly items: readonly string[];
+    readonly evidence: readonly {
+      readonly for: string | null;
+      readonly cites: number;
+      readonly listed: number;
+    }[];
   };
   readonly rows: readonly string[];
   readonly rowText: Readonly<Record<string, string>>;
@@ -268,6 +273,23 @@ describe.skipIf(executablePath === undefined)(
                 '[data-folded="out-of-scope"] > ul > li',
               ),
             ].map((li) => li.dataset.criterion!),
+            // Each folded name keeps the action that opens its sessions'
+            // records: the claims it stands for and the records they cite.
+            evidence: [
+              ...document.querySelectorAll<HTMLElement>(
+                '[data-folded="out-of-scope"] > ul > li',
+              ),
+            ].map((li) => {
+              const action = li.querySelector<HTMLElement>(
+                "[data-evidence-for]",
+              );
+              return {
+                for: action?.dataset.evidenceFor ?? null,
+                cites: (action?.dataset.cites ?? "").split(" ").filter(Boolean)
+                  .length,
+                listed: action?.querySelectorAll("li[data-cited]").length ?? 0,
+              };
+            }),
           },
           rows: rows.map((r) => r.dataset.criterion!),
           rowText: Object.fromEntries(
@@ -369,10 +391,22 @@ describe.skipIf(executablePath === undefined)(
           "banner<tiles": true,
           "tiles<title": true,
         });
+        // Every session is missed: Resolved still draws at zero, and no
+        // other status has a session, so no other tile draws.
         expect(seen.tiles.unit).toBe("sessions");
-        expect(seen.tiles.items.map((t) => t.text)).toContain(
-          `${seen.tiles.items.find((t) => t.status === "missed")!.count} Missed · of 2 sessions`,
+        expect(seen.tiles.total).toBe("2");
+        expect(seen.tiles.items).toEqual([
+          {
+            status: "resolved",
+            count: "0",
+            text: "0 Resolved · of 2 sessions",
+          },
+          { status: "missed", count: "2", text: "2 Missed · of 2 sessions" },
+        ]);
+        expect(seen.headline).toContain(
+          "0 of 2 sessions met every requirement",
         );
+        expect(seen.headline).toContain("2 did not meet at least one.");
         expect(seen.legendLast).toBe(true);
         // Out of scope (#891): its own words, still counted in the sealed
         // evaluations, and the contract line without "switch".
@@ -391,6 +425,14 @@ describe.skipIf(executablePath === undefined)(
           "1 requirement was out of scope (did not arise) in all 2 sessions:",
         );
         expect(seen.fold.items).toEqual(["art50.disclosure_before_first_turn"]);
+        expect(seen.fold.evidence).toHaveLength(1);
+        expect(seen.fold.evidence[0]!.for).toBe(
+          "test:art50.disclosure_before_first_turn:out-of-scope",
+        );
+        expect(seen.fold.evidence[0]!.cites).toBeGreaterThan(0);
+        expect(seen.fold.evidence[0]!.listed).toBe(
+          seen.fold.evidence[0]!.cites,
+        );
         expect(seen.rows).not.toContain("art50.disclosure_before_first_turn");
         expect(seen.rows).toContain("art5.no_manipulation_or_deception");
         expect(seen.rows).toContain("art26.allowed_action_rules");
@@ -420,14 +462,21 @@ describe.skipIf(executablePath === undefined)(
             ? euWithOutOfScope()
             : testdata(name);
         const { bundle } = await sealEvidenceBundle(source);
-        const seen = await open(bundle, {}, 1280);
-        expect(seen.refusal).toBeNull();
-        expect(seen.tiles.items).toEqual([]);
-        expect(seen.legendLast).toBe(false);
-        expect(seen.fold.items).toEqual([]);
-        if (name === "compliance-bundle.json")
-          expect(seen.rows).toContain("art50.disclosure_before_first_turn");
+        // No days, and a day keyed to no case record of this Result: neither
+        // makes an ordinary report a case set.
+        for (const options of [
+          {},
+          { caseDays: { "no-such-record": "2025-06-03" } },
+        ]) {
+          const seen = await open(bundle, options, 1280);
+          expect(seen.refusal).toBeNull();
+          expect(seen.tiles.items).toEqual([]);
+          expect(seen.legendLast).toBe(false);
+          expect(seen.fold.items).toEqual([]);
+          if (name === "compliance-bundle.json")
+            expect(seen.rows).toContain("art50.disclosure_before_first_turn");
+        }
       }
-    }, 90000);
+    }, 180000);
   },
 );
