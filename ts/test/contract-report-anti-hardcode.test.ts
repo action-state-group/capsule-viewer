@@ -145,7 +145,7 @@ const EU_WEEK = {
   page: "compliance",
 } as Case;
 const EU_BLOCKS =
-  '[data-opening], [data-section="header"], [data-section="pins"], [data-section="reports"], [data-section="tiles"], [data-section="obligation-cards"], [data-section="human-checks"], .eu-dm, [data-weekly-human-check]';
+  '[data-opening], [data-section="header"], [data-section="pins"], [data-section="reports"], [data-section="tiles"], [data-section="obligation-cards"], [data-section="human-checks"], .eu-dm, [data-eu-day-obligations], .eu-legend, [data-weekly-human-check]';
 
 async function drawn(c: Case): Promise<Drawn> {
   const wording =

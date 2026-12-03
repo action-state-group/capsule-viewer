@@ -2780,7 +2780,7 @@ function renderJudgeChecked(
     );
     note.dataset.regrades = r.state;
     section.append(note);
-  } else if (r.pairs.length === 0) {
+  } else if (r.pairs.length === 0 && r.refused === 0) {
     const p = el("p", "", w.t("groups.eu.judge.empty"));
     p.dataset.regrades = r.state;
     section.append(p);
@@ -2866,7 +2866,11 @@ function decorateCalendar(
   caseOf: ReadonlyMap<string, string>,
 ): void {
   const cards = model.obligations.filter(isCardObligation);
-  const listed = [...cards, ...model.obligations.filter(isUndecidedInForce)];
+  // Every in-force obligation, card or not: a day lists each one that has
+  // a session that day, whatever its verdicts.
+  const listed = model.obligations.filter(
+    (o) => o.mapped && o.applicability.status === "in_force",
+  );
   for (const figure of slot.querySelectorAll<HTMLElement>("figure.cv-view")) {
     const view = calendarOf(figure);
     if (view === undefined) continue;
@@ -2913,7 +2917,7 @@ function decorateCalendar(
     }
     if (cards.length > 0) {
       const legend = el("p", "cv-k eu-legend", w.t("groups.eu.day.legend"));
-      figure.append(legend);
+      figure.append(expandMarksIn(legend));
     }
     // The weekly human check: said "not stated" only when this calendar's
     // own adjudication lane counts nothing (#854 seals none).

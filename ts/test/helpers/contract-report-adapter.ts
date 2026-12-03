@@ -22,6 +22,7 @@ import {
   type Session,
 } from "../../src/compliance.js";
 import { sessionStatus } from "../../src/compliance-view.js";
+import { calendarOf } from "../../src/report-view-render.js";
 import {
   conversationStatus,
   groupMissedReasons,
@@ -348,9 +349,15 @@ export function deriveReport(
         ?.querySelector(
           `section[data-day-section="${el?.closest("td[data-day]")?.getAttribute("data-day") ?? ""}"]`,
         );
-    const lanes = [...(section?.querySelectorAll("[data-lane]") ?? [])];
-    const activity =
-      lanes.find((n) => n.getAttribute("data-lane") === "activity") ?? lanes[0];
+    // The activity lane by its checked role, as the calendar was drawn.
+    const figure = section?.closest<HTMLElement>("figure.cv-view");
+    const role =
+      figure == null
+        ? undefined
+        : calendarOf(figure)?.lanes.find((l) => l.role === "activity")?.id;
+    const activity = [...(section?.querySelectorAll("[data-lane]") ?? [])].find(
+      (n) => n.getAttribute("data-lane") === role,
+    );
     const cites = [
       ...(activity?.querySelectorAll("[data-cites]") ?? []),
     ].flatMap((n) => n.getAttribute("data-cites")?.split(" ") ?? []);

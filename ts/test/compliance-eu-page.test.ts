@@ -16,6 +16,9 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { renderEvidenceGraph } from "../src/browser.js";
 import { makeCaseSet } from "./helpers/case-set.js";
+import { buildResultRoot } from "@action-state-group/agent-action-capsule";
+import { buildComplianceModel } from "../src/compliance.js";
+import { readCompliancePresentation } from "../src/compliance-presentation.js";
 import { sealEvidenceBundle } from "./helpers/sealed-bundle.js";
 
 type Obj = Record<string, unknown>;
@@ -603,6 +606,63 @@ describe("re-grade pairs are checked before they count (#943 review)", () => {
         'article[data-obligation="art5"] [data-calibration]',
       )!.dataset.calibration,
     ).toBe("pairs");
+  });
+
+  it("a case opened from its bundle (payloads selected): a pair is checked against the claim's clause report, never the conversation", async () => {
+    // withNestedCases (case-nested.ts) cites the opened clause report first
+    // and the case's conversation next, each under its nested id.
+    const REPORT = "ab".repeat(32);
+    const OTHER_REPORT = "ef".repeat(32);
+    const CONVERSATION = "cd".repeat(32);
+    const source = withRegrades([
+      { alias: "r1", claim: ART5_S1, report: REPORT, label: "met" },
+      // Rated the conversation, which ART50_S1 also cites: refused.
+      { alias: "r2", claim: ART50_S1, report: CONVERSATION, label: "met" },
+    ]);
+    const { bundle } = await sealEvidenceBundle(source);
+    const built = await buildResultRoot(bundle);
+    const nested = (inner: string) => ({
+      digest: `nested:case-bundle/${inner}`,
+      resolved: true,
+    });
+    const result = {
+      ...built,
+      claims: built.claims.map((c) =>
+        c.id === ART5_S1
+          ? { ...c, evidence: [nested(REPORT), nested(CONVERSATION)] }
+          : c.id === ART50_S1
+            ? { ...c, evidence: [nested(OTHER_REPORT), nested(CONVERSATION)] }
+            : c,
+      ),
+    } as typeof built;
+    const model = buildComplianceModel(
+      result,
+      readCompliancePresentation(bundle)!,
+      {
+        document: (
+          ((bundle as Obj).disclosures as Obj)[
+            (bundle as Obj).root as string
+          ] as Obj
+        ).agent_input,
+      },
+    );
+    const regrades = model.statements.regrades!;
+    expect(regrades.pairs.map((p) => [p.claimId, p.checked])).toEqual([
+      [ART5_S1, true],
+    ]);
+    expect(regrades.refused).toBe(1);
+  });
+
+  it("every stated pair refused and no producer note: never also said to be no re-grade", async () => {
+    const source = withRegrades([
+      { alias: "r2", claim: ART5_S2, report: "s1.art5", label: "met" },
+    ]);
+    delete (resultDoc(source)["x-human-regrades"] as Obj).note;
+    const { bundle } = await sealEvidenceBundle(source);
+    const root = await draw(bundle);
+    const section = root.querySelector('[data-section="human-checks"]')!;
+    expect(section.querySelector("[data-pairs-refused]")).not.toBeNull();
+    expect(text(section)).not.toContain("No re-grade is stated");
   });
 
   it("the matrix is a table: each count reads with its judge column and person row", async () => {

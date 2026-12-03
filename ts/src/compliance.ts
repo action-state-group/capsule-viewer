@@ -958,19 +958,25 @@ function readRegrades(
       rating === undefined ? undefined : ratingBody(result.records, rating);
     const rated = isObject(body?.case) ? asString(body.case.digest) : undefined;
     const cites = parsed?.claim.evidence ?? [];
-    // A report the viewer opened from the case (payloads selected) is cited
-    // under its nested id: compared by its inner id, and a different one
-    // refuses the pair. Only a claim citing no report it can read falls back
-    // to its case bundle, where the link is the producer's statement.
-    const opened = cites
-      .filter((e) => isNestedRecord(e.digest))
-      .map((e) => shownRecordId(e.digest));
+    // The clause report the viewer opened from the case (payloads selected)
+    // is the claim's first citation, under its nested id (case-nested.ts;
+    // the conversation, when bound, follows it): compared by its inner id,
+    // and any other record refuses the pair. Only a claim citing no opened
+    // report falls back to its case bundle, where the link is the
+    // producer's statement.
+    const first = cites[0]?.digest;
+    const opened =
+      first !== undefined && isNestedRecord(first)
+        ? shownRecordId(first)
+        : undefined;
     const checked =
       report !== undefined &&
-      (cites.some((e) => e.digest === report) || opened.includes(report));
+      (opened === undefined
+        ? cites.some((e) => e.digest === report)
+        : opened === report);
     const linked =
       checked ||
-      (opened.length === 0 &&
+      (opened === undefined &&
         cites.some((e) => isCaseBundle(result.records, e.digest)));
     if (
       parsed === undefined ||
