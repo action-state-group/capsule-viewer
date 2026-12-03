@@ -25,7 +25,7 @@ import {
   type ReportState,
 } from "@action-state-group/agent-action-capsule";
 import { caseDayOf, casePeriodOf, isDay } from "./case-day.js";
-import { withheldCaseOf } from "./case-text-withheld.js";
+import { withheldCaseOf, withheldSealedDay } from "./case-text-withheld.js";
 import { buildDating, caseRecord, conversationDate } from "./record-dating.js";
 import {
   REQUIREMENT_CLAIM,
@@ -432,11 +432,12 @@ function buildSessions(
       sourceCapsuleId === undefined || !isDay(judgedDay)
         ? withheldCaseOf(result, conversationClaims, conversationId)
         : undefined;
-    const sealedFromCase =
-      withheld?.sealedDay !== undefined &&
-      caseDay !== undefined &&
-      !isDay(judgedDay);
-    if (sealedFromCase) judgedDay = withheld!.sealedDay!;
+    const sealedDay =
+      withheld === undefined || caseDay === undefined || isDay(judgedDay)
+        ? undefined
+        : withheldSealedDay(result, conversationClaims, withheld);
+    const sealedFromCase = sealedDay !== undefined;
+    if (sealedDay !== undefined) judgedDay = sealedDay;
     sessions.push({
       conversationId,
       day: dated.date,

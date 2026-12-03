@@ -16,6 +16,7 @@ import {
   caseTextNote,
   caseTextWithheld,
   withheldCaseOf,
+  withheldSealedDay,
 } from "./case-text-withheld.js";
 import { casePeriodOf, caseDaysOf, isCaseSet, isDay } from "./case-day.js";
 import { renderCaseTiles } from "./case-tiles.js";
@@ -3316,12 +3317,16 @@ export function outcomeModelOf(
     if (found === undefined) continue;
     if (c.sourceCapsuleId === undefined)
       (c as { withheldCaseId?: string }).withheldCaseId = found.recordId;
+    const sealed = withheldSealedDay(result, claims, found);
     if (
-      found.sealedDay !== undefined &&
-      c.dated.basis !== "judged" &&
+      sealed !== undefined &&
+      // Dated by this case record's caseDays entry, so the day the case was
+      // sealed belongs to the same case the conversation is grouped under.
+      c.dated.basis === "source" &&
+      c.dated.date === caseDaysOf(result)?.get(found.recordId) &&
       !isDay(c.judgedDay)
     ) {
-      (c as { judgedDay: string }).judgedDay = found.sealedDay;
+      (c as { judgedDay: string }).judgedDay = sealed;
       sealedByCase.add(c);
       changed = true;
     }

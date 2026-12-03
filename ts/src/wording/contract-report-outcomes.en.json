@@ -175,7 +175,7 @@
     "lines.drill.show.one": "Show the {n} conversation",
     "lines.drill.show.other": "Show the {n} conversations",
     "lines.fn.records": "¹ Records are the sealed items in this bundle ({records}); a conversation is the report's subject, made of one or more records ({n}).",
-    "lines.fn.records.split": "Of these records, this copy shows {disclosed} in full and carries {headers} as headers only, their contents withheld. The count follows what the bundle carries, not the report's period, so a report of a shorter period can show more records.",
+    "lines.fn.records.split": "Of these records, this copy shows {disclosed}; the other {headers} travel sealed, with nothing of them shown, so that the book's membership can be proved. The count follows what the bundle carries, not the report's period, so a report of a shorter period can show more records.",
     "lines.fn.resolved.tiered": "² Resolved means every rule that applied was met, and at least one applied. A rule the contract marks informational never changes the answer.",
     "lines.fn.resolved": "² Resolved means every rule that applied was met, and at least one applied.",
     "lines.fn.readonly": "³ This page is read-only: it records nothing the reader does. A disagreement leaves the page as an evidence request or a dispute.",

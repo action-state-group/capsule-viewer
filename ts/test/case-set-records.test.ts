@@ -15,7 +15,17 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { renderEvidenceGraph } from "../src/browser.js";
+import type {
+  ResultClaim,
+  ResultRoot,
+} from "@action-state-group/agent-action-capsule";
 import { recordSplit } from "../src/report-marks.js";
+import { registerCaseDays } from "../src/case-day.js";
+import {
+  markCaseTextWithheld,
+  withheldCaseOf,
+  withheldSealedDay,
+} from "../src/case-text-withheld.js";
 import {
   caseBundleId,
   conversationsOf,
@@ -65,7 +75,7 @@ function openAll(root: HTMLElement): HTMLElement {
 }
 
 const SPLIT =
-  /Of these records, this copy shows ([\d,]+) in full and carries ([\d,]+) as headers only, their contents withheld\. The count follows what the bundle carries, not the report's period, so a report of a shorter period can show more records\./u;
+  /Of these records, this copy shows ([\d,]+); the other ([\d,]+) travel sealed, with nothing of them shown, so that the book's membership can be proved\. The count follows what the bundle carries, not the report's period, so a report of a shorter period can show more records\./u;
 
 describe("the records footnote of a week and a month from one shelf (#906)", () => {
   for (const [page, file] of [
@@ -94,7 +104,7 @@ describe("the records footnote of a week and a month from one shelf (#906)", () 
 });
 
 describe("recordSplit", () => {
-  it("counts a record disclosed only when its entry carries the record's input", () => {
+  it("counts a record shown only when its entry carries the record's input", () => {
     expect(
       recordSplit({
         records: [
@@ -105,6 +115,18 @@ describe("recordSplit", () => {
         disclosures: { a: { agent_input: {} }, b: {} },
       }),
     ).toEqual({ disclosed: 1, headerOnly: 2 });
+  });
+
+  it("counts a record that carries its header inline as shown", () => {
+    expect(
+      recordSplit({
+        records: [
+          { capsule_id: "a", evidence_record_header: { record_type: "x" } },
+          { capsule_id: "b" },
+        ],
+        disclosures: {},
+      }),
+    ).toEqual({ disclosed: 1, headerOnly: 1 });
   });
 
   it("says nothing when every record is disclosed, or the bundle has no records list", () => {
@@ -147,5 +169,71 @@ describe("a --payloads none session on the EU AI Act card (#889)", () => {
     const { bundle } = await shelf(FILE, 0, () => "2025-07-01T10:18:07Z");
     const text = openAll(await render(bundle, {})).textContent!;
     expect(text).not.toContain("the day the case record was sealed");
+  });
+});
+
+describe("withheldSealedDay: a case record's day dates the sealing only when nothing else can (#889)", () => {
+  const caseBundle = (payloads: string) => ({
+    agentInput: {
+      state: "disclosed",
+      payload: {
+        record_type: "case_bundle",
+        committed_at: "2025-07-01T10:18:07Z",
+        statement: { case: "conv", payloads },
+      },
+    },
+  });
+  const report = {
+    agentInput: {
+      state: "disclosed",
+      payload: { record_type: "report", period: "day:2025-06-20" },
+    },
+  };
+  const setup = (days: boolean) => {
+    const a = { id: "conv::r1", evidence: [{ digest: "cb" }] };
+    const b = {
+      id: "conv::r2",
+      evidence: [{ digest: "rep" }, { digest: "cb" }],
+    };
+    const result = {
+      claims: [a, b],
+      records: new Map<string, unknown>([
+        ["cb", caseBundle("none")],
+        ["rep", report],
+      ]),
+    } as unknown as ResultRoot;
+    markCaseTextWithheld(result);
+    registerCaseDays(
+      result,
+      days ? new Map([["cb", "2025-06-03"]]) : undefined,
+    );
+    const claims = result.claims as unknown as ResultClaim[];
+    return { result, a: claims[0]!, b: claims[1]! };
+  };
+
+  it("the case record's commit day, when the case is dated by it and no report states a day", () => {
+    const { result, a } = setup(true);
+    const found = withheldCaseOf(result, [a], "conv")!;
+    expect(found).toEqual({ recordId: "cb", sealedDay: "2025-07-01" });
+    expect(withheldSealedDay(result, [a], found)).toBe("2025-07-01");
+  });
+
+  it("a later claim whose report states a day keeps the reports' day", () => {
+    const { result, a, b } = setup(true);
+    const found = withheldCaseOf(result, [a, b], "conv")!;
+    expect(withheldSealedDay(result, [a, b], found)).toBeUndefined();
+  });
+
+  it("a case not dated by caseDays takes no day from its case record", () => {
+    const { result, a } = setup(false);
+    const found = withheldCaseOf(result, [a], "conv")!;
+    expect(withheldSealedDay(result, [a], found)).toBeUndefined();
+  });
+
+  it("a case record that names another case, or was sealed selected, is no withheld case", () => {
+    const { result, a } = setup(true);
+    expect(withheldCaseOf(result, [a], "other")).toBeUndefined();
+    (result.records as Map<string, unknown>).set("cb", caseBundle("selected"));
+    expect(withheldCaseOf(result, [a], "conv")).toBeUndefined();
   });
 });

@@ -223,6 +223,23 @@ describe("the day table over a case set (#909)", () => {
     expect(figure.querySelector("[data-dated-by-day]")).toBeNull();
   });
 
+  it("a day start written with fractional seconds is not the producer's day-only form: the Time column stays", async () => {
+    const headers = dayStartHeaders().map((h) => ({
+      ...h,
+      event_time_claim: (h.event_time_claim as string).replace(
+        "T00:00:00Z",
+        "T00:00:00.000Z",
+      ),
+    }));
+    const figure = await draw(
+      cellsCalendar(headers),
+      headers,
+      caseDays(headers),
+    );
+    expect(timeHeads(figure)).toBeGreaterThan(0);
+    expect(figure.querySelector("[data-dated-by-day]")).toBeNull();
+  });
+
   it("the view book's own clock times keep the Time column on a case set too", async () => {
     const headers = viewHeaders();
     const figure = await draw(

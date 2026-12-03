@@ -333,7 +333,7 @@ function viewRows(parts: readonly ViewChart[]): [ChartRow, string][] {
   return out;
 }
 
-const DAY_START = /^\d{4}-\d{2}-\d{2}T00:00:00(\.0+)?Z$/u;
+const DAY_START = /^\d{4}-\d{2}-\d{2}T00:00:00Z$/u;
 
 /**
  * Whether the view's rows are dated by day: a case-set page, and every row's

@@ -160,12 +160,15 @@ export const sourcedDerived = (
   text: string,
 ): string => (w.marked === true ? derivedText(how, srcs, text) : text);
 /**
- * capsule-viewer#906: how many of a bundle's records it discloses and how many
- * it carries as headers only (no disclosure entry), or undefined when the
- * bundle has no records list or no header-only record. A bundle can carry
- * records of its book that its report does not use, as headers, so the record
- * count follows the bundle, not the report's period: a week built after its
- * month can carry more.
+ * capsule-viewer#906: how many of a bundle's records it shows and how many
+ * travel sealed, or undefined when the bundle has no records list or every
+ * record is shown. A record is shown when the bundle gives its header: a
+ * disclosure entry carrying its `agent_input`, or the header the record
+ * carries inline (`evidence_record_header`, chart-dataset.ts). The others are
+ * the digest-only capsules evidencebook carries beside the selected records
+ * so that the book's membership can be proved (evidencebook bundle.go), so the
+ * record count follows the bundle, not the report's period: a week built
+ * after its month can carry more.
  */
 export function recordSplit(
   bundle: unknown,
@@ -179,9 +182,16 @@ export function recordSplit(
     disclosures === null
   )
     return undefined;
-  // Disclosed: a disclosure entry that carries the record's input, as the
-  // verifier reads one; an empty entry is not a disclosure.
+  // Shown: a disclosure entry that carries the record's input, as the
+  // verifier reads one (an empty entry is not a disclosure), or a header the
+  // record carries inline.
   const disclosed = records.filter((r) => {
+    // chart-dataset.ts RECORD_HEADER_MEMBER, spelled here so the marks
+    // module stays free of the chart reader.
+    const inline = (r as Record<string, unknown> | null)?.[
+      "evidence_record_header"
+    ];
+    if (typeof inline === "object" && inline !== null) return true;
     const id = (r as { capsule_id?: unknown } | null)?.capsule_id;
     if (typeof id !== "string" || !Object.hasOwn(disclosures, id)) return false;
     const entry = (disclosures as Record<string, unknown>)[id];

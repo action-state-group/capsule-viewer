@@ -15,7 +15,8 @@ import type {
   ResultClaim,
   ResultRoot,
 } from "@action-state-group/agent-action-capsule";
-import { isDay } from "./case-day.js";
+import { reportSealedDay } from "@action-state-group/agent-action-capsule";
+import { caseDaysOf, isDay } from "./case-day.js";
 
 // Sherlock2's wording (Buzz thread on #791): the mechanism ("case bundle",
 // "headers only") is not for the face of the page.
@@ -124,4 +125,30 @@ export function withheldCaseOf(
   return day !== undefined && isDay(day)
     ? { recordId, sealedDay: day }
     : { recordId };
+}
+
+/**
+ * capsule-viewer#889: the day a withheld case's sealing is dated by, when
+ * nothing else dates it: the day its case record (`found`) was committed,
+ * only when the page dates the case by that same record (its `caseDays`
+ * entry, case-day.ts), every claim of the conversation was judged on text
+ * this copy withholds, and no claim's report states a day. Otherwise
+ * undefined, and the sealed day stays what the reports say.
+ */
+export function withheldSealedDay(
+  result: ResultRoot,
+  claims: readonly ResultClaim[],
+  found: WithheldCase,
+): string | undefined {
+  if (
+    found.sealedDay === undefined ||
+    caseDaysOf(result)?.get(found.recordId) === undefined ||
+    claims.length === 0 ||
+    !claims.every((claim) => caseTextWithheld(claim)) ||
+    claims.some(
+      (claim) => reportSealedDay(result.records, claim) !== undefined,
+    )
+  )
+    return undefined;
+  return found.sealedDay;
 }
