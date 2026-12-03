@@ -318,9 +318,8 @@ export function deriveReport(
     const compared = pairs.filter(
       (p) => decided(p.judge) && decided(p.person),
     ).length;
-    return typeof v["refused"] === "number"
-      ? (pairs.length - compared + v["refused"]).toLocaleString()
-      : null;
+    // Pairs read but not comparable; refused pairs are said apart.
+    return (pairs.length - compared).toLocaleString();
   }
   // compliance-view.ts decorateCalendar (#943): a card obligation's sessions on the calendar day the figure
   // sits in, the day's sessions being the cases its activity count cites (each a disclosed `case` record).
@@ -340,14 +339,20 @@ export function deriveReport(
     how,
   );
   if (dayMark !== null) {
-    // The day's section in the mark's own calendar, and every lane's cites
-    // there (only sealed case records name a case).
-    const day = el?.closest("td[data-day]")?.getAttribute("data-day");
-    const section = el
-      ?.closest("figure.cv-view")
-      ?.querySelector(`section[data-day-section="${day ?? ""}"]`);
+    // The day's section in the mark's own calendar (a tile's mark), or the
+    // section the day's list is in; the cases its activity lane cites.
+    const section =
+      el?.closest("section[data-day-section]") ??
+      el
+        ?.closest("figure.cv-view")
+        ?.querySelector(
+          `section[data-day-section="${el?.closest("td[data-day]")?.getAttribute("data-day") ?? ""}"]`,
+        );
+    const lanes = [...(section?.querySelectorAll("[data-lane]") ?? [])];
+    const activity =
+      lanes.find((n) => n.getAttribute("data-lane") === "activity") ?? lanes[0];
     const cites = [
-      ...(section?.querySelectorAll("[data-lane] [data-cites]") ?? []),
+      ...(activity?.querySelectorAll("[data-cites]") ?? []),
     ].flatMap((n) => n.getAttribute("data-cites")?.split(" ") ?? []);
     const disclosures = (
       inputs?.bundle as { disclosures?: Record<string, unknown> } | undefined

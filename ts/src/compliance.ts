@@ -26,6 +26,7 @@ import {
 } from "@action-state-group/agent-action-capsule";
 import { caseDayOf, casePeriodOf, isDay } from "./case-day.js";
 import { withheldCaseOf, withheldSealedDay } from "./case-text-withheld.js";
+import { isNestedRecord, shownRecordId } from "./case-nested.js";
 import { buildDating, caseRecord, conversationDate } from "./record-dating.js";
 import { utcDateOf } from "@action-state-group/agent-action-capsule";
 import {
@@ -286,6 +287,8 @@ export interface ComplianceRegrades {
   readonly pairs: readonly RegradePair[];
   /** Pairs stated that do not check against the sealed records: never drawn. */
   readonly refused: number;
+  /** The obligations whose claims a refused pair names, when the claim is one this card counts. */
+  readonly refusedKeys: readonly string[];
   /** Pairs whose person's label and judge's verdict are both met or not met and agree. */
   readonly agreed: number;
   /** Pairs with both sides read as met or not met. */
@@ -942,6 +945,7 @@ function readRegrades(
   const byId = new Map(claims.map((p) => [p.claim.id, p]));
   const pairs: RegradePair[] = [];
   let refused = 0;
+  const refusedKeys = new Set<string>();
   const seen = new Set<string>();
   for (const pair of Array.isArray(x.pairs) ? x.pairs : []) {
     const claimId = isObject(pair) ? asString(pair.claim) : undefined;
@@ -954,10 +958,20 @@ function readRegrades(
       rating === undefined ? undefined : ratingBody(result.records, rating);
     const rated = isObject(body?.case) ? asString(body.case.digest) : undefined;
     const cites = parsed?.claim.evidence ?? [];
+    // A report the viewer opened from the case (payloads selected) is cited
+    // under its nested id: compared by its inner id, and a different one
+    // refuses the pair. Only a claim citing no report it can read falls back
+    // to its case bundle, where the link is the producer's statement.
+    const opened = cites
+      .filter((e) => isNestedRecord(e.digest))
+      .map((e) => shownRecordId(e.digest));
     const checked =
-      report !== undefined && cites.some((e) => e.digest === report);
+      report !== undefined &&
+      (cites.some((e) => e.digest === report) || opened.includes(report));
     const linked =
-      checked || cites.some((e) => isCaseBundle(result.records, e.digest));
+      checked ||
+      (opened.length === 0 &&
+        cites.some((e) => isCaseBundle(result.records, e.digest)));
     if (
       parsed === undefined ||
       parsed.claim.tier !== "judged" ||
@@ -971,6 +985,7 @@ function readRegrades(
       (body !== undefined && rated !== report)
     ) {
       refused += 1;
+      if (parsed !== undefined) refusedKeys.add(parsed.obligationKey);
       continue;
     }
     seen.add(rating);
@@ -989,6 +1004,7 @@ function readRegrades(
     ...(note === undefined ? {} : { note }),
     pairs,
     refused,
+    refusedKeys: [...refusedKeys],
     agreed: compared.filter((p) => p.judge === p.person).length,
     compared: compared.length,
   };

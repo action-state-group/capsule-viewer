@@ -667,6 +667,7 @@
     "groups.eu.cal.none": "Calibration (judged rows): no blind re-grade of these rows is in the window this Result searched.",
     "groups.eu.undecided.h": "Also in force, not evaluable in any session here",
     "groups.eu.undecided.count": ": {n} sessions not evaluable",
+    "groups.eu.cal.refused": "Calibration (judged rows): a re-grade stated for these rows does not check against the sealed records, so none is counted.",
     "groups.eu.cal.unstated": "Calibration (judged rows): not stated.",
     "groups.eu.cal.uncompared": "Calibration (judged rows): re-grades of these rows are stated, but none has both a person's and the judge's met or not met to compare here.",
     "groups.eu.cal.awaiting": "Calibration (judged rows): re-grades are in the window this Result searched, but no calibration summary carries them yet.",
@@ -687,7 +688,11 @@
     "groups.eu.judge.unread.one": "{n} re-grade is not in this comparison: its person's label is not disclosed here, or one side is not evaluable.",
     "groups.eu.judge.unread.other": "{n} re-grades are not in this comparison: their person's label is not disclosed here, or one side is not evaluable.",
     "groups.eu.judge.stated": "On a case set, which report each judged claim rests on is the producer's statement: the report sits inside a case bundle this page does not open.",
+    "groups.eu.judge.refused.one": "{n} stated pair does not check against the sealed records and is not counted.",
+    "groups.eu.judge.refused.other": "{n} stated pairs do not check against the sealed records and are not counted.",
     "groups.eu.judge.empty": "No re-grade is stated in this Result.",
+    "groups.eu.day.h": "This day, by obligation (sessions)",
+    "groups.eu.day.legend": "In each day: an obligation, then its sessions met (green), not met (red), could not be verified (amber) and not evaluable (grey); each day's list says them in words.",
     "groups.eu.day.title": "{article}: {met} met · {not_met} not met · {unverified} could not be verified · {undecided} not evaluable",
     "groups.eu.week": "Weekly human check: not stated. This Result carries no adjudication by week."
   }

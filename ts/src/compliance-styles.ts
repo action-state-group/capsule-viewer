@@ -169,9 +169,12 @@ export const COMPLIANCE_CSS =
 .cc .eu-dm{display:flex;flex-direction:column;gap:1px;margin-top:2px}
 .cc .eu-dm .dm{font-size:10px;line-height:1.2;font-style:normal}
 .cc .eu-dm .dmv{display:flex;gap:3px}
+.cc .eu-day-obs{margin:8px 0 10px}
+.cc .eu-day-obs ul{margin:4px 0 0;padding-left:18px;font-size:13px;line-height:1.5}
+.cc .eu-legend{margin-top:8px}
+@media screen and (max-width:600px){.cc .eu-dm{display:none}}
 .cc .eu-undecided{margin:14px 0 0;padding:14px 18px;border:1px solid var(--line);border-radius:12px}
 .cc .eu-undecided ul{margin:6px 0 0;padding-left:18px;font-size:13.5px;line-height:1.6}
-.cc .eu-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .cc .eu-dm .dm b{font-weight:600;color:var(--slate);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:7em}
 .cc .eu-dm .dm i{font-style:normal;font-variant-numeric:tabular-nums}
 .cc .eu-dm .dm i.m{color:var(--ok)}.cc .eu-dm .dm i.x{color:var(--bad)}.cc .eu-dm .dm i.u{color:#8A93A6}

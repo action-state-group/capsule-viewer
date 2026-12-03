@@ -372,15 +372,29 @@ describe("the EU page's six blocks on the real eu-week case set (#943)", () => {
     expect(Math.max(...marked(figures[0]!))).toBe(1);
   });
 
-  it("a day mark says its counts in words a screen reader reads", async () => {
+  it("each day's section lists every in-force obligation's sessions in words; the tile's short marks are hidden from a screen reader", async () => {
     const root = await week();
-    const mark = root.querySelector<HTMLElement>("td.cv-day .eu-dm .dm")!;
-    expect(text(mark.querySelector(".eu-sr"))).toMatch(
-      /^\S+: \d+ met · \d+ not met · \d+ could not be verified · \d+ not evaluable$/u,
-    );
-    expect(mark.querySelector(".dmv")!.getAttribute("aria-hidden")).toBe(
-      "true",
-    );
+    const lists = [
+      ...root.querySelectorAll<HTMLElement>("[data-eu-day-obligations]"),
+    ];
+    expect(lists.length).toBeGreaterThan(0);
+    for (const list of lists)
+      for (const li of list.querySelectorAll("li"))
+        expect(text(li)).toMatch(
+          /^.+: \d+ met · \d+ not met · \d+ could not be verified · \d+ not evaluable$/u,
+        );
+    // Art 4, decided in no session, is in the days' lists, not the tiles.
+    expect(
+      root.querySelector(
+        '[data-eu-day-obligations] li[data-obligation="art4"]',
+      ),
+    ).not.toBeNull();
+    expect(
+      root.querySelector('td.cv-day .dm[data-obligation="art4"]'),
+    ).toBeNull();
+    for (const mark of root.querySelectorAll("td.cv-day .dm"))
+      expect(mark.getAttribute("aria-hidden")).toBe("true");
+    expect(root.querySelector(".eu-legend")).not.toBeNull();
   });
 });
 
@@ -508,7 +522,12 @@ describe("the judge checked by people, from the Result's x-human-regrades (#943)
     const root = await draw(bundle);
     expect(tiles(root).agreement).toBe("1 of 1");
     const section = root.querySelector('[data-section="human-checks"]')!;
-    expect(text(section)).toContain("3 re-grades are not in this comparison");
+    // The withheld and the not evaluable ratings are read, not compared;
+    // the pair whose record rated another report is refused, said apart.
+    expect(text(section)).toContain("2 re-grades are not in this comparison");
+    expect(text(section)).toContain(
+      "1 stated pair does not check against the sealed records and is not counted.",
+    );
   });
 
   it("re-grades awaiting a summary never read as none", async () => {
@@ -526,22 +545,41 @@ describe("the judge checked by people, from the Result's x-human-regrades (#943)
 });
 
 describe("re-grade pairs are checked before they count (#943 review)", () => {
-  it("a rating stated twice counts once; a pair whose claim does not cite the report is refused", async () => {
+  it("a rating stated twice counts once; a pair whose claim does not cite the rated report is refused", async () => {
     const source = withRegrades([
       { alias: "r1", claim: ART5_S1, report: "s1.art5", label: "met" },
+      // A fresh rating of s1's report, paired with s2's claim, which cites
+      // s2's report: refused on the claim alone.
+      { alias: "r2", claim: ART5_S2, report: "s1.art5", label: "met" },
     ]);
-    const regrades = resultDoc(source)["x-human-regrades"] as Obj;
-    const pairs = regrades.pairs as Obj[];
-    // The same rating again, and the same rating moved onto s2's claim,
-    // which cites s2's report, not s1's.
-    pairs.push({ ...pairs[0]! }, { ...pairs[0]!, claim: ART5_S2 });
+    const pairs = (resultDoc(source)["x-human-regrades"] as Obj).pairs as Obj[];
+    pairs.push({ ...pairs[0]! });
     const { bundle } = await sealEvidenceBundle(source);
     const root = await draw(bundle);
     expect(tiles(root).agreement).toBe("1 of 1");
-    expect(text(root.querySelector('[data-section="human-checks"]'))).toContain(
-      "2 re-grades are not in this comparison",
+    const section = root.querySelector('[data-section="human-checks"]')!;
+    expect(
+      section.querySelector<HTMLElement>("[data-pairs-refused]")!.dataset
+        .pairsRefused,
+    ).toBe("2");
+    expect(text(section)).toContain(
+      "2 stated pairs do not check against the sealed records and are not counted.",
     );
+    expect(text(section)).not.toContain("not in this comparison");
     expect(root.querySelector("[data-pairs-stated]")).toBeNull();
+  });
+
+  it("a card whose only stated re-grade was refused says so, never none", async () => {
+    const source = withRegrades([
+      { alias: "r2", claim: ART5_S2, report: "s1.art5", label: "met" },
+    ]);
+    const { bundle } = await sealEvidenceBundle(source);
+    const root = await draw(bundle);
+    expect(
+      root.querySelector<HTMLElement>(
+        'article[data-obligation="art5"] [data-calibration]',
+      )!.dataset.calibration,
+    ).toBe("refused");
   });
 
   it("the producer's case-set shape: pairs drawn, and the claim-to-report link said to be the producer's", async () => {

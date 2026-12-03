@@ -1193,6 +1193,13 @@ export function renderCoFailure(
   return figure;
 }
 
+/** Each drawn calendar's checked view, by its figure: read by a module that decorates the calendar by lane role (#943), never drawn. */
+const calendars = new WeakMap<HTMLElement, CheckedCalendar>();
+
+/** The checked calendar a figure `renderView` drew, or undefined. */
+export const calendarOf = (figure: HTMLElement): CheckedCalendar | undefined =>
+  calendars.get(figure);
+
 export function renderView(
   view: CheckedView,
   index: number,
@@ -1201,8 +1208,11 @@ export function renderView(
   cases?: CaseSetDays,
 ): HTMLElement {
   switch (view.view) {
-    case "calendar":
-      return renderCalendar(view, index, sha256, w, cases);
+    case "calendar": {
+      const figure = renderCalendar(view, index, sha256, w, cases);
+      calendars.set(figure, view);
+      return figure;
+    }
     case "timeline":
       return renderTimeline(view, index, sha256, w, cases);
     case "co-failure":

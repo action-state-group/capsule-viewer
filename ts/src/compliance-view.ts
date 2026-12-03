@@ -73,7 +73,9 @@ import {
   registerStatedJudgePins,
   tallyJudges,
 } from "./report-provenance.js";
+import type { CheckedCalendar } from "./report-view.js";
 import {
+  calendarOf,
   CHARTS_PLACED_EVENT,
   type ChartsPlaced,
 } from "./report-view-render.js";
@@ -2557,13 +2559,15 @@ function renderObligationCards(
             ? "unstated"
             : pairs.length > 0
               ? "uncompared"
-              : regrades.state === "rated_awaiting_summary"
-                ? "awaiting"
-                : regrades.state === "none" ||
-                    regrades.state === "sampled_none_rated" ||
-                    regrades.state === "rated"
-                  ? "none"
-                  : "unstated";
+              : regrades.refusedKeys.includes(o.key)
+                ? "refused"
+                : regrades.state === "rated_awaiting_summary"
+                  ? "awaiting"
+                  : regrades.state === "none" ||
+                      regrades.state === "sampled_none_rated" ||
+                      regrades.state === "rated"
+                    ? "none"
+                    : "unstated";
       const cal = el(
         "p",
         "cal",
@@ -2742,7 +2746,9 @@ function renderJudgeChecked(
     stated.dataset.pairsStated = "";
     section.append(stated);
   }
-  const unread = r.pairs.length - r.compared + r.refused;
+  // A pair read but not comparable is a person's re-grade; a refused pair
+  // is a statement that did not check, said apart.
+  const unread = r.pairs.length - r.compared;
   if (unread > 0)
     section.append(
       el(
@@ -2753,6 +2759,17 @@ function renderJudgeChecked(
         }),
       ),
     );
+  if (r.refused > 0) {
+    const refused = el(
+      "p",
+      "na",
+      w.p("groups.eu.judge.refused", r.refused, {
+        n: modelText(w, r, "refused", fmt(r.refused), "number"),
+      }),
+    );
+    refused.dataset.pairsRefused = String(r.refused);
+    section.append(refused);
+  }
   if (r.note !== undefined) {
     const note = maybeProducer(
       w,
@@ -2771,7 +2788,25 @@ function renderJudgeChecked(
   host.append(section);
 }
 
-/** One obligation's mark on a calendar day: its key and counts, said in full for a screen reader. */
+/** One obligation's counts on a day, in words: the day's list under the grid, and what the grid's short mark stands for. */
+function daySentence(
+  o: ObligationModel,
+  n: ReturnType<typeof obligationSessionCounts>,
+  model: ComplianceModel,
+  w: Words,
+): string {
+  const count = (verdict: string, v: number): string =>
+    modelDerived(w, `daymark:${o.key}:${verdict}`, [[model.sessions]], fmt(v));
+  return w.t("groups.eu.day.title", {
+    article: modelText(w, o, "article", o.article),
+    met: count("met", n.met),
+    not_met: count("not_met", n.notMet),
+    unverified: count("unverified", n.unverified),
+    undecided: count("not_evaluable", n.notEvaluable),
+  });
+}
+
+/** One card obligation's short mark in a calendar day tile: its key, then its non-zero counts by colour. The day's list says the same in words, so the mark is hidden from a screen reader. */
 function dayMark(
   o: ObligationModel,
   n: ReturnType<typeof obligationSessionCounts>,
@@ -2779,46 +2814,50 @@ function dayMark(
   w: Words,
 ): HTMLElement {
   const mark = el("span", "dm");
+  mark.setAttribute("aria-hidden", "true");
   mark.dataset.obligation = o.key;
   mark.dataset.met = String(n.met);
   mark.dataset.notMet = String(n.notMet);
   mark.dataset.unverified = String(n.unverified);
   mark.dataset.notEvaluable = String(n.notEvaluable);
-  const count = (verdict: string, v: number): string =>
-    modelDerived(w, `daymark:${o.key}:${verdict}`, [[model.sessions]], fmt(v));
-  // The words a screen reader reads; the short marks beside them are hidden
-  // from it.
-  const said = el(
-    "span",
-    "eu-sr",
-    w.t("groups.eu.day.title", {
-      article: modelText(w, o, "key", o.key),
-      met: count("met", n.met),
-      not_met: count("not_met", n.notMet),
-      unverified: count("unverified", n.unverified),
-      undecided: count("not_evaluable", n.notEvaluable),
-    }),
-  );
-  const shown = el("span", "dmv");
-  shown.setAttribute("aria-hidden", "true");
-  shown.append(el("b", "", modelText(w, o, "key", o.key)));
+  mark.append(el("b", "", modelText(w, o, "key", o.key)));
   for (const [cls, verdict, v] of [
     ["m", "met", n.met],
     ["x", "not_met", n.notMet],
     ["v", "unverified", n.unverified],
     ["u", "not_evaluable", n.notEvaluable],
   ] as const)
-    if (v > 0) shown.append(el("i", cls, count(verdict, v)));
-  mark.append(said, shown);
+    if (v > 0)
+      mark.append(
+        el(
+          "i",
+          cls,
+          modelDerived(
+            w,
+            `daymark:${o.key}:${verdict}`,
+            [[model.sessions]],
+            fmt(v),
+          ),
+        ),
+      );
   return mark;
 }
 
+/** A calendar lane's id by its checked role, else undefined. */
+const laneId = (
+  view: CheckedCalendar | undefined,
+  role: "activity" | "adjudication",
+): string | undefined => view?.lanes.find((l) => l.role === role)?.id;
+
 /**
- * Block 6's marks (#943): on each calendar day, each card obligation's
- * sessions that day, by verdict. The day's sessions are the cases the
- * calendar's own activity count cites (`data-cites`): each a sealed `case`
- * record, which `caseOf` (the core's verified read) maps to the case id the
- * Result's claims carry before `::`.
+ * Block 6 (#943): on each calendar day, each in-force obligation's sessions
+ * that day, by verdict: a short mark per card obligation in the day's tile,
+ * and the day's list in words under its section heading, the obligations no
+ * session decided included. The day's sessions are the cases the calendar's
+ * activity lane (by its checked role, `calendarOf`) cites: each a sealed
+ * `case` record, which `caseOf` (the core's verified read) maps to the case
+ * id the Result's claims carry before `::`. Each calendar is decorated on
+ * its own.
  */
 function decorateCalendar(
   slot: HTMLElement,
@@ -2827,10 +2866,11 @@ function decorateCalendar(
   caseOf: ReadonlyMap<string, string>,
 ): void {
   const cards = model.obligations.filter(isCardObligation);
-  if (cards.length === 0) return;
-  // Each calendar on its own: a day's section marks only its own figure's
-  // tile, so two calendars over one day never share marks.
-  for (const figure of slot.querySelectorAll<HTMLElement>("figure.cv-view"))
+  const listed = [...cards, ...model.obligations.filter(isUndecidedInForce)];
+  for (const figure of slot.querySelectorAll<HTMLElement>("figure.cv-view")) {
+    const view = calendarOf(figure);
+    if (view === undefined) continue;
+    const activity = laneId(view, "activity");
     for (const section of figure.querySelectorAll<HTMLElement>(
       "section[data-day-section]",
     )) {
@@ -2839,29 +2879,53 @@ function decorateCalendar(
         [...figure.querySelectorAll<HTMLElement>("td.cv-day")].find(
           (td) => td.dataset.day === day,
         ) ?? null;
-      // Every lane's cited records that are sealed `case` records: `caseOf`
-      // holds only those, so a lane is never read by its id.
+      const lane = [
+        ...section.querySelectorAll<HTMLElement>("[data-lane]"),
+      ].find((n) => n.dataset.lane === activity);
       const cites = [
-        ...section.querySelectorAll<HTMLElement>("[data-lane] [data-cites]"),
+        ...(lane?.querySelectorAll<HTMLElement>("[data-cites]") ?? []),
       ].flatMap((n) => n.dataset.cites?.split(" ") ?? []);
       const cases = new Set(cites.flatMap((id) => caseOf.get(id) ?? []));
       const sessions = model.sessions.filter((s) =>
         cases.has(s.conversationId),
       );
-      if (cell === null || sessions.length === 0) continue;
+      if (sessions.length === 0) continue;
       const marks = el("div", "eu-dm");
       marks.dataset.euDay = day;
-      for (const o of cards) {
+      const list = el("ul", "");
+      for (const o of listed) {
         const n = obligationSessionCounts(sessions, o);
         if (n.met + n.notMet + n.unverified + n.notEvaluable === 0) continue;
-        marks.append(dayMark(o, n, model, w));
+        if (cards.includes(o)) marks.append(dayMark(o, n, model, w));
+        const li = el("li", "", daySentence(o, n, model, w));
+        li.dataset.obligation = o.key;
+        list.append(li);
       }
       // Drawn after the card's own marks were expanded (contract-report.ts).
-      if (marks.childElementCount > 0) cell.append(expandMarksIn(marks));
+      if (cell !== null && marks.childElementCount > 0)
+        cell.append(expandMarksIn(marks));
+      if (list.childElementCount > 0) {
+        const box = el("div", "eu-day-obs");
+        box.dataset.euDayObligations = day;
+        box.append(el("p", "cv-k", w.t("groups.eu.day.h")), list);
+        section.querySelector("h3")?.after(expandMarksIn(box));
+      }
     }
-  const week = el("p", "cv-k eu-week", w.t("groups.eu.week"));
-  week.dataset.weeklyHumanCheck = "not-stated";
-  slot.append(expandMarksIn(week));
+    if (cards.length > 0) {
+      const legend = el("p", "cv-k eu-legend", w.t("groups.eu.day.legend"));
+      figure.append(legend);
+    }
+    // The weekly human check: said "not stated" only when this calendar's
+    // own adjudication lane counts nothing (#854 seals none).
+    const adjudication = view.lanes.find((l) => l.role === "adjudication");
+    const counted =
+      adjudication?.chart.groups.some((g) => (g.value ?? 0) > 0) ?? false;
+    if (!counted) {
+      const week = el("p", "cv-k eu-week", w.t("groups.eu.week"));
+      week.dataset.weeklyHumanCheck = "not-stated";
+      figure.append(expandMarksIn(week));
+    }
+  }
 }
 
 // ---------------------------------------------------------------------------
