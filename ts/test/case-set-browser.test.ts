@@ -485,6 +485,12 @@ describe.skipIf(executablePath === undefined)(
         ),
       ).toBe(true);
       expect(has(seen.text, "no report in it states the wording")).toBe(false);
+      // The rule list and the wording note too, not only the gap line (hand
+      // run of #931, airline week --payloads none).
+      expect(has(seen.text, "no report in this bundle states it")).toBe(false);
+      expect(has(seen.text, "the reports in this bundle do not state it")).toBe(
+        false,
+      );
       // The text stays withheld: the guard of #791 holds.
       expect(has(seen.text, said(cases[0]!))).toBe(false);
     }, 90000);

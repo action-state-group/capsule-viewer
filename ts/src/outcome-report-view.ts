@@ -243,6 +243,15 @@ const wordingFallback = (
   w: Words,
 ): string => w.t(`lines.wording.${source}`);
 
+/** Whether every claim on the page was judged on text this copy withholds,
+ * so the reports that would state the rule wording are not carried (#889). */
+function allWordingWithheld(model: LinesModel): boolean {
+  const claims = model.conversations.flatMap((c) =>
+    c.criteria.flatMap((k) => (k.claim === undefined ? [] : [k.claim])),
+  );
+  return claims.length > 0 && claims.every((c) => caseTextWithheld(c));
+}
+
 /** One sentence on where the criterion wording on this page comes from. */
 function wordingNote(model: LinesModel, w: Words): string {
   const sources = new Set(
@@ -253,7 +262,11 @@ function wordingNote(model: LinesModel, w: Words): string {
   if (sources.size === 1 && sources.has("sealed"))
     return w.t("lines.wording-note.sealed", {}, when);
   if (!sources.has("sealed"))
-    return w.t("lines.wording-note.unstated", {}, when);
+    // Judged on text this copy withholds: the reports that would state
+    // the wording are not carried (#889).
+    return allWordingWithheld(model)
+      ? w.t("lines.gap.wording.withheld")
+      : w.t("lines.wording-note.unstated", {}, when);
   return w.t("lines.wording-note.partly", {}, when);
 }
 
@@ -1693,9 +1706,15 @@ export function datingStatement(
  * The canvas's H1 names the month ("Outcome report, October 2026"). The month
  * is the calendar month of the dates the report covers, drawn only when
  * every dated conversation falls in the one month; a report over a longer or
- * dateless period keeps the plain title, never a guessed month.
+ * dateless period keeps the plain title, never a guessed month. When the
+ * case set states its period, the month title needs that period to be the
+ * whole month: a week's page keeps the plain title (#931 hand run).
  */
-function reportTitle(model: LinesModel, w: Words): string {
+function reportTitle(
+  model: LinesModel,
+  w: Words,
+  stated?: { readonly from: string; readonly to: string },
+): string {
   const title = w.section3("report.title") ?? w.t("lines.title");
   // A host's own report name (contract-report/v1 section 3) is drawn as
   // given: the month title is a built-in pack's wording of its default name.
@@ -1707,16 +1726,35 @@ function reportTitle(model: LinesModel, w: Words): string {
   if (month === null || last.slice(0, 7) !== first.slice(0, 7)) return title;
   const n = Number(month[2]);
   if (n < 1 || n > 12) return title;
+  if (stated !== undefined && !wholeMonth(stated, month[1]!, month[2]!))
+    return title;
   return w.t("lines.title.month", {
     month: w.t(`calendar.month.${n}`),
     year: modelDerived(w, "firstyear", [[model.days]], month[1]!),
   });
 }
 
+/** Whether a stated period is exactly the calendar month `year`-`month`. */
+function wholeMonth(
+  stated: { readonly from: string; readonly to: string },
+  year: string,
+  month: string,
+): boolean {
+  const last = new Date(Date.UTC(Number(year), Number(month), 0)).getUTCDate();
+  return (
+    stated.from === `${year}-${month}-01` &&
+    stated.to === `${year}-${month}-${String(last).padStart(2, "0")}`
+  );
+}
+
 /** The report's title, its one-line summary and when its terms were locked. */
-function titleBlock(model: LinesModel, w: Words): HTMLElement {
+function titleBlock(
+  model: LinesModel,
+  w: Words,
+  stated?: { readonly from: string; readonly to: string },
+): HTMLElement {
   const title = el("div", "ih-title");
-  title.append(el("h1", "inv-title", reportTitle(model, w)));
+  title.append(el("h1", "inv-title", reportTitle(model, w, stated)));
   const summary = reportSummary(w);
   if (summary !== undefined) title.append(summary);
   // No Evidence Contract field states when the terms were locked; the line
@@ -1736,11 +1774,16 @@ function titleBlock(model: LinesModel, w: Words): HTMLElement {
  * A case-set page draws its title before the calendar and the pack card, as
  * the site sample's title stands before them (capsule-viewer#862).
  */
-function renderTitle(host: HTMLElement, model: LinesModel, w: Words): void {
+function renderTitle(
+  host: HTMLElement,
+  model: LinesModel,
+  w: Words,
+  stated?: { readonly from: string; readonly to: string },
+): void {
   const section = el("section", "");
   section.dataset.section = "title";
   const row = el("div", "ih-row");
-  row.append(titleBlock(model, w));
+  row.append(titleBlock(model, w, stated));
   section.append(row);
   host.append(section);
 }
@@ -1763,7 +1806,7 @@ function renderMeta(
   bill.append(el("div", "k", w.t("lines.meta.pack")));
   bill.append(el("div", "v", packLine(model, w)));
   row1.append(bill);
-  if (!titleApart) row1.append(titleBlock(model, w));
+  if (!titleApart) row1.append(titleBlock(model, w, stated));
   section.append(row1);
 
   const row2 = el("div", "ih-row");
@@ -2635,7 +2678,26 @@ function renderRules(
 // Day by day
 // ---------------------------------------------------------------------------
 
-function renderCalendar(host: HTMLElement, model: LinesModel, w: Words): void {
+/** The UTC days strictly between two YYYY-MM-DD days. */
+function daysBetween(from: string, to: string): string[] {
+  const out: string[] = [];
+  const at = new Date(`${from}T00:00:00Z`);
+  const end = new Date(`${to}T00:00:00Z`).getTime();
+  if (Number.isNaN(at.getTime()) || Number.isNaN(end)) return out;
+  for (at.setUTCDate(at.getUTCDate() + 1); at.getTime() < end; ) {
+    out.push(at.toISOString().slice(0, 10));
+    at.setUTCDate(at.getUTCDate() + 1);
+  }
+  return out;
+}
+
+function renderCalendar(
+  host: HTMLElement,
+  model: LinesModel,
+  w: Words,
+  /** A case-set page lists the days between its dated days that hold no case, as its calendar does (#931 hand run). */
+  gaps = false,
+): void {
   const section = el("section", "sec");
   section.dataset.section = "calendar";
   section.append(el("h2", "", w.t("lines.cal.h")));
@@ -2650,7 +2712,20 @@ function renderCalendar(host: HTMLElement, model: LinesModel, w: Words): void {
   // The dating note itself is said once, in the sheet's footnotes.
   const list = el("div", "cal");
   list.dataset.days = String(model.days.length);
+  let previous: string | undefined;
   for (const day of model.days) {
+    if (gaps && previous !== undefined && isDay(day.date))
+      for (const empty of daysBetween(previous, day.date)) {
+        const item = el("div", "day");
+        item.dataset.day = empty;
+        item.dataset.noCases = "true";
+        item.append(
+          el("div", "dn", modelDerived(w, "gapday", [[model.days]], empty)),
+          el("div", "v", w.t("chart.no_cases")),
+        );
+        list.append(item);
+      }
+    if (isDay(day.date)) previous = day.date;
     // Resolved as the page's lines count it (`conversationStatus`), which
     // leaves out informational rules; the model's own count is the same
     // when a contract marks none.
@@ -2815,6 +2890,8 @@ function renderTerms(host: HTMLElement, model: LinesModel, w: Words): void {
 
   const checks = el("div", "checks");
   checks.dataset.checks = String(model.terms.checks.length);
+  // The reports that would state each rule's wording are withheld (#889).
+  const withheld = allWordingWithheld(model);
   for (const check of model.terms.checks) {
     const card = el("section", "check");
     card.dataset.checkId = check.id;
@@ -2857,7 +2934,15 @@ function renderTerms(host: HTMLElement, model: LinesModel, w: Words): void {
         ),
       );
       if (wording.source !== "sealed")
-        item.append(el("small", "wsrc", wordingFallback(wording.source, w)));
+        item.append(
+          el(
+            "small",
+            "wsrc",
+            wording.source === "unstated" && withheld
+              ? w.t("lines.gap.wording.withheld")
+              : wordingFallback(wording.source, w),
+          ),
+        );
       criteria.append(item);
     }
     card.append(criteria);
@@ -3400,7 +3485,7 @@ export async function drawLines(
   // report.sh page is drawn as before, its calendar among the details.
   if (caseSet) {
     renderLinesTiles(pad, model, w);
-    renderTitle(pad, model, w);
+    renderTitle(pad, model, w, casePeriodOf(result));
   }
   renderMeta(pad, model, w, notes, casePeriodOf(result), caseSet);
   renderLines(pad, model, runInfo, w, notes, levels.L0open);
@@ -3408,7 +3493,7 @@ export async function drawLines(
   if (notes.childElementCount > 0) pad.append(notes);
   // The notes stay directly under the result table they explain; Day by day
   // follows them.
-  if (caseSet) renderCalendar(pad, model, w);
+  if (caseSet) renderCalendar(pad, model, w, true);
   sheet.append(pad);
   levels.L0.append(sheet);
   // Same customer in this report (Outcomes frame 5), when the Result carries

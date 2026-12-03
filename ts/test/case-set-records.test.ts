@@ -251,3 +251,54 @@ describe("withheldSealedDay: a case record's day dates the sealing only when not
     expect(withheldCaseOf(result, [a], "conv")).toBeUndefined();
   });
 });
+
+// Hand run of capsule-viewer#931 (quickstart airline week): the week page was
+// titled with its whole month, and its Day by day list skipped the day with
+// no case that the calendar below it marks "No cases".
+describe("a case-set page's title and Day by day follow its period", () => {
+  async function page(period: {
+    from: string;
+    to: string;
+  }): Promise<HTMLElement> {
+    const source = fixture("outcome-report-bundle.json");
+    const conversations = conversationsOf(source);
+    makeCaseSet(source, period);
+    const { bundle, ids } = await sealEvidenceBundle(source);
+    const caseDays: Record<string, string> = {};
+    for (const [i, c] of conversations.entries())
+      caseDays[ids[caseBundleId(c)]!] = i < 20 ? "2025-06-02" : "2025-06-05";
+    return render(bundle as Obj, { caseDays });
+  }
+  const days = (root: HTMLElement): string[] =>
+    [
+      ...root.querySelectorAll<HTMLElement>('[data-section="calendar"] .day'),
+    ].map(
+      (d) => `${d.dataset.day}${d.dataset.noCases === "true" ? " none" : ""}`,
+    );
+
+  it("a week keeps the plain title; the whole month is titled by its month", async () => {
+    const week = await page({ from: "2025-06-01", to: "2025-06-07" });
+    expect(week.querySelector("h1")?.textContent).toBe("Outcome report");
+    week.remove();
+    const month = await page({ from: "2025-06-01", to: "2025-06-30" });
+    expect(month.querySelector("h1")?.textContent).toBe(
+      "Outcome report, June 2025",
+    );
+    month.remove();
+  }, 60000);
+
+  it("Day by day lists the days between its dated days that hold no case, as No cases", async () => {
+    const root = await page({ from: "2025-06-01", to: "2025-06-07" });
+    expect(days(root)).toEqual([
+      "2025-06-02",
+      "2025-06-03 none",
+      "2025-06-04 none",
+      "2025-06-05",
+    ]);
+    const empty = root.querySelector<HTMLElement>(
+      '[data-section="calendar"] [data-no-cases="true"]',
+    );
+    expect(empty?.textContent).toBe("2025-06-03No cases");
+    root.remove();
+  }, 60000);
+});
