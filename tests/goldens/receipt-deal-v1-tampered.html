@@ -287,7 +287,7 @@
         :where(*, *::before, *::after) {
           animation-duration: 0.01ms !important;
           /* 0s, not 0.01ms: with 0.01ms the root's chrome class
-             started a transition on <body>'s background, and a
+             started a transition on the body's background, and a
              computed style read returned its start value until the
              next frame, which the banner frame check reads
              (capsule-viewer#894). */
