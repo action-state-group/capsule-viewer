@@ -789,6 +789,7 @@ export const LOCKED_ENTRIES: ReadonlySet<string> = new Set([
   "groups.eu.judge.stated",
   "groups.eu.judge.lede",
   "groups.eu.week",
+  "groups.eu.day.legend",
   // An Outcomes case-set page's tiles name a conversation's status
   // (case-tiles.ts): a pack cannot make one read as another.
   ...["resolved", "missed", "unverified", "undecided", "nothing-applied"].map(
@@ -1564,7 +1565,7 @@ export const DEFAULT_PACK_SHA256: Readonly<
   Record<ContractReportGrouping, string>
 > = Object.freeze({
   lines: "715aba677c94cf7b774c81400fe1860758d433132bf741416716b983a03bc8c3",
-  groups: "4a4a301f060b380572904ac7a17412aa4bf8937b92e1bbc036a5eb883f7866f7",
+  groups: "3174d8047946ef032536d8648a24d3c34b52d53c311520b9e72a2e5addfda32c",
   generic: "34207af18a3e743b40eceb0e25515e22e45ded62b04849a162910998aca9c264",
 });
 
