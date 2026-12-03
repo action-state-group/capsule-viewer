@@ -19,11 +19,13 @@ if [ "${CV_VISUAL_INSIDE:-}" != 1 ]; then
     echo "error: the pixel goldens run in the pinned image ($VISUAL_IMAGE) through Docker; install Docker Desktop or Colima (docs/visual-goldens.md)" >&2
     exit 1
   }
-  user=()
-  [ "$(uname -s)" = Linux ] && user=(--user "$(id -u):$(id -g)")
-  exec docker run --rm --init --platform "linux/$VISUAL_ARCH" "${user[@]}" \
+  # The container runs as root (its ts/node_modules is a fresh Docker volume,
+  # which only root may write) and hands what it wrote in the checkout back to
+  # the host user (HOST_OWNER) on exit.
+  exec docker run --rm --init --platform "linux/$VISUAL_ARCH" \
     --ipc=host \
     -v "$repo:/work" -v /work/ts/node_modules -w /work/ts \
+    -e HOST_OWNER="$(id -u):$(id -g)" \
     -e CV_VISUAL_INSIDE=1 -e UPDATE_GOLDENS="${UPDATE_GOLDENS:-}" -e CI="${CI:-}" \
     -e HOME=/tmp/home -e npm_config_cache=/tmp/npm-cache \
     "$VISUAL_IMAGE" bash /work/ci/visual/run.sh "$@"
@@ -36,6 +38,15 @@ case "$(uname -m)" in
   aarch64 | arm64) ;;
   *) echo "error: the pixel goldens are drawn on arm64 only (ci/visual/env); this is $(uname -m)" >&2; exit 1 ;;
 esac
+# The goldens and failure images this run writes belong to the host user.
+give_back() {
+  [ -n "${HOST_OWNER:-}" ] || return 0
+  for d in "$repo/ts/test/goldens/visual" "$repo/ts/test/visual/out"; do
+    [ -e "$d" ] && chown -R "$HOST_OWNER" "$d"
+  done
+  return 0
+}
+trap give_back EXIT
 export FONTCONFIG_FILE="$here/fonts.conf"
 export TZ=America/Chicago LANG=C.UTF-8
 export CV_VISUAL_ENV="$VISUAL_IMAGE"
