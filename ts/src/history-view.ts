@@ -5282,8 +5282,8 @@ export function buildHistoryView(
     drawnWhere === "page" ? "page" : checkedBy === "" ? "builder" : checkedBy;
   const shown = drawRows ? rows : [];
   // The owner page's totals (the Backed-by badges, the tiles' k of n and the Checks counts) cover the deals this run made;
-  // a sample deal is "not counted" and still draws its own stamps and its record (#871, Sherlock2 2026-12-02). `shown`
-  // stays every row for the records list and for a failed stamp, which no sample is allowed to hide.
+  // a sample deal is "not counted" and keeps its record (#871, Sherlock2 2026-12-02). `shown` stays every row for the
+  // records list and for a failed stamp, which no sample is allowed to hide.
   const sampleOut = dealsMode && drawRows;
   const counted = sampleOut ? shown.filter((x) => !x.sample) : shown;
   const nRows = counted.length;
@@ -6624,7 +6624,7 @@ export const historyViewStyles = `${HISTORY_TOKENS_CSS}.cv-history{--cvh-ink:var
 .cvh-command{margin:0 0 8px;white-space:pre-wrap;overflow-wrap:anywhere;font:13px ui-monospace,Menlo,monospace}
 .cvh-wide{display:grid;gap:12px}.cvh-technical summary{cursor:pointer;font-weight:700;color:var(--cvh-navy)}.cvh-technical dd{margin:0 0 8px;overflow-wrap:anywhere}.cvh-id{display:block}
 .cvh-footer{font-size:13px;color:var(--cvh-slate)}.cvh-footer p{margin:0 0 4px}.cvh-link{color:var(--cvh-navy);font-weight:600}
-.cvh-outcome{background:var(--cv-color-surface);border:1px solid var(--cvh-line);border-radius:var(--cv-radius-card);padding:16px;display:grid;gap:12px}.cvh-outcome .cvh-hero{display:flex;gap:12px;align-items:center}.cvh-outcome .cvh-seal-art{width:56px;height:56px;flex:none}.cvh-outcome .cvh-hero-line{font-size:24px;line-height:1.2}.cvh-outcome .cvh-hero-line[data-state=against]{color:var(--cvh-bad)}.cvh-why{margin:0;color:var(--cvh-slate)}.cvh-cap{margin:4px 0 0;font-size:14px;color:var(--cvh-slate)}
+.cvh-outcome{background:var(--cv-color-surface);border:1px solid var(--cvh-line);border-radius:var(--cv-radius-card);padding:16px;display:grid;gap:12px}.cvh-outcome .cvh-hero{display:flex;gap:12px;align-items:center}.cvh-outcome .cvh-seal-art{width:56px;height:56px;flex:none}.cvh-outcome .cvh-hero-line{font-size:24px;line-height:1.2}.cvh-outcome .cvh-hero-line[data-state=against]{color:var(--cvh-bad)}.cvh-why{margin:0;color:var(--cvh-slate)}.cvh-cap{margin:4px 0 0;font-size:14px;color:var(--cvh-slate)}.cvh-outcome .cvh-badge-item .cvh-stamp-state{padding:0 8px;text-wrap:balance}
 .cvh-outcome .cvh-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.cvh-tile-note{font-size:12px;color:var(--cvh-slate)}
 .cvh-outcome .cvh-badges{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px}
 .cvh-deals .cvh-deal{border:1px solid var(--cvh-line);border-left-width:4px;border-radius:var(--cv-radius-card);padding:10px 12px;margin:0 0 10px;background:var(--cv-color-surface)}.cvh-deal[data-result=ruled_not_met],.cvh-deal[data-result=not_met]{border-left-color:var(--cvh-bad)}.cvh-deal[data-result=met]{border-left-color:var(--cvh-ok)}

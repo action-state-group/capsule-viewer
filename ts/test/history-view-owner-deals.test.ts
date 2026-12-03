@@ -698,7 +698,7 @@ describe("sample deals on the owner page (capsule-viewer#871)", () => {
       page.querySelector('[data-trust-row="witnessed"] .cvh-trust-sub')
         ?.textContent,
     ).toContain("1 of 1");
-    // the records still hold every sealed record, samples included, and the samples keep their own stamps
+    // the records still hold every sealed record, samples included, and the ten samples keep their rows
     expect(page.querySelector(".cvh-records summary")?.textContent).toContain(
       "11 records",
     );
