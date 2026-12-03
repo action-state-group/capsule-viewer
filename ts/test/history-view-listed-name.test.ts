@@ -2,7 +2,7 @@
 // @vitest-environment jsdom
 // A received card may be headed with the name its holder's listing gives (capsule-viewer#923, Sherlock2's u705): the
 // heading only, said to be the listing's and not checked; the reader's own record's name wins; a card whose signature
-// check failed keeps "History card"; the holder's own page takes none. And the sample tile says "not counted above"
+// check failed keeps "History card" rather than the listing's name; the holder's own page takes none. And the sample tile says "not counted above"
 // only where outcome counts are shown above it (#901, u705).
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -82,13 +82,27 @@ describe("a listing's name heads a received card, and nothing else (#923)", () =
     expect(page.textContent).not.toContain("not checked)");
   });
 
-  it("keeps 'History card' on a card whose signature check failed (a forged card is never named)", () => {
+  it("with only a listed name, keeps 'History card' on a card whose signature check failed", () => {
     const failed = vector("card-theirs-listed-signature-failed");
     const page = draw(failed);
     expect(page.querySelector("h1")?.textContent).toBe("History card");
     expect(page.textContent).not.toContain("Kestrel Print");
     expect(historyViewHtml(failed)).toBe(
       historyViewHtml(withHolder(failed, undefined)),
+    );
+  });
+
+  it("with both names and a failed signature check, the reader's own name still heads it, as today", () => {
+    const failed = vector("card-theirs-listed-signature-failed");
+    failed["holder"] = {
+      name: "Alder Print Co.",
+      listed_name: "Kestrel Print",
+    };
+    expect(historyViewHtml(failed)).toBe(
+      historyViewHtml(withHolder(failed, { name: "Alder Print Co." })),
+    );
+    expect(draw(failed).querySelector("h1")?.textContent).toBe(
+      "History · Alder Print Co.",
     );
   });
 

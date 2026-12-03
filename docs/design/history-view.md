@@ -780,8 +780,8 @@ listing gives (#923, Sherlock2's u705): it changes the heading only, to "History
 (name from its listing, not checked)" (`card.title.listed`; a product caller words its
 source through its overlay, such as the ARD demo's "name from its ARD listing"), and the
 key line and "As its holder reported." stay. The caller passes it only where the card's
-signer is the key the listing names; the page still draws "History card" where its
-signature check failed, `holder.name` wins wherever both are given, and the holder's own
+signer is the key the listing names; with only a listed name the page still draws
+"History card" where its signature check failed, `holder.name` wins wherever both are given, and the holder's own
 page refuses it. Where the card shows no outcome counts, its sample tile reads "10 sample
 deals"; "not counted above" is said only under counts (#901). A row has no stamps: the
 holder's book is not in the bundle. No sealed record names the holder
