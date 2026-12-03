@@ -17,7 +17,11 @@ import { describe, expect, it } from "vitest";
 import { renderEvidenceGraph } from "../src/browser.js";
 import { makeCaseSet } from "./helpers/case-set.js";
 import { buildResultRoot } from "@action-state-group/agent-action-capsule";
-import { buildComplianceModel } from "../src/compliance.js";
+import {
+  buildComplianceModel,
+  type ComplianceRegrades,
+} from "../src/compliance.js";
+import { statesRegrades } from "../src/compliance-view.js";
 import { readCompliancePresentation } from "../src/compliance-presentation.js";
 import { sealEvidenceBundle } from "./helpers/sealed-bundle.js";
 
@@ -245,7 +249,7 @@ describe("the EU page's six blocks on the real eu-week case set (#943)", () => {
     expect(tiles(root)).toEqual({
       sessions: "10",
       evaluations: "360",
-      agreement: "none",
+      agreement: "no re-grades yet",
       records: String((bundle.records as unknown[]).length),
     });
     expect(text(root.querySelector('[data-section="tiles"]'))).not.toContain(
@@ -287,7 +291,9 @@ describe("the EU page's six blocks on the real eu-week case set (#943)", () => {
       Number(counts.dataset.met) +
       Number(counts.dataset.notMet) +
       Number(counts.dataset.notEvaluable);
-    expect(text(counts)).toMatch(new RegExp(`^\\d+ of ${n} met · `, "u"));
+    expect(text(counts)).toMatch(
+      new RegExp(`^\\d+ of ${n} sessions met · `, "u"),
+    );
     // Calibration: no re-grade in the window this Result searched.
     expect(
       root
@@ -391,19 +397,53 @@ describe("the EU page's six blocks on the real eu-week case set (#943)", () => {
       ...root.querySelectorAll<HTMLElement>("[data-eu-day-obligations]"),
     ];
     expect(lists.length).toBeGreaterThan(0);
+    // Each line names only its non-zero counts (Sherlock2, #953).
+    const part = "\\d+ (?:met|not met|could not be verified|not evaluable|out of scope)";
     for (const list of lists)
-      for (const li of list.querySelectorAll("li"))
+      for (const li of list.querySelectorAll<HTMLElement>(
+        "li[data-obligation]",
+      )) {
         expect(text(li)).toMatch(
-          /^.+: \d+ met · \d+ not met · \d+ could not be verified · \d+ not evaluable$/u,
+          new RegExp(`^.+: ${part}(?: · ${part})*$`, "u"),
         );
-    // Art 4, decided in no session, is in the days' lists, not the tiles.
+        expect(text(li)).not.toMatch(/(?:^|: | · )0 /u);
+      }
+    // Art 4, decided in no session, shares the day's one not-evaluable
+    // line with the others, and is in no tile.
+    const folded = root.querySelector<HTMLElement>(
+      "[data-eu-day-obligations] li[data-undecided-obligations]",
+    );
+    expect(folded?.dataset.undecidedObligations?.split(" ")).toContain("art4");
+    expect(text(folded)).toMatch(
+      /^Not evaluable in any of this day's sessions: .*Art 4\b/u,
+    );
     expect(
       root.querySelector(
         '[data-eu-day-obligations] li[data-obligation="art4"]',
       ),
-    ).not.toBeNull();
+    ).toBeNull();
     expect(
       root.querySelector('td.cv-day .dm[data-obligation="art4"]'),
+    ).toBeNull();
+    // A session out of scope for an obligation is counted, never left out
+    // (asg-tester, #953): Friday 7 Nov has Art 5(1)(a) out of scope.
+    expect(
+      [...root.querySelectorAll("[data-eu-day-obligations] li")].some((li) =>
+        /\d+ out of scope$/u.test(text(li)),
+      ),
+    ).toBe(true);
+    // The tile mark: a readable short name, then each count after a dot.
+    const mark = root.querySelector<HTMLElement>(
+      'td.cv-day .dm[data-obligation="airline_rules"]',
+    );
+    expect(text(mark)).toMatch(/^Airline rules(?: • \d+)+$/u);
+    expect(mark?.querySelector("b")?.title).toMatch(/^Airline rules \(/u);
+    // A long article takes the card header's whole first row.
+    expect(
+      root.querySelector('article[data-obligation="practice"] .art.wide'),
+    ).not.toBeNull();
+    expect(
+      root.querySelector('article[data-obligation="art5"] .art.wide'),
     ).toBeNull();
     for (const mark of root.querySelectorAll("td.cv-day .dm"))
       expect(mark.getAttribute("aria-hidden")).toBe("true");
@@ -821,5 +861,23 @@ describe("a test holding both tiers draws two rows, never blended (#943)", () =>
     expect(
       root.querySelector('article[data-obligation="art5"] .blend'),
     ).not.toBeNull();
+  });
+});
+
+describe("the weekly human check note (#953)", () => {
+  const regrades = (pairs: number, refused: number) =>
+    ({
+      state: "rated",
+      pairs: Array(pairs).fill({}),
+      refused,
+      refusedKeys: [],
+      agreed: 0,
+      compared: 0,
+    }) as unknown as ComplianceRegrades;
+  it("is said only when the Result states no re-grade pair", () => {
+    expect(statesRegrades(undefined)).toBe(false);
+    expect(statesRegrades(regrades(0, 0))).toBe(false);
+    expect(statesRegrades(regrades(6, 0))).toBe(true);
+    expect(statesRegrades(regrades(0, 1))).toBe(true);
   });
 });

@@ -1050,12 +1050,19 @@ function buildStatements(
 export function obligationSessionCounts(
   sessions: readonly Session[],
   obligation: ObligationModel,
-): { met: number; notMet: number; unverified: number; notEvaluable: number } {
+): {
+  met: number;
+  notMet: number;
+  unverified: number;
+  notEvaluable: number;
+  outOfScope: number;
+} {
   const ids = new Set(obligation.rows.map((r) => r.criterionId));
   let met = 0;
   let notMet = 0;
   let notEvaluable = 0;
   let unverified = 0;
+  let outOfScope = 0;
   for (const s of sessions) {
     const verdicts = s.tests
       .filter((t) => ids.has(t.criterionId))
@@ -1065,8 +1072,9 @@ export function obligationSessionCounts(
       unverified += 1;
     else if (verdicts.includes("not_evaluable")) notEvaluable += 1;
     else if (verdicts.includes("met")) met += 1;
+    else if (verdicts.includes("out_of_scope")) outOfScope += 1;
   }
-  return { met, notMet, unverified, notEvaluable };
+  return { met, notMet, unverified, notEvaluable, outOfScope };
 }
 
 /** What the card reads beside the Result root and its presentation block (#943). */

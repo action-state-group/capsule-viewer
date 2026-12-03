@@ -18,6 +18,7 @@ import {
   type ComplianceComparison,
   type ComplianceGiven,
   type ComplianceModel,
+  type ComplianceRegrades,
   type ComplianceFindingModel,
   type ObligationModel,
   type ObligationRowModel,
@@ -2499,6 +2500,10 @@ function renderObligationCards(
     card.dataset.obligation = o.key;
     const top = el("div", "ct");
     const art = el("span", "art");
+    // An article with a long aside ("..., not an obligation of ...") takes the
+    // header's whole first row instead of wrapping in the narrow slot.
+    if (shortLabel(o.article) !== o.article && o.article.length > 32)
+      art.classList.add("wide");
     art.append(producerText(w, modelText(w, o, "article", o.article)));
     const title = el("div", "ctt");
     title.append(
@@ -2788,23 +2793,41 @@ function renderJudgeChecked(
   host.append(section);
 }
 
-/** One obligation's counts on a day, in words: the day's list under the grid, and what the grid's short mark stands for. */
+/** One obligation's counts on a day, in words, its zero counts left out: the day's list under the grid, and what the grid's short mark stands for. */
 function daySentence(
   o: ObligationModel,
   n: ReturnType<typeof obligationSessionCounts>,
   model: ComplianceModel,
   w: Words,
 ): string {
-  const count = (verdict: string, v: number): string =>
-    modelDerived(w, `daymark:${o.key}:${verdict}`, [[model.sessions]], fmt(v));
-  return w.t("groups.eu.day.title", {
+  const counts = (
+    [
+      ["met", "met", n.met],
+      ["not_met", "not_met", n.notMet],
+      ["unverified", "unverified", n.unverified],
+      ["not_evaluable", "not_evaluable", n.notEvaluable],
+      ["out_of_scope", "out_of_scope", n.outOfScope],
+    ] as const
+  )
+    .filter(([, , v]) => v > 0)
+    .map(([key, verdict, v]) =>
+      w.t(`groups.eu.day.${key}`, {
+        n: modelDerived(
+          w,
+          `daymark:${o.key}:${verdict}`,
+          [[model.sessions]],
+          fmt(v),
+        ),
+      }),
+    );
+  return `${w.t("groups.eu.day.title", {
     article: modelText(w, o, "article", o.article),
-    met: count("met", n.met),
-    not_met: count("not_met", n.notMet),
-    unverified: count("unverified", n.unverified),
-    undecided: count("not_evaluable", n.notEvaluable),
-  });
+  })} ${counts.join(" · ")}`;
 }
+
+/** An obligation's article cut at its first comma or " (": "Art 50(1)", "Airline rules". */
+export const shortLabel = (article: string): string =>
+  article.split(/,| \(/u)[0]!.trim();
 
 /** One card obligation's short mark in a calendar day tile: its key, then its non-zero counts by colour. The day's list says the same in words, so the mark is hidden from a screen reader. */
 function dayMark(
@@ -2820,7 +2843,16 @@ function dayMark(
   mark.dataset.notMet = String(n.notMet);
   mark.dataset.unverified = String(n.unverified);
   mark.dataset.notEvaluable = String(n.notEvaluable);
-  mark.append(el("b", "", modelText(w, o, "key", o.key)));
+  // A short readable name (Sherlock2, #953): the article up to its first
+  // comma or bracketed aside, never the pack's key; the day's list and the
+  // tooltip say it whole.
+  const label = el(
+    "b",
+    "",
+    modelText(w, o, "article", shortLabel(o.article), "shortlabel"),
+  );
+  label.title = o.article;
+  mark.append(label);
   for (const [cls, verdict, v] of [
     ["m", "met", n.met],
     ["x", "not_met", n.notMet],
@@ -2829,6 +2861,7 @@ function dayMark(
   ] as const)
     if (v > 0)
       mark.append(
+        " • ",
         el(
           "i",
           cls,
@@ -2842,6 +2875,10 @@ function dayMark(
       );
   return mark;
 }
+
+/** Whether the Result states any re-grade pair, drawn or refused (x-human-regrades). */
+export const statesRegrades = (r: ComplianceRegrades | undefined): boolean =>
+  r !== undefined && (r.pairs.length > 0 || r.refused > 0);
 
 /** A calendar lane's id by its checked role, else undefined. */
 const laneId = (
@@ -2897,12 +2934,34 @@ function decorateCalendar(
       const marks = el("div", "eu-dm");
       marks.dataset.euDay = day;
       const list = el("ul", "");
+      // Obligations not evaluable in every session that day share one line
+      // (Sherlock2, #953), as the cards block lists them under "Also in force".
+      const folded: ObligationModel[] = [];
       for (const o of listed) {
         const n = obligationSessionCounts(sessions, o);
-        if (n.met + n.notMet + n.unverified + n.notEvaluable === 0) continue;
+        const total =
+          n.met + n.notMet + n.unverified + n.notEvaluable + n.outOfScope;
+        if (total === 0) continue;
         if (cards.includes(o)) marks.append(dayMark(o, n, model, w));
+        if (n.notEvaluable === total) {
+          folded.push(o);
+          continue;
+        }
         const li = el("li", "", daySentence(o, n, model, w));
         li.dataset.obligation = o.key;
+        list.append(li);
+      }
+      if (folded.length > 0) {
+        const li = el(
+          "li",
+          "",
+          `${w.t("groups.eu.day.undecided")} ${folded
+            .map((o) =>
+              modelText(w, o, "article", shortLabel(o.article), "shortlabel"),
+            )
+            .join(", ")}`,
+        );
+        li.dataset.undecidedObligations = folded.map((o) => o.key).join(" ");
         list.append(li);
       }
       // Drawn after the card's own marks were expanded (contract-report.ts).
@@ -2924,7 +2983,9 @@ function decorateCalendar(
     const adjudication = view.lanes.find((l) => l.role === "adjudication");
     const counted =
       adjudication?.chart.groups.some((g) => (g.value ?? 0) > 0) ?? false;
-    if (!counted) {
+    // Re-grades this Result states (x-human-regrades) are read in "The judge,
+    // checked by people"; the note is only for a Result that states none.
+    if (!counted && !statesRegrades(model.statements.regrades)) {
       const week = el("p", "cv-k eu-week", w.t("groups.eu.week"));
       week.dataset.weeklyHumanCheck = "not-stated";
       figure.append(expandMarksIn(week));

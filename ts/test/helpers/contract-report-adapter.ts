@@ -336,9 +336,10 @@ export function deriveReport(
       obligation,
     ).notEvaluable.toLocaleString();
   }
-  const dayMark = /^daymark:(.+):(met|not_met|unverified|not_evaluable)$/u.exec(
-    how,
-  );
+  const dayMark =
+    /^daymark:(.+):(met|not_met|unverified|not_evaluable|out_of_scope)$/u.exec(
+      how,
+    );
   if (dayMark !== null) {
     // The day's section in the mark's own calendar (a tile's mark), or the
     // section the day's list is in; the cases its activity lane cites.
@@ -391,7 +392,9 @@ export function deriveReport(
           ? n.notMet
           : dayMark[2] === "unverified"
             ? n.unverified
-            : n.notEvaluable
+            : dayMark[2] === "out_of_scope"
+              ? n.outOfScope
+              : n.notEvaluable
     ).toLocaleString();
   }
   if (how === "rowcount")
@@ -681,6 +684,9 @@ export function deriveReport(
   switch (how) {
     case "text":
       return typeof v === "string" || typeof v === "number" ? String(v) : null;
+    case "shortlabel":
+      // compliance-view.ts shortLabel.
+      return typeof v === "string" ? v.split(/,| \(/u)[0]!.trim() : null;
     case "firstword":
       return typeof v === "string" ? (v.split(" ")[0] ?? "") : null;
     case "restwords":
