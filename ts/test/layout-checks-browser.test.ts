@@ -1191,7 +1191,7 @@ describe.skipIf(executablePath === undefined)(
             // (Text inside a visually hidden element, 1 px and clipped,
             // still reports its own line boxes, so only text whose element
             // shows counts.)
-            const oneLine = (e: Element) => {
+            const visibleLines = (e: Element) => {
               const bottoms = new Set<number>();
               const walk = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
               for (let t = walk.nextNode(); t !== null; t = walk.nextNode()) {
@@ -1202,7 +1202,7 @@ describe.skipIf(executablePath === undefined)(
                 for (const q of range.getClientRects())
                   if (q.width > 0) bottoms.add(Math.round(q.bottom));
               }
-              return bottoms.size <= 1;
+              return bottoms.size;
             };
             const split: string[] = [];
             const scan = (root: Element) => {
@@ -1228,11 +1228,14 @@ describe.skipIf(executablePath === undefined)(
             ))
               scan(e);
             return {
+              // A count shows, on exactly one line.
               counts: [...document.querySelectorAll("td.cv-day .cv-act")].every(
-                oneLine,
+                (e) => visibleLines(e) === 1,
               ),
+              // "No cases" is left to a screen reader on a phone; a note that
+              // shows ("Not run") is one line.
               notes: [...document.querySelectorAll("td.cv-day > .cv-nr")].every(
-                oneLine,
+                (e) => visibleLines(e) <= 1,
               ),
               split,
             };
