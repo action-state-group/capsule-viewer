@@ -30,11 +30,12 @@ describe("pngPixels", () => {
     const a = image(4, 3, () => [100, 100, 100, 255]);
     const b = image(4, 3, (x, y) => (x === 1 && y === 2 ? [100, 104, 100, 255] : x === 3 && y === 0 ? [100, 100, 101, 255] : [100, 100, 100, 255]));
     const strict = compareImages(encodePng(a), encodePng(b));
-    expect([strict.sameSize, strict.differing, strict.maxDelta, strict.total]).toEqual([true, 2, 4, 12]);
+    expect([strict.sameSize, strict.differing, strict.differingAtAll, strict.maxDelta, strict.total]).toEqual([true, 2, 2, 4, 12]);
     const diff = decodePng(strict.diff);
     expect([...diff.pixels.subarray((2 * 4 + 1) * 4, (2 * 4 + 1) * 4 + 4)]).toEqual([255, 0, 0, 255]);
     expect([...diff.pixels.subarray(0, 4)]).not.toEqual([255, 0, 0, 255]);
-    expect(compareImages(encodePng(a), encodePng(b), { channelDelta: 1 }).differing).toBe(1);
+    const loose = compareImages(encodePng(a), encodePng(b), { channelDelta: 1 });
+    expect([loose.differing, loose.differingAtAll]).toEqual([1, 2]);
     expect(compareImages(encodePng(a), encodePng(a)).differing).toBe(0);
   });
 
@@ -45,5 +46,16 @@ describe("pngPixels", () => {
     expect([diff.width, diff.height]).toEqual([4, 4]);
     expect([...diff.pixels.subarray(12 * 4, 12 * 4 + 4)]).toEqual([255, 0, 255, 255]);
     expect([...diff.pixels.subarray(0, 4)]).not.toEqual([255, 0, 255, 255]);
+  });
+
+  it("compareImages paints magenta only where exactly one image covers a pixel, when one side grows and the other shrinks", () => {
+    const r = compareImages(encodePng(image(4, 3, checker)), encodePng(image(3, 4, checker)));
+    expect([r.sameSize, r.total]).toEqual([false, 9]);
+    const diff = decodePng(r.diff);
+    const at = (x, y) => [...diff.pixels.subarray((y * 4 + x) * 4, (y * 4 + x) * 4 + 4)];
+    expect([diff.width, diff.height]).toEqual([4, 4]);
+    expect(at(3, 0)).toEqual([255, 0, 255, 255]); // only the expected image
+    expect(at(0, 3)).toEqual([255, 0, 255, 255]); // only the actual image
+    expect(at(3, 3)).toEqual([255, 255, 255, 255]); // neither
   });
 });

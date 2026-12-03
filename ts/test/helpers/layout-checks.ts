@@ -312,8 +312,8 @@ export interface GeometryMeasure {
     fg: string;
     bg: string;
   }[];
-  /** V11: visible texts whose background is an image or gradient, so not measured. */
-  readonly unmeasured: number;
+  /** V10 and V11: what sits on a background image or gradient, whose colour is not measured, so it fails instead of passing unseen. */
+  readonly unmeasured: string[];
   /** V11: visible texts measured. */
   readonly texts: number;
 }
@@ -324,14 +324,20 @@ export function measureGeometry([anchors, contrast]: readonly [
   boolean,
 ]): GeometryMeasure {
   type RGBA = [number, number, number, number];
-  const parse = (css: string): RGBA => {
-    const m = css.match(/[\d.]+/g)?.map(Number) ?? [0, 0, 0, 0];
-    return [
-      m[0] ?? 0,
-      m[1] ?? 0,
-      m[2] ?? 0,
-      css.startsWith("rgba") ? (m[3] ?? 1) : 1,
-    ];
+  // Any CSS colour the browser computes (rgb(), color(srgb ...), oklch() ...)
+  // read back as sRGB bytes by painting it on a 1x1 canvas, so no colour
+  // syntax is misread.
+  const pixel = document.createElement("canvas");
+  pixel.width = 1;
+  pixel.height = 1;
+  const ink = pixel.getContext("2d", { willReadFrequently: true })!;
+  const parse = (color: string): RGBA => {
+    ink.clearRect(0, 0, 1, 1);
+    ink.fillStyle = "rgba(0, 0, 0, 0)";
+    ink.fillStyle = color;
+    ink.fillRect(0, 0, 1, 1);
+    const d = ink.getImageData(0, 0, 1, 1).data;
+    return [d[0]!, d[1]!, d[2]!, d[3]! / 255];
   };
   const over = (top: RGBA, under: RGBA): RGBA => {
     const a = top[3];
@@ -372,9 +378,10 @@ export function measureGeometry([anchors, contrast]: readonly [
     });
     return { out, image };
   };
-  /** The colour `e` and its ancestors paint, opacity applied: what is behind `e`'s content. */
-  const backdrop = (e: Element): string => {
-    const { out } = chain(e);
+  /** The colour `e` and its ancestors paint, opacity applied: what is behind `e`'s content; null when an image or gradient is among them. */
+  const backdrop = (e: Element): string | null => {
+    const { out, image } = chain(e);
+    if (image) return null;
     let c = out[out.length - 1]!.after;
     for (let i = out.length - 1; i >= 0; i--)
       if (out[i]!.opacity < 1) c = mix(c, out[i]!.before, out[i]!.opacity);
@@ -407,6 +414,7 @@ export function measureGeometry([anchors, contrast]: readonly [
       .join(" ");
     return `${e.tagName.toLowerCase()}[${attrs}]`;
   };
+  const unmeasured: string[] = [];
   let edges: GeometryMeasure["edges"] = null;
   let backgrounds: GeometryMeasure["backgrounds"] = null;
   if (anchors !== null) {
@@ -417,15 +425,25 @@ export function measureGeometry([anchors, contrast]: readonly [
         '[data-receipt-module] [data-level="L0"] :is(.cv-rcpt-panel, .cv-metrics, .cv-section, .cv-half, details.cv-drilldown)',
       ),
     ).filter((c) => c.getBoundingClientRect().height > 0);
+    const behind = (e: Element, what: string): string | null => {
+      const c = backdrop(e);
+      if (c === null) unmeasured.push(`V10 ${what}: ${label(e)}`);
+      return c;
+    };
     backgrounds = {
-      page: backdrop(document.body),
-      header: header === null ? null : backdrop(header),
+      page: behind(document.body, "page") ?? "unmeasured",
+      header: header === null ? null : behind(header, "header"),
       // Behind a card is what its parent paints: the card's own fill is its own.
-      cards: [...new Set(cards.map((c) => backdrop(c.parentElement!)))],
+      cards: [
+        ...new Set(
+          cards
+            .map((c) => behind(c.parentElement!, "card"))
+            .filter((c): c is string => c !== null),
+        ),
+      ],
     };
   }
   const lowContrast: GeometryMeasure["lowContrast"] = [];
-  let unmeasured = 0;
   let texts = 0;
   if (contrast) {
     const lum = (c: RGBA): number => {
@@ -456,7 +474,7 @@ export function measureGeometry([anchors, contrast]: readonly [
       if (r.width <= 0 || r.height <= 0 || s.visibility !== "visible") continue;
       const { out, image } = chain(p);
       if (image) {
-        unmeasured += 1;
+        unmeasured.push(`V11 text: ${label(p)}`);
         continue;
       }
       texts += 1;
@@ -471,14 +489,17 @@ export function measureGeometry([anchors, contrast]: readonly [
       const ratio = (hi! + 0.05) / (lo! + 0.05);
       if (ratio < 4.5) {
         const where = `${label(p)} "${raw.replace(/\s+/gu, " ").slice(0, 24)}"`;
-        if (!seen.has(where))
+        // One entry per text and colour pair: the same label in another
+        // failing pair is its own entry.
+        const id = `${where}|${css(fg)}|${css(bg)}`;
+        if (!seen.has(id))
           lowContrast.push({
             where,
             ratio: Math.round(ratio * 100) / 100,
             fg: css(fg),
             bg: css(bg),
           });
-        seen.add(where);
+        seen.add(id);
       }
     }
   }
@@ -539,15 +560,15 @@ export function geometryViolations(m: GeometryMeasure): string[] {
   }
   if (m.backgrounds !== null) {
     const b = m.backgrounds;
+    // Keyed by the colour found, so an entry for one band never covers
+    // another colour behind another card.
     if (b.header === null) out.push("V10-background:no header block");
     else if (b.header !== b.page)
-      out.push(
-        `V10-background:header (${b.header} behind the header, page ${b.page})`,
-      );
+      out.push(`V10-background:header on ${b.header} (page ${b.page})`);
     if (b.cards.length === 0) out.push("V10-background:no card");
     for (const c of b.cards)
       if (c !== b.page)
-        out.push(`V10-background:cards (${c} behind a card, page ${b.page})`);
+        out.push(`V10-background:card on ${c} (page ${b.page})`);
   }
   // Keyed by the colour pair, the texts it covers in the detail: one KNOWN
   // entry names one pair of colours that fails (a panel that did not switch,
@@ -565,5 +586,11 @@ export function geometryViolations(m: GeometryMeasure): string[] {
     out.push(
       `V11-contrast:${pair} (${at.ratio}:1 < 4.5:1; ${at.where.length} texts: ${at.where.slice(0, 3).join(", ")})`,
     );
+  // A background image or gradient is not measured, so it fails rather than
+  // letting what sits on it pass unseen.
+  const images = new Map<string, number>();
+  for (const u of m.unmeasured) images.set(u, (images.get(u) ?? 0) + 1);
+  for (const [u, n] of images)
+    out.push(`V10-V11-unmeasured:${u} (on a background image, ${n}x)`);
   return out;
 }

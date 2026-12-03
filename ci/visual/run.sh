@@ -38,15 +38,19 @@ case "$(uname -m)" in
   aarch64 | arm64) ;;
   *) echo "error: the pixel goldens are drawn on arm64 only (ci/visual/env); this is $(uname -m)" >&2; exit 1 ;;
 esac
-# The goldens and failure images this run writes belong to the host user.
+# What this run writes in the checkout belongs to the host user: the failure
+# images, and the goldens only when UPDATE_GOLDENS=1 rewrote them (a compare
+# run leaves the goldens' owner as it found them).
 give_back() {
   [ -n "${HOST_OWNER:-}" ] || return 0
-  for d in "$repo/ts/test/goldens/visual" "$repo/ts/test/visual/out"; do
-    [ -e "$d" ] && chown -R "$HOST_OWNER" "$d"
-  done
+  [ -e "$repo/ts/test/visual/out" ] && chown -R "$HOST_OWNER" "$repo/ts/test/visual/out"
+  [ "${UPDATE_GOLDENS:-}" = 1 ] && chown -R "$HOST_OWNER" "$repo/ts/test/goldens/visual"
   return 0
 }
 trap give_back EXIT
+# Failure images are this run's only: an earlier run's are gone before any
+# step that can fail.
+rm -rf "$repo/ts/test/visual/out"
 export FONTCONFIG_FILE="$here/fonts.conf"
 export TZ=America/Chicago LANG=C.UTF-8
 export CV_VISUAL_ENV="$VISUAL_IMAGE"

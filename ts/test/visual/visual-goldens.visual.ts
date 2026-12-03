@@ -30,7 +30,7 @@ import { basename, dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { chromium, type Browser, type Page } from "playwright-core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { compareImages } from "../../../js-tests/pngPixels.js";
+import { compareImages, decodePng } from "../../../js-tests/pngPixels.js";
 import { launchChromium } from "../helpers/hang-ceiling.js";
 import {
   visualPages,
@@ -107,20 +107,26 @@ export function judge(
   key: string,
   golden: Buffer,
   actual: Buffer,
-): { ok: boolean; sameSize: boolean; message: string; diff: Buffer } {
+): { ok: boolean; sameSize: boolean; message: string; diff: () => Buffer } {
   const c = compareImages(golden, actual, { channelDelta: CHANNEL_DELTA });
+  // The measurement the tolerance rests on (docs/visual-goldens.md,
+  // Tolerance): every comparison prints how far the image is from its golden
+  // with no tolerance at all, so a CI log shows the two ends' real distance.
+  console.log(
+    `visual-measure ${key}: ${c.sameSize ? "same size" : "size differs"}, ${c.differingAtAll} pixels differ at all, largest channel difference ${c.maxDelta}`,
+  );
   const pixels = `${c.differing} of the ${c.total} pixels they share differ by more than ${CHANNEL_DELTA} (largest channel difference ${c.maxDelta}; at most ${MAX_DIFFERING} may)`;
   if (!c.sameSize)
     return {
       ok: false,
       sameSize: false,
-      diff: c.diff,
+      diff: () => c.diff,
       message: `${key}: the page is ${c.actual.width}x${c.actual.height} px, its golden ${c.expected.width}x${c.expected.height} px; ${pixels}`,
     };
   return {
     ok: c.differing <= MAX_DIFFERING,
     sameSize: true,
-    diff: c.diff,
+    diff: () => c.diff,
     message: `${key}: ${pixels}`,
   };
 }
@@ -134,19 +140,12 @@ function check(key: string, actual: Buffer): void {
     `golden ${golden} is not committed; run UPDATE_GOLDENS=1 ci/visual/run.sh`,
   ).toBe(true);
   const verdict = judge(key, readFileSync(golden), actual);
-  // The measurement the tolerance rests on (docs/visual-goldens.md,
-  // Tolerance): every run prints, per image, how far it is from its golden
-  // with no tolerance at all, so a CI log shows the two ends' real distance.
-  const exact = compareImages(readFileSync(golden), actual);
-  console.log(
-    `visual-measure ${key}: ${exact.sameSize ? "same size" : "size differs"}, ${exact.differing} pixels differ at all, largest channel difference ${exact.maxDelta}`,
-  );
   if (!verdict.ok) {
     mkdirSync(OUT, { recursive: true });
     const fresh = join(OUT, `${key}.actual.png`);
     const diff = join(OUT, `${key}.diff.png`);
     writeFileSync(fresh, actual);
-    writeFileSync(diff, verdict.diff);
+    writeFileSync(diff, verdict.diff());
     expect.fail(
       `${verdict.message}; fresh image ${fresh}, diff image ${diff} (differing pixels red, area only one image covers magenta). If the change is meant, redraw with UPDATE_GOLDENS=1 ci/visual/run.sh and name the golden in the PR body for design review.`,
     );
@@ -409,14 +408,39 @@ describe("the pixel goldens of the nine page kinds (#879)", () => {
       }
     });
 
+    /** The fresh page, unchanged, and one computed value on it: what a mutation is made relative to. */
+    const control = async (
+      selector: string,
+      property: string,
+    ): Promise<{ image: Buffer; value: string }> => {
+      const tab = await open(deal(), 393, "light");
+      try {
+        const value = await tab.evaluate(
+          ([s, p]) =>
+            getComputedStyle(document.querySelector(s)!).getPropertyValue(p),
+          [selector, property] as const,
+        );
+        return { image: await shot(tab), value };
+      } finally {
+        await tab.context().close();
+      }
+    };
+
     it("the receipt moved right by 1 CSS px fails on its pixels, at the same size", async () => {
+      const region = '[data-region="L0"]';
+      // A move of 1 px from where it is now: the region has no transform of
+      // its own, so translateX(1px) moves it by exactly 1 px.
+      const before = await control(region, "transform");
+      expect(before.value).toBe("none");
       const tab = await open(deal(), 393, "light", {
-        selector: '[data-region="L0"]',
+        selector: region,
         property: "transform",
         value: "translateX(1px)",
       });
       try {
-        const verdict = judge(KEY, golden(), await shot(tab));
+        const moved = await shot(tab);
+        expect(judge(KEY, before.image, moved).sameSize).toBe(true);
+        const verdict = judge(KEY, golden(), moved);
         expect(verdict.sameSize, verdict.message).toBe(true);
         expect(verdict.ok, verdict.message).toBe(false);
       } finally {
@@ -425,13 +449,22 @@ describe("the pixel goldens of the nine page kinds (#879)", () => {
     });
 
     it("a page 1 px taller fails as a size change", async () => {
+      const closing = '[data-surface="closing"]';
+      // 1 px more than the margin the page has now, whatever it is.
+      const before = await control(closing, "margin-bottom");
+      const now = Number.parseFloat(before.value);
+      expect(Number.isFinite(now), before.value).toBe(true);
       const tab = await open(deal(), 393, "light", {
-        selector: '[data-surface="closing"]',
+        selector: closing,
         property: "margin-bottom",
-        value: "1px",
+        value: `${now + 1}px`,
       });
       try {
-        const verdict = judge(KEY, golden(), await shot(tab));
+        const taller = await shot(tab);
+        expect(decodePng(taller).height).toBe(
+          decodePng(before.image).height + 1,
+        );
+        const verdict = judge(KEY, golden(), taller);
         expect(verdict.sameSize).toBe(false);
         expect(verdict.ok).toBe(false);
         expect(verdict.message).toMatch(/its golden 393x\d+ px/u);

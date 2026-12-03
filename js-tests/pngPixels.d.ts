@@ -19,11 +19,13 @@ export interface Comparison {
   sameSize: boolean;
   /** Pixels of the overlap that differ by more than the channel delta. */
   differing: number;
+  /** Pixels of the overlap that differ by any amount. */
+  differingAtAll: number;
   maxDelta: number;
   /** Pixels in the overlap. */
   total: number;
-  /** The diff image on the union of both sizes. */
-  diff: Buffer;
+  /** The diff image on the union of both sizes, encoded when first read. */
+  readonly diff: Buffer;
   expected: Size;
   actual: Size;
 }

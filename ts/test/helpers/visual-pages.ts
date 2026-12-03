@@ -274,7 +274,7 @@ const REPORT_ROOT = {
 export const RECEIPT_ANCHORS: Record<string, { header: string; card: string }> =
   {
     "receipt-deal": {
-      header: '[data-level="L0"] [data-surface="asof"]',
+      header: '[data-level="L0"] [data-surface="header"]',
       card: '[data-level="L0"] .cv-rcpt-card-top > [data-surface="party"]',
     },
     "receipt-seller": {

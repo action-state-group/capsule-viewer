@@ -103,5 +103,10 @@ pixels) and checks: no sideways scroll, closed and with every toggle open and
 every lazy body built (V3); a receipt's header text and card text start at one
 left edge (V9); one page background behind the header and the cards (V10); in
 dark, every visible text reaches 4.5:1 against the background it is drawn on
-(V11). A violation a page has today is a `GEOMETRY_KNOWN` entry naming its
-issue; an entry a page no longer has fails the stale-entry check.
+(V11), measured as the page opens and again with every toggle open. Colours
+are read back through the browser, so any CSS colour syntax counts the same;
+a header, card or text on a background image or gradient fails as unmeasured
+rather than passing unseen. A violation a page has today is a
+`GEOMETRY_KNOWN` entry naming its issue, keyed by the colour it found (V10,
+V11) so an entry never covers another colour; an entry a page no longer has
+fails the stale-entry check.

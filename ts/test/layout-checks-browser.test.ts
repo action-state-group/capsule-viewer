@@ -926,37 +926,63 @@ describe.skipIf(executablePath === undefined)(
  * the issue that fixes it. Page code is not changed here.
  */
 export const GEOMETRY_KNOWN: Record<string, string> = {
-  "receipt-bilateral|1280|dark|V10-background:cards":
+  "receipt-bilateral|1280|dark|V10-background:card on rgb(44, 53, 62)":
+    "#896: a tinted band behind the bilateral cards",
+  "receipt-bilateral|1280|dark|V10-background:card on rgb(58, 49, 34)":
     "#896: a tinted band behind the bilateral cards",
   "receipt-bilateral|1280|dark|V11-contrast:rgb(107, 116, 130) on rgb(18, 18, 18)":
     "#899: in a light-dark host these receipt parts do not switch to dark",
   "receipt-bilateral|1280|dark|V11-contrast:rgb(138, 106, 47) on rgb(18, 18, 18)":
     "#899: in a light-dark host these receipt parts do not switch to dark",
+  "receipt-bilateral|1280|dark|V11-contrast:rgb(255, 255, 255) on rgb(228, 236, 247)":
+    "#899: in a light-dark host these receipt parts do not switch to dark",
   "receipt-bilateral|1280|dark|V11-contrast:rgb(255, 255, 255) on rgb(236, 233, 225)":
+    "#899: in a light-dark host these receipt parts do not switch to dark",
+  "receipt-bilateral|1280|dark|V11-contrast:rgb(255, 255, 255) on rgb(244, 241, 234)":
+    "#899: in a light-dark host these receipt parts do not switch to dark",
+  "receipt-bilateral|1280|dark|V11-contrast:rgb(255, 255, 255) on rgb(251, 239, 217)":
     "#899: in a light-dark host these receipt parts do not switch to dark",
   "receipt-bilateral|1280|dark|V11-contrast:rgb(255, 255, 255) on rgb(255, 255, 255)":
     "#899: in a light-dark host these receipt parts do not switch to dark",
   "receipt-bilateral|1280|dark|V11-contrast:rgb(46, 125, 91) on rgb(227, 241, 234)":
     "#899: in a light-dark host these receipt parts do not switch to dark",
-  "receipt-bilateral|1280|light|V10-background:cards":
+  "receipt-bilateral|1280|light|V10-background:card on rgb(237, 241, 244)":
     "#896: a tinted band behind the bilateral cards",
-  "receipt-bilateral|393|dark|V10-background:cards":
+  "receipt-bilateral|1280|light|V10-background:card on rgb(248, 234, 204)":
+    "#896: a tinted band behind the bilateral cards",
+  "receipt-bilateral|393|dark|V10-background:card on rgb(44, 53, 62)":
+    "#896: a tinted band behind the bilateral cards",
+  "receipt-bilateral|393|dark|V10-background:card on rgb(58, 49, 34)":
     "#896: a tinted band behind the bilateral cards",
   "receipt-bilateral|393|dark|V11-contrast:rgb(107, 116, 130) on rgb(18, 18, 18)":
     "#899: in a light-dark host these receipt parts do not switch to dark",
   "receipt-bilateral|393|dark|V11-contrast:rgb(138, 106, 47) on rgb(18, 18, 18)":
     "#899: in a light-dark host these receipt parts do not switch to dark",
+  "receipt-bilateral|393|dark|V11-contrast:rgb(255, 255, 255) on rgb(228, 236, 247)":
+    "#899: in a light-dark host these receipt parts do not switch to dark",
   "receipt-bilateral|393|dark|V11-contrast:rgb(255, 255, 255) on rgb(236, 233, 225)":
+    "#899: in a light-dark host these receipt parts do not switch to dark",
+  "receipt-bilateral|393|dark|V11-contrast:rgb(255, 255, 255) on rgb(244, 241, 234)":
+    "#899: in a light-dark host these receipt parts do not switch to dark",
+  "receipt-bilateral|393|dark|V11-contrast:rgb(255, 255, 255) on rgb(251, 239, 217)":
     "#899: in a light-dark host these receipt parts do not switch to dark",
   "receipt-bilateral|393|dark|V11-contrast:rgb(255, 255, 255) on rgb(255, 255, 255)":
     "#899: in a light-dark host these receipt parts do not switch to dark",
   "receipt-bilateral|393|dark|V11-contrast:rgb(46, 125, 91) on rgb(227, 241, 234)":
     "#899: in a light-dark host these receipt parts do not switch to dark",
-  "receipt-bilateral|393|light|V10-background:cards":
+  "receipt-bilateral|393|light|V10-background:card on rgb(237, 241, 244)":
+    "#896: a tinted band behind the bilateral cards",
+  "receipt-bilateral|393|light|V10-background:card on rgb(248, 234, 204)":
     "#896: a tinted band behind the bilateral cards",
   "receipt-deal|1280|dark|V11-contrast:rgb(107, 116, 130) on rgb(18, 18, 18)":
     "#899: in a light-dark host these receipt parts do not switch to dark",
+  "receipt-deal|1280|dark|V11-contrast:rgb(238, 241, 243) on rgb(228, 236, 247)":
+    "#899: in a light-dark host these receipt parts do not switch to dark",
   "receipt-deal|1280|dark|V11-contrast:rgb(238, 241, 243) on rgb(236, 233, 225)":
+    "#899: in a light-dark host these receipt parts do not switch to dark",
+  "receipt-deal|1280|dark|V11-contrast:rgb(238, 241, 243) on rgb(244, 241, 234)":
+    "#899: in a light-dark host these receipt parts do not switch to dark",
+  "receipt-deal|1280|dark|V11-contrast:rgb(238, 241, 243) on rgb(251, 239, 217)":
     "#899: in a light-dark host these receipt parts do not switch to dark",
   "receipt-deal|1280|dark|V11-contrast:rgb(238, 241, 243) on rgb(255, 255, 255)":
     "#899: in a light-dark host these receipt parts do not switch to dark",
@@ -964,7 +990,13 @@ export const GEOMETRY_KNOWN: Record<string, string> = {
     "#899: in a light-dark host these receipt parts do not switch to dark",
   "receipt-deal|393|dark|V11-contrast:rgb(107, 116, 130) on rgb(18, 18, 18)":
     "#899: in a light-dark host these receipt parts do not switch to dark",
+  "receipt-deal|393|dark|V11-contrast:rgb(238, 241, 243) on rgb(228, 236, 247)":
+    "#899: in a light-dark host these receipt parts do not switch to dark",
   "receipt-deal|393|dark|V11-contrast:rgb(238, 241, 243) on rgb(236, 233, 225)":
+    "#899: in a light-dark host these receipt parts do not switch to dark",
+  "receipt-deal|393|dark|V11-contrast:rgb(238, 241, 243) on rgb(244, 241, 234)":
+    "#899: in a light-dark host these receipt parts do not switch to dark",
+  "receipt-deal|393|dark|V11-contrast:rgb(238, 241, 243) on rgb(251, 239, 217)":
     "#899: in a light-dark host these receipt parts do not switch to dark",
   "receipt-deal|393|dark|V11-contrast:rgb(238, 241, 243) on rgb(255, 255, 255)":
     "#899: in a light-dark host these receipt parts do not switch to dark",
@@ -976,7 +1008,13 @@ export const GEOMETRY_KNOWN: Record<string, string> = {
     "#899: in a light-dark host these receipt parts do not switch to dark",
   "receipt-provider|1280|dark|V11-contrast:rgb(138, 106, 47) on rgb(251, 239, 217)":
     "#899: in a light-dark host these receipt parts do not switch to dark",
+  "receipt-provider|1280|dark|V11-contrast:rgb(255, 255, 255) on rgb(228, 236, 247)":
+    "#899: in a light-dark host these receipt parts do not switch to dark",
   "receipt-provider|1280|dark|V11-contrast:rgb(255, 255, 255) on rgb(236, 233, 225)":
+    "#899: in a light-dark host these receipt parts do not switch to dark",
+  "receipt-provider|1280|dark|V11-contrast:rgb(255, 255, 255) on rgb(244, 241, 234)":
+    "#899: in a light-dark host these receipt parts do not switch to dark",
+  "receipt-provider|1280|dark|V11-contrast:rgb(255, 255, 255) on rgb(251, 239, 217)":
     "#899: in a light-dark host these receipt parts do not switch to dark",
   "receipt-provider|1280|dark|V11-contrast:rgb(255, 255, 255) on rgb(255, 255, 255)":
     "#899: in a light-dark host these receipt parts do not switch to dark",
@@ -990,7 +1028,13 @@ export const GEOMETRY_KNOWN: Record<string, string> = {
     "#899: in a light-dark host these receipt parts do not switch to dark",
   "receipt-provider|393|dark|V11-contrast:rgb(138, 106, 47) on rgb(251, 239, 217)":
     "#899: in a light-dark host these receipt parts do not switch to dark",
+  "receipt-provider|393|dark|V11-contrast:rgb(255, 255, 255) on rgb(228, 236, 247)":
+    "#899: in a light-dark host these receipt parts do not switch to dark",
   "receipt-provider|393|dark|V11-contrast:rgb(255, 255, 255) on rgb(236, 233, 225)":
+    "#899: in a light-dark host these receipt parts do not switch to dark",
+  "receipt-provider|393|dark|V11-contrast:rgb(255, 255, 255) on rgb(244, 241, 234)":
+    "#899: in a light-dark host these receipt parts do not switch to dark",
+  "receipt-provider|393|dark|V11-contrast:rgb(255, 255, 255) on rgb(251, 239, 217)":
     "#899: in a light-dark host these receipt parts do not switch to dark",
   "receipt-provider|393|dark|V11-contrast:rgb(255, 255, 255) on rgb(255, 255, 255)":
     "#899: in a light-dark host these receipt parts do not switch to dark",
@@ -1006,7 +1050,13 @@ export const GEOMETRY_KNOWN: Record<string, string> = {
     "#899: in a light-dark host these receipt parts do not switch to dark",
   "receipt-seller|1280|dark|V11-contrast:rgb(138, 106, 47) on rgb(18, 18, 18)":
     "#899: in a light-dark host these receipt parts do not switch to dark",
+  "receipt-seller|1280|dark|V11-contrast:rgb(255, 255, 255) on rgb(228, 236, 247)":
+    "#899: in a light-dark host these receipt parts do not switch to dark",
   "receipt-seller|1280|dark|V11-contrast:rgb(255, 255, 255) on rgb(236, 233, 225)":
+    "#899: in a light-dark host these receipt parts do not switch to dark",
+  "receipt-seller|1280|dark|V11-contrast:rgb(255, 255, 255) on rgb(244, 241, 234)":
+    "#899: in a light-dark host these receipt parts do not switch to dark",
+  "receipt-seller|1280|dark|V11-contrast:rgb(255, 255, 255) on rgb(251, 239, 217)":
     "#899: in a light-dark host these receipt parts do not switch to dark",
   "receipt-seller|1280|dark|V11-contrast:rgb(255, 255, 255) on rgb(255, 255, 255)":
     "#899: in a light-dark host these receipt parts do not switch to dark",
@@ -1020,7 +1070,13 @@ export const GEOMETRY_KNOWN: Record<string, string> = {
     "#899: in a light-dark host these receipt parts do not switch to dark",
   "receipt-seller|393|dark|V11-contrast:rgb(138, 106, 47) on rgb(18, 18, 18)":
     "#899: in a light-dark host these receipt parts do not switch to dark",
+  "receipt-seller|393|dark|V11-contrast:rgb(255, 255, 255) on rgb(228, 236, 247)":
+    "#899: in a light-dark host these receipt parts do not switch to dark",
   "receipt-seller|393|dark|V11-contrast:rgb(255, 255, 255) on rgb(236, 233, 225)":
+    "#899: in a light-dark host these receipt parts do not switch to dark",
+  "receipt-seller|393|dark|V11-contrast:rgb(255, 255, 255) on rgb(244, 241, 234)":
+    "#899: in a light-dark host these receipt parts do not switch to dark",
+  "receipt-seller|393|dark|V11-contrast:rgb(255, 255, 255) on rgb(251, 239, 217)":
     "#899: in a light-dark host these receipt parts do not switch to dark",
   "receipt-seller|393|dark|V11-contrast:rgb(255, 255, 255) on rgb(255, 255, 255)":
     "#899: in a light-dark host these receipt parts do not switch to dark",
@@ -1034,7 +1090,13 @@ export const GEOMETRY_KNOWN: Record<string, string> = {
     "#899: in a light-dark host these receipt parts do not switch to dark",
   "receipt-unilateral|1280|dark|V11-contrast:rgb(138, 106, 47) on rgb(18, 18, 18)":
     "#899: in a light-dark host these receipt parts do not switch to dark",
+  "receipt-unilateral|1280|dark|V11-contrast:rgb(255, 255, 255) on rgb(228, 236, 247)":
+    "#899: in a light-dark host these receipt parts do not switch to dark",
   "receipt-unilateral|1280|dark|V11-contrast:rgb(255, 255, 255) on rgb(236, 233, 225)":
+    "#899: in a light-dark host these receipt parts do not switch to dark",
+  "receipt-unilateral|1280|dark|V11-contrast:rgb(255, 255, 255) on rgb(244, 241, 234)":
+    "#899: in a light-dark host these receipt parts do not switch to dark",
+  "receipt-unilateral|1280|dark|V11-contrast:rgb(255, 255, 255) on rgb(251, 239, 217)":
     "#899: in a light-dark host these receipt parts do not switch to dark",
   "receipt-unilateral|1280|dark|V11-contrast:rgb(255, 255, 255) on rgb(255, 255, 255)":
     "#899: in a light-dark host these receipt parts do not switch to dark",
@@ -1048,7 +1110,13 @@ export const GEOMETRY_KNOWN: Record<string, string> = {
     "#899: in a light-dark host these receipt parts do not switch to dark",
   "receipt-unilateral|393|dark|V11-contrast:rgb(138, 106, 47) on rgb(18, 18, 18)":
     "#899: in a light-dark host these receipt parts do not switch to dark",
+  "receipt-unilateral|393|dark|V11-contrast:rgb(255, 255, 255) on rgb(228, 236, 247)":
+    "#899: in a light-dark host these receipt parts do not switch to dark",
   "receipt-unilateral|393|dark|V11-contrast:rgb(255, 255, 255) on rgb(236, 233, 225)":
+    "#899: in a light-dark host these receipt parts do not switch to dark",
+  "receipt-unilateral|393|dark|V11-contrast:rgb(255, 255, 255) on rgb(244, 241, 234)":
+    "#899: in a light-dark host these receipt parts do not switch to dark",
+  "receipt-unilateral|393|dark|V11-contrast:rgb(255, 255, 255) on rgb(251, 239, 217)":
     "#899: in a light-dark host these receipt parts do not switch to dark",
   "receipt-unilateral|393|dark|V11-contrast:rgb(255, 255, 255) on rgb(255, 255, 255)":
     "#899: in a light-dark host these receipt parts do not switch to dark",
@@ -1125,7 +1193,11 @@ describe.skipIf(executablePath === undefined)(
       return tab;
     }
 
-    /** Every rule on an open page: V9 and V10 on a receipt, V11 in dark, then V3 closed and with every toggle open and every lazy body built. */
+    /**
+     * Every rule on an open page: V9 and V10 on a receipt and V11 in dark as
+     * it opens, then V3 closed, then with every toggle open and every lazy
+     * body built V3 again and V11 again (text only an open toggle shows).
+     */
     async function violations(
       tab: Page,
       page: VisualPage,
@@ -1153,6 +1225,14 @@ describe.skipIf(executablePath === undefined)(
         `${page.id}: every toggle open and every body built`,
       ).toEqual({ closed: 0, pending: 0 });
       const opened = await tab.evaluate(measureWidth);
+      if (scheme === "dark") {
+        const shown = geometryViolations(
+          await tab.evaluate(measureGeometry, [null, true] as const),
+        );
+        // The same key found closed and open is one violation.
+        const have = new Set(out.map(key));
+        for (const v of shown) if (!have.has(key(v))) out.push(v);
+      }
       for (const [which, w] of [
         ["closed", closed],
         ["open", opened],
@@ -1219,13 +1299,14 @@ describe.skipIf(executablePath === undefined)(
           await tab.context().close();
         }
       };
-      // receipt-deal light passes V3, V9 and V10; History dark passes V11.
+      // receipt-deal light passes V3, V9 and V10; the History pages in dark pass V11.
       const anchors = RECEIPT_ANCHORS["receipt-deal"]!;
       const history = visualPages().find((p) => p.id === "history-owner")!;
 
       it("the two pages the defects go into pass first", async () => {
         expect(await injected("receipt-deal", "light", null)).toEqual([]);
         expect(await injected("history-owner", "dark", null)).toEqual([]);
+        expect(await injected("history-card", "dark", null)).toEqual([]);
       });
       it("V3: an element wider than the screen", async () => {
         expect(
@@ -1258,7 +1339,20 @@ describe.skipIf(executablePath === undefined)(
             "background-color",
             "rgb(250, 249, 246)",
           ),
-        ).toContain("V10-background:header");
+        ).toContain("V10-background:header on rgb(250, 249, 246)");
+      });
+      it("V10 and V11: a gradient behind the header fails as unmeasured", async () => {
+        expect(
+          (
+            await injected(
+              "receipt-deal",
+              "light",
+              anchors.header,
+              "background-image",
+              "linear-gradient(rgb(250, 249, 246), rgb(255, 255, 255))",
+            )
+          ).some((v) => v.startsWith("V10-V11-unmeasured:V10 header:")),
+        ).toBe(true);
       });
       it("V11: dim text on the dark page", async () => {
         expect(
@@ -1266,6 +1360,19 @@ describe.skipIf(executablePath === undefined)(
             "history-owner",
             "dark",
             history.region,
+            "color",
+            "rgb(61, 73, 84)",
+          ),
+        ).toContain("V11-contrast:rgb(61, 73, 84) on rgb(32, 39, 46)");
+      });
+      it("V11: dim text that only an open toggle shows", async () => {
+        // The History card's Technical details heading: no box until its
+        // toggle opens.
+        expect(
+          await injected(
+            "history-card",
+            "dark",
+            '[data-history="technical"]:not([open]) > h3.cvh-technical-part',
             "color",
             "rgb(61, 73, 84)",
           ),

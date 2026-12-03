@@ -117,28 +117,33 @@ export function encodePng({ width, height, pixels }) {
 
 /**
  * Compare two PNGs pixel by pixel. A pixel differs when any channel differs by
- * more than `channelDelta`. `diff` is a PNG on the union of both sizes: the
- * expected image dimmed to a third, every differing pixel red, and where the
- * sizes differ, the area only one image covers magenta. `sameSize` says
- * whether the sizes agree; `differing` counts differing pixels in the overlap.
+ * more than `channelDelta`; `differingAtAll` counts the pixels that differ by
+ * any amount, in the same pass. `diff` is a PNG on the union of both sizes,
+ * encoded only when read: the expected image dimmed to a third, every
+ * differing pixel red, and where the sizes differ, the area exactly one image
+ * covers magenta (a pixel neither covers stays white). `sameSize` says whether
+ * the sizes agree; `differing` counts differing pixels in the overlap.
  */
 export function compareImages(expected, actual, { channelDelta = 0 } = {}) {
   const x = decodePng(expected), y = decodePng(actual);
   const width = Math.max(x.width, y.width), height = Math.max(x.height, y.height);
   const out = Buffer.alloc(width * height * 4);
-  let differing = 0, maxDelta = 0;
+  let differing = 0, differingAtAll = 0, maxDelta = 0;
   for (let row = 0; row < height; row += 1) {
     for (let col = 0; col < width; col += 1) {
       const o = (row * width + col) * 4;
       const inX = row < x.height && col < x.width, inY = row < y.height && col < y.width;
       if (!inX || !inY) {
-        out[o] = 255; out[o + 1] = 0; out[o + 2] = 255; out[o + 3] = 255;
+        if (inX || inY) { out[o] = 255; out[o + 1] = 0; out[o + 2] = 255; }
+        else { out[o] = 255; out[o + 1] = 255; out[o + 2] = 255; }
+        out[o + 3] = 255;
         continue;
       }
       const i = (row * x.width + col) * 4, j = (row * y.width + col) * 4;
       let d = 0;
       for (let k = 0; k < 4; k += 1) d = Math.max(d, Math.abs(x.pixels[i + k] - y.pixels[j + k]));
       maxDelta = Math.max(maxDelta, d);
+      if (d > 0) differingAtAll += 1;
       if (d > channelDelta) {
         differing += 1;
         out[o] = 255; out[o + 1] = 0; out[o + 2] = 0; out[o + 3] = 255;
@@ -148,12 +153,17 @@ export function compareImages(expected, actual, { channelDelta = 0 } = {}) {
       }
     }
   }
+  let diff;
   return {
     sameSize: x.width === y.width && x.height === y.height,
     differing,
+    differingAtAll,
     maxDelta,
     total: Math.min(x.width, y.width) * Math.min(x.height, y.height),
-    diff: encodePng({ width, height, pixels: out }),
+    get diff() {
+      diff ??= encodePng({ width, height, pixels: out });
+      return diff;
+    },
     expected: { width: x.width, height: x.height },
     actual: { width: y.width, height: y.height },
   };
