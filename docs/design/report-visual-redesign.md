@@ -23,7 +23,7 @@ whole month.
 - **The asg-tester's hand look** of the four pages, 2026-12-04, NOT PASS: #963 comment 7405881234
   (https://github.com/action-state-group/capsule-viewer/issues/963#issuecomment-7405881234). Its look findings
   (P2 3 to 9, P3 10 to 14) are design input here; its two structural findings (P1 1 and P1 2) are drawn both ways;
-  Ethan chose option B, which this note proposes (section 6).
+  Ethan chose B-lite, which this note proposes (section 6).
 - **Plan review.** Codex, round 0 (session 01a24025-31d0-7312-9327-e5824a37d857): eight findings, all taken (the frame
   guard, painted contrast, real Tab order, token consumers, render readiness, day sections in the comparison, the
   committed files, the target side-by-side).
@@ -32,24 +32,24 @@ whole month.
 
 `report-visual-redesign/` holds:
 
-- `report-redesign.css`, the proposed look, and `report-redesign-moved.css`, option B of section 6;
+- `report-redesign.css`, the proposed look, and `report-redesign-moved.css`, B-lite of section 6 (only the case-set notice moves);
 - `build-mockups.py`, which writes each mockup from its baseline page;
 - `png/<page>-{baseline,mockup,moved}-{393,1280}-first.png`, the first screen (900 px tall) of each page today, with
-  option A and with option B; `png/<page>-mockup-{393,1280}-day.png`, the first day opened from the calendar;
+  option A and with B-lite; `png/<page>-mockup-{393,1280}-day.png`, the first day opened from the calendar;
   `png/outcomes-target-{393,1280}-first.png`, the design target's first screen for the side by side. 1440 px is left
   out: the column is 1080 px wide, so 1440 draws the 1280 layout with wider margins (every mockup is the same height at both widths, section 5). The PNGs are quantized to 128
   colours;
 - `shoot.mjs`, `compare.mjs` and `target.mjs`, the scripts that took the screenshots and ran the checks of section 5,
   with their outputs (`checks/*.json`, `compare/*.json`).
 
-The eight mockup pages themselves (four pages, option A and option B) are not committed. Each is 5 to 15 MB because it
+The eight mockup pages themselves (four pages, option A and B-lite) are not committed. Each is 5 to 15 MB because it
 carries its bundle, and they can be regenerated: `build-mockups.py BASELINE OUT` writes option A and
-`build-mockups.py BASELINE OUT --variant moved` writes option B, from baselines built by the recipe below. On
+`build-mockups.py BASELINE OUT --variant moved` writes B-lite, from baselines built by the recipe below. On
 2026-12-04 a rebuild of all eight matched the pages screenshotted here byte for byte. Each mockup is a single
 self-contained page that opens offline and verifies as the real page does.
 
 How they are made (`report-visual-redesign/build-mockups.py`): the baseline page gets a "Design mockup" label as the first element of `<body>`, the stylesheet `report-redesign.css` (plus
-`report-redesign-moved.css` for option B) as one `<style>` at the end of `<head>`, and that style's sha256 in the
+`report-redesign-moved.css` for B-lite) as one `<style>` at the end of `<head>`, and that style's sha256 in the
 page's CSP `style-src`. Nothing else changes: the bundle, the runtime and every script are byte for byte the
 baseline's (the script refuses to write otherwise), so the mockup checks its own records exactly as the page does.
 
@@ -82,9 +82,11 @@ printed open.
   with a 13 px uppercase label above it in the band's light grey (`#C9CED6`), as the target's header has. The label
   is new words, "Case-set report" (section 7). The target's band also holds its sample pill; on a mock-judge page
   the matching mark is the core's mock-judge line, which stays first in the core strip, at the top of the cream band
-  directly under the title band. The mockup cannot paint it inside the title band: the runtime's frame check refuses
-  a page that paints any part of the core strip elsewhere (a build that tried it fell back on every page). Drawing it
-  in the band is a core change and a 9.1 change, asked in section 7.
+  directly under the title band. The mockup leaves it there. One try, which positioned the mark absolutely into the band from
+  CSS, made the runtime's frame check refuse every page (the check compares the protected parts' look before and
+  after the module renders); that is one observation, not a proof that no CSS could. Drawing it in the band as a
+  design is a core change and a 9.1 change, and AAC 6.2 groups a notice that qualifies the aggregate with the
+  aggregate, so section 7 asks whether the mark may stand apart from it.
 - **Headline band.** A full-width cream band (`#F6F2EA`) behind the core's opening: the strip of counts as a white
   card, the check counts and not-met chips, and the headline sentence in 26 px Georgia, navy (21 px on a phone), its
   numbers coloured by what they count (met or resolved green, missed red, undecided brown), as the target colours
@@ -232,7 +234,7 @@ on a case-set page with the new core styles, a token-only check for the report s
 
 <!-- BEGIN GENERATED CHECKS -->
 Run by `report-visual-redesign/shoot.mjs` and `compare.mjs` in the render environment of section 1, 2026-12-04, on
-the baseline pages and on the mockups as committed (option A) and with option B. To run them again, put the pages in
+the baseline pages and on the mockups as committed (option A) and with B-lite. To run them again, put the pages in
 `<dir>/pages/{baseline,mockup,moved}/`, `report-visual-redesign/*.mjs` in `<dir>/shoot/` and `ci/visual/fonts.conf` in
 `<dir>/`, then run `node shoot.mjs /w/pages/mockup /w/shots/mockup airline-week airline-month eu-week eu-month` (and
 the same for `baseline` and `moved`, then `compare.mjs BASE MOCK OUT WIDTH`) in `$VISUAL_IMAGE` from `ci/visual/env`,
@@ -259,7 +261,7 @@ count in full, with up to 20 failures listed per page and width) and `compare/*.
 
 In short: every page, in both options and at every width, opened offline and verified, with no request, CSP
 violation, console error, refusal or sideways overflow, and mouse and keyboard each opened a day from the one
-calendar. No text run measured under AA and no bar segment under 3:1 in option A or option B. Today's pages have 52 to 1,318 text runs under AA per page and width,
+calendar. No text run measured under AA and no bar segment under 3:1 in option A or B-lite. Today's pages have 52 to 1,318 text runs under AA per page and width,
 more than half of them (2,486 of 4,538) in the slate grey #6b7482, and 18 undecided bar segments at 1.71 to 1.75:1.
 
 **Baseline (today's page)**
@@ -283,12 +285,12 @@ more than half of them (2,486 of 4,538) in the slate grey #6b7482, and 18 undeci
 
 | Page | Width | Seal bar | Refusal | Requests | CSP violations | Sideways overflow, page / open day (px) | Height (px) | Day sections shown on load | Mouse opens a day | Keyboard opens a day | Text runs / under AA | Bar segments / under 3:1 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| airline-week | 393 | verified | none | 0 | 0 | 0 / 0 | 8245 | 0 of 6 | yes | yes (14 Tabs, ring shown; second load verified, root, no refusal) | 840 / 0 | 6 / 0 |
-| airline-week | 1280 | verified | none | 0 | 0 | 0 / 0 | 5159 | 0 of 6 | yes | yes (14 Tabs, ring shown; second load verified, root, no refusal) | 866 / 0 | 6 / 0 |
-| airline-week | 1440 | verified | none | 0 | 0 | 0 / 0 | 5159 | 0 of 6 | yes | yes (14 Tabs, ring shown; second load verified, root, no refusal) | 866 / 0 | 6 / 0 |
-| airline-month | 393 | verified | none | 0 | 0 | 0 / 0 | 8545 | 0 of 28 | yes | yes (14 Tabs, ring shown; second load verified, root, no refusal) | 950 / 0 | 29 / 0 |
-| airline-month | 1280 | verified | none | 0 | 0 | 0 / 0 | 5672 | 0 of 28 | yes | yes (14 Tabs, ring shown; second load verified, root, no refusal) | 1066 / 0 | 29 / 0 |
-| airline-month | 1440 | verified | none | 0 | 0 | 0 / 0 | 5672 | 0 of 28 | yes | yes (14 Tabs, ring shown; second load verified, root, no refusal) | 1066 / 0 | 29 / 0 |
+| airline-week | 393 | verified | none | 0 | 0 | 0 / 0 | 8256 | 0 of 6 | yes | yes (14 Tabs, ring shown; second load verified, root, no refusal) | 840 / 0 | 6 / 0 |
+| airline-week | 1280 | verified | none | 0 | 0 | 0 / 0 | 5205 | 0 of 6 | yes | yes (14 Tabs, ring shown; second load verified, root, no refusal) | 866 / 0 | 6 / 0 |
+| airline-week | 1440 | verified | none | 0 | 0 | 0 / 0 | 5205 | 0 of 6 | yes | yes (14 Tabs, ring shown; second load verified, root, no refusal) | 866 / 0 | 6 / 0 |
+| airline-month | 393 | verified | none | 0 | 0 | 0 / 0 | 8556 | 0 of 28 | yes | yes (14 Tabs, ring shown; second load verified, root, no refusal) | 950 / 0 | 29 / 0 |
+| airline-month | 1280 | verified | none | 0 | 0 | 0 / 0 | 5718 | 0 of 28 | yes | yes (14 Tabs, ring shown; second load verified, root, no refusal) | 1066 / 0 | 29 / 0 |
+| airline-month | 1440 | verified | none | 0 | 0 | 0 / 0 | 5718 | 0 of 28 | yes | yes (14 Tabs, ring shown; second load verified, root, no refusal) | 1066 / 0 | 29 / 0 |
 | eu-week | 393 | verified | none | 0 | 0 | 0 / 0 | 25820 | 0 of 6 | yes | yes (157 Tabs, ring shown; second load verified, root, no refusal) | 2442 / 0 | 6 / 0 |
 | eu-week | 1280 | verified | none | 0 | 0 | 0 / 0 | 17564 | 0 of 6 | yes | yes (157 Tabs, ring shown; second load verified, root, no refusal) | 2678 / 0 | 6 / 0 |
 | eu-week | 1440 | verified | none | 0 | 0 | 0 / 0 | 17564 | 0 of 6 | yes | yes (157 Tabs, ring shown; second load verified, root, no refusal) | 2678 / 0 | 6 / 0 |
@@ -296,22 +298,22 @@ more than half of them (2,486 of 4,538) in the slate grey #6b7482, and 18 undeci
 | eu-month | 1280 | verified | none | 0 | 0 | 0 / 0 | 19273 | 0 of 28 | yes | yes (258 Tabs, ring shown; second load verified, root, no refusal) | 4333 / 0 | 29 / 0 |
 | eu-month | 1440 | verified | none | 0 | 0 | 0 / 0 | 19273 | 0 of 28 | yes | yes (258 Tabs, ring shown; second load verified, root, no refusal) | 4333 / 0 | 29 / 0 |
 
-**Mockup, option B (moved)**
+**Mockup, B-lite (moved)**
 
 | Page | Width | Seal bar | Refusal | Requests | CSP violations | Sideways overflow, page / open day (px) | Height (px) | Day sections shown on load | Mouse opens a day | Keyboard opens a day | Text runs / under AA | Bar segments / under 3:1 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| airline-week | 393 | verified | none | 0 | 0 | 0 / 0 | 8273 | 0 of 6 | yes | yes (14 Tabs, ring shown; second load verified, root, no refusal) | 840 / 0 | 6 / 0 |
-| airline-week | 1280 | verified | none | 0 | 0 | 0 / 0 | 5187 | 0 of 6 | yes | yes (14 Tabs, ring shown; second load verified, root, no refusal) | 866 / 0 | 6 / 0 |
-| airline-week | 1440 | verified | none | 0 | 0 | 0 / 0 | 5187 | 0 of 6 | yes | yes (14 Tabs, ring shown; second load verified, root, no refusal) | 866 / 0 | 6 / 0 |
-| airline-month | 393 | verified | none | 0 | 0 | 0 / 0 | 8573 | 0 of 28 | yes | yes (14 Tabs, ring shown; second load verified, root, no refusal) | 950 / 0 | 29 / 0 |
-| airline-month | 1280 | verified | none | 0 | 0 | 0 / 0 | 5700 | 0 of 28 | yes | yes (14 Tabs, ring shown; second load verified, root, no refusal) | 1066 / 0 | 29 / 0 |
-| airline-month | 1440 | verified | none | 0 | 0 | 0 / 0 | 5700 | 0 of 28 | yes | yes (14 Tabs, ring shown; second load verified, root, no refusal) | 1066 / 0 | 29 / 0 |
-| eu-week | 393 | verified | none | 0 | 0 | 0 / 0 | 25848 | 0 of 6 | yes | yes (157 Tabs, ring shown; second load verified, root, no refusal) | 2442 / 0 | 6 / 0 |
-| eu-week | 1280 | verified | none | 0 | 0 | 0 / 0 | 17592 | 0 of 6 | yes | yes (157 Tabs, ring shown; second load verified, root, no refusal) | 2678 / 0 | 6 / 0 |
-| eu-week | 1440 | verified | none | 0 | 0 | 0 / 0 | 17592 | 0 of 6 | yes | yes (157 Tabs, ring shown; second load verified, root, no refusal) | 2678 / 0 | 6 / 0 |
-| eu-month | 393 | verified | none | 0 | 0 | 0 / 0 | 27807 | 0 of 28 | yes | yes (258 Tabs, ring shown; second load verified, root, no refusal) | 3191 / 0 | 29 / 0 |
-| eu-month | 1280 | verified | none | 0 | 0 | 0 / 0 | 19301 | 0 of 28 | yes | yes (258 Tabs, ring shown; second load verified, root, no refusal) | 4333 / 0 | 29 / 0 |
-| eu-month | 1440 | verified | none | 0 | 0 | 0 / 0 | 19301 | 0 of 28 | yes | yes (258 Tabs, ring shown; second load verified, root, no refusal) | 4333 / 0 | 29 / 0 |
+| airline-week | 393 | verified | none | 0 | 0 | 0 / 0 | 8272 | 0 of 6 | yes | yes (14 Tabs, ring shown; second load verified, root, no refusal) | 840 / 0 | 6 / 0 |
+| airline-week | 1280 | verified | none | 0 | 0 | 0 / 0 | 5221 | 0 of 6 | yes | yes (14 Tabs, ring shown; second load verified, root, no refusal) | 866 / 0 | 6 / 0 |
+| airline-week | 1440 | verified | none | 0 | 0 | 0 / 0 | 5221 | 0 of 6 | yes | yes (14 Tabs, ring shown; second load verified, root, no refusal) | 866 / 0 | 6 / 0 |
+| airline-month | 393 | verified | none | 0 | 0 | 0 / 0 | 8572 | 0 of 28 | yes | yes (14 Tabs, ring shown; second load verified, root, no refusal) | 950 / 0 | 29 / 0 |
+| airline-month | 1280 | verified | none | 0 | 0 | 0 / 0 | 5734 | 0 of 28 | yes | yes (14 Tabs, ring shown; second load verified, root, no refusal) | 1066 / 0 | 29 / 0 |
+| airline-month | 1440 | verified | none | 0 | 0 | 0 / 0 | 5734 | 0 of 28 | yes | yes (14 Tabs, ring shown; second load verified, root, no refusal) | 1066 / 0 | 29 / 0 |
+| eu-week | 393 | verified | none | 0 | 0 | 0 / 0 | 25836 | 0 of 6 | yes | yes (157 Tabs, ring shown; second load verified, root, no refusal) | 2442 / 0 | 6 / 0 |
+| eu-week | 1280 | verified | none | 0 | 0 | 0 / 0 | 17580 | 0 of 6 | yes | yes (157 Tabs, ring shown; second load verified, root, no refusal) | 2678 / 0 | 6 / 0 |
+| eu-week | 1440 | verified | none | 0 | 0 | 0 / 0 | 17580 | 0 of 6 | yes | yes (157 Tabs, ring shown; second load verified, root, no refusal) | 2678 / 0 | 6 / 0 |
+| eu-month | 393 | verified | none | 0 | 0 | 0 / 0 | 27795 | 0 of 28 | yes | yes (258 Tabs, ring shown; second load verified, root, no refusal) | 3191 / 0 | 29 / 0 |
+| eu-month | 1280 | verified | none | 0 | 0 | 0 / 0 | 19289 | 0 of 28 | yes | yes (258 Tabs, ring shown; second load verified, root, no refusal) | 4333 / 0 | 29 / 0 |
+| eu-month | 1440 | verified | none | 0 | 0 | 0 / 0 | 19289 | 0 of 28 | yes | yes (258 Tabs, ring shown; second load verified, root, no refusal) | 4333 / 0 | 29 / 0 |
 
 ### Block by block, baseline against mockup
 
@@ -324,7 +326,7 @@ draws every one in Liberation.
 
 #### Option A
 
-**airline-week** (words and element tree of `#app` and the notice identical to the baseline at 393, 1280 and 1440: yes; page height 10657 → 8245 px at 393, 6973 → 5159 px at 1280, 6949 → 5159 px at 1440)
+**airline-week** (words and element tree of `#app` and the notice identical to the baseline at 393, 1280 and 1440: yes; page height 10657 → 8256 px at 393, 6973 → 5205 px at 1280, 6949 → 5205 px at 1440)
 
 | Block | Same words / elements | Top, height at 1280 (px) | Baseline look | Mockup look |
 | --- | --- | --- | --- | --- |
@@ -332,29 +334,29 @@ draws every one in Liberation.
 | title | yes | 234, 24 → 300, 131 | bg none, border none, radius 0px, shadow none; head system-ui 16px 700 normal #1f2733 | bg #232f42, border none, radius 0px, shadow yes; head Georgia 34px 700 normal #ffffff |
 | aggregate strip | yes | 258, 304 → 457, 307 | bg #faf8f4, border 1px #e3ded3, radius 10px, shadow none; head Georgia 28px 700 normal #2e7d5b | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head system-ui 30px 700 normal #2a7453 |
 | check counts and not-met rows | yes | 574, 268 → 780, 161 | bg none, border none, radius 0px, shadow none; head system-ui 14px 700 normal #1b2430 | bg none, border none, radius 0px, shadow none; head system-ui 13.5px 700 normal #3f4856 |
-| opening line | yes | 859, 56 → 957, 25 | bg none, border none, radius 0px, shadow none; head -apple-system 16px 400 normal #1f2733 | bg none, border none, radius 0px, shadow none; head system-ui 15px 400 normal #1f2733 |
-| seal bar | yes | 931, 52 → 1044, 52 | bg #e3f1ea, border 1px #2e7d5b, radius 10px, shadow none; head system-ui 16px 400 normal #1f2733 | bg #e3f1ea, border 1px #2e7d5b, radius 14px, shadow none; head system-ui 15px 400 normal #1f2733 |
-| witness notice | yes | 988, 39 → 1103, 39 | bg none, border none, radius 0px, shadow none; head system-ui 13px 400 normal #8a6a2f | bg none, border none, radius 0px, shadow none; head system-ui 12.5px 400 normal #8a6a2f |
-| core identity | yes | 1027, 42 → 1146, 40 | bg none, border none, radius 0px, shadow none; head system-ui 16px 400 normal #1f5c99 | bg none, border none, radius 0px, shadow none; head system-ui 15px 400 normal #1f5c99 |
-| tier note(s) | yes | 1085, 20 → 1202, 19 | bg none, border none, radius 0px, shadow none; head -apple-system 13px 400 normal #6b7482 | bg none, border none, radius 0px, shadow none; head system-ui 12.5px 400 normal #5f6877 |
-| outcomes card: case tiles | yes | 1161, 84 → 1262, 89 | bg none, border none, radius 0px, shadow none; head Georgia 32px 700 normal #2e7d5b | bg none, border none, radius 0px, shadow none; head system-ui 32px 700 normal #2e7d5b |
-| outcomes card: title | yes | 1273, 42 → 1379, 40 | bg none, border none, radius 0px, shadow none; head Georgia 28px 700 normal #232f42 | bg none, border none, radius 0px, shadow none; head Georgia 26px 700 normal #232f42 |
-| outcomes card: what was checked | yes | 1339, 240 → 1447, 212 | bg none, border none, radius 0px, shadow none; head -apple-system 16px 400 normal #1f2733 | bg none, border none, radius 0px, shadow none; head system-ui 15px 400 normal #1f2733 |
-| outcomes card: result lines | yes | 1627, 317 → 1687, 314 | bg none, border none, radius 0px, shadow none; head -apple-system 14.5px 700 normal #232f42 | bg none, border none, radius 0px, shadow none; head system-ui 15px 700 normal #1f2733 |
-| outcomes card: footnotes | yes | 1966, 222 → 2025, 177 | bg none, border none, radius 0px, shadow none; head -apple-system 12.5px 400 normal #6b7482 | bg none, border 1px #e3ded3, radius 0px, shadow none; head system-ui 12.5px 400 normal #5f6877 |
-| calendar card | yes | 2245, 2457 → 2247, 460 | bg #ffffff, border 1px #e3ded3, radius 10px, shadow none; head system-ui 13px 400 normal #6b7482 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 17px 700 normal #232f42 |
-| calendar grid | yes | 2392, 184 → 2369, 199 | bg none, border none, radius 0px, shadow none; head system-ui 12px 400 normal #1f2733 | bg none, border none, radius 0px, shadow none; head system-ui 20px 700 normal #1f2733 |
+| opening line | yes | 859, 56 → 957, 70 | bg none, border none, radius 0px, shadow none; head -apple-system 16px 400 normal #1f2733 | bg none, border none, radius 0px, shadow none; head system-ui 15px 400 normal #1f2733 |
+| seal bar | yes | 931, 52 → 1089, 52 | bg #e3f1ea, border 1px #2e7d5b, radius 10px, shadow none; head system-ui 16px 400 normal #1f2733 | bg #e3f1ea, border 1px #2e7d5b, radius 14px, shadow none; head system-ui 15px 400 normal #1f2733 |
+| witness notice | yes | 988, 39 → 1149, 39 | bg none, border none, radius 0px, shadow none; head system-ui 13px 400 normal #8a6a2f | bg none, border none, radius 0px, shadow none; head system-ui 12.5px 400 normal #8a6a2f |
+| core identity | yes | 1027, 42 → 1192, 40 | bg none, border none, radius 0px, shadow none; head system-ui 16px 400 normal #1f5c99 | bg none, border none, radius 0px, shadow none; head system-ui 15px 400 normal #1f5c99 |
+| tier note(s) | yes | 1085, 20 → 1247, 19 | bg none, border none, radius 0px, shadow none; head -apple-system 13px 400 normal #6b7482 | bg none, border none, radius 0px, shadow none; head system-ui 12.5px 400 normal #5f6877 |
+| outcomes card: case tiles | yes | 1161, 84 → 1308, 89 | bg none, border none, radius 0px, shadow none; head Georgia 32px 700 normal #2e7d5b | bg none, border none, radius 0px, shadow none; head system-ui 32px 700 normal #2e7d5b |
+| outcomes card: title | yes | 1273, 42 → 1424, 40 | bg none, border none, radius 0px, shadow none; head Georgia 28px 700 normal #232f42 | bg none, border none, radius 0px, shadow none; head Georgia 26px 700 normal #232f42 |
+| outcomes card: what was checked | yes | 1339, 240 → 1492, 212 | bg none, border none, radius 0px, shadow none; head -apple-system 16px 400 normal #1f2733 | bg none, border none, radius 0px, shadow none; head system-ui 15px 400 normal #1f2733 |
+| outcomes card: result lines | yes | 1627, 317 → 1733, 314 | bg none, border none, radius 0px, shadow none; head -apple-system 14.5px 700 normal #232f42 | bg none, border none, radius 0px, shadow none; head system-ui 15px 700 normal #1f2733 |
+| outcomes card: footnotes | yes | 1966, 222 → 2071, 177 | bg none, border none, radius 0px, shadow none; head -apple-system 12.5px 400 normal #6b7482 | bg none, border 1px #e3ded3, radius 0px, shadow none; head system-ui 12.5px 400 normal #5f6877 |
+| calendar card | yes | 2245, 2457 → 2292, 460 | bg #ffffff, border 1px #e3ded3, radius 10px, shadow none; head system-ui 13px 400 normal #6b7482 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 17px 700 normal #232f42 |
+| calendar grid | yes | 2392, 184 → 2414, 199 | bg none, border none, radius 0px, shadow none; head system-ui 12px 400 normal #1f2733 | bg none, border none, radius 0px, shadow none; head system-ui 20px 700 normal #1f2733 |
 | day sections | yes (shown 6 → 0 of 6) | 2689, 1910 → 0, 0 | bg none, border 1px #e3ded3, radius 0px, shadow none; head system-ui 15px 700 normal #1f2733 | bg #f8f7f4, border 1px #e3ded3, radius 10px, shadow none; head Georgia 15px 700 normal #232f42 |
-| rules / tests table | yes | 4718, 1142 → 2722, 1272 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 22px 700 normal #232f42 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 20px 700 normal #232f42 |
-| human spot checks | yes | 5876, 185 → 4011, 186 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 22px 700 normal #232f42 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 20px 700 normal #232f42 |
-| trust card | yes | 6077, 293 → 4213, 317 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 19px 700 normal #232f42 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 20px 700 normal #232f42 |
-| how this page was checked | yes | 6386, 59 → 4546, 60 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head system-ui 14px 700 normal #6b7482 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head system-ui 14px 700 normal #6b7482 |
-| producer's note | yes | 6461, 271 → 4622, 253 | bg #fbefd9, border 1px #e8a33d, radius 14px, shadow none; head Georgia 20px 700 normal #232f42 | bg #fffaf0, border 1px #f0dcb4, radius 14px, shadow none; head Georgia 17px 700 normal #232f42 |
-| proofs | yes | 6748, 54 → 4891, 55 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head -apple-system 16px 400 normal #1f2733 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head system-ui 15px 400 normal #1f2733 |
-| legend | yes | 6818, 84 → 4961, 82 | bg none, border none, radius 0px, shadow none; head -apple-system 12.5px 400 normal #6b7482 | bg none, border none, radius 0px, shadow none; head system-ui 11.5px 400 normal #5f6877 |
-| closing line | yes | 6918, 55 → 5059, 52 | bg none, border 1px #e3ded3, radius 0px, shadow none; head -apple-system 14px 400 normal #6b7482 | bg none, border 1px #e3ded3, radius 0px, shadow none; head system-ui 12.5px 400 normal #5f6877 |
+| rules / tests table | yes | 4718, 1142 → 2768, 1272 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 22px 700 normal #232f42 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 20px 700 normal #232f42 |
+| human spot checks | yes | 5876, 185 → 4056, 186 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 22px 700 normal #232f42 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 20px 700 normal #232f42 |
+| trust card | yes | 6077, 293 → 4258, 317 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 19px 700 normal #232f42 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 20px 700 normal #232f42 |
+| how this page was checked | yes | 6386, 59 → 4591, 60 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head system-ui 14px 700 normal #6b7482 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head system-ui 14px 700 normal #6b7482 |
+| producer's note | yes | 6461, 271 → 4667, 253 | bg #fbefd9, border 1px #e8a33d, radius 14px, shadow none; head Georgia 20px 700 normal #232f42 | bg #fffaf0, border 1px #f0dcb4, radius 14px, shadow none; head Georgia 17px 700 normal #232f42 |
+| proofs | yes | 6748, 54 → 4936, 55 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head -apple-system 16px 400 normal #1f2733 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head system-ui 15px 400 normal #1f2733 |
+| legend | yes | 6818, 84 → 5007, 82 | bg none, border none, radius 0px, shadow none; head -apple-system 12.5px 400 normal #6b7482 | bg none, border none, radius 0px, shadow none; head system-ui 11.5px 400 normal #5f6877 |
+| closing line | yes | 6918, 55 → 5105, 52 | bg none, border 1px #e3ded3, radius 0px, shadow none; head -apple-system 14px 400 normal #6b7482 | bg none, border 1px #e3ded3, radius 0px, shadow none; head system-ui 12.5px 400 normal #5f6877 |
 
-**airline-month** (words and element tree of `#app` and the notice identical to the baseline at 393, 1280 and 1440: yes; page height 20370 → 8545 px at 393, 14999 → 5672 px at 1280, 14975 → 5672 px at 1440)
+**airline-month** (words and element tree of `#app` and the notice identical to the baseline at 393, 1280 and 1440: yes; page height 20370 → 8556 px at 393, 14999 → 5718 px at 1280, 14975 → 5718 px at 1440)
 
 | Block | Same words / elements | Top, height at 1280 (px) | Baseline look | Mockup look |
 | --- | --- | --- | --- | --- |
@@ -362,27 +364,27 @@ draws every one in Liberation.
 | title | yes | 234, 24 → 300, 131 | bg none, border none, radius 0px, shadow none; head system-ui 16px 700 normal #1f2733 | bg #232f42, border none, radius 0px, shadow yes; head Georgia 34px 700 normal #ffffff |
 | aggregate strip | yes | 258, 304 → 457, 307 | bg #faf8f4, border 1px #e3ded3, radius 10px, shadow none; head Georgia 28px 700 normal #2e7d5b | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head system-ui 30px 700 normal #2a7453 |
 | check counts and not-met rows | yes | 574, 268 → 780, 161 | bg none, border none, radius 0px, shadow none; head system-ui 14px 700 normal #1b2430 | bg none, border none, radius 0px, shadow none; head system-ui 13.5px 700 normal #3f4856 |
-| opening line | yes | 859, 56 → 957, 25 | bg none, border none, radius 0px, shadow none; head -apple-system 16px 400 normal #1f2733 | bg none, border none, radius 0px, shadow none; head system-ui 15px 400 normal #1f2733 |
-| seal bar | yes | 931, 52 → 1044, 52 | bg #e3f1ea, border 1px #2e7d5b, radius 10px, shadow none; head system-ui 16px 400 normal #1f2733 | bg #e3f1ea, border 1px #2e7d5b, radius 14px, shadow none; head system-ui 15px 400 normal #1f2733 |
-| witness notice | yes | 988, 39 → 1103, 39 | bg none, border none, radius 0px, shadow none; head system-ui 13px 400 normal #8a6a2f | bg none, border none, radius 0px, shadow none; head system-ui 12.5px 400 normal #8a6a2f |
-| core identity | yes | 1027, 42 → 1146, 40 | bg none, border none, radius 0px, shadow none; head system-ui 16px 400 normal #1f5c99 | bg none, border none, radius 0px, shadow none; head system-ui 15px 400 normal #1f5c99 |
-| tier note(s) | yes | 1085, 20 → 1202, 19 | bg none, border none, radius 0px, shadow none; head -apple-system 13px 400 normal #6b7482 | bg none, border none, radius 0px, shadow none; head system-ui 12.5px 400 normal #5f6877 |
-| outcomes card: case tiles | yes | 1161, 84 → 1262, 89 | bg none, border none, radius 0px, shadow none; head Georgia 32px 700 normal #2e7d5b | bg none, border none, radius 0px, shadow none; head system-ui 32px 700 normal #2e7d5b |
-| outcomes card: title | yes | 1273, 42 → 1379, 40 | bg none, border none, radius 0px, shadow none; head Georgia 28px 700 normal #232f42 | bg none, border none, radius 0px, shadow none; head Georgia 26px 700 normal #232f42 |
-| outcomes card: what was checked | yes | 1339, 240 → 1447, 212 | bg none, border none, radius 0px, shadow none; head -apple-system 16px 400 normal #1f2733 | bg none, border none, radius 0px, shadow none; head system-ui 15px 400 normal #1f2733 |
-| outcomes card: result lines | yes | 1627, 317 → 1687, 314 | bg none, border none, radius 0px, shadow none; head -apple-system 14.5px 700 normal #232f42 | bg none, border none, radius 0px, shadow none; head system-ui 15px 700 normal #1f2733 |
-| outcomes card: footnotes | yes | 1966, 222 → 2025, 177 | bg none, border none, radius 0px, shadow none; head -apple-system 12.5px 400 normal #6b7482 | bg none, border 1px #e3ded3, radius 0px, shadow none; head system-ui 12.5px 400 normal #5f6877 |
-| calendar card | yes | 2245, 10483 → 2247, 973 | bg #ffffff, border 1px #e3ded3, radius 10px, shadow none; head system-ui 13px 400 normal #6b7482 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 17px 700 normal #232f42 |
-| calendar grid | yes | 2392, 650 → 2369, 712 | bg none, border none, radius 0px, shadow none; head system-ui 12px 400 normal #1f2733 | bg none, border none, radius 0px, shadow none; head system-ui 20px 700 normal #1f2733 |
+| opening line | yes | 859, 56 → 957, 70 | bg none, border none, radius 0px, shadow none; head -apple-system 16px 400 normal #1f2733 | bg none, border none, radius 0px, shadow none; head system-ui 15px 400 normal #1f2733 |
+| seal bar | yes | 931, 52 → 1089, 52 | bg #e3f1ea, border 1px #2e7d5b, radius 10px, shadow none; head system-ui 16px 400 normal #1f2733 | bg #e3f1ea, border 1px #2e7d5b, radius 14px, shadow none; head system-ui 15px 400 normal #1f2733 |
+| witness notice | yes | 988, 39 → 1149, 39 | bg none, border none, radius 0px, shadow none; head system-ui 13px 400 normal #8a6a2f | bg none, border none, radius 0px, shadow none; head system-ui 12.5px 400 normal #8a6a2f |
+| core identity | yes | 1027, 42 → 1192, 40 | bg none, border none, radius 0px, shadow none; head system-ui 16px 400 normal #1f5c99 | bg none, border none, radius 0px, shadow none; head system-ui 15px 400 normal #1f5c99 |
+| tier note(s) | yes | 1085, 20 → 1247, 19 | bg none, border none, radius 0px, shadow none; head -apple-system 13px 400 normal #6b7482 | bg none, border none, radius 0px, shadow none; head system-ui 12.5px 400 normal #5f6877 |
+| outcomes card: case tiles | yes | 1161, 84 → 1308, 89 | bg none, border none, radius 0px, shadow none; head Georgia 32px 700 normal #2e7d5b | bg none, border none, radius 0px, shadow none; head system-ui 32px 700 normal #2e7d5b |
+| outcomes card: title | yes | 1273, 42 → 1424, 40 | bg none, border none, radius 0px, shadow none; head Georgia 28px 700 normal #232f42 | bg none, border none, radius 0px, shadow none; head Georgia 26px 700 normal #232f42 |
+| outcomes card: what was checked | yes | 1339, 240 → 1492, 212 | bg none, border none, radius 0px, shadow none; head -apple-system 16px 400 normal #1f2733 | bg none, border none, radius 0px, shadow none; head system-ui 15px 400 normal #1f2733 |
+| outcomes card: result lines | yes | 1627, 317 → 1733, 314 | bg none, border none, radius 0px, shadow none; head -apple-system 14.5px 700 normal #232f42 | bg none, border none, radius 0px, shadow none; head system-ui 15px 700 normal #1f2733 |
+| outcomes card: footnotes | yes | 1966, 222 → 2071, 177 | bg none, border none, radius 0px, shadow none; head -apple-system 12.5px 400 normal #6b7482 | bg none, border 1px #e3ded3, radius 0px, shadow none; head system-ui 12.5px 400 normal #5f6877 |
+| calendar card | yes | 2245, 10483 → 2292, 973 | bg #ffffff, border 1px #e3ded3, radius 10px, shadow none; head system-ui 13px 400 normal #6b7482 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 17px 700 normal #232f42 |
+| calendar grid | yes | 2392, 650 → 2414, 712 | bg none, border none, radius 0px, shadow none; head system-ui 12px 400 normal #1f2733 | bg none, border none, radius 0px, shadow none; head system-ui 20px 700 normal #1f2733 |
 | day sections | yes (shown 28 → 0 of 28) | 3155, 9118 → 0, 0 | bg none, border 1px #e3ded3, radius 0px, shadow none; head system-ui 15px 700 normal #1f2733 | bg #f8f7f4, border 1px #e3ded3, radius 10px, shadow none; head Georgia 15px 700 normal #232f42 |
-| rules / tests table | yes | 12744, 1142 → 3236, 1272 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 22px 700 normal #232f42 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 20px 700 normal #232f42 |
-| human spot checks | yes | 13902, 185 → 4524, 186 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 22px 700 normal #232f42 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 20px 700 normal #232f42 |
-| trust card | yes | 14103, 293 → 4726, 317 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 19px 700 normal #232f42 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 20px 700 normal #232f42 |
-| how this page was checked | yes | 14412, 59 → 5059, 60 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head system-ui 14px 700 normal #6b7482 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head system-ui 14px 700 normal #6b7482 |
-| producer's note | yes | 14487, 271 → 5135, 253 | bg #fbefd9, border 1px #e8a33d, radius 14px, shadow none; head Georgia 20px 700 normal #232f42 | bg #fffaf0, border 1px #f0dcb4, radius 14px, shadow none; head Georgia 17px 700 normal #232f42 |
-| proofs | yes | 14774, 54 → 5404, 55 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head -apple-system 16px 400 normal #1f2733 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head system-ui 15px 400 normal #1f2733 |
-| legend | yes | 14844, 84 → 5475, 82 | bg none, border none, radius 0px, shadow none; head -apple-system 12.5px 400 normal #6b7482 | bg none, border none, radius 0px, shadow none; head system-ui 11.5px 400 normal #5f6877 |
-| closing line | yes | 14944, 55 → 5573, 52 | bg none, border 1px #e3ded3, radius 0px, shadow none; head -apple-system 14px 400 normal #6b7482 | bg none, border 1px #e3ded3, radius 0px, shadow none; head system-ui 12.5px 400 normal #5f6877 |
+| rules / tests table | yes | 12744, 1142 → 3281, 1272 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 22px 700 normal #232f42 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 20px 700 normal #232f42 |
+| human spot checks | yes | 13902, 185 → 4569, 186 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 22px 700 normal #232f42 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 20px 700 normal #232f42 |
+| trust card | yes | 14103, 293 → 4772, 317 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 19px 700 normal #232f42 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 20px 700 normal #232f42 |
+| how this page was checked | yes | 14412, 59 → 5105, 60 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head system-ui 14px 700 normal #6b7482 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head system-ui 14px 700 normal #6b7482 |
+| producer's note | yes | 14487, 271 → 5180, 253 | bg #fbefd9, border 1px #e8a33d, radius 14px, shadow none; head Georgia 20px 700 normal #232f42 | bg #fffaf0, border 1px #f0dcb4, radius 14px, shadow none; head Georgia 17px 700 normal #232f42 |
+| proofs | yes | 14774, 54 → 5449, 55 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head -apple-system 16px 400 normal #1f2733 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head system-ui 15px 400 normal #1f2733 |
+| legend | yes | 14844, 84 → 5520, 82 | bg none, border none, radius 0px, shadow none; head -apple-system 12.5px 400 normal #6b7482 | bg none, border none, radius 0px, shadow none; head system-ui 11.5px 400 normal #5f6877 |
+| closing line | yes | 14944, 55 → 5618, 52 | bg none, border 1px #e3ded3, radius 0px, shadow none; head -apple-system 14px 400 normal #6b7482 | bg none, border 1px #e3ded3, radius 0px, shadow none; head system-ui 12.5px 400 normal #5f6877 |
 
 **eu-week** (words and element tree of `#app` and the notice identical to the baseline at 393, 1280 and 1440: yes; page height 31005 → 25820 px at 393, 19346 → 17564 px at 1280, 19322 → 17564 px at 1440)
 
@@ -444,193 +446,172 @@ draws every one in Liberation.
 | legend | yes | 31800, 84 → 19075, 82 | bg none, border none, radius 0px, shadow none; head -apple-system 12.5px 400 normal #6b7482 | bg none, border none, radius 0px, shadow none; head system-ui 11.5px 400 normal #5f6877 |
 | closing line | yes | 31900, 55 → 19173, 52 | bg none, border 1px #e3ded3, radius 0px, shadow none; head -apple-system 14px 400 normal #6b7482 | bg none, border 1px #e3ded3, radius 0px, shadow none; head system-ui 12.5px 400 normal #5f6877 |
 
-#### Option B (moved)
+#### B-lite (moved)
 
-The tops differ from option A because the blocks are reordered (section 6).
+The tops differ from option A because the case-set notice moves below the report (section 6).
 
-**airline-week** (words and element tree of `#app` and the notice identical to the baseline at 393, 1280 and 1440: yes; page height 10657 → 8273 px at 393, 6973 → 5187 px at 1280, 6949 → 5187 px at 1440)
+**airline-week** (words and element tree of `#app` and the notice identical to the baseline at 393, 1280 and 1440: yes; page height 10657 → 8272 px at 393, 6973 → 5221 px at 1280, 6949 → 5221 px at 1440)
 
 | Block | Same words / elements | Top, height at 1280 (px) | Baseline look | Mockup look |
 | --- | --- | --- | --- | --- |
-| case-set notice | yes | 0, 218 → 4910, 245 | bg #e3f1ea, border 1px #e3ded3, radius 10px, shadow none; head system-ui 16px 700 normal #2e7d5b | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head system-ui 15px 700 normal #1f2733 |
+| case-set notice | yes | 0, 218 → 4944, 245 | bg #e3f1ea, border 1px #e3ded3, radius 10px, shadow none; head system-ui 16px 700 normal #2e7d5b | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head system-ui 15px 700 normal #1f2733 |
 | title | yes | 234, 24 → 39, 131 | bg none, border none, radius 0px, shadow none; head system-ui 16px 700 normal #1f2733 | bg #232f42, border none, radius 0px, shadow yes; head Georgia 34px 700 normal #ffffff |
-| aggregate strip | yes | 258, 304 → 1249, 307 | bg #faf8f4, border 1px #e3ded3, radius 10px, shadow none; head Georgia 28px 700 normal #2e7d5b | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head system-ui 30px 700 normal #2a7453 |
-| check counts and not-met rows | yes | 574, 268 → 1572, 161 | bg none, border none, radius 0px, shadow none; head system-ui 14px 700 normal #1b2430 | bg none, border none, radius 0px, shadow none; head system-ui 13.5px 700 normal #3f4856 |
-| opening line | yes | 859, 56 → 1749, 25 | bg none, border none, radius 0px, shadow none; head -apple-system 16px 400 normal #1f2733 | bg none, border none, radius 0px, shadow none; head system-ui 15px 400 normal #1f2733 |
-| seal bar | yes | 931, 52 → 1836, 52 | bg #e3f1ea, border 1px #2e7d5b, radius 10px, shadow none; head system-ui 16px 400 normal #1f2733 | bg #e3f1ea, border 1px #2e7d5b, radius 14px, shadow none; head system-ui 15px 400 normal #1f2733 |
-| witness notice | yes | 988, 39 → 1895, 39 | bg none, border none, radius 0px, shadow none; head system-ui 13px 400 normal #8a6a2f | bg none, border none, radius 0px, shadow none; head system-ui 12.5px 400 normal #8a6a2f |
-| core identity | yes | 1027, 42 → 1938, 44 | bg none, border none, radius 0px, shadow none; head system-ui 16px 400 normal #1f5c99 | bg none, border none, radius 0px, shadow none; head system-ui 15px 400 normal #1f5c99 |
-| tier note(s) | yes | 1085, 20 → 170, 19 | bg none, border none, radius 0px, shadow none; head -apple-system 13px 400 normal #6b7482 | bg none, border none, radius 0px, shadow none; head system-ui 12.5px 400 normal #5f6877 |
-| outcomes card: case tiles | yes | 1161, 84 → 230, 89 | bg none, border none, radius 0px, shadow none; head Georgia 32px 700 normal #2e7d5b | bg none, border none, radius 0px, shadow none; head system-ui 32px 700 normal #2e7d5b |
-| outcomes card: title | yes | 1273, 42 → 347, 40 | bg none, border none, radius 0px, shadow none; head Georgia 28px 700 normal #232f42 | bg none, border none, radius 0px, shadow none; head Georgia 26px 700 normal #232f42 |
-| outcomes card: what was checked | yes | 1339, 240 → 415, 212 | bg none, border none, radius 0px, shadow none; head -apple-system 16px 400 normal #1f2733 | bg none, border none, radius 0px, shadow none; head system-ui 15px 400 normal #1f2733 |
-| outcomes card: result lines | yes | 1627, 317 → 655, 314 | bg none, border none, radius 0px, shadow none; head -apple-system 14.5px 700 normal #232f42 | bg none, border none, radius 0px, shadow none; head system-ui 15px 700 normal #1f2733 |
-| outcomes card: footnotes | yes | 1966, 222 → 993, 177 | bg none, border none, radius 0px, shadow none; head -apple-system 12.5px 400 normal #6b7482 | bg none, border 1px #e3ded3, radius 0px, shadow none; head system-ui 12.5px 400 normal #5f6877 |
-| calendar card | yes | 2245, 2457 → 1998, 460 | bg #ffffff, border 1px #e3ded3, radius 10px, shadow none; head system-ui 13px 400 normal #6b7482 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 17px 700 normal #232f42 |
-| calendar grid | yes | 2392, 184 → 2120, 199 | bg none, border none, radius 0px, shadow none; head system-ui 12px 400 normal #1f2733 | bg none, border none, radius 0px, shadow none; head system-ui 20px 700 normal #1f2733 |
+| aggregate strip | yes | 258, 304 → 196, 307 | bg #faf8f4, border 1px #e3ded3, radius 10px, shadow none; head Georgia 28px 700 normal #2e7d5b | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head system-ui 30px 700 normal #2a7453 |
+| check counts and not-met rows | yes | 574, 268 → 519, 161 | bg none, border none, radius 0px, shadow none; head system-ui 14px 700 normal #1b2430 | bg none, border none, radius 0px, shadow none; head system-ui 13.5px 700 normal #3f4856 |
+| opening line | yes | 859, 56 → 696, 70 | bg none, border none, radius 0px, shadow none; head -apple-system 16px 400 normal #1f2733 | bg none, border none, radius 0px, shadow none; head system-ui 15px 400 normal #1f2733 |
+| seal bar | yes | 931, 52 → 828, 52 | bg #e3f1ea, border 1px #2e7d5b, radius 10px, shadow none; head system-ui 16px 400 normal #1f2733 | bg #e3f1ea, border 1px #2e7d5b, radius 14px, shadow none; head system-ui 15px 400 normal #1f2733 |
+| witness notice | yes | 988, 39 → 888, 39 | bg none, border none, radius 0px, shadow none; head system-ui 13px 400 normal #8a6a2f | bg none, border none, radius 0px, shadow none; head system-ui 12.5px 400 normal #8a6a2f |
+| core identity | yes | 1027, 42 → 930, 40 | bg none, border none, radius 0px, shadow none; head system-ui 16px 400 normal #1f5c99 | bg none, border none, radius 0px, shadow none; head system-ui 15px 400 normal #1f5c99 |
+| tier note(s) | yes | 1085, 20 → 986, 19 | bg none, border none, radius 0px, shadow none; head -apple-system 13px 400 normal #6b7482 | bg none, border none, radius 0px, shadow none; head system-ui 12.5px 400 normal #5f6877 |
+| outcomes card: case tiles | yes | 1161, 84 → 1046, 89 | bg none, border none, radius 0px, shadow none; head Georgia 32px 700 normal #2e7d5b | bg none, border none, radius 0px, shadow none; head system-ui 32px 700 normal #2e7d5b |
+| outcomes card: title | yes | 1273, 42 → 1163, 40 | bg none, border none, radius 0px, shadow none; head Georgia 28px 700 normal #232f42 | bg none, border none, radius 0px, shadow none; head Georgia 26px 700 normal #232f42 |
+| outcomes card: what was checked | yes | 1339, 240 → 1231, 212 | bg none, border none, radius 0px, shadow none; head -apple-system 16px 400 normal #1f2733 | bg none, border none, radius 0px, shadow none; head system-ui 15px 400 normal #1f2733 |
+| outcomes card: result lines | yes | 1627, 317 → 1472, 314 | bg none, border none, radius 0px, shadow none; head -apple-system 14.5px 700 normal #232f42 | bg none, border none, radius 0px, shadow none; head system-ui 15px 700 normal #1f2733 |
+| outcomes card: footnotes | yes | 1966, 222 → 1810, 177 | bg none, border none, radius 0px, shadow none; head -apple-system 12.5px 400 normal #6b7482 | bg none, border 1px #e3ded3, radius 0px, shadow none; head system-ui 12.5px 400 normal #5f6877 |
+| calendar card | yes | 2245, 2457 → 2031, 460 | bg #ffffff, border 1px #e3ded3, radius 10px, shadow none; head system-ui 13px 400 normal #6b7482 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 17px 700 normal #232f42 |
+| calendar grid | yes | 2392, 184 → 2153, 199 | bg none, border none, radius 0px, shadow none; head system-ui 12px 400 normal #1f2733 | bg none, border none, radius 0px, shadow none; head system-ui 20px 700 normal #1f2733 |
 | day sections | yes (shown 6 → 0 of 6) | 2689, 1910 → 0, 0 | bg none, border 1px #e3ded3, radius 0px, shadow none; head system-ui 15px 700 normal #1f2733 | bg #f8f7f4, border 1px #e3ded3, radius 10px, shadow none; head Georgia 15px 700 normal #232f42 |
-| rules / tests table | yes | 4718, 1142 → 2473, 1272 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 22px 700 normal #232f42 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 20px 700 normal #232f42 |
-| human spot checks | yes | 5876, 185 → 3762, 186 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 22px 700 normal #232f42 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 20px 700 normal #232f42 |
-| trust card | yes | 6077, 293 → 3964, 317 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 19px 700 normal #232f42 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 20px 700 normal #232f42 |
-| how this page was checked | yes | 6386, 59 → 4297, 60 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head system-ui 14px 700 normal #6b7482 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head system-ui 14px 700 normal #6b7482 |
-| producer's note | yes | 6461, 271 → 4372, 253 | bg #fbefd9, border 1px #e8a33d, radius 14px, shadow none; head Georgia 20px 700 normal #232f42 | bg #fffaf0, border 1px #f0dcb4, radius 14px, shadow none; head Georgia 17px 700 normal #232f42 |
-| proofs | yes | 6748, 54 → 4641, 55 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head -apple-system 16px 400 normal #1f2733 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head system-ui 15px 400 normal #1f2733 |
-| legend | yes | 6818, 84 → 4712, 82 | bg none, border none, radius 0px, shadow none; head -apple-system 12.5px 400 normal #6b7482 | bg none, border none, radius 0px, shadow none; head system-ui 11.5px 400 normal #5f6877 |
-| closing line | yes | 6918, 55 → 4810, 52 | bg none, border 1px #e3ded3, radius 0px, shadow none; head -apple-system 14px 400 normal #6b7482 | bg none, border 1px #e3ded3, radius 0px, shadow none; head system-ui 12.5px 400 normal #5f6877 |
+| rules / tests table | yes | 4718, 1142 → 2507, 1272 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 22px 700 normal #232f42 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 20px 700 normal #232f42 |
+| human spot checks | yes | 5876, 185 → 3795, 186 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 22px 700 normal #232f42 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 20px 700 normal #232f42 |
+| trust card | yes | 6077, 293 → 3997, 317 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 19px 700 normal #232f42 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 20px 700 normal #232f42 |
+| how this page was checked | yes | 6386, 59 → 4330, 60 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head system-ui 14px 700 normal #6b7482 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head system-ui 14px 700 normal #6b7482 |
+| producer's note | yes | 6461, 271 → 4406, 253 | bg #fbefd9, border 1px #e8a33d, radius 14px, shadow none; head Georgia 20px 700 normal #232f42 | bg #fffaf0, border 1px #f0dcb4, radius 14px, shadow none; head Georgia 17px 700 normal #232f42 |
+| proofs | yes | 6748, 54 → 4675, 55 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head -apple-system 16px 400 normal #1f2733 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head system-ui 15px 400 normal #1f2733 |
+| legend | yes | 6818, 84 → 4746, 82 | bg none, border none, radius 0px, shadow none; head -apple-system 12.5px 400 normal #6b7482 | bg none, border none, radius 0px, shadow none; head system-ui 11.5px 400 normal #5f6877 |
+| closing line | yes | 6918, 55 → 4844, 52 | bg none, border 1px #e3ded3, radius 0px, shadow none; head -apple-system 14px 400 normal #6b7482 | bg none, border 1px #e3ded3, radius 0px, shadow none; head system-ui 12.5px 400 normal #5f6877 |
 
-**airline-month** (words and element tree of `#app` and the notice identical to the baseline at 393, 1280 and 1440: yes; page height 20370 → 8573 px at 393, 14999 → 5700 px at 1280, 14975 → 5700 px at 1440)
+**airline-month** (words and element tree of `#app` and the notice identical to the baseline at 393, 1280 and 1440: yes; page height 20370 → 8572 px at 393, 14999 → 5734 px at 1280, 14975 → 5734 px at 1440)
 
 | Block | Same words / elements | Top, height at 1280 (px) | Baseline look | Mockup look |
 | --- | --- | --- | --- | --- |
-| case-set notice | yes | 0, 218 → 5423, 245 | bg #e3f1ea, border 1px #e3ded3, radius 10px, shadow none; head system-ui 16px 700 normal #2e7d5b | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head system-ui 15px 700 normal #1f2733 |
+| case-set notice | yes | 0, 218 → 5457, 245 | bg #e3f1ea, border 1px #e3ded3, radius 10px, shadow none; head system-ui 16px 700 normal #2e7d5b | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head system-ui 15px 700 normal #1f2733 |
 | title | yes | 234, 24 → 39, 131 | bg none, border none, radius 0px, shadow none; head system-ui 16px 700 normal #1f2733 | bg #232f42, border none, radius 0px, shadow yes; head Georgia 34px 700 normal #ffffff |
-| aggregate strip | yes | 258, 304 → 1249, 307 | bg #faf8f4, border 1px #e3ded3, radius 10px, shadow none; head Georgia 28px 700 normal #2e7d5b | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head system-ui 30px 700 normal #2a7453 |
-| check counts and not-met rows | yes | 574, 268 → 1572, 161 | bg none, border none, radius 0px, shadow none; head system-ui 14px 700 normal #1b2430 | bg none, border none, radius 0px, shadow none; head system-ui 13.5px 700 normal #3f4856 |
-| opening line | yes | 859, 56 → 1749, 25 | bg none, border none, radius 0px, shadow none; head -apple-system 16px 400 normal #1f2733 | bg none, border none, radius 0px, shadow none; head system-ui 15px 400 normal #1f2733 |
-| seal bar | yes | 931, 52 → 1836, 52 | bg #e3f1ea, border 1px #2e7d5b, radius 10px, shadow none; head system-ui 16px 400 normal #1f2733 | bg #e3f1ea, border 1px #2e7d5b, radius 14px, shadow none; head system-ui 15px 400 normal #1f2733 |
-| witness notice | yes | 988, 39 → 1895, 39 | bg none, border none, radius 0px, shadow none; head system-ui 13px 400 normal #8a6a2f | bg none, border none, radius 0px, shadow none; head system-ui 12.5px 400 normal #8a6a2f |
-| core identity | yes | 1027, 42 → 1938, 44 | bg none, border none, radius 0px, shadow none; head system-ui 16px 400 normal #1f5c99 | bg none, border none, radius 0px, shadow none; head system-ui 15px 400 normal #1f5c99 |
-| tier note(s) | yes | 1085, 20 → 170, 19 | bg none, border none, radius 0px, shadow none; head -apple-system 13px 400 normal #6b7482 | bg none, border none, radius 0px, shadow none; head system-ui 12.5px 400 normal #5f6877 |
-| outcomes card: case tiles | yes | 1161, 84 → 230, 89 | bg none, border none, radius 0px, shadow none; head Georgia 32px 700 normal #2e7d5b | bg none, border none, radius 0px, shadow none; head system-ui 32px 700 normal #2e7d5b |
-| outcomes card: title | yes | 1273, 42 → 347, 40 | bg none, border none, radius 0px, shadow none; head Georgia 28px 700 normal #232f42 | bg none, border none, radius 0px, shadow none; head Georgia 26px 700 normal #232f42 |
-| outcomes card: what was checked | yes | 1339, 240 → 415, 212 | bg none, border none, radius 0px, shadow none; head -apple-system 16px 400 normal #1f2733 | bg none, border none, radius 0px, shadow none; head system-ui 15px 400 normal #1f2733 |
-| outcomes card: result lines | yes | 1627, 317 → 655, 314 | bg none, border none, radius 0px, shadow none; head -apple-system 14.5px 700 normal #232f42 | bg none, border none, radius 0px, shadow none; head system-ui 15px 700 normal #1f2733 |
-| outcomes card: footnotes | yes | 1966, 222 → 993, 177 | bg none, border none, radius 0px, shadow none; head -apple-system 12.5px 400 normal #6b7482 | bg none, border 1px #e3ded3, radius 0px, shadow none; head system-ui 12.5px 400 normal #5f6877 |
-| calendar card | yes | 2245, 10483 → 1998, 973 | bg #ffffff, border 1px #e3ded3, radius 10px, shadow none; head system-ui 13px 400 normal #6b7482 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 17px 700 normal #232f42 |
-| calendar grid | yes | 2392, 650 → 2120, 712 | bg none, border none, radius 0px, shadow none; head system-ui 12px 400 normal #1f2733 | bg none, border none, radius 0px, shadow none; head system-ui 20px 700 normal #1f2733 |
+| aggregate strip | yes | 258, 304 → 196, 307 | bg #faf8f4, border 1px #e3ded3, radius 10px, shadow none; head Georgia 28px 700 normal #2e7d5b | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head system-ui 30px 700 normal #2a7453 |
+| check counts and not-met rows | yes | 574, 268 → 519, 161 | bg none, border none, radius 0px, shadow none; head system-ui 14px 700 normal #1b2430 | bg none, border none, radius 0px, shadow none; head system-ui 13.5px 700 normal #3f4856 |
+| opening line | yes | 859, 56 → 696, 70 | bg none, border none, radius 0px, shadow none; head -apple-system 16px 400 normal #1f2733 | bg none, border none, radius 0px, shadow none; head system-ui 15px 400 normal #1f2733 |
+| seal bar | yes | 931, 52 → 828, 52 | bg #e3f1ea, border 1px #2e7d5b, radius 10px, shadow none; head system-ui 16px 400 normal #1f2733 | bg #e3f1ea, border 1px #2e7d5b, radius 14px, shadow none; head system-ui 15px 400 normal #1f2733 |
+| witness notice | yes | 988, 39 → 888, 39 | bg none, border none, radius 0px, shadow none; head system-ui 13px 400 normal #8a6a2f | bg none, border none, radius 0px, shadow none; head system-ui 12.5px 400 normal #8a6a2f |
+| core identity | yes | 1027, 42 → 930, 40 | bg none, border none, radius 0px, shadow none; head system-ui 16px 400 normal #1f5c99 | bg none, border none, radius 0px, shadow none; head system-ui 15px 400 normal #1f5c99 |
+| tier note(s) | yes | 1085, 20 → 986, 19 | bg none, border none, radius 0px, shadow none; head -apple-system 13px 400 normal #6b7482 | bg none, border none, radius 0px, shadow none; head system-ui 12.5px 400 normal #5f6877 |
+| outcomes card: case tiles | yes | 1161, 84 → 1046, 89 | bg none, border none, radius 0px, shadow none; head Georgia 32px 700 normal #2e7d5b | bg none, border none, radius 0px, shadow none; head system-ui 32px 700 normal #2e7d5b |
+| outcomes card: title | yes | 1273, 42 → 1163, 40 | bg none, border none, radius 0px, shadow none; head Georgia 28px 700 normal #232f42 | bg none, border none, radius 0px, shadow none; head Georgia 26px 700 normal #232f42 |
+| outcomes card: what was checked | yes | 1339, 240 → 1231, 212 | bg none, border none, radius 0px, shadow none; head -apple-system 16px 400 normal #1f2733 | bg none, border none, radius 0px, shadow none; head system-ui 15px 400 normal #1f2733 |
+| outcomes card: result lines | yes | 1627, 317 → 1472, 314 | bg none, border none, radius 0px, shadow none; head -apple-system 14.5px 700 normal #232f42 | bg none, border none, radius 0px, shadow none; head system-ui 15px 700 normal #1f2733 |
+| outcomes card: footnotes | yes | 1966, 222 → 1810, 177 | bg none, border none, radius 0px, shadow none; head -apple-system 12.5px 400 normal #6b7482 | bg none, border 1px #e3ded3, radius 0px, shadow none; head system-ui 12.5px 400 normal #5f6877 |
+| calendar card | yes | 2245, 10483 → 2031, 973 | bg #ffffff, border 1px #e3ded3, radius 10px, shadow none; head system-ui 13px 400 normal #6b7482 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 17px 700 normal #232f42 |
+| calendar grid | yes | 2392, 650 → 2153, 712 | bg none, border none, radius 0px, shadow none; head system-ui 12px 400 normal #1f2733 | bg none, border none, radius 0px, shadow none; head system-ui 20px 700 normal #1f2733 |
 | day sections | yes (shown 28 → 0 of 28) | 3155, 9118 → 0, 0 | bg none, border 1px #e3ded3, radius 0px, shadow none; head system-ui 15px 700 normal #1f2733 | bg #f8f7f4, border 1px #e3ded3, radius 10px, shadow none; head Georgia 15px 700 normal #232f42 |
-| rules / tests table | yes | 12744, 1142 → 2986, 1272 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 22px 700 normal #232f42 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 20px 700 normal #232f42 |
-| human spot checks | yes | 13902, 185 → 4275, 186 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 22px 700 normal #232f42 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 20px 700 normal #232f42 |
-| trust card | yes | 14103, 293 → 4477, 317 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 19px 700 normal #232f42 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 20px 700 normal #232f42 |
-| how this page was checked | yes | 14412, 59 → 4810, 60 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head system-ui 14px 700 normal #6b7482 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head system-ui 14px 700 normal #6b7482 |
-| producer's note | yes | 14487, 271 → 4886, 253 | bg #fbefd9, border 1px #e8a33d, radius 14px, shadow none; head Georgia 20px 700 normal #232f42 | bg #fffaf0, border 1px #f0dcb4, radius 14px, shadow none; head Georgia 17px 700 normal #232f42 |
-| proofs | yes | 14774, 54 → 5154, 55 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head -apple-system 16px 400 normal #1f2733 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head system-ui 15px 400 normal #1f2733 |
-| legend | yes | 14844, 84 → 5225, 82 | bg none, border none, radius 0px, shadow none; head -apple-system 12.5px 400 normal #6b7482 | bg none, border none, radius 0px, shadow none; head system-ui 11.5px 400 normal #5f6877 |
-| closing line | yes | 14944, 55 → 5323, 52 | bg none, border 1px #e3ded3, radius 0px, shadow none; head -apple-system 14px 400 normal #6b7482 | bg none, border 1px #e3ded3, radius 0px, shadow none; head system-ui 12.5px 400 normal #5f6877 |
+| rules / tests table | yes | 12744, 1142 → 3020, 1272 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 22px 700 normal #232f42 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 20px 700 normal #232f42 |
+| human spot checks | yes | 13902, 185 → 4308, 186 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 22px 700 normal #232f42 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 20px 700 normal #232f42 |
+| trust card | yes | 14103, 293 → 4510, 317 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 19px 700 normal #232f42 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 20px 700 normal #232f42 |
+| how this page was checked | yes | 14412, 59 → 4843, 60 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head system-ui 14px 700 normal #6b7482 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head system-ui 14px 700 normal #6b7482 |
+| producer's note | yes | 14487, 271 → 4919, 253 | bg #fbefd9, border 1px #e8a33d, radius 14px, shadow none; head Georgia 20px 700 normal #232f42 | bg #fffaf0, border 1px #f0dcb4, radius 14px, shadow none; head Georgia 17px 700 normal #232f42 |
+| proofs | yes | 14774, 54 → 5188, 55 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head -apple-system 16px 400 normal #1f2733 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head system-ui 15px 400 normal #1f2733 |
+| legend | yes | 14844, 84 → 5259, 82 | bg none, border none, radius 0px, shadow none; head -apple-system 12.5px 400 normal #6b7482 | bg none, border none, radius 0px, shadow none; head system-ui 11.5px 400 normal #5f6877 |
+| closing line | yes | 14944, 55 → 5357, 52 | bg none, border 1px #e3ded3, radius 0px, shadow none; head -apple-system 14px 400 normal #6b7482 | bg none, border 1px #e3ded3, radius 0px, shadow none; head system-ui 12.5px 400 normal #5f6877 |
 
-**eu-week** (words and element tree of `#app` and the notice identical to the baseline at 393, 1280 and 1440: yes; page height 31005 → 25848 px at 393, 19346 → 17592 px at 1280, 19322 → 17592 px at 1440)
+**eu-week** (words and element tree of `#app` and the notice identical to the baseline at 393, 1280 and 1440: yes; page height 31005 → 25836 px at 393, 19346 → 17580 px at 1280, 19322 → 17580 px at 1440)
 
 | Block | Same words / elements | Top, height at 1280 (px) | Baseline look | Mockup look |
 | --- | --- | --- | --- | --- |
-| case-set notice | yes | 0, 242 → 17293, 267 | bg #e3f1ea, border 1px #e3ded3, radius 10px, shadow none; head system-ui 16px 700 normal #2e7d5b | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head system-ui 15px 700 normal #1f2733 |
+| case-set notice | yes | 0, 242 → 17281, 267 | bg #e3f1ea, border 1px #e3ded3, radius 10px, shadow none; head system-ui 16px 700 normal #2e7d5b | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head system-ui 15px 700 normal #1f2733 |
 | title | yes | 258, 24 → 39, 131 | bg none, border none, radius 0px, shadow none; head system-ui 16px 700 normal #1f2733 | bg #232f42, border none, radius 0px, shadow yes; head Georgia 34px 700 normal #ffffff |
-| aggregate strip | yes | 282, 348 → 1128, 348 | bg #faf8f4, border 1px #e3ded3, radius 10px, shadow none; head Georgia 28px 700 normal #2e7d5b | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head system-ui 30px 700 normal #2a7453 |
-| check counts and not-met rows | yes | 642, 244 → 1492, 198 | bg none, border none, radius 0px, shadow none; head system-ui 14px 700 normal #1b2430 | bg none, border none, radius 0px, shadow none; head system-ui 13.5px 700 normal #3f4856 |
-| opening line | yes | 902, 56 → 1706, 70 | bg none, border none, radius 0px, shadow none; head -apple-system 16px 400 normal #1f2733 | bg none, border none, radius 0px, shadow none; head system-ui 15px 400 normal #1f2733 |
-| seal bar | yes | 974, 52 → 1822, 52 | bg #e3f1ea, border 1px #2e7d5b, radius 10px, shadow none; head system-ui 16px 400 normal #1f2733 | bg #e3f1ea, border 1px #2e7d5b, radius 14px, shadow none; head system-ui 15px 400 normal #1f2733 |
-| witness notice | yes | 1031, 39 → 1882, 39 | bg none, border none, radius 0px, shadow none; head system-ui 13px 400 normal #8a6a2f | bg none, border none, radius 0px, shadow none; head system-ui 12.5px 400 normal #8a6a2f |
-| core identity | yes | 1070, 42 → 1924, 44 | bg none, border none, radius 0px, shadow none; head system-ui 16px 400 normal #1f5c99 | bg none, border none, radius 0px, shadow none; head system-ui 15px 400 normal #1f5c99 |
-| tier note(s) | yes | 1128, 137 → 170, 136 | bg none, border none, radius 0px, shadow none; head -apple-system 13px 400 normal #6b7482 | bg none, border none, radius 0px, shadow none; head system-ui 12.5px 400 normal #5f6877 |
-| EU header card | yes | 1304, 279 → 341, 253 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 30px 700 normal #232f42 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 26px 700 normal #232f42 |
-| EU two reports | yes | 1599, 328 → 610, 325 | bg #ffffff, border none, radius 14px, shadow none; head Georgia 16px 700 normal #232f42 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head system-ui 15px 700 normal #232f42 |
-| EU four tiles | yes | 1943, 90 → 951, 126 | bg none, border none, radius 0px, shadow none; head -apple-system 16px 400 normal #1f2733 | bg none, border none, radius 0px, shadow none; head system-ui 15px 400 normal #1f2733 |
-| EU obligation cards | yes | 2057, 3730 → 2008, 3987 | bg none, border none, radius 0px, shadow none; head Georgia 21px 700 normal #232f42 | bg none, border none, radius 0px, shadow none; head Georgia 20px 700 normal #232f42 |
-| EU judge checked by people | yes | 14158, 215 → 14912, 205 | bg #ffffff, border none, radius 14px, shadow none; head Georgia 21px 700 normal #232f42 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 20px 700 normal #232f42 |
-| calendar card | yes | 14389, 4323 → 15133, 1451 | bg #ffffff, border 1px #e3ded3, radius 10px, shadow none; head system-ui 13px 400 normal #6b7482 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 17px 700 normal #232f42 |
-| calendar grid | yes | 14536, 262 → 15255, 326 | bg none, border none, radius 0px, shadow none; head system-ui 12px 400 normal #1f2733 | bg none, border none, radius 0px, shadow none; head system-ui 20px 700 normal #1f2733 |
+| aggregate strip | yes | 282, 348 → 196, 348 | bg #faf8f4, border 1px #e3ded3, radius 10px, shadow none; head Georgia 28px 700 normal #2e7d5b | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head system-ui 30px 700 normal #2a7453 |
+| check counts and not-met rows | yes | 642, 244 → 560, 198 | bg none, border none, radius 0px, shadow none; head system-ui 14px 700 normal #1b2430 | bg none, border none, radius 0px, shadow none; head system-ui 13.5px 700 normal #3f4856 |
+| opening line | yes | 902, 56 → 774, 70 | bg none, border none, radius 0px, shadow none; head -apple-system 16px 400 normal #1f2733 | bg none, border none, radius 0px, shadow none; head system-ui 15px 400 normal #1f2733 |
+| seal bar | yes | 974, 52 → 890, 52 | bg #e3f1ea, border 1px #2e7d5b, radius 10px, shadow none; head system-ui 16px 400 normal #1f2733 | bg #e3f1ea, border 1px #2e7d5b, radius 14px, shadow none; head system-ui 15px 400 normal #1f2733 |
+| witness notice | yes | 1031, 39 → 950, 39 | bg none, border none, radius 0px, shadow none; head system-ui 13px 400 normal #8a6a2f | bg none, border none, radius 0px, shadow none; head system-ui 12.5px 400 normal #8a6a2f |
+| core identity | yes | 1070, 42 → 992, 40 | bg none, border none, radius 0px, shadow none; head system-ui 16px 400 normal #1f5c99 | bg none, border none, radius 0px, shadow none; head system-ui 15px 400 normal #1f5c99 |
+| tier note(s) | yes | 1128, 137 → 1048, 136 | bg none, border none, radius 0px, shadow none; head -apple-system 13px 400 normal #6b7482 | bg none, border none, radius 0px, shadow none; head system-ui 12.5px 400 normal #5f6877 |
+| EU header card | yes | 1304, 279 → 1220, 253 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 30px 700 normal #232f42 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 26px 700 normal #232f42 |
+| EU two reports | yes | 1599, 328 → 1488, 325 | bg #ffffff, border none, radius 14px, shadow none; head Georgia 16px 700 normal #232f42 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head system-ui 15px 700 normal #232f42 |
+| EU four tiles | yes | 1943, 90 → 1830, 126 | bg none, border none, radius 0px, shadow none; head -apple-system 16px 400 normal #1f2733 | bg none, border none, radius 0px, shadow none; head system-ui 15px 400 normal #1f2733 |
+| EU obligation cards | yes | 2057, 3730 → 1996, 3987 | bg none, border none, radius 0px, shadow none; head Georgia 21px 700 normal #232f42 | bg none, border none, radius 0px, shadow none; head Georgia 20px 700 normal #232f42 |
+| EU judge checked by people | yes | 14158, 215 → 14900, 205 | bg #ffffff, border none, radius 14px, shadow none; head Georgia 21px 700 normal #232f42 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 20px 700 normal #232f42 |
+| calendar card | yes | 14389, 4323 → 15121, 1451 | bg #ffffff, border 1px #e3ded3, radius 10px, shadow none; head system-ui 13px 400 normal #6b7482 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 17px 700 normal #232f42 |
+| calendar grid | yes | 14536, 262 → 15243, 326 | bg none, border none, radius 0px, shadow none; head system-ui 12px 400 normal #1f2733 | bg none, border none, radius 0px, shadow none; head system-ui 20px 700 normal #1f2733 |
 | day sections | yes (shown 6 → 0 of 6) | 14911, 2821 → 0, 0 | bg none, border 1px #e3ded3, radius 0px, shadow none; head system-ui 15px 700 normal #1f2733 | bg #f8f7f4, border 1px #e3ded3, radius 10px, shadow none; head Georgia 15px 700 normal #232f42 |
-| rules / tests table | yes | 5803, 7160 → 6011, 7738 | bg #ffffff, border none, radius 14px, shadow none; head Georgia 21px 700 normal #232f42 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 20px 700 normal #232f42 |
-| findings | yes | 12979, 980 → 13765, 997 | bg #fffbf2, border none, radius 14px, shadow none; head Georgia 21px 700 normal #232f42 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 20px 700 normal #232f42 |
-| human spot checks | yes | 14158, 215 → 14912, 205 | bg #ffffff, border none, radius 14px, shadow none; head Georgia 21px 700 normal #232f42 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 20px 700 normal #232f42 |
-| trust card | yes | 18744, 287 → 16615, 317 | bg #ffffff, border none, radius 14px, shadow none; head Georgia 21px 700 normal #232f42 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 20px 700 normal #232f42 |
-| how this page was checked | yes | 19047, 59 → 16948, 60 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head system-ui 14px 700 normal #6b7482 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head system-ui 14px 700 normal #6b7482 |
-| proofs | yes | 19122, 53 → 17024, 55 | bg #ffffff, border none, radius 14px, shadow none; head -apple-system 16px 400 normal #1f2733 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head system-ui 15px 400 normal #1f2733 |
-| legend | yes | 19191, 84 → 17095, 82 | bg none, border none, radius 0px, shadow none; head -apple-system 12.5px 400 normal #6b7482 | bg none, border none, radius 0px, shadow none; head system-ui 11.5px 400 normal #5f6877 |
-| closing line | yes | 19291, 55 → 17193, 52 | bg none, border 1px #e3ded3, radius 0px, shadow none; head -apple-system 14px 400 normal #6b7482 | bg none, border 1px #e3ded3, radius 0px, shadow none; head system-ui 12.5px 400 normal #5f6877 |
+| rules / tests table | yes | 5803, 7160 → 5999, 7738 | bg #ffffff, border none, radius 14px, shadow none; head Georgia 21px 700 normal #232f42 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 20px 700 normal #232f42 |
+| findings | yes | 12979, 980 → 13753, 997 | bg #fffbf2, border none, radius 14px, shadow none; head Georgia 21px 700 normal #232f42 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 20px 700 normal #232f42 |
+| human spot checks | yes | 14158, 215 → 14900, 205 | bg #ffffff, border none, radius 14px, shadow none; head Georgia 21px 700 normal #232f42 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 20px 700 normal #232f42 |
+| trust card | yes | 18744, 287 → 16603, 317 | bg #ffffff, border none, radius 14px, shadow none; head Georgia 21px 700 normal #232f42 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 20px 700 normal #232f42 |
+| how this page was checked | yes | 19047, 59 → 16936, 60 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head system-ui 14px 700 normal #6b7482 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head system-ui 14px 700 normal #6b7482 |
+| proofs | yes | 19122, 53 → 17012, 55 | bg #ffffff, border none, radius 14px, shadow none; head -apple-system 16px 400 normal #1f2733 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head system-ui 15px 400 normal #1f2733 |
+| legend | yes | 19191, 84 → 17083, 82 | bg none, border none, radius 0px, shadow none; head -apple-system 12.5px 400 normal #6b7482 | bg none, border none, radius 0px, shadow none; head system-ui 11.5px 400 normal #5f6877 |
+| closing line | yes | 19291, 55 → 17181, 52 | bg none, border 1px #e3ded3, radius 0px, shadow none; head -apple-system 14px 400 normal #6b7482 | bg none, border 1px #e3ded3, radius 0px, shadow none; head system-ui 12.5px 400 normal #5f6877 |
 
-**eu-month** (words and element tree of `#app` and the notice identical to the baseline at 393, 1280 and 1440: yes; page height 48382 → 27807 px at 393, 31955 → 19301 px at 1280, 31931 → 19301 px at 1440)
+**eu-month** (words and element tree of `#app` and the notice identical to the baseline at 393, 1280 and 1440: yes; page height 48382 → 27795 px at 393, 31955 → 19289 px at 1280, 31931 → 19289 px at 1440)
 
 | Block | Same words / elements | Top, height at 1280 (px) | Baseline look | Mockup look |
 | --- | --- | --- | --- | --- |
-| case-set notice | yes | 0, 242 → 19002, 267 | bg #e3f1ea, border 1px #e3ded3, radius 10px, shadow none; head system-ui 16px 700 normal #2e7d5b | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head system-ui 15px 700 normal #1f2733 |
+| case-set notice | yes | 0, 242 → 18990, 267 | bg #e3f1ea, border 1px #e3ded3, radius 10px, shadow none; head system-ui 16px 700 normal #2e7d5b | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head system-ui 15px 700 normal #1f2733 |
 | title | yes | 258, 24 → 39, 131 | bg none, border none, radius 0px, shadow none; head system-ui 16px 700 normal #1f2733 | bg #232f42, border none, radius 0px, shadow yes; head Georgia 34px 700 normal #ffffff |
-| aggregate strip | yes | 282, 348 → 1128, 348 | bg #faf8f4, border 1px #e3ded3, radius 10px, shadow none; head Georgia 28px 700 normal #2e7d5b | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head system-ui 30px 700 normal #2a7453 |
-| check counts and not-met rows | yes | 642, 268 → 1492, 236 | bg none, border none, radius 0px, shadow none; head system-ui 14px 700 normal #1b2430 | bg none, border none, radius 0px, shadow none; head system-ui 13.5px 700 normal #3f4856 |
-| opening line | yes | 926, 56 → 1743, 70 | bg none, border none, radius 0px, shadow none; head -apple-system 16px 400 normal #1f2733 | bg none, border none, radius 0px, shadow none; head system-ui 15px 400 normal #1f2733 |
-| seal bar | yes | 998, 52 → 1859, 52 | bg #e3f1ea, border 1px #2e7d5b, radius 10px, shadow none; head system-ui 16px 400 normal #1f2733 | bg #e3f1ea, border 1px #2e7d5b, radius 14px, shadow none; head system-ui 15px 400 normal #1f2733 |
-| witness notice | yes | 1056, 39 → 1919, 39 | bg none, border none, radius 0px, shadow none; head system-ui 13px 400 normal #8a6a2f | bg none, border none, radius 0px, shadow none; head system-ui 12.5px 400 normal #8a6a2f |
-| core identity | yes | 1095, 42 → 1962, 44 | bg none, border none, radius 0px, shadow none; head system-ui 16px 400 normal #1f5c99 | bg none, border none, radius 0px, shadow none; head system-ui 15px 400 normal #1f5c99 |
-| tier note(s) | yes | 1152, 137 → 170, 136 | bg none, border none, radius 0px, shadow none; head -apple-system 13px 400 normal #6b7482 | bg none, border none, radius 0px, shadow none; head system-ui 12.5px 400 normal #5f6877 |
-| EU header card | yes | 1329, 279 → 341, 253 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 30px 700 normal #232f42 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 26px 700 normal #232f42 |
-| EU two reports | yes | 1623, 328 → 610, 325 | bg #ffffff, border none, radius 14px, shadow none; head Georgia 16px 700 normal #232f42 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head system-ui 15px 700 normal #232f42 |
-| EU four tiles | yes | 1968, 90 → 951, 126 | bg none, border none, radius 0px, shadow none; head -apple-system 16px 400 normal #1f2733 | bg none, border none, radius 0px, shadow none; head system-ui 15px 400 normal #1f2733 |
-| EU obligation cards | yes | 2081, 3854 → 2045, 4119 | bg none, border none, radius 0px, shadow none; head Georgia 21px 700 normal #232f42 | bg none, border none, radius 0px, shadow none; head Georgia 20px 700 normal #232f42 |
-| EU judge checked by people | yes | 14920, 215 → 15576, 205 | bg #ffffff, border none, radius 14px, shadow none; head Georgia 21px 700 normal #232f42 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 20px 700 normal #232f42 |
-| calendar card | yes | 15151, 16170 → 15797, 2496 | bg #ffffff, border 1px #e3ded3, radius 10px, shadow none; head system-ui 13px 400 normal #6b7482 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 17px 700 normal #232f42 |
-| calendar grid | yes | 15297, 1040 → 15919, 1371 | bg none, border none, radius 0px, shadow none; head system-ui 12px 400 normal #1f2733 | bg none, border none, radius 0px, shadow none; head system-ui 20px 700 normal #1f2733 |
+| aggregate strip | yes | 282, 348 → 196, 348 | bg #faf8f4, border 1px #e3ded3, radius 10px, shadow none; head Georgia 28px 700 normal #2e7d5b | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head system-ui 30px 700 normal #2a7453 |
+| check counts and not-met rows | yes | 642, 268 → 560, 236 | bg none, border none, radius 0px, shadow none; head system-ui 14px 700 normal #1b2430 | bg none, border none, radius 0px, shadow none; head system-ui 13.5px 700 normal #3f4856 |
+| opening line | yes | 926, 56 → 811, 70 | bg none, border none, radius 0px, shadow none; head -apple-system 16px 400 normal #1f2733 | bg none, border none, radius 0px, shadow none; head system-ui 15px 400 normal #1f2733 |
+| seal bar | yes | 998, 52 → 927, 52 | bg #e3f1ea, border 1px #2e7d5b, radius 10px, shadow none; head system-ui 16px 400 normal #1f2733 | bg #e3f1ea, border 1px #2e7d5b, radius 14px, shadow none; head system-ui 15px 400 normal #1f2733 |
+| witness notice | yes | 1056, 39 → 987, 39 | bg none, border none, radius 0px, shadow none; head system-ui 13px 400 normal #8a6a2f | bg none, border none, radius 0px, shadow none; head system-ui 12.5px 400 normal #8a6a2f |
+| core identity | yes | 1095, 42 → 1030, 40 | bg none, border none, radius 0px, shadow none; head system-ui 16px 400 normal #1f5c99 | bg none, border none, radius 0px, shadow none; head system-ui 15px 400 normal #1f5c99 |
+| tier note(s) | yes | 1152, 137 → 1085, 136 | bg none, border none, radius 0px, shadow none; head -apple-system 13px 400 normal #6b7482 | bg none, border none, radius 0px, shadow none; head system-ui 12.5px 400 normal #5f6877 |
+| EU header card | yes | 1329, 279 → 1257, 253 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 30px 700 normal #232f42 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 26px 700 normal #232f42 |
+| EU two reports | yes | 1623, 328 → 1526, 325 | bg #ffffff, border none, radius 14px, shadow none; head Georgia 16px 700 normal #232f42 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head system-ui 15px 700 normal #232f42 |
+| EU four tiles | yes | 1968, 90 → 1867, 126 | bg none, border none, radius 0px, shadow none; head -apple-system 16px 400 normal #1f2733 | bg none, border none, radius 0px, shadow none; head system-ui 15px 400 normal #1f2733 |
+| EU obligation cards | yes | 2081, 3854 → 2033, 4119 | bg none, border none, radius 0px, shadow none; head Georgia 21px 700 normal #232f42 | bg none, border none, radius 0px, shadow none; head Georgia 20px 700 normal #232f42 |
+| EU judge checked by people | yes | 14920, 215 → 15564, 205 | bg #ffffff, border none, radius 14px, shadow none; head Georgia 21px 700 normal #232f42 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 20px 700 normal #232f42 |
+| calendar card | yes | 15151, 16170 → 15785, 2496 | bg #ffffff, border 1px #e3ded3, radius 10px, shadow none; head system-ui 13px 400 normal #6b7482 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 17px 700 normal #232f42 |
+| calendar grid | yes | 15297, 1040 → 15907, 1371 | bg none, border none, radius 0px, shadow none; head system-ui 12px 400 normal #1f2733 | bg none, border none, radius 0px, shadow none; head system-ui 20px 700 normal #1f2733 |
 | day sections | yes (shown 28 → 0 of 28) | 16451, 13538 → 0, 0 | bg none, border 1px #e3ded3, radius 0px, shadow none; head system-ui 15px 700 normal #1f2733 | bg #f8f7f4, border 1px #e3ded3, radius 10px, shadow none; head Georgia 15px 700 normal #232f42 |
-| rules / tests table | yes | 5951, 7679 → 6181, 8137 | bg #ffffff, border none, radius 14px, shadow none; head Georgia 21px 700 normal #232f42 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 20px 700 normal #232f42 |
-| findings | yes | 13646, 1075 → 14333, 1093 | bg #fffbf2, border none, radius 14px, shadow none; head Georgia 21px 700 normal #232f42 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 20px 700 normal #232f42 |
-| human spot checks | yes | 14920, 215 → 15576, 205 | bg #ffffff, border none, radius 14px, shadow none; head Georgia 21px 700 normal #232f42 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 20px 700 normal #232f42 |
-| trust card | yes | 31353, 287 → 18324, 317 | bg #ffffff, border none, radius 14px, shadow none; head Georgia 21px 700 normal #232f42 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 20px 700 normal #232f42 |
-| how this page was checked | yes | 31656, 59 → 18658, 60 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head system-ui 14px 700 normal #6b7482 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head system-ui 14px 700 normal #6b7482 |
-| proofs | yes | 31731, 53 → 18733, 55 | bg #ffffff, border none, radius 14px, shadow none; head -apple-system 16px 400 normal #1f2733 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head system-ui 15px 400 normal #1f2733 |
-| legend | yes | 31800, 84 → 18804, 82 | bg none, border none, radius 0px, shadow none; head -apple-system 12.5px 400 normal #6b7482 | bg none, border none, radius 0px, shadow none; head system-ui 11.5px 400 normal #5f6877 |
-| closing line | yes | 31900, 55 → 18902, 52 | bg none, border 1px #e3ded3, radius 0px, shadow none; head -apple-system 14px 400 normal #6b7482 | bg none, border 1px #e3ded3, radius 0px, shadow none; head system-ui 12.5px 400 normal #5f6877 |
+| rules / tests table | yes | 5951, 7679 → 6169, 8137 | bg #ffffff, border none, radius 14px, shadow none; head Georgia 21px 700 normal #232f42 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 20px 700 normal #232f42 |
+| findings | yes | 13646, 1075 → 14321, 1093 | bg #fffbf2, border none, radius 14px, shadow none; head Georgia 21px 700 normal #232f42 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 20px 700 normal #232f42 |
+| human spot checks | yes | 14920, 215 → 15564, 205 | bg #ffffff, border none, radius 14px, shadow none; head Georgia 21px 700 normal #232f42 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 20px 700 normal #232f42 |
+| trust card | yes | 31353, 287 → 18312, 317 | bg #ffffff, border none, radius 14px, shadow none; head Georgia 21px 700 normal #232f42 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 20px 700 normal #232f42 |
+| how this page was checked | yes | 31656, 59 → 18646, 60 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head system-ui 14px 700 normal #6b7482 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head system-ui 14px 700 normal #6b7482 |
+| proofs | yes | 31731, 53 → 18721, 55 | bg #ffffff, border none, radius 14px, shadow none; head -apple-system 16px 400 normal #1f2733 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head system-ui 15px 400 normal #1f2733 |
+| legend | yes | 31800, 84 → 18792, 82 | bg none, border none, radius 0px, shadow none; head -apple-system 12.5px 400 normal #6b7482 | bg none, border none, radius 0px, shadow none; head system-ui 11.5px 400 normal #5f6877 |
+| closing line | yes | 31900, 55 → 18890, 52 | bg none, border 1px #e3ded3, radius 0px, shadow none; head -apple-system 14px 400 normal #6b7482 | bg none, border 1px #e3ded3, radius 0px, shadow none; head system-ui 12.5px 400 normal #5f6877 |
 
 <!-- END GENERATED CHECKS -->
 
-## 6. The two structural findings: option B proposed, option A drawn as the alternative
+## 6. The two structural findings: B-lite proposed, option A drawn as the alternative
 
 The tester's P1 1 (the case-set notice, an eight-line paragraph across the full width above everything) and P1 2 (the
 core's older stack, about 1,300 px at 1280 px wide, before the report's own card) change what comes first on the page,
-which is structure. Ethan chose option B (2026-12-04, "B 吧", relayed by the coordinator): the report's own card first
-under the title, the core's older stack after it, the case-set notice last. B is this note's proposal; A stays drawn
-as the alternative. B needs a change to agent-action-capsule's verification-display spec and to this repository's
-presentation contract (below), which goes to Steven with the look, beside B-lite, which needs neither.
+which is structure. Ethan chose B-lite (2026-12-04, "行吧赶紧的", relayed by the coordinator), so #963 stays a change
+of look that needs no spec change.
 
-- **Option A, kept in place, the alternative** (`build-mockups.py`; `png/<page>-mockup-*`). The notice moves into the column as a card and the older stack
-  is restyled, both where they are today. The title starts lower than in the target.
-- **Option B, moved, proposed** (`--variant moved`; `png/<page>-moved-*`). Under the title the report's own card comes first (the
-  case tiles, title, what was checked and the result lines for the airline pages; the EU header card, two reports,
-  tiles and obligation cards), with the tier note(s) that open the same region; then the core's older stack in its
-  own order: the aggregate strip, the check counts and not-met rows, the opening line, the seal bar, the witness note
-  and the core identity line; then the calendar and the rest of the report down to its closing line, and the case-set
-  notice last, after the whole report. The mockup draws this with CSS alone (`order`, and `display: contents` on the region that holds both
-  the identity line and the report card), so the document order, the reading order and the Tab order are still
-  today's. That is why the frame guard accepts it (section 5), and it proves nothing about moving the elements.
-  Step 2 cannot ship B as CSS order (the visual order would differ from the reading and Tab order); it would move
-  the elements, and today three rules forbid that:
-  - agent-action-capsule's `spec/verification-display-v0.md` section 6.2 (nothing but the aggregate, the check counts
-    and the module's one line before the banner);
-  - the presentation contract's page order (`spec/presentation-contract-v0.md`, section 9.1: the header chrome, L0's
-    opening with the core strip, the verification banner with its witness notice, then the rest of L0; nothing a
-    module supplies goes above the strip);
-  - the runtime's frame guard, which enforces that order on the elements (`ts/src/evidence-graph-view.ts`,
-    `stripIntact`: L0 directly after the header, the strip first in L0, the rest of L0 after the banner's parts, the
-    identity line first in it).
+- **B-lite, proposed** (`--variant moved`; `png/<page>-moved-*`). Everything the specs and the frame guard place stays
+  where it is: the header, the core's opening (the strip with its mock-judge mark, the check counts, the module's one
+  line), the seal bar with its witness notice, the core identity line, then the report's own card and the rest of the
+  report. Only evidencebook's case-set notice moves, from above everything to after the report, so the title band
+  comes first. At 1280 px the title and the core's opening then fill the first screen; on a 393 px phone the strip
+  alone is taller than one screen (the airline-week headline starts 1086 px below the title band,
+  `compare/mockup-airline-week-393.json`), so there the first screen is the title and the start of the strip. The
+  mockup draws the move with CSS `order` on `<body>`'s children; step 2 moves the element itself in evidencebook's
+  `markCaseSet` (evidencebook's `report/report.go`, which adds the notice after `BuildOfflineHTML`). No spec, no frame
+  guard and no viewer element changes. P1 2 is answered by the look (the older stack is restyled and the cream band
+  ties it to the headline), not by moving it.
+- **Option A, kept in place, the alternative** (`build-mockups.py`; `png/<page>-mockup-*`). The notice moves into the
+  column as a card and stays above the title; the older stack is restyled where it is today.
 
+**Full B, a possible later change for Steven, not part of #963.** Ethan first chose B: the report's own card first
+under the title, the core's older stack after it, the notice last. Step 2 could not ship that as CSS order (the
+visual order would differ from the reading and Tab order); it would move the elements, which today three rules
+forbid, in this order of authority:
 
-**What B needs (for Steven to rule).** The order B changes is not only this repository's: 9.1 restates
-agent-action-capsule's `spec/verification-display-v0.md` section 6.2 (main 65bba817), which is normative for every
-runtime. On a verified or incomplete Result page, 6.2 lets three things come before the banner: the Result's aggregate
-with any notice that qualifies it, the check counts with their not-met links, and one line from the module, "and
-nothing else before the banner". A module's report card above the strip and the banner breaks 6.2 too. So B needs,
-in this order:
+1. agent-action-capsule's `spec/verification-display-v0.md` section 6.2 (main 65bba817), normative for every runtime:
+   on a verified or incomplete Result page only the Result's aggregate with any notice that qualifies it, the check
+   counts with their not-met links, and one line from the module come before the banner, "and nothing else before
+   the banner";
+2. this repository's presentation contract, `spec/presentation-contract-v0.md` section 9.1, which restates it ("Nothing
+   a module, a section or a composed layout supplies goes above it [the strip]");
+3. the runtime's frame guard (`stripIntact` and the part-order checks in `ts/src/evidence-graph-view.ts`: L0 directly
+   after the header, the strip first in L0, the rest of L0 after the banner's parts, the identity line first in it).
 
-1. an amendment to agent-action-capsule's 6.2, in generic words (6.2 names no viewer concept such as "case set"),
-   through that repository's spec gate with Steven's approval of the exact head;
-2. then 9.1 here, to match: its order for such a page, and its sentences "Nothing a module, a section or a composed
-   layout supplies goes above it [the strip]" and "nothing else comes before the banner";
-3. then the runtime's frame guard (`stripIntact` and the part-order checks in `ts/src/evidence-graph-view.ts`), to
-   let the report card sit between the header and L0;
-4. and evidencebook's `markCaseSet`, to place the case-set notice after the report (the notice is evidencebook's,
-   outside both specs).
-
-Two costs come with it. The guard checks structure, not numbers, so letting a module's card come first means the
-first figures a reader sees could be a module's, not the core's figures from the checked Result; today's rule exists
-to prevent that. And the mock-judge mark, which sits in the core strip, would come after the report's results unless
-the amendment also moves it first; B as drawn shows the results above the mark.
-
-**B-lite, the alternative that needs no spec change.** Everything the specs and the guard place stays where it is:
-the header, the core's opening (the strip with its mock-judge mark, the check counts, the module's one line), the
-banner with its witness notice, the core identity line, then the report's card and the rest. Only evidencebook's
-case-set notice moves, from above everything to after the report, so the report's title and the core's opening are
-the first screen. Option A's screenshots show this order except for the notice, which sits where option B's
-screenshots show it. It changes no spec, no guard and no viewer element; the notice move is evidencebook's.
-
-Ethan chose B (the structure); the order before the banner is Steven's (the specs). The ruling request asks Steven
-for B, with the amendment above, or B-lite.
+Full B would need an amendment to 6.2 in generic words through that repository's spec gate with Steven's approval of
+the exact head, then 9.1, then the guard, then `markCaseSet`. Its costs: the guard checks structure, not numbers, so
+a module's figures would be the first a reader sees, before the core's figures from the checked Result, which is what
+today's rule prevents; and the mock-judge mark would come after the report's results unless the amendment also
+moved it. It is recorded here for Steven to raise later if he wants it; it is not in this note's ruling request.
 
 - **Folding instead of moving** (either option): the notice could show its lead sentence with the rest behind a
   disclosure, and the older stack's tiles could be dropped where the report's tiles state the same counts (the
@@ -670,14 +651,29 @@ needs one of two changes:
 - **Option 2, a third toggle level.** The card folds and "The conversation" stays a toggle inside it. That breaks
   SEAMS ruling 11 and needs Steven to change the ruling, then `nestingProblems` and `capsule_viewer.kit.check_nesting`.
 
-**Default open state (proposed).** When the toggle that lists the cards opens, every card in it is closed (header
-rows only); a list of exactly one card opens that card. A link to a card (`caseHref`, followed by `revealCase`,
-which today opens every toggle around the card) also opens the card it names. Printing builds every pending body
-(`beforeprint`) and, new, prints every card in an open list open: cards have never folded, so a printed list has
-always shown every card's body, and a folded card on paper would lose its evidence. The other toggles print as the
-reader left them, as today; a page built for no script writes
-every body (`fillForNoScript`) and leaves the cards closed, as it leaves the other toggles; the view's depth
-(`applyDepth`) opens the cards with the other `details.lv` toggles of the regions it opens.
+**Default open state and lifecycle (proposed).** Each of these is a change step 2 makes and tests; today's code
+does none of them for a card, because a card has never folded.
+
+- Opening the list: when the toggle that lists the cards opens, every card in it is closed (header rows only); a
+  list of exactly one card opens that card.
+- The view's depth: `applyDepth` (`ts/src/report-front.ts:179`) opens the cards with the other `details.lv` toggles of
+  the regions it opens; where it opens level 2, every card is open, the one-card rule included.
+- A link to a card: `caseHref` is followed by `revealCase` (`ts/src/report-levels.ts:1008`), which today opens each
+  toggle around the card starting at the card's parent. With the case's address on the card's own `<details>`, it
+  must open that toggle too.
+- A not-met link: the core's link to a row's not-met claims (`ts/src/evidence-graph-view.ts`, near line 2250) today
+  opens the row, reveals the first claim's case and focuses that claim. 9.1 requires every one of those claims shown,
+  so it must open every card that holds one of them, not only the first, and focus the first.
+- Print: `beforeprint` (`watchPrint`, `report-levels.ts:324`) today only builds pending bodies; it must also open
+  every card in an open list for the print, and close again those it opened after printing. Cards have never
+  folded, so a printed list has always shown every card's body; a folded card on paper would lose its evidence. The
+  other toggles print as the reader left them, as today.
+- No script: a page built for no script writes every body (`fillForNoScript`) and leaves each card open or closed as
+  the depth left it, as it does the other toggles.
+- The offline file's conversation links: today each conversation is kept once, in the core's records section, and
+  `linkConversations` (`report-levels.ts:1130`) replaces a card's `details[data-section="conversation"]` with a link
+  to it. In option 1 the conversation is no longer a toggle, so step 2 moves that `data-section` and `data-record`
+  to the in-place conversation block and `linkConversations` replaces that block.
 
 **Not drawn.** The mockups cannot show it: a fold needs a `<details>` element (or a script), and the mockups add no
 element. The open-day screenshots show the cards as they are today, open. Step 2 draws it.
@@ -695,10 +691,11 @@ element. The open-day screenshots show the cards as they are today, open. Step 2
   page's colour for judged results, so the rule does not use it. The legend's "producer" chip is unchanged.
 - The title band's label, "Case-set report" (new words, uppercase in the band, as the target's "Monthly outcome
   report" label). The mockup draws it from CSS; step 2 takes it from the wording pack.
-- The mock-judge line in the title band, as the target's sample pill: today 9.1 opens the core strip with it, and
-  the frame check keeps it there, so the mockup leaves it first in the strip, at the top of the cream band. Drawing it
-  in the band means the core draws it in the header chrome, a change to 9.1's sentence on the strip (before the
-  banner either way, so 6.2 is unchanged). Keep it in the strip, or move it to the band?
+- The mock-judge line in the title band, as the target's sample pill: today 9.1 puts it in the core strip, with the
+  aggregate it qualifies, and the mockup leaves it there, first in the strip, at the top of the cream band (one CSS
+  try at the band was refused by the frame check, section 2). Drawing it in the band means the core draws it in the
+  header chrome: a change to 9.1, and a question under AAC 6.2, which places a notice that qualifies the aggregate
+  with the aggregate. May the mark stand apart from the aggregate, in the band, or does it stay in the strip?
 - The case card fold (section 6a): option 1 (the card is the level-2 toggle, the conversation shown in place when
   the card is open) or option 2 (a third toggle level, which changes SEAMS ruling 11), and the default open state.
 - No other word changes. A "Day by day" heading over the calendar (tester P3 12) would be a new label; not drawn,
@@ -738,7 +735,7 @@ for the coordinator to route:
 
   | Block | Target | Mockup (option A) |
   | --- | --- | --- |
-  | Title | a full-width navy band (#232F42) with a 13 px uppercase label above a 34 px Georgia title in white, and the sample mark as a gold pill in the band | the same band, label ("Case-set report") and title; the mock-judge mark stays first in the core strip, at the top of the cream band below (section 2); the case-set notice card above the band (option A) or below the report (option B) |
+  | Title | a full-width navy band (#232F42) with a 13 px uppercase label above a 34 px Georgia title in white, and the sample mark as a gold pill in the band | the same band, label ("Case-set report") and title; the mock-judge mark stays first in the core strip, at the top of the cream band below (section 2); the case-set notice card above the band (option A) or below the report (B-lite) |
   | Headline | a 26 px Georgia sentence on a cream (#F6F2EA) band, its numbers in green and violet, the most common miss highlighted gold | the runtime's headline sentence in 26 px Georgia on a full-width cream band, its numbers green, red and brown by what they count; no gold highlight (the runtime names no most common miss in that sentence) |
   | Count tiles | three white cards (radius 14 px, 1 px border, no shadow) on the cream band: a 30 px bold navy sans number with a 16 px "of N" beside it, a two-line label | white tiles (radius 10 px) on the cream band with a 3 px status-coloured top edge, a 30 px bold sans number in the status colour, the label and "of N" on one line below |
   | Section heads | a numbered 30 px navy disc beside a 26 px Georgia head and a 16 px slate lead | Georgia heads in a white card, no number (the sections are the runtime's and carry no number) |

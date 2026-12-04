@@ -109,9 +109,10 @@ html body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome .cv-counts .c
 html body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome .cv-counts .counts-failed a { display: inline-block; padding: 4px 12px; border: 1px solid #f1d3cb; border-radius: var(--rpt-radius-chip); background: var(--rpt-bad-bg); color: #8f3422; font-size: var(--rpt-fs-xs); font-weight: 600; text-decoration: none; }
 html body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome .cv-counts .counts-failed a:hover { border-color: var(--rpt-bad); }
 
-/* The headline sentence. */
+/* The headline sentence: the target's 26 px Georgia (21 px on a phone, below), navy; its numbers are coloured in the
+   target-look layer at the end. One rule for both pages, since `.oi[data-opening]` outranks `[data-opening]`. */
 html body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome .oi[data-opening] { margin: 4px 0 var(--rpt-gap); }
-html body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome .oi[data-opening] .headline, html body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome [data-opening] .headline { margin: 0; padding: 0 4px; font-size: var(--rpt-fs-md); font-weight: 600; line-height: 1.45; color: var(--rpt-ink); }
+html body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome .oi[data-opening] .headline, html body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome [data-opening] .headline { margin: 0; padding: 0 4px; font-family: var(--rpt-font-head); font-size: 26px; line-height: 1.35; font-weight: 400; color: var(--rpt-brand); }
 
 /* Verification bar, witness notice and the core's identity lines. */
 html body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome .cv-shell-bar { margin: 0 0 8px; border-radius: var(--rpt-radius-card); box-shadow: var(--rpt-shadow); }
@@ -355,11 +356,10 @@ html body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome > header[data
 html body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome > header[data-presentation="header"]::before { content: "Case-set report"; display: block; margin: 0 0 6px; font-family: var(--rpt-font); font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--rpt-band-ink); }
 html body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome > header[data-presentation="header"] strong { font-family: var(--rpt-font-head); font-size: 34px; line-height: 1.2; font-weight: 700; color: #ffffff; }
 /* The target's sample pill: on a mock-judge page the core's mock-judge line is the page's sample mark. It stays first
-   in the core strip, at the top of the cream band right under the title band: the frame check refuses a page that
-   paints any part of the strip elsewhere, so drawing it inside the band is a change to the core (note, section 2). */
+   in the core strip, at the top of the cream band right under the title band. One try that positioned it into the
+   band was refused by the frame check; moving it there is a question for 9.1 and AAC 6.2 (note, sections 2 and 7). */
 /* The cream band: the core's opening (the strip, the check counts and the headline sentence). */
 html body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome > [data-region="L0"] { padding: 26px 0 22px; background: var(--rpt-cream); box-shadow: 0 0 0 100vmax var(--rpt-cream); clip-path: inset(0 -100vmax); margin-bottom: 24px; }
-html body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome [data-opening] .headline { font-family: var(--rpt-font-head); font-size: 26px; line-height: 1.35; font-weight: 400; color: var(--rpt-brand); }
 html body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome [data-opening] .headline data[data-derive$=":resolved"], html body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome [data-opening] .headline data[data-derive$=":met"] { color: var(--rpt-ok); font-weight: 700; }
 html body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome [data-opening] .headline data[data-derive$=":missed"] { color: var(--rpt-bad); font-weight: 700; }
 html body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome [data-opening] .headline data[data-derive$=":undecided"] { color: var(--rpt-open); font-weight: 700; }
@@ -370,5 +370,5 @@ html body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome :is(.oi, .cc,
 @media (max-width: 640px) {
   html body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome > header[data-presentation="header"] { padding: 26px 0 22px; }
   html body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome > header[data-presentation="header"] strong { font-size: 27px; }
-  html body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome [data-opening] .headline { font-size: 21px; }
+  html body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome .oi[data-opening] .headline, html body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome [data-opening] .headline { font-size: 21px; }
 }
