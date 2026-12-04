@@ -103,7 +103,7 @@ printed open.
   judged violet, recomputed blue. Every text pair is at least WCAG AA (section 3).
 - **Calendar.** Day tiles 92 px tall with the day number, the count large, the judged line and a bar; the scale shown
   by a tinted tile with a 3 px top edge in the status colour; hover and focus outline the tile. A Week column at the
-  right holds the person's check (tester P2 4; label for Sherlock2, section 7).
+  right holds the week's blind check: the sealed rater's reference, or "none sealed" (tester P2 4; words ruled by Sherlock2, section 7).
 - **Day sections** (tester P2 3, #948). Closed until a tile opens one, as in the target: a day's section shows only
   when it is the page's target (the tile's link). Opened, it is a panel with the day's heading, its conversations as
   chips, its counts in the page's type (no 16 px monospace), "Show evidence" as small pill buttons and the record
@@ -145,7 +145,7 @@ case-set scope, and the report stylesheets read only those. The values, exactly 
 | `--rpt-ok`, `--rpt-ok-bg` | `#2a7453`, `#e8f3ed` | met |
 | `--rpt-bad`, `--rpt-bad-bg` | `#b0412b`, `#fbece8` | not met |
 | `--rpt-open`, `--rpt-open-bg` | `#6b5a2e`, `#f6f1e4` | could not decide, reported but not checked |
-| `--rpt-person`, `--rpt-person-bg` | `#5b4ba0`, `#efecf8` | judged, a person's check |
+| `--rpt-rater`, `--rpt-rater-bg` | `#5b4ba0`, `#efecf8` | judged, a blind check (whoever the sealed `rater_ref` names) |
 | `--rpt-recomputed`, `--rpt-recomputed-bg` | `#2b5a85`, `#e8eff6` | recomputed |
 | `--rpt-core` | `#1f5c99` | the core's own words (legend mark, unchanged) |
 | `--rpt-font`, `--rpt-mono` | the kit's system stacks | all text but headings; digests |
@@ -170,7 +170,7 @@ Contrast of the pairs the design sets (WCAG relative luminance; 4.5:1 is AA for 
 | `--rpt-ok` #2a7453 | ok-bg / the seal bar's green #e3f1ea | 4.96 / 4.85:1 |
 | `--rpt-bad` #b0412b, chip ink #8f3422 | bad-bg | 5.02, 6.81:1 |
 | `--rpt-open` #6b5a2e | open-bg | 5.95:1 |
-| `--rpt-person` #5b4ba0 | person-bg | 6.09:1 |
+| `--rpt-rater` #5b4ba0 | rater-bg | 6.09:1 |
 | `--rpt-recomputed` #2b5a85 | recomputed-bg | 6.24:1 |
 | `--rpt-accent-ink` #855408 | accent-bg | 5.88:1 |
 
@@ -680,13 +680,17 @@ element. The open-day screenshots show the cards as they are today, open. Step 2
 
 ## 7. For Sherlock2: labels and marks the layout adds
 
-- "Week" (the calendar's eighth column head; "Wk" under 760 px) and "Blind check" with "not stated" (each week's
-  cell; "not stated" alone under 760 px), "blind check" being the design target's word for the weekly person's check
-  (`docs/design-targets/outcomes-report-sample.html`, its calendar lede and legend). The mockup writes "not stated" in
-  every week as a placeholder, from CSS, only to show the column. In step 2 the column is a real header cell and one
-  cell per week, filled from the report's own data for that week (the adjudication records the page already reads,
-  `ts/src/report-view-render.ts`), and "not stated" appears only for a week that has none, drawn plainly so it does
-  not read as a failure; the words come from the wording pack.
+- "Week" (the calendar's eighth column head; "Wk" under 760 px) and "Blind check" (each week's cell), "blind check"
+  being the design target's word (`docs/design-targets/outcomes-report-sample.html`, its calendar lede and legend).
+  Sherlock2 ruled the words (buzz://message?channel=0d760ea3-529d-4dec-b309-24184967f8e0&id=0e1b3d963fa8d76ff03afde8168399270f85c7b9f1511997248b8d80fa2573c0&thread=fda52578b291b46d5de129f293081fded583574dcb6646ddb4f0f1515bb0378a):
+  "Case-set report", "Week", "Wk" and "Blind check" stand; the rater is whoever the user chose (in the demo a model
+  session), so a week's cell shows the sealed `rater_ref`, never "a person", and the colour token is `--rpt-rater`;
+  a week with no blind check reads "none sealed" (not "not stated", which would suggest a check that happened but
+  was not written down). The mockup writes "none sealed" in every week as a placeholder, from CSS, only to show the
+  column. In step 2 the column is a real header cell and one cell per week, filled from the report's own data for
+  that week (the adjudication records the page already reads, `ts/src/report-view-render.ts`), and "none sealed"
+  appears only for a week that has none, drawn plainly so it does not read as a failure; the words come from the
+  wording pack.
 - The producer mark: roman text with a 2 px brown (`--rpt-accent-ink`) left rule instead of italics. Violet is the
   page's colour for judged results, so the rule does not use it. The legend's "producer" chip is unchanged.
 - The title band's label, "Case-set report" (new words, uppercase in the band, as the target's "Monthly outcome

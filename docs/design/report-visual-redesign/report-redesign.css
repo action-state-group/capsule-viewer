@@ -31,8 +31,8 @@ html {
   --rpt-bad-bg: #fbece8;
   --rpt-open: #6b5a2e;
   --rpt-open-bg: #f6f1e4;
-  --rpt-person: #5b4ba0;
-  --rpt-person-bg: #efecf8;
+  --rpt-rater: #5b4ba0;
+  --rpt-rater-bg: #efecf8;
   --rpt-recomputed: #2b5a85;
   --rpt-recomputed-bg: #e8eff6;
   --rpt-core: #1f5c99;
@@ -253,7 +253,7 @@ html body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome .cc > .eu-rep
 html body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome .cc .eu-reports .compared { color: var(--rpt-ink-2); font-size: var(--rpt-fs-sm); }
 html body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome .cc .eu-tier { border-radius: var(--rpt-radius-tile); padding: 16px 18px; border-color: var(--rpt-line); }
 html body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome .cc .eu-tier:has(.kind.recomputed) { background: var(--rpt-recomputed-bg); border-color: #d3e0ec; }
-html body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome .cc .eu-tier:has(.kind.judged) { background: var(--rpt-person-bg); border-color: #ddd6f0; }
+html body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome .cc .eu-tier:has(.kind.judged) { background: var(--rpt-rater-bg); border-color: #ddd6f0; }
 html body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome .cc .eu-tier .th b { font-family: var(--rpt-font); font-size: var(--rpt-fs-base); font-weight: 700; }
 html body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome .cc .eu-tier p { color: var(--rpt-ink-2); }
 html body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome .cc .eu-tiles { gap: 12px; margin: 0 0 var(--rpt-gap); }
@@ -273,7 +273,7 @@ html body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome .cc .eu-card 
 html body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome .cc .eu-card .term { font-size: var(--rpt-fs-xs); }
 html body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome .cc .eu-card .method { padding: 12px 14px; border: 1px dashed var(--rpt-line-strong); border-radius: var(--rpt-radius-tile); background: var(--rpt-sunken); font-size: var(--rpt-fs-sm); color: var(--rpt-ink-2); }
 html body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome .cc .eu-row { margin: 10px 0; padding: 10px 14px; border: 1px solid var(--rpt-line); border-left: 3px solid var(--rpt-line-strong); border-radius: 8px; background: var(--rpt-surface); }
-html body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome .cc .eu-row.judged { border-left-color: var(--rpt-person); }
+html body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome .cc .eu-row.judged { border-left-color: var(--rpt-rater); }
 html body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome .cc .eu-row.recomputed { border-left-color: var(--rpt-recomputed); }
 html body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome .cc .eu-row .rh b { color: var(--rpt-ink); }
 html body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome .cc .eu-row .desc { color: var(--rpt-muted); }
@@ -302,12 +302,12 @@ html body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome .cc .eu-undec
   html body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome :is(.cv-strip, .oi .sheet, .oi .sec, .cc .l0-card, .cc > section, .cv-view, .cc .eu-card, .cc .eu-tile) { box-shadow: none; }
 }
 
-/* Tester findings P2 3 (day sections open only from the calendar, as the target's do), P2 4 (the weekly person's-check
-   column), P2 9 (EU day marks), P3 10 (producer text roman), P3 13 (legend left), P3 14 (EU tile wrap). */
+/* Tester findings P2 3 (day sections open only from the calendar, as the target's do), P2 4 (the weekly blind-check
+   column, showing the sealed rater_ref), P2 9 (EU day marks), P3 10 (producer text roman), P3 13 (legend left), P3 14 (EU tile wrap). */
 html body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome .cv-day-section { display: none; }
 html body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome .cv-day-section:target { display: block; }
 html body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome .cv-view .cv-cal thead tr::after { content: "Week"; display: table-cell; width: 15%; padding: 0 4px; font-size: var(--rpt-fs-2xs); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--rpt-muted); vertical-align: bottom; }
-html body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome .cv-view .cv-cal tbody tr::after { content: "Blind check\A not stated"; white-space: pre-line; display: table-cell; padding: 10px 11px; border-radius: var(--rpt-radius-tile); background: var(--rpt-person-bg); color: var(--rpt-person); font-size: var(--rpt-fs-2xs); font-weight: 600; line-height: 1.4; vertical-align: top; }
+html body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome .cv-view .cv-cal tbody tr::after { content: "Blind check\A none sealed"; white-space: pre-line; display: table-cell; padding: 10px 11px; border-radius: var(--rpt-radius-tile); background: var(--rpt-rater-bg); color: var(--rpt-rater); font-size: var(--rpt-fs-2xs); font-weight: 600; line-height: 1.4; vertical-align: top; }
 html body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome .cc .eu-dm .dm { font-size: var(--rpt-fs-2xs); line-height: 1.3; overflow: visible; }
 html body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome .cc .eu-dm .dm b { white-space: normal; overflow: visible; text-overflow: clip; display: inline; font-weight: 600; color: var(--rpt-ink-2); }
 html body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome .cc .eu-dm .dm i { font-weight: 700; }
@@ -316,7 +316,7 @@ html body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome :is(.oi, .cc)
 html body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome .cc .eu-tile .v { overflow-wrap: anywhere; }
 @media (max-width: 760px) {
   html body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome .cv-view .cv-cal thead tr::after { content: "Wk"; width: 12%; padding: 0; text-align: center; }
-  html body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome .cv-view .cv-cal tbody tr::after { content: "not stated"; padding: 4px 3px; font-size: 9.5px; }
+  html body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome .cv-view .cv-cal tbody tr::after { content: "none sealed"; padding: 4px 3px; font-size: 9.5px; }
   html body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome .cc .eu-tile .v { font-size: var(--rpt-fs-md); line-height: 1.3; }
 }
 @media print { html body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome .cv-day-section { display: block; } }
