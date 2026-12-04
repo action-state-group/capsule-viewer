@@ -8,7 +8,7 @@
     "calendars": 1,
     "refusal": [],
     "overflowX": 0,
-    "height": 8131,
+    "height": 8245,
     "daySectionsShown": 0,
     "daySections": 6,
     "bars": {
@@ -46,7 +46,7 @@
      "headingInView": true
     },
     "contrast": {
-     "checked": 838,
+     "checked": 840,
      "failCount": 0,
      "fails": []
     }
@@ -58,7 +58,7 @@
     "calendars": 1,
     "refusal": [],
     "overflowX": 0,
-    "height": 5031,
+    "height": 5159,
     "daySectionsShown": 0,
     "daySections": 6,
     "bars": {
@@ -96,7 +96,7 @@
      "headingInView": true
     },
     "contrast": {
-     "checked": 864,
+     "checked": 866,
      "failCount": 0,
      "fails": []
     }
@@ -108,7 +108,7 @@
     "calendars": 1,
     "refusal": [],
     "overflowX": 0,
-    "height": 5031,
+    "height": 5159,
     "daySectionsShown": 0,
     "daySections": 6,
     "bars": {
@@ -146,7 +146,7 @@
      "headingInView": true
     },
     "contrast": {
-     "checked": 864,
+     "checked": 866,
      "failCount": 0,
      "fails": []
     }
@@ -162,7 +162,7 @@
     "calendars": 1,
     "refusal": [],
     "overflowX": 0,
-    "height": 8465,
+    "height": 8545,
     "daySectionsShown": 0,
     "daySections": 28,
     "bars": {
@@ -200,7 +200,7 @@
      "headingInView": true
     },
     "contrast": {
-     "checked": 948,
+     "checked": 950,
      "failCount": 0,
      "fails": []
     }
@@ -212,7 +212,7 @@
     "calendars": 1,
     "refusal": [],
     "overflowX": 0,
-    "height": 5544,
+    "height": 5672,
     "daySectionsShown": 0,
     "daySections": 28,
     "bars": {
@@ -250,7 +250,7 @@
      "headingInView": true
     },
     "contrast": {
-     "checked": 1064,
+     "checked": 1066,
      "failCount": 0,
      "fails": []
     }
@@ -262,7 +262,7 @@
     "calendars": 1,
     "refusal": [],
     "overflowX": 0,
-    "height": 5544,
+    "height": 5672,
     "daySectionsShown": 0,
     "daySections": 28,
     "bars": {
@@ -300,7 +300,7 @@
      "headingInView": true
     },
     "contrast": {
-     "checked": 1064,
+     "checked": 1066,
      "failCount": 0,
      "fails": []
     }
@@ -316,7 +316,7 @@
     "calendars": 1,
     "refusal": [],
     "overflowX": 0,
-    "height": 25800,
+    "height": 25820,
     "daySectionsShown": 0,
     "daySections": 6,
     "bars": {
@@ -354,7 +354,7 @@
      "headingInView": true
     },
     "contrast": {
-     "checked": 2440,
+     "checked": 2442,
      "failCount": 0,
      "fails": []
     }
@@ -366,7 +366,7 @@
     "calendars": 1,
     "refusal": [],
     "overflowX": 0,
-    "height": 17390,
+    "height": 17564,
     "daySectionsShown": 0,
     "daySections": 6,
     "bars": {
@@ -404,7 +404,7 @@
      "headingInView": true
     },
     "contrast": {
-     "checked": 2676,
+     "checked": 2678,
      "failCount": 0,
      "fails": []
     }
@@ -416,7 +416,7 @@
     "calendars": 1,
     "refusal": [],
     "overflowX": 0,
-    "height": 17390,
+    "height": 17564,
     "daySectionsShown": 0,
     "daySections": 6,
     "bars": {
@@ -454,7 +454,7 @@
      "headingInView": true
     },
     "contrast": {
-     "checked": 2676,
+     "checked": 2678,
      "failCount": 0,
      "fails": []
     }
@@ -470,7 +470,7 @@
     "calendars": 1,
     "refusal": [],
     "overflowX": 0,
-    "height": 27759,
+    "height": 27779,
     "daySectionsShown": 0,
     "daySections": 28,
     "bars": {
@@ -508,7 +508,7 @@
      "headingInView": true
     },
     "contrast": {
-     "checked": 3189,
+     "checked": 3191,
      "failCount": 0,
      "fails": []
     }
@@ -520,7 +520,7 @@
     "calendars": 1,
     "refusal": [],
     "overflowX": 0,
-    "height": 19099,
+    "height": 19273,
     "daySectionsShown": 0,
     "daySections": 28,
     "bars": {
@@ -558,7 +558,7 @@
      "headingInView": true
     },
     "contrast": {
-     "checked": 4331,
+     "checked": 4333,
      "failCount": 0,
      "fails": []
     }
@@ -570,7 +570,7 @@
     "calendars": 1,
     "refusal": [],
     "overflowX": 0,
-    "height": 19099,
+    "height": 19273,
     "daySectionsShown": 0,
     "daySections": 28,
     "bars": {
@@ -608,7 +608,7 @@
      "headingInView": true
     },
     "contrast": {
-     "checked": 4331,
+     "checked": 4333,
      "failCount": 0,
      "fails": []
     }

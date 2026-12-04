@@ -1,6 +1,6 @@
 /*
- * Variant "moved" (option B for the asg-tester's P1 1 and P1 2, capsule-viewer#963 comment 7405881234): Ethan decides
- * whether the redesign may move these blocks; this layer only shows what moving them looks like. Added on top of
+ * Variant "moved" (option B for the asg-tester's P1 1 and P1 2, capsule-viewer#963 comment 7405881234): Ethan chose
+ * it on 2026-12-04; this layer only shows what moving them looks like. Added on top of
  * report-redesign.css. CSS order alone draws it here; step 2 would move the elements themselves.
  *  - P1 1: the case-set notice moves from the top of the page to after the report, above the proofs' close.
  *  - P1 2: the report's own designed card (title, case tiles, what was checked, result lines) comes first under the
