@@ -180,5 +180,5 @@ export const COMPLIANCE_CSS =
 .cc .eu-dm .dm i{font-style:normal;font-variant-numeric:tabular-nums}
 .cc .eu-dm .dm i.m{color:var(--ok)}.cc .eu-dm .dm i.x{color:var(--bad)}.cc .eu-dm .dm i.u{color:#8A93A6}
 .cc .eu-dm .dm i.v{color:#8A6A2F}.cc .eu-dm .dm i.o{color:#8A93A6}
-@media (max-width:760px){.cc .eu-tiles{grid-template-columns:1fr 1fr}.cc .eu-tiers{grid-template-columns:1fr}.cc .eu-card .ct{grid-template-columns:1fr}.cc .eu-card .art{justify-self:start;max-width:none}.cc .eu-card .applies{justify-self:start;max-width:none}}
+@media (max-width:760px){.cc .eu-tiles{grid-template-columns:1fr 1fr}.cc .eu-tiers{grid-template-columns:1fr}.cc .eu-card .ct{grid-template-columns:1fr}.cc .eu-card .art{justify-self:start;max-width:none}.cc .eu-card .applies{justify-self:start;max-width:none}.cc .eu-card .ct.wa .ctt,.cc .eu-card .ct.wa .applies{grid-column:auto}}
 `;

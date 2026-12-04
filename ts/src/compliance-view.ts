@@ -2827,9 +2827,21 @@ function daySentence(
   })} ${counts.join(" · ")}`;
 }
 
-/** An obligation's article cut at its first comma or " (": "Art 50(1)", "Airline rules". */
+/**
+ * An obligation's article without its aside, for a tile: cut at the first
+ * ", " that does not open another enumerated reference, or at a bracketed
+ * word ("Airline rules (policy.md)", "... (inserted by ...)"). Enumerated
+ * references stay: "Art 50(1), (5)", "Art 5(1)(ba), (bb), (1a), (1b)".
+ */
+/** Whether an obligation is not evaluable in every one of a day's sessions (a session with no claim for it is not). */
+export const undecidedAllDay = (
+  n: ReturnType<typeof obligationSessionCounts>,
+  sessions: number,
+): boolean => sessions > 0 && n.notEvaluable === sessions;
+
+export const SHORT_LABEL_CUT = /, (?!\()| \((?=[A-Za-z]{3})/u;
 export const shortLabel = (article: string): string =>
-  article.split(/,| \(/u)[0]!.trim();
+  article.split(SHORT_LABEL_CUT)[0]!.trim();
 
 /** One card obligation's short mark in a calendar day tile: its key, then its non-zero counts by colour. The day's list says the same in words, so the mark is hidden from a screen reader. */
 function dayMark(
@@ -2950,7 +2962,7 @@ function decorateCalendar(
           n.met + n.notMet + n.unverified + n.notEvaluable + n.outOfScope;
         if (total === 0) continue;
         if (cards.includes(o)) marks.append(dayMark(o, n, model, w));
-        if (n.notEvaluable === total) {
+        if (undecidedAllDay(n, sessions.length)) {
           folded.push(o);
           continue;
         }
@@ -2962,11 +2974,7 @@ function decorateCalendar(
         const li = el(
           "li",
           "",
-          `${w.t("groups.eu.day.undecided")} ${folded
-            .map((o) =>
-              modelText(w, o, "article", shortLabel(o.article), "shortlabel"),
-            )
-            .join(", ")}`,
+          `${w.t("groups.eu.day.undecided")} ${folded.map((o) => modelText(w, o, "article", o.article)).join("; ")}`,
         );
         li.dataset.undecidedObligations = folded.map((o) => o.key).join(" ");
         list.append(li);

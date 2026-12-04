@@ -21,7 +21,7 @@ import {
   type ObligationModel,
   type Session,
 } from "../../src/compliance.js";
-import { sessionStatus } from "../../src/compliance-view.js";
+import { SHORT_LABEL_CUT, sessionStatus } from "../../src/compliance-view.js";
 import { calendarOf } from "../../src/report-view-render.js";
 import {
   conversationStatus,
@@ -686,7 +686,7 @@ export function deriveReport(
       return typeof v === "string" || typeof v === "number" ? String(v) : null;
     case "shortlabel":
       // compliance-view.ts shortLabel.
-      return typeof v === "string" ? v.split(/,| \(/u)[0]!.trim() : null;
+      return typeof v === "string" ? v.split(SHORT_LABEL_CUT)[0]!.trim() : null;
     case "firstword":
       return typeof v === "string" ? (v.split(" ")[0] ?? "") : null;
     case "restwords":

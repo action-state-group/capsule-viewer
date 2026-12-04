@@ -21,7 +21,12 @@ import {
   buildComplianceModel,
   type ComplianceRegrades,
 } from "../src/compliance.js";
-import { statesRegrades } from "../src/compliance-view.js";
+import {
+  shortLabel,
+  statesRegrades,
+  undecidedAllDay,
+} from "../src/compliance-view.js";
+import { packRefs } from "../src/core-strip.js";
 import { readCompliancePresentation } from "../src/compliance-presentation.js";
 import { sealEvidenceBundle } from "./helpers/sealed-bundle.js";
 
@@ -887,5 +892,61 @@ describe("the weekly human check note (#953)", () => {
     expect(statesRegrades(regrades(0, 0))).toBe(false);
     expect(statesRegrades(regrades(6, 0))).toBe(true);
     expect(statesRegrades(regrades(0, 1))).toBe(true);
+  });
+});
+
+describe("the day-tile label, the folded line and the CORE pack count (#953)", () => {
+  it("a tile label drops an aside but keeps enumerated references", () => {
+    expect(shortLabel("Art 5(1)(a)")).toBe("Art 5(1)(a)");
+    expect(shortLabel("Art 50(1), (5)")).toBe("Art 50(1), (5)");
+    expect(
+      shortLabel(
+        "Art 5(1)(ba), (bb), (1a), (1b) (inserted by Regulation (EU) 2026/1744, Art 1(7))",
+      ),
+    ).toBe("Art 5(1)(ba), (bb), (1a), (1b)");
+    expect(
+      shortLabel(
+        "Customer-service practice, not an obligation of Regulation (EU) 2024/1689",
+      ),
+    ).toBe("Customer-service practice");
+    expect(
+      shortLabel(
+        "Airline rules (policy.md), not an obligation of Regulation (EU) 2024/1689",
+      ),
+    ).toBe("Airline rules");
+  });
+  it("an obligation folds only when every session that day is not evaluable for it", () => {
+    const n = (notEvaluable: number) => ({
+      met: 0,
+      notMet: 0,
+      unverified: 0,
+      notEvaluable,
+      outOfScope: 0,
+    });
+    expect(undecidedAllDay(n(2), 2)).toBe(true);
+    // One session not evaluable, the other with no claim for it.
+    expect(undecidedAllDay(n(1), 2)).toBe(false);
+    expect(undecidedAllDay(n(0), 0)).toBe(false);
+  });
+  it("a pack's own calibration claim is not a pack, and never hides one", () => {
+    const claim = (contractRef: string, type = "requirement") =>
+      ({ contractRef, type }) as unknown as Parameters<
+        typeof packRefs
+      >[0][number];
+    expect(
+      packRefs([claim("a@2"), claim("a-calibration@1", "calibration")]),
+    ).toEqual(["a@2"]);
+    // A requirement claim under a-calibration@1 keeps its own pack.
+    expect(
+      packRefs([
+        claim("a@2"),
+        claim("a-calibration@1"),
+        claim("a-calibration@1", "calibration"),
+      ]),
+    ).toEqual(["a@2", "a-calibration@1"]);
+    // A calibration claim with no pack of its stem is counted.
+    expect(
+      packRefs([claim("a@2"), claim("b-calibration@1", "calibration")]),
+    ).toEqual(["a@2", "b-calibration@1"]);
   });
 });

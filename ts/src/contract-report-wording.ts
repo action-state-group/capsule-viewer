@@ -790,6 +790,11 @@ export const LOCKED_ENTRIES: ReadonlySet<string> = new Set([
   "groups.eu.judge.lede",
   "groups.eu.week",
   "groups.eu.day.legend",
+  "groups.eu.dm.met",
+  "groups.eu.dm.not_met",
+  "groups.eu.dm.unverified",
+  "groups.eu.dm.not_evaluable",
+  "groups.eu.dm.out_of_scope",
   // An Outcomes case-set page's tiles name a conversation's status
   // (case-tiles.ts): a pack cannot make one read as another.
   ...["resolved", "missed", "unverified", "undecided", "nothing-applied"].map(
