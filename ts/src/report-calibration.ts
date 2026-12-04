@@ -9,7 +9,8 @@
  * the record states it, the recount from the ratings beside it. A summary the
  * reader did not read (it does not match its schema, or a claim cites more
  * than one) draws no counts and says why; no rate is computed or stored; a
- * report with no calibration claim says there are no human re-grade records.
+ * report with no calibration claim says no blind check is sealed, and one
+ * whose cited summary is not disclosed says so instead (capsule-viewer#987).
  * Its words are the shared `front.cal.*` keys.
  */
 import {
@@ -49,17 +50,39 @@ export function calibrationOf(
   }
 }
 
+/** How many calibration claims `result` makes, read or not. */
+export function calibrationClaimsOf(result: ResultRoot): number {
+  return result.claims.filter((c) => c.type === "calibration").length;
+}
+
+/**
+ * Draw the section. `cited` is the Result's calibration claim count
+ * (`calibrationClaimsOf`): with no reading, a cited claim means its summary
+ * was not disclosed, which is not "none sealed". `weekColumn` says the page's
+ * calendar drew its Week column, which already says "Blind check · none
+ * sealed" of every week; a Result with no calibration claim then draws no
+ * section, so the page says it once (capsule-viewer#987, Sherlock2 on #976).
+ */
 export function renderHumanChecks(
   host: HTMLElement,
   calibration: readonly CalibrationReading[],
   w: Words,
+  cited: number,
+  weekColumn = false,
 ): void {
+  if (calibration.length === 0 && cited === 0 && weekColumn) return;
   const section = el("section", "sec");
   section.dataset.section = "human-checks";
   section.append(el("h2", "", w.t("front.cal.h")));
   section.append(el("p", "lede", w.t("front.cal.lede")));
   if (calibration.length === 0) {
-    section.append(el("p", "", w.t("front.cal.none")));
+    const none = el(
+      "p",
+      "",
+      w.t(cited === 0 ? "front.cal.none" : "front.cal.withheld"),
+    );
+    if (cited > 0) none.dataset.calibration = "withheld";
+    section.append(none);
     host.append(section);
     return;
   }
