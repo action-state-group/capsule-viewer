@@ -426,9 +426,11 @@ describe("line 5: the authority blocks, as the holder's report states them (#383
     const s = section(host);
     expect(s.querySelector('[data-sealed-text="authority-order"]')).toBeNull();
     const uncovered = s.querySelector('[data-authority-block="uncovered"]');
-    expect(uncovered.querySelector("h3").textContent).toBe("⚠️ pay $40.00");
+    // No emoji marks it (#959, u711): the line under the title says why it is set apart.
+    expect(uncovered.querySelector("h3").textContent).toBe("pay $40.00");
     expect(uncovered.querySelector("[data-authority-uncovered]").textContent).toBe("The holder's report says this act was not covered by what it relied on.");
-    expect(uncovered.querySelector('[data-sealed-text="item"]').textContent.startsWith("⚠️ ")).toBe(true);
+    expect(uncovered.querySelector('[data-sealed-text="item"]').textContent).not.toMatch(/\p{Emoji_Presentation}|\uFE0F/u);
+    expect(uncovered.querySelector('[data-sealed-text="item"]').textContent.endsWith("Done: pay $40.00")).toBe(true);
     expect(s.querySelector('[data-authority-block="covered"] h3').textContent).toBe("commit $1900.00");
   });
 
