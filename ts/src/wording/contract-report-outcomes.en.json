@@ -182,7 +182,7 @@
     "lines.na-note.one": "{n} rule check did not apply to the conversation and count as met beside a met rule.",
     "lines.na-note.other": "{n} rule checks did not apply to the conversation and count as met beside a met rule.",
     "lines.rules.h": "Results rule by rule",
-    "lines.rules.lede": "How many conversations met each rule. Open a rule to read the conversations where it was not met.",
+    "lines.rules.lede": "How many conversations met each rule. Open a rule to read the conversations where it was not met, could not be verified or could not be decided.",
     "lines.rules.col.undecided": "could not decide",
     "lines.rules.col.unverified": "failed verification or evidence missing",
     "lines.rules.expand.na.one": "Did not apply to {n} conversation.",

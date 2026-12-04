@@ -68,7 +68,9 @@ ${S} :is(.oi, .cc) h3{font-size: var(--rpt-fs-md); font-weight: 650;}
 ${S} :is(.oi, .cc) .lede{color: var(--rpt-muted); font-size: var(--rpt-fs-sm); max-width: 72ch;}
 ${S} :is(.oi, .cc) table :is(th){font-size: var(--rpt-fs-2xs); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--rpt-muted);}
 ${S} :is(.oi, .cc) table :is(th){border-bottom: 1px solid var(--rpt-line-strong); padding: 8px 10px;}
-${S} :is(.oi, .cc) details.lv > summary .tg{color: var(--rpt-accent-ink);}
+${S} :is(.oi, .cc) details.lv > summary .tg{color: var(--rpt-accent-ink); width: 14px; text-align: center; vertical-align: -1px;}
+${S} :is(.oi, .cc) details.lv > summary .tg::before{content: ""; display: inline-block; width: 0; height: 0; border-left: 11px solid currentColor; border-top: 7px solid transparent; border-bottom: 7px solid transparent; transition: none;}
+${S} :is(.oi, .cc) details.lv[open] > summary .tg::before{transform: rotate(90deg);}
 ${S} :is(.oi, .cc) details.lv > summary{color: var(--rpt-brand);}
 ${S} :is(.oi, .cc) .footnotes{margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--rpt-line); font-size: var(--rpt-fs-xs); color: var(--rpt-muted); line-height: 1.55; gap: 6px;}
 ${S} :is(.cv-day-section, .oi, .cc) details.cv-ev{margin: 2px 0 6px;}

@@ -1570,7 +1570,7 @@ export interface WordingSource {
 export const DEFAULT_PACK_SHA256: Readonly<
   Record<ContractReportGrouping, string>
 > = Object.freeze({
-  lines: "0ee41e42c12afdd34856a3fe6ad11996fd53a3dc53303ad6b61f6681e615544e",
+  lines: "82692bc58724a5f3395b4af9a242ae8afe833044c55905278d8c1f248073ea24",
   groups: "3e09af4b772e608c3d6ed558fc461a939439b4498a18be70be381adb0ad293d0",
   generic: "320c6170b88ff81e3c978aefb3860def35f27450555b4514d506cbc582256734",
 });

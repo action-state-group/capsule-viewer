@@ -248,7 +248,6 @@ ${S} .cc .eu-undecided{border-radius: var(--rpt-radius-tile); background: var(--
 ${S} .cc .eu-dm .dm{font-size: var(--rpt-fs-2xs); line-height: 1.3; overflow: visible;}
 ${S} .cc .eu-dm .dm b{white-space: normal; overflow: visible; text-overflow: clip; display: inline; font-weight: 600; color: var(--rpt-ink-2);}
 ${S} .cc .eu-dm .dm i{font-weight: 700; white-space: nowrap;}
-${S} .cc details.lv > summary .tg{font-size: var(--rpt-fs-base); color: var(--rpt-accent-ink);}
 ${S} .cc .eu-tile .v{overflow-wrap: anywhere;}
 @media (max-width: 760px){${S} .cc .eu-tile .v{font-size: var(--rpt-fs-md); line-height: 1.3;}}
 ${S} .cc .st.ne{color: var(--rpt-muted);}

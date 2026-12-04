@@ -1106,6 +1106,44 @@ it("the v2 page's basis note names what a v2 finding carries, not severities or 
   ).toContain("finding ids, severities, recommendations");
 });
 
+// The hand look of #976: a session card in a requirement's list says that
+// requirement's own result in its folded header, with the requirement's name
+// and the pill its test-by-test block draws, so a session listed as "could
+// not decide" says so. A card listed nowhere in particular has none.
+it("a session card in a requirement's list names that requirement and its own result in its header", async () => {
+  const root = expand(await render((await sealedComplianceBundle()).bundle));
+  const drills = [
+    ...root.querySelectorAll<HTMLElement>(
+      'details.rx[data-records="sessions"]',
+    ),
+  ];
+  expect(drills.length).toBeGreaterThan(0);
+  let checked = 0;
+  for (const drill of drills) {
+    const id = drill.dataset.drill!;
+    const row = drill.closest("tr")!;
+    const list = row.nextElementSibling as HTMLElement;
+    expect(list.dataset.drillFor).toBe(id);
+    for (const card of list.querySelectorAll<HTMLElement>("details.session")) {
+      const ruled = card.querySelector<HTMLElement>(
+        `:scope > summary .crule[data-rule-result="${id}"]`,
+      );
+      expect(ruled).not.toBeNull();
+      const pill = ruled!.querySelector<HTMLElement>(".pill[data-pill]")!;
+      expect(pill.dataset.pill).not.toBe("met");
+      // the requirement's name as its row says it
+      expect(ruled!.textContent).toContain(
+        row.querySelector<HTMLElement>(".tname, b")?.textContent ?? "",
+      );
+      // and the same result the card's own block draws for it
+      const box = card.querySelector<HTMLElement>(`.ck[data-crit="${id}"]`)!;
+      expect(box.dataset.critVerdict).toBe(pill.dataset.pill);
+      checked++;
+    }
+  }
+  expect(checked).toBeGreaterThan(0);
+});
+
 // capsule-viewer#791 (Sherlock2's wording and conditions, Buzz thread): a
 // session whose tests cite a headers-only case bundle says its text is not in
 // this copy, once, in its header and in the block that holds its tests.
