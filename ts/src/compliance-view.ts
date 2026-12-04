@@ -1638,6 +1638,7 @@ function sessionBody(
     {
       transcript: session.transcript,
       caseRecord: session.sourceCapsuleId,
+      withheldCaseRecord: session.withheldCaseId,
       rules: session.tests.flatMap((test) => {
         if (test.claim === undefined) return [];
         return [
@@ -1668,7 +1669,14 @@ function sessionBody(
     w,
   );
   if (spot !== undefined) body.append(spot);
-  body.append(conversationFold(session.transcript, session.sourceCapsuleId, w));
+  body.append(
+    conversationFold(
+      session.transcript,
+      session.sourceCapsuleId,
+      w,
+      session.withheldCaseId,
+    ),
+  );
   // The session's record ids and digests are not in the card: they are in the
   // report's Proofs in L2, under the trust section (#594, V5).
   return body;
