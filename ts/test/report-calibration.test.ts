@@ -174,16 +174,9 @@ describe("the section beside the calendar's Week column (#987)", () => {
     readings: readonly CalibrationReading[],
     cited: number,
     weekColumn: boolean,
-    undisclosed = true,
   ): HTMLElement | null => {
     const host = document.createElement("div");
-    renderHumanChecks(
-      host,
-      readings,
-      DEFAULT_WORDS.lines,
-      { claims: cited, undisclosed },
-      weekColumn,
-    );
+    renderHumanChecks(host, readings, DEFAULT_WORDS.lines, cited, weekColumn);
     return host.querySelector<HTMLElement>('[data-section="human-checks"]');
   };
   const ambiguous = {
@@ -200,23 +193,14 @@ describe("the section beside the calendar's Week column (#987)", () => {
     expect(plain.textContent).not.toMatch(/human|a person/iu);
   });
 
-  it("a cited claim with no reading says its summary is withheld or not in the bundle, Week column or not", () => {
+  it("a cited claim with no reading says this page cannot read its summary, Week column or not, never 'none sealed'", () => {
     for (const weekColumn of [true, false]) {
       const cal = draw([], 1, weekColumn)!;
-      const line = cal.querySelector('[data-calibration="withheld"]')!;
-      expect(line.textContent).toBe(
-        "A blind check is cited, but its summary is withheld or not in this bundle, so its counts are not shown.",
-      );
+      const line = cal.querySelector('[data-calibration="unread"]')!;
+      expect(line.textContent).toBe(DEFAULT_WORDS.lines.t("front.cal.unread"));
+      expect(line.textContent).toContain("cannot read its summary");
       expect(cal.textContent).not.toContain("No blind check sealed");
     }
-  });
-
-  it("every cited record disclosed but none read: the summary is in the bundle, so its line says it does not match, not that it is withheld", () => {
-    const cal = draw([], 1, true, false)!;
-    expect(
-      cal.querySelector('[data-calibration="not_matching"]')!.textContent,
-    ).toContain("does not match its schema");
-    expect(cal.querySelector('[data-calibration="withheld"]')).toBeNull();
   });
 
   it("a reading keeps its line beside the Week column", () => {

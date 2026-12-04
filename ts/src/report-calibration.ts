@@ -10,7 +10,7 @@
  * reader did not read (it does not match its schema, or a claim cites more
  * than one) draws no counts and says why; no rate is computed or stored; a
  * report with no calibration claim says no blind check is sealed, and one
- * whose cited summary is not disclosed says so instead (capsule-viewer#987).
+ * whose cited summary it cannot read says so instead (capsule-viewer#987).
  * Its words are the shared `front.cal.*` keys.
  */
 import {
@@ -50,72 +50,41 @@ export function calibrationOf(
   }
 }
 
-/**
- * What a Result's calibration claims cite, for a section whose reader gave
- * no reading (capsule-viewer#987): how many claims there are, and whether
- * some record one cites is absent from the bundle or not disclosed. Only
- * then can the summary be "withheld or not in this bundle"; when every cited
- * record is disclosed and none was read, a summary is in the bundle in a form
- * the reader does not read (another or no `record_version`, a broken shape),
- * which is the not-matching line.
- */
-export interface CitedCalibration {
-  readonly claims: number;
-  readonly undisclosed: boolean;
-}
-
-export function citedCalibrationOf(result: ResultRoot): CitedCalibration {
-  const claims = result.claims.filter((c) => c.type === "calibration");
-  const undisclosed = claims.some((claim) =>
-    claim.evidence.some(({ digest }) => {
-      const record = result.records.get(digest);
-      const input = record?.carriedInput ?? record?.agentInput;
-      return input?.state !== "disclosed";
-    }),
-  );
-  return { claims: claims.length, undisclosed };
+/** How many calibration claims `result` makes, read or not. */
+export function calibrationClaimsOf(result: ResultRoot): number {
+  return result.claims.filter((c) => c.type === "calibration").length;
 }
 
 /**
- * Draw the section. `cited` is what the Result's calibration claims cite
- * (`citedCalibrationOf`): with no reading, a cited claim means its summary is
- * withheld, absent, or one the reader does not read, none of which is "none
- * sealed". `weekColumn` says the page's calendar drew its Week column, which
- * already says "Blind check · none sealed" of every week; a Result with no
- * calibration claim then draws no section, so the page says it once
- * (capsule-viewer#987, Sherlock2 on #976).
+ * Draw the section. `cited` is the Result's calibration claim count
+ * (`calibrationClaimsOf`). With no reading, a cited claim has a summary this
+ * page cannot read: withheld, absent, or in a form the reader does not read.
+ * The reader does not say which (agent-action-capsule's buildCalibration
+ * drops such a claim), so one line covers all three and none is "none
+ * sealed" (capsule-viewer#987). `weekColumn` says the page's calendar drew
+ * its Week column, which already says "Blind check · none sealed" of every
+ * week; a Result with no calibration claim then draws no section, so the
+ * page says it once (Sherlock2 on #976).
  */
 export function renderHumanChecks(
   host: HTMLElement,
   calibration: readonly CalibrationReading[],
   w: Words,
-  cited: CitedCalibration,
+  cited: number,
   weekColumn = false,
 ): void {
-  if (calibration.length === 0 && cited.claims === 0 && weekColumn) return;
+  if (calibration.length === 0 && cited === 0 && weekColumn) return;
   const section = el("section", "sec");
   section.dataset.section = "human-checks";
   section.append(el("h2", "", w.t("front.cal.h")));
   section.append(el("p", "lede", w.t("front.cal.lede")));
   if (calibration.length === 0) {
-    const state =
-      cited.claims === 0
-        ? undefined
-        : cited.undisclosed
-          ? "withheld"
-          : "not_matching";
     const none = el(
       "p",
       "",
-      w.t(
-        state === undefined
-          ? "front.cal.none"
-          : state === "withheld"
-            ? "front.cal.withheld"
-            : "front.cal.not-matching",
-      ),
+      w.t(cited === 0 ? "front.cal.none" : "front.cal.unread"),
     );
-    if (state !== undefined) none.dataset.calibration = state;
+    if (cited > 0) none.dataset.calibration = "unread";
     section.append(none);
     host.append(section);
     return;

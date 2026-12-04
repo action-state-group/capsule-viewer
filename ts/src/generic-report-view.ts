@@ -26,7 +26,7 @@ import { provenanceLines } from "./report-provenance.js";
 import {
   renderHumanChecks,
   calibrationOf,
-  citedCalibrationOf,
+  calibrationClaimsOf,
 } from "./report-calibration.js";
 import {
   renderTrustSection,
@@ -786,7 +786,7 @@ export async function drawGeneric(
     levels.L1,
     calibrationOf(result),
     w,
-    citedCalibrationOf(result),
+    calibrationClaimsOf(result),
   );
   const checks = trustChecks(
     await provenanceLines(

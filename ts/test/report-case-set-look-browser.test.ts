@@ -412,23 +412,23 @@ describe.skipIf(executablePath === undefined)(
       const bad = await read({ ...SUMMARY, agreement: { k: 3, n: 4 } });
       expect(bad.states).toEqual(["not_matching"]);
       expect(bad.text).toContain("does not match its schema");
-      // A summary of a version the reader does not read is in the bundle.
+      // A summary the reader does not read (another or no record_version)
+      // and one the bundle does not carry draw the same line: the reader
+      // does not say which (#987).
       const other = await read({
         ...SUMMARY,
         record_version: "calibration-summary/v2",
       });
-      expect(other.states).toEqual(["not_matching"]);
-      expect(other.text).not.toContain("withheld");
-      // Nor one that states no record_version at all.
+      expect(other.states).toEqual(["unread"]);
       const { record_version: _dropped, ...unversioned } = SUMMARY;
       const bare = await read(unversioned);
-      expect(bare.states).toEqual(["not_matching"]);
-      expect(bare.text).not.toContain("withheld");
+      expect(bare.states).toEqual(["unread"]);
       const missing = await read(undefined);
-      expect(missing.states).toEqual(["withheld"]);
-      expect(missing.text).toContain(
-        "A blind check is cited, but its summary is withheld or not in this bundle, so its counts are not shown.",
-      );
+      expect(missing.states).toEqual(["unread"]);
+      for (const unread of [other, bare, missing])
+        expect(unread.text).toContain(
+          "A blind check is cited, but this page cannot read its summary: it is withheld, missing from this bundle, or in a version this page does not read. Its counts are not shown.",
+        );
       expect(missing.text).not.toContain("No blind check sealed");
       for (const seen of [read1, bad, other, bare, missing]) {
         expect(seen.text).toContain("Blind checks");

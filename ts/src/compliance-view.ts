@@ -86,7 +86,7 @@ import { markNotMetRow } from "./core-strip.js";
 import {
   renderHumanChecks,
   calibrationOf,
-  citedCalibrationOf,
+  calibrationClaimsOf,
 } from "./report-calibration.js";
 import {
   renderTrustSection,
@@ -3162,7 +3162,7 @@ export async function drawGroups(
       levels.L1,
       calibrationOf(result),
       w,
-      citedCalibrationOf(result),
+      calibrationClaimsOf(result),
     );
   const slot = el("div", "eu-charts");
   slot.dataset.chartsSlot = "";
