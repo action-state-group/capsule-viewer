@@ -9,7 +9,7 @@
 import { levelCss } from "./report-levels.js";
 import { legendCss } from "./report-legend.js";
 import { COMPLIANCE_FRAME_VARS } from "./frame-tokens.generated.js";
-import { caseSetFrontCss, frontCss } from "./report-front-styles.js";
+import { caseSetFrontCss, frontCss, scrollCss } from "./report-front-styles.js";
 import { REPORT_ROOT, REPORT_SCOPE } from "./report-tokens.generated.js";
 
 // The card's element rules stop at its charts slot (#943): the core's
@@ -97,6 +97,7 @@ export const COMPLIANCE_CSS =
   levelCss("cc") +
   legendCss("cc") +
   frontCss(".cc") +
+  scrollCss(".cc") +
   // The page layout (one left edge, bordered cards 16px apart, the header
   // on white like the Outcomes report's): last, so it wins over the rules
   // above. The page colour is the shell's (emitter-shell.html).

@@ -1354,29 +1354,35 @@ export function settleCaseLinks(root: ParentNode): void {
 const SCROLLERS =
   ":is(.oi, .cc, .cv-charts) :is(.tscroll, .cv-view-table, .cv-chart-table, table)";
 
-/** Documents whose scroll cues are already kept, so a second report draw adds no listeners. */
-const cueing = new WeakSet<Document>();
+/** Each document's scan, once its listeners are in, so a later report draw only asks for a scan. */
+const cueing = new WeakMap<Document, () => void>();
 
 /**
  * Keep `data-scroll-cue` on each report scroller that hides content sideways
  * (capsule-viewer#994): `right`, `left right` or `left`, naming the sides
  * with hidden content, and no attribute when nothing is hidden. The frame
- * stylesheets fade those edges (report-front-styles.ts), so a phone reader
- * sees that a table goes on; a page whose tables fit (1280 px) carries none.
+ * stylesheets fade those edges (report-front-styles.ts `scrollCss`), so a
+ * phone reader sees that a table goes on; a page whose tables fit (1280 px)
+ * carries none.
  *
- * Kept for the whole document, once: a scan re-reads every report frame, so
- * a frame drawn, moved into its slot or replaced after this call needs
- * nothing of its own, and no listener holds a removed subtree. A scan runs
- * after a resize of the page or the body (a row or card opening grows it),
- * a toggle, a click and a hash change (a calendar day's records shown by
- * `:target`); a scroll updates only the scroller that moved. No-op where
- * nothing is laid out (no ResizeObserver, as in jsdom).
+ * One set of listeners per document, put in by the first call; every call
+ * asks for a scan. A scan re-reads every report frame, so a frame drawn,
+ * moved into its slot or replaced after this call needs nothing of its own,
+ * and no listener holds a removed subtree. A scan runs, one per frame, after
+ * nodes are added or removed under the body (a report drawn or replaced, a
+ * row's or card's body built), a resize of the page or the body (a row or
+ * card opening grows it), a toggle, a click and a hash change (a calendar
+ * day's records shown by `:target`); a scroll updates only the scroller that
+ * moved. No-op where nothing is laid out (no ResizeObserver, as in jsdom).
  */
 export function installScrollCues(doc: Document): void {
   const view = doc.defaultView;
   if (view === null || typeof view.ResizeObserver !== "function") return;
-  if (cueing.has(doc)) return;
-  cueing.add(doc);
+  const known = cueing.get(doc);
+  if (known !== undefined) {
+    known();
+    return;
+  }
   const mark = (node: HTMLElement): void => {
     const hidden = node.scrollWidth - node.clientWidth;
     const overflow = view.getComputedStyle(node).overflowX;
@@ -1400,6 +1406,7 @@ export function installScrollCues(doc: Document): void {
     queued = true;
     view.requestAnimationFrame(scan);
   };
+  cueing.set(doc, queue);
   doc.addEventListener(
     "scroll",
     (event) => {
@@ -1413,7 +1420,13 @@ export function installScrollCues(doc: Document): void {
     doc.addEventListener(type, queue, { capture: true, passive: true });
   view.addEventListener("hashchange", queue);
   view.addEventListener("resize", queue);
-  const observer = new view.ResizeObserver(queue);
-  if (doc.body !== null) observer.observe(doc.body);
+  if (doc.body !== null) {
+    new view.ResizeObserver(queue).observe(doc.body);
+    // Only added and removed nodes: the cue's own attribute changes no list.
+    new view.MutationObserver(queue).observe(doc.body, {
+      childList: true,
+      subtree: true,
+    });
+  }
   queue();
 }

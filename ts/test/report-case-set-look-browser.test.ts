@@ -625,7 +625,10 @@ describe.skipIf(executablePath === undefined)(
                 ),
               );
               const focused = document.activeElement as HTMLElement;
-              const inView = (e: Element | null | undefined): boolean => {
+              const inView = (
+                e: Element | null | undefined,
+                across = true,
+              ): boolean => {
                 if (e === null || e === undefined) return true;
                 const r = e.getBoundingClientRect();
                 // within a px: scrolling a box to the top lands on a subpixel;
@@ -633,12 +636,17 @@ describe.skipIf(executablePath === undefined)(
                 return (
                   r.top >= -1 &&
                   r.bottom <= window.innerHeight + 1 &&
-                  r.left >= -1 &&
-                  r.right <= window.innerWidth + 1
+                  (!across ||
+                    (r.left >= -1 && r.right <= window.innerWidth + 1))
                 );
               };
               return {
-                claimInView: inView(focused),
+                // a claim is a row of the card's own criteria table, which
+                // may scroll sideways inside the card: its start is in view
+                claimInView:
+                  inView(focused, false) &&
+                  focused.getBoundingClientRect().left >= -1 &&
+                  focused.getBoundingClientRect().left < window.innerWidth,
                 headInView: inView(
                   focused
                     .closest("details[data-case-card]")
@@ -756,6 +764,23 @@ describe.skipIf(executablePath === undefined)(
       it(`at 393 px on ${narrow.name}, every table fits its panel or scrolls inside it with a cue on the side with more, and its last column can be reached (#994, #956)`, async () => {
         const { page, close } = await open(...narrow.page());
         try {
+          // the cue is there before the reader does anything
+          await page.evaluate(
+            () =>
+              new Promise((r) =>
+                requestAnimationFrame(() => requestAnimationFrame(r)),
+              ),
+          );
+          const atLoad = await page.evaluate(
+            (named) =>
+              named.map(
+                (n) =>
+                  document.querySelector<HTMLElement>(n)?.dataset.scrollCue ??
+                  null,
+              ),
+            narrow.scrollers,
+          );
+          expect(atLoad).toEqual(narrow.scrollers.map(() => "right"));
           await openAll(page);
           const seen = await page.evaluate(async (named) => {
             const frame = (): Promise<void> =>
@@ -825,6 +850,32 @@ describe.skipIf(executablePath === undefined)(
               e.scrollLeft = 0;
               e.dispatchEvent(new Event("scroll"));
             }
+            // a box that does not scroll itself is not cut by the page:
+            // every one outside another scroller lies inside the viewport
+            const all = [
+              ...document.querySelectorAll<HTMLElement>(
+                ":is(.oi, .cc, .cv-charts) :is(.tscroll, .cv-view-table, .cv-chart-table, table)",
+              ),
+            ].filter(visible);
+            for (const e of all) {
+              const outer = e.parentElement?.closest(
+                ":is(.tscroll, .cv-view-table, .cv-chart-table, table)",
+              );
+              if (
+                outer !== null &&
+                outer !== undefined &&
+                getComputedStyle(outer).overflowX !== "visible"
+              )
+                continue;
+              const r = e.getBoundingClientRect();
+              if (r.left < -1 || r.right > innerWidth + 1)
+                problems.push(
+                  `${name(e)} reaches ${Math.round(r.left)}..${Math.round(r.right)}, outside the viewport`,
+                );
+            }
+            const days = [
+              ...document.querySelectorAll(".cv-day-section .cv-view-table"),
+            ].filter(visible).length;
             const sum = document.querySelector<HTMLElement>("table.grid.sum");
             const heads =
               sum === null
@@ -849,6 +900,7 @@ describe.skipIf(executablePath === undefined)(
             return {
               problems,
               found: named.map((n) => scrollers.some((e) => e.matches(n))),
+              days,
               page: document.documentElement.scrollWidth - innerWidth,
               sum:
                 sum === null
@@ -868,6 +920,8 @@ describe.skipIf(executablePath === undefined)(
           }, narrow.scrollers);
           expect(seen.problems).toEqual([]);
           expect(seen.found).toEqual(narrow.scrollers.map(() => true));
+          // a calendar's opened day shows its records (checked above with the rest)
+          if (narrow.scrollers.length > 0) expect(seen.days).toBeGreaterThan(0);
           // the page itself never scrolls sideways
           expect(seen.page).toBeLessThanOrEqual(0);
           if (narrow.sum) {
@@ -898,11 +952,16 @@ describe.skipIf(executablePath === undefined)(
                 "details[data-case-card]",
               ),
             ].filter((c) => c.offsetParent !== null);
+            // inside the viewport and inside the visible box of the table
+            // that holds it, wherever that table is scrolled
             const outside = (): string[] =>
               cards.flatMap((c) => {
                 const r = c.getBoundingClientRect();
-                return r.left < -1 ||
-                  r.right > innerWidth + 1 ||
+                const box = c.parentElement
+                  ?.closest(":is(.tscroll, table.grid.sum)")
+                  ?.getBoundingClientRect() ?? { left: 0, right: innerWidth };
+                return r.left < Math.max(0, box.left) - 1 ||
+                  r.right > Math.min(innerWidth, box.right) + 1 ||
                   c.scrollWidth > c.clientWidth + 1
                   ? [
                       `${c.dataset.case}: ${Math.round(r.left)}..${Math.round(r.right)}, content ${c.scrollWidth}/${c.clientWidth}`,
@@ -1008,6 +1067,50 @@ describe.skipIf(executablePath === undefined)(
         } finally {
           await close();
         }
+      }
+    }, 120_000);
+
+    it("at 393 px a report drawn again into a page whose body keeps its size gets its cue before the reader does anything (#994)", async () => {
+      const { page, close } = await open(true, 393);
+      try {
+        const cue = await page.evaluate(async (opts) => {
+          const frames = (): Promise<void> =>
+            new Promise((r) =>
+              requestAnimationFrame(() => requestAnimationFrame(() => r())),
+            );
+          // a fixed-size host: the body's own box does not change
+          document.body.style.height = "900px";
+          document.body.style.overflow = "auto";
+          await frames();
+          const fresh = document.createElement("div");
+          fresh.id = "app";
+          document.getElementById("app")!.replaceWith(fresh);
+          await frames();
+          const host = window as unknown as {
+            __BUNDLE__: unknown;
+            renderEvidenceGraph: (
+              b: unknown,
+              e: Element,
+              v: undefined,
+              o: unknown,
+            ) => Promise<unknown>;
+          };
+          await host.renderEvidenceGraph(
+            host.__BUNDLE__,
+            fresh,
+            undefined,
+            opts,
+          );
+          await frames();
+          return (
+            document.querySelector<HTMLElement>(
+              "div.tscroll:has(> table.rules)",
+            )?.dataset.scrollCue ?? null
+          );
+        }, options);
+        expect(cue).toBe("right");
+      } finally {
+        await close();
       }
     }, 120_000);
   },

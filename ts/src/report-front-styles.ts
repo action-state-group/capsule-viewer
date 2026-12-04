@@ -10,8 +10,7 @@
 import { REPORT_ROOT, REPORT_SCOPE } from "./report-tokens.generated.js";
 export function frontCss(scope: string): string {
   const s = scope;
-  return (
-    `
+  return `
 ${s}{--inset:clamp(20px,5vw,56px)}
 ${s} .front-card{background:#fff;max-width:1080px;margin:0 auto 16px;border:1px solid var(--line);border-radius:var(--r);padding:32px var(--inset)}
 ${s} .findings{border:1px solid var(--line);border-left:4px solid var(--gold,#E8A33D);background:#FFFBF2;border-radius:var(--r);padding:32px calc(var(--inset) - 3px);margin:0 0 16px}
@@ -48,20 +47,19 @@ ${s} .anchor .k{display:block;color:var(--slate);margin-bottom:2px}
 ${s} .anchor code{font-size:11px;word-break:break-all}
 ${s} .check .steps{margin:12px 0 0;padding-left:20px;font-size:14px;line-height:1.6}
 @media (max-width:640px){${s} .front-card{padding:24px var(--inset)}}
-` + scrollCss(s)
-  );
+`;
 }
 
 /**
  * A report's sideways scrollers on a phone (capsule-viewer#994, #977), under
- * 760 px where the shell makes a table a scroller (emitter-shell.html).
+ * 760 px where the shell makes a table a scroller (emitter-shell.html). The
+ * Outcomes and EU AI Act frames append it (their draws start
+ * report-view-render.ts's installScrollCues); `.cv-charts` is the core's
+ * charts beside such a frame.
  *
  * The cue: an edge with content past it (`data-scroll-cue`, which
- * report-view-render.ts's installScrollCues keeps) fades over 32 px to 15%,
- * so the cut column reads as going on. A sticky case card (below) ends 10 px
- * inside the box and pads its own text, so the fade reaches only its border
- * and padding. A scroller with nothing hidden carries no cue and draws as
- * before.
+ * installScrollCues keeps) fades over 20 px to 10%, so the cut column reads
+ * as going on.
  *
  * One scroller per table: a table inside a scroller box (.tscroll, a view's
  * or a chart's table box) stays a table, so the box is the one that scrolls
@@ -69,14 +67,16 @@ ${s} .check .steps{margin:12px 0 0;padding-left:20px;font-size:14px;line-height:
  * shell's rule.
  *
  * A rule's opened row (#977): the box is a size container and the row's
- * content sticks at its left, no wider than the box, so each case card stays
- * in view at the panel's width while the table scrolls under it.
+ * content sticks 20 px in from its left, no wider than the box less 20 px a
+ * side, so each case card stays in view at the panel's width while the table
+ * scrolls under it, and no fade reaches its text.
  */
-function scrollCss(s: string): string {
-  const fade = "rgba(0,0,0,.15)";
-  const right = `linear-gradient(to left,${fade},#000 32px)`;
-  const left = `linear-gradient(to right,${fade},#000 32px)`;
-  const both = `linear-gradient(to right,${fade},#000 32px,#000 calc(100% - 32px),${fade})`;
+export function scrollCss(s: string): string {
+  const edge = 20;
+  const fade = "rgba(0,0,0,.1)";
+  const right = `linear-gradient(to left,${fade},#000 ${edge}px)`;
+  const left = `linear-gradient(to right,${fade},#000 ${edge}px)`;
+  const both = `linear-gradient(to right,${fade},#000 ${edge}px,#000 calc(100% - ${edge}px),${fade})`;
   const mask = (g: string): string => `-webkit-mask-image:${g};mask-image:${g}`;
   return `@media screen and (max-width:760px){
 ${s} [data-scroll-cue="right"],.cv-charts [data-scroll-cue="right"]{${mask(right)}}
@@ -84,7 +84,7 @@ ${s} [data-scroll-cue="left"],.cv-charts [data-scroll-cue="left"]{${mask(left)}}
 ${s} [data-scroll-cue="left right"],.cv-charts [data-scroll-cue="left right"]{${mask(both)}}
 ${s} :is(.tscroll, .cv-view-table, .cv-chart-table) > table:not(.cv-cal),.cv-charts :is(.cv-view-table, .cv-chart-table) > table:not(.cv-cal){display:table;max-width:none;overflow:visible}
 ${s} .tscroll{container-type:inline-size}
-${s} .tscroll > table > tbody > tr:is(.drill-row, .x-detail) > td > *{position:sticky;left:10px;box-sizing:border-box;max-width:calc(100cqi - 20px)}
+${s} .tscroll > table > tbody > tr:is(.drill-row, .x-detail) > td > *{position:sticky;left:${edge}px;box-sizing:border-box;max-width:calc(100cqi - ${2 * edge}px)}
 }
 `;
 }
