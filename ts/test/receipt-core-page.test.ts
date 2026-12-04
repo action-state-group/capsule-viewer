@@ -533,3 +533,21 @@ describe("every receipt kind this viewer ships takes the core's receipt page", (
     expect(root.textContent).not.toContain("record of the month");
   });
 });
+
+// The receipt draws deal.proof.producer_signatures only in the verifier's list, when its answer failed: the words are
+// Sherlock2's plain ones (capsule-viewer#913), and the row stays the verifier's failed answer.
+describe("a failed producer-signature answer on a receipt (#913)", () => {
+  it("says it in plain words, attributed to the verifier, still failed", async () => {
+    const report = json("keep-copy.verify.json");
+    (report["producer_signatures"] as Obj)["status"] = "fail";
+    const root = await page("keep-copy", report);
+    const row = core(root).querySelector<HTMLElement>(
+      '[data-checks="capsulectl"] [data-check="capsulectl-producer_signatures"]',
+    );
+    expect(row?.dataset["checkStatus"]).toBe("fail");
+    expect(row?.textContent).toContain(
+      "Each step is signed by the key that made it",
+    );
+    expect(row?.textContent).not.toContain("agent's device");
+  });
+});
