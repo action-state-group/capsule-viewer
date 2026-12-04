@@ -38,7 +38,7 @@
   "priority": 1,
   "executable": {
     "carrier": "module-slot",
-    "script_sha256": "d60fe30c5d70539bbc517a2231ea19cd3ae703ac6972b9e710356535dc77cf71",
+    "script_sha256": "10d47af4df6a284c09d6c2a60bf79f363eafc0549bce33ed51ac85bc4d595d6e",
     "style_sha256": [
       "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
       "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
