@@ -375,67 +375,82 @@ describe.skipIf(executablePath === undefined)(
       }
     }, 120_000);
 
-    it("a not-met link opens every card in its row that holds one of the row's not-met claims, and focus lands on the first claim", async () => {
-      const { page, close } = await open(true, 1280);
-      try {
-        const link = page.locator(".counts-failed a").first();
-        const href = await link.getAttribute("href");
-        expect(href).toMatch(/^#/u);
-        await link.click();
-        await page.waitForFunction(
-          () =>
-            (document.activeElement as HTMLElement | null)?.dataset.claimRef !==
-            undefined,
-        );
-        const seen = await page.evaluate((id) => {
-          const row = document.getElementById(id)!;
-          const claims = JSON.parse(row.dataset.notMetClaims ?? "[]") as {
-            id: string;
-            caseId?: string;
-          }[];
-          const own = row.matches("details")
-            ? row
-            : row.querySelector("details")!;
-          const owner = own.querySelector(":scope > summary");
-          const body =
-            document.getElementById(
-              owner?.getAttribute("aria-controls") ?? "",
-            ) ?? own;
-          const cards = [
-            ...body.querySelectorAll<HTMLDetailsElement>(
-              "details[data-case-card]",
-            ),
-          ];
-          const wanted = new Set(
-            claims.flatMap((c) => (c.caseId === undefined ? [] : [c.caseId])),
+    for (const eu of [false, true])
+      it(`a not-met link opens every card in its row that holds one of the row's not-met claims, and focus lands on the first claim with its card's header in view (${eu ? "EU AI Act" : "Outcomes"})`, async () => {
+        const { page, close } = await open(true, 1280, eu);
+        try {
+          const link = page.locator(".counts-failed a").first();
+          const href = await link.getAttribute("href");
+          expect(href).toMatch(/^#/u);
+          await link.click();
+          await page.waitForFunction(
+            () =>
+              (document.activeElement as HTMLElement | null)?.dataset
+                .claimRef !== undefined,
           );
-          const focused = document.activeElement as HTMLElement;
-          return {
-            ownOpen: (own as HTMLDetailsElement).open,
-            wanted: wanted.size,
-            openWanted: cards.filter(
-              (c) => wanted.has(c.dataset.case!) && c.open,
-            ).length,
-            closedWanted: cards.filter(
-              (c) => wanted.has(c.dataset.case!) && !c.open,
-            ).length,
-            focusedClaim: focused.dataset.claimRef,
-            firstClaim: claims[0]?.id,
-            focusedInOpenCard:
-              focused.closest<HTMLDetailsElement>("details[data-case-card]")
-                ?.open ?? true,
-          };
-        }, href!.slice(1));
-        expect(seen.ownOpen).toBe(true);
-        expect(seen.wanted).toBeGreaterThan(0);
-        expect(seen.openWanted).toBeGreaterThan(0);
-        expect(seen.closedWanted).toBe(0);
-        expect(seen.focusedClaim).toBe(seen.firstClaim);
-        expect(seen.focusedInOpenCard).toBe(true);
-      } finally {
-        await close();
-      }
-    }, 120_000);
+          const seen = await page.evaluate((id) => {
+            const row = document.getElementById(id)!;
+            const claims = JSON.parse(row.dataset.notMetClaims ?? "[]") as {
+              id: string;
+              caseId?: string;
+            }[];
+            const own = row.matches("details")
+              ? row
+              : row.querySelector("details")!;
+            const owner = own.querySelector(":scope > summary");
+            const body =
+              document.getElementById(
+                owner?.getAttribute("aria-controls") ?? "",
+              ) ?? own;
+            const cards = [
+              ...body.querySelectorAll<HTMLDetailsElement>(
+                "details[data-case-card]",
+              ),
+            ];
+            const wanted = new Set(
+              claims.flatMap((c) => (c.caseId === undefined ? [] : [c.caseId])),
+            );
+            const focused = document.activeElement as HTMLElement;
+            const inView = (e: Element | null | undefined): boolean => {
+              if (e === null || e === undefined) return true;
+              const r = e.getBoundingClientRect();
+              // within a px: scrolling a box to the top lands on a subpixel
+              return r.top >= -1 && r.bottom <= window.innerHeight + 1;
+            };
+            return {
+              claimInView: inView(focused),
+              headInView: inView(
+                focused
+                  .closest("details[data-case-card]")
+                  ?.querySelector(":scope > summary"),
+              ),
+              ownOpen: (own as HTMLDetailsElement).open,
+              wanted: wanted.size,
+              openWanted: cards.filter(
+                (c) => wanted.has(c.dataset.case!) && c.open,
+              ).length,
+              closedWanted: cards.filter(
+                (c) => wanted.has(c.dataset.case!) && !c.open,
+              ).length,
+              focusedClaim: focused.dataset.claimRef,
+              firstClaim: claims[0]?.id,
+              focusedInOpenCard:
+                focused.closest<HTMLDetailsElement>("details[data-case-card]")
+                  ?.open ?? true,
+            };
+          }, href!.slice(1));
+          expect(seen.ownOpen).toBe(true);
+          expect(seen.wanted).toBeGreaterThan(0);
+          expect(seen.openWanted).toBeGreaterThan(0);
+          expect(seen.closedWanted).toBe(0);
+          expect(seen.focusedClaim).toBe(seen.firstClaim);
+          expect(seen.focusedInOpenCard).toBe(true);
+          expect(seen.claimInView).toBe(true);
+          expect(seen.headInView).toBe(true);
+        } finally {
+          await close();
+        }
+      }, 120_000);
 
     it("the calendar's Week column: one cell per week row after the padded days, 'none sealed' when no rating is sealed", async () => {
       const { page, close } = await open(true, 1280);

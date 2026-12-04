@@ -2318,8 +2318,22 @@ function notMetRowLinks(
             if (drawn === undefined) return;
             openWithAncestors(drawn);
             if (!drawn.hasAttribute("tabindex")) drawn.tabIndex = -1;
-            drawn.focus?.({ preventScroll: false });
-            drawn.scrollIntoView?.();
+            drawn.focus?.({ preventScroll: true });
+            // The claim's case card shows its header line too (which case,
+            // its result), above the claim, as long as the claim itself
+            // stays in view (#976's hand look: the header scrolled off).
+            const head = drawn
+              .closest("details[data-case-card]")
+              ?.querySelector<HTMLElement>(":scope > summary");
+            (head ?? drawn).scrollIntoView?.({ block: "start" });
+            const height = doc.defaultView?.innerHeight;
+            if (
+              head !== null &&
+              head !== undefined &&
+              height !== undefined &&
+              drawn.getBoundingClientRect().bottom > height
+            )
+              drawn.scrollIntoView?.({ block: "nearest" });
           };
           const view = doc.defaultView;
           if (view === null) land();
@@ -5862,6 +5876,15 @@ async function renderVerifiedContext(
       elements.flatMap((element, at) =>
         pseudos.map((pseudo) => {
           const style = view.getComputedStyle(element, pseudo);
+          // A ::before or ::after whose content is none or normal generates
+          // no box, so nothing else about it can show or hide a word; only
+          // that it has none is compared. WebKit (Safari 18) reports some of
+          // such a pseudo's properties as "" after a relayout, at some
+          // widths only, which read as a change (capsule-viewer#976).
+          const content =
+            pseudo === null ? "" : style.getPropertyValue("content");
+          if (pseudo !== null && (content === "none" || content === "normal"))
+            return ["no-box"];
           const ancestor = at < ancestors.length;
           const [transform, moves] = ancestor
             ? splitTransform(style.getPropertyValue("transform"))

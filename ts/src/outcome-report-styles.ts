@@ -285,5 +285,6 @@ ${S} .oi .sec.rp{padding: 0;}
 ${S} .oi .pnote{margin: 0 0 var(--rpt-gap); padding: 22px var(--rpt-pad); border: 1px solid var(--rpt-note-line); border-left: 4px solid var(--rpt-accent); border-radius: var(--rpt-radius-card); background: var(--rpt-note-bg);}
 ${S} .oi table.rules tr.tier b{font-family: var(--rpt-font); font-size: var(--rpt-fs-md); font-weight: 700;}
 ${S} .oi table.rules tr.grp td{font-family: var(--rpt-font-head);}
+${S} .oi details.lv > summary .tg{font-size: var(--rpt-fs-base); color: var(--rpt-accent-ink);}
 `;
 }

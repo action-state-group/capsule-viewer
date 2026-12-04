@@ -557,12 +557,33 @@ it("summarises results rule by rule: per-check pass counts, every rule's counts 
     }
     const convs = drill!.querySelectorAll<HTMLElement>("details.conv");
     expect(convs).toHaveLength(notMet! + undecided!);
+    // each card's folded header says this rule's own result, with the
+    // rule's name, so a card listed for "could not decide" says so (#976);
+    // its pill is the verdict the card's body draws for the rule
+    const ruled = [...convs].map((c) =>
+      c.querySelector<HTMLElement>(
+        `:scope > summary .crule[data-rule-result="${row.dataset.rule}"]`,
+      ),
+    );
+    expect(ruled.every((r) => r !== null)).toBe(true);
+    for (const r of ruled)
+      expect(r!.textContent).toContain(row.querySelector("b")!.textContent!);
+    const pills = ruled.map(
+      (r) => r!.querySelector<HTMLElement>(".pill[data-pill]")!,
+    );
+    expect(pills.every((p) => p !== null && p.dataset.pill !== "met")).toBe(
+      true,
+    );
     // each one really did not meet this rule
     const first = open(convs[0]!);
     expect(
       first.querySelector<HTMLElement>(`tr[data-crit="${row.dataset.rule}"]`)!
         .dataset.critVerdict,
     ).not.toBe("met");
+    expect(
+      first.querySelector<HTMLElement>(`tr[data-crit="${row.dataset.rule}"]`)!
+        .textContent,
+    ).toContain(pills[0]!.textContent!);
   }
   // the label is the criterion's readable name, never a raw snake_case id
   expect(
