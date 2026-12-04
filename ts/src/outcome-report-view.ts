@@ -43,7 +43,8 @@ import {
 import { OUTCOME_REPORT_CSS } from "./outcome-report-styles.js";
 import {
   judgedOf,
-  lazyBody,
+  caseCard,
+  foldCase,
   levelToggle,
   listsCases,
   proofList,
@@ -671,9 +672,10 @@ function resultSentence(
 }
 
 /**
- * One conversation, in place inside a level-1 toggle: a header line (case,
- * result, why, model) and its body right below it, never a toggle of its
- * own. The body is built when it scrolls near the view (`lazyBody`).
+ * One conversation, a card inside a level-1 toggle: the level-2 toggle
+ * whose summary is its header line (case, result, why, model) and whose
+ * body, built when it first opens, holds the rules, the spot check and the
+ * conversation in place (capsule-viewer#963, `caseCard`).
  */
 function renderConversation(
   conversation: Conversation,
@@ -682,7 +684,7 @@ function renderConversation(
   w: Words,
 ): HTMLElement {
   const status = conversationStatus(conversation, model.gating);
-  const item = el("article", "conv");
+  const item = caseCard("conv");
   item.dataset.conversation = conversation.conversationId;
   // The card a `#case-` address names (report-levels.ts caseAddress).
   item.dataset.case = conversation.conversationId;
@@ -753,10 +755,7 @@ function renderConversation(
     ...conversation.criteria.map((c) => c.claim),
   );
   if (withheldNote !== undefined) head.append(withheldNote);
-  item.append(head);
-  const body = el("div", "conv-slot");
-  item.append(body);
-  lazyBody(body, () => conversationBody(conversation, model, runInfo, w));
+  foldCase(item, head, () => conversationBody(conversation, model, runInfo, w));
   return item;
 }
 

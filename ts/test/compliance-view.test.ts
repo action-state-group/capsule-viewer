@@ -113,12 +113,14 @@ function open(details: Element): HTMLElement {
   return details as HTMLElement;
 }
 
-/** Toggle 1 on every test row: builds each session list. */
+/** Toggle 1 on every test row: builds each session list; then toggle 2 on every session's card (#963), building its body. */
 function expand(root: HTMLElement): HTMLElement {
   for (const line of root.querySelectorAll(
     'details[data-level="1"].line, details[data-level="1"].rx',
   ))
     open(line);
+  for (const card of root.querySelectorAll("details[data-case-card]"))
+    open(card);
   return root;
 }
 
@@ -176,14 +178,15 @@ it("two levels: a test opens (toggle 1) into its sessions, each naming every tes
   // closed, no session is built
   expect(root.querySelector("[data-session]")).toBeNull();
   expand(root);
-  // a session is listed in place inside the test's level-1 toggle, its body
-  // shown as it stands: never a toggle of its own
+  // a session is a card in the test's level-1 toggle: the level-2 toggle of
+  // its case (#963), inside no other toggle but the row's
   const session = root.querySelector<HTMLElement>(
-    'article[data-session="tau2:airline:task-0:trial-0"]',
+    'details[data-session="tau2:airline:task-0:trial-0"]',
   )!;
+  expect(session.dataset.level).toBe("2");
   // its test row's level-1 disclosure controls the detail row it sits in
   const detail = session.closest<HTMLElement>("tr.x-detail")!;
-  expect(session.closest("details")).toBeNull();
+  expect(session.parentElement!.closest("details")).toBeNull();
   expect(
     root.querySelector<HTMLDetailsElement>(
       `details.rx:has(> summary[aria-controls="${detail.id}"])`,
@@ -208,13 +211,15 @@ it("two levels: a test opens (toggle 1) into its sessions, each naming every tes
     '[data-crit="art50.disclosure_before_first_turn"]',
   )!;
   expect(recomputedBlock.textContent).toContain("recomputed");
-  // two level-2 toggles, side by side: the spot check and the conversation. The
-  // session's proofs are not in the card: record ids and digests are in the
-  // report's Proofs, under the trust section (#594, V5).
-  const inner = session.querySelectorAll<HTMLElement>("details");
-  expect([...inner].map((d) => d.dataset.level)).toEqual(["2", "2"]);
-  expect(inner[0]!.dataset.section).toBe("spot-check");
-  expect(inner[1]!.dataset.section).toBe("conversation");
+  // the spot check and the conversation, in place in the card (#963): no
+  // toggle inside it. The session's proofs are not in the card: record ids
+  // and digests are in the report's Proofs, under the trust section (#594, V5).
+  expect(session.querySelectorAll("details")).toHaveLength(0);
+  const inner = session.querySelectorAll<HTMLElement>("[data-section]");
+  expect([...inner].map((d) => d.dataset.section)).toEqual([
+    "spot-check",
+    "conversation",
+  ]);
   expect(session.querySelector("details.proofs")).toBeNull();
   expect(session.textContent).not.toMatch(/[0-9a-f]{16}/u);
   const reportProofs = open(
@@ -356,8 +361,7 @@ it("an obligation the producer does not map shows its sealed test id, not in ita
 it("a session without a transcript in the bundle says so, and names the case record", async () => {
   const { bundle } = await sealedComplianceBundle();
   const root = expand(await render(bundle));
-  expect(root.querySelector("article[data-session]")).not.toBeNull();
-  open(root.querySelector('details[data-section="conversation"]')!);
+  expect(root.querySelector("details[data-session]")).not.toBeNull();
   const tx = root.querySelector<HTMLElement>('[data-transcript="absent"]')!;
   expect(tx.textContent).toContain("not in this bundle");
 });
@@ -776,7 +780,7 @@ function datingParts(root: HTMLElement): {
   method: HTMLElement;
 } {
   expand(root);
-  const session = root.querySelector<HTMLElement>("article[data-session]")!;
+  const session = root.querySelector<HTMLElement>("details[data-session]")!;
   const reportProofs = open(
     root.querySelector(
       '[data-section="report-proofs"] details[data-level="2"]',
@@ -849,11 +853,10 @@ it("each session offers a spot check: one three-column card per test with a clai
   const { bundle } = await sealedComplianceBundle();
   const root = await render(bundle);
   expand(root);
-  const session = root.querySelector<HTMLElement>("article[data-session]")!;
+  const session = root.querySelector<HTMLElement>("details[data-session]")!;
   const toggle = session.querySelector<HTMLElement>(
-    'details[data-section="spot-check"]',
+    '[data-section="spot-check"]',
   )!;
-  open(toggle);
   const cards = toggle.querySelectorAll<HTMLElement>("article.sc-card");
   expect(cards).toHaveLength(1);
   const card = cards[0]!;
@@ -1111,7 +1114,7 @@ it("a session judged over a case_bundle with payloads none says its text is not 
     citeCaseBundle(source, "none"),
   );
   const root = expand(await render(withheld.bundle));
-  const sessions = [...root.querySelectorAll<HTMLElement>("article.session")];
+  const sessions = [...root.querySelectorAll<HTMLElement>("details.session")];
   expect(sessions.length).toBeGreaterThan(0);
   for (const session of sessions) {
     const note = session.querySelector<HTMLElement>(

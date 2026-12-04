@@ -49,7 +49,8 @@ import {
   caseParts,
   judgedOf,
   judgeNote,
-  lazyBody,
+  caseCard,
+  foldCase,
   levelToggle,
   listsCases,
   proofList,
@@ -1489,7 +1490,7 @@ function renderSession(
     w,
     modelRef(session, "conversationId"),
   );
-  const item = el("article", "conv session");
+  const item = caseCard("conv session");
   item.dataset.session = session.conversationId;
   // The card a `#case-` address names (report-levels.ts caseAddress).
   item.dataset.case = session.conversationId;
@@ -1556,10 +1557,7 @@ function renderSession(
     ...session.tests.map((t) => t.claim),
   );
   if (withheldNote !== undefined) head.append(withheldNote);
-  item.append(head);
-  const body = el("div", "conv-slot");
-  item.append(body);
-  lazyBody(body, () => sessionBody(session, model, presentation, w));
+  foldCase(item, head, () => sessionBody(session, model, presentation, w));
   return item;
 }
 
