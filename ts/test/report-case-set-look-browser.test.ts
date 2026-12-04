@@ -419,13 +419,18 @@ describe.skipIf(executablePath === undefined)(
       });
       expect(other.states).toEqual(["not_matching"]);
       expect(other.text).not.toContain("withheld");
+      // Nor one that states no record_version at all.
+      const { record_version: _dropped, ...unversioned } = SUMMARY;
+      const bare = await read(unversioned);
+      expect(bare.states).toEqual(["not_matching"]);
+      expect(bare.text).not.toContain("withheld");
       const missing = await read(undefined);
       expect(missing.states).toEqual(["withheld"]);
       expect(missing.text).toContain(
         "A blind check is cited, but its summary is withheld or not in this bundle, so its counts are not shown.",
       );
       expect(missing.text).not.toContain("No blind check sealed");
-      for (const seen of [read1, bad, other, missing]) {
+      for (const seen of [read1, bad, other, bare, missing]) {
         expect(seen.text).toContain("Blind checks");
         expect(seen.text).not.toMatch(/human|a person/iu);
       }

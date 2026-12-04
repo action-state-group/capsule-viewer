@@ -174,14 +174,14 @@ describe("the section beside the calendar's Week column (#987)", () => {
     readings: readonly CalibrationReading[],
     cited: number,
     weekColumn: boolean,
-    unreadSummary = false,
+    undisclosed = true,
   ): HTMLElement | null => {
     const host = document.createElement("div");
     renderHumanChecks(
       host,
       readings,
       DEFAULT_WORDS.lines,
-      { claims: cited, unreadSummary },
+      { claims: cited, undisclosed },
       weekColumn,
     );
     return host.querySelector<HTMLElement>('[data-section="human-checks"]');
@@ -211,8 +211,8 @@ describe("the section beside the calendar's Week column (#987)", () => {
     }
   });
 
-  it("a cited summary the reader does not read is in the bundle: its line says it does not match, not that it is withheld", () => {
-    const cal = draw([], 1, true, true)!;
+  it("every cited record disclosed but none read: the summary is in the bundle, so its line says it does not match, not that it is withheld", () => {
+    const cal = draw([], 1, true, false)!;
     expect(
       cal.querySelector('[data-calibration="not_matching"]')!.textContent,
     ).toContain("does not match its schema");

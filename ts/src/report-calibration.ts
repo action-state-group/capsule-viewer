@@ -52,32 +52,28 @@ export function calibrationOf(
 
 /**
  * What a Result's calibration claims cite, for a section whose reader gave
- * no reading (capsule-viewer#987): how many claims there are, and whether one
- * cites a disclosed calibration summary the reader does not read (another
- * `record_version`), which is in the bundle and so is not "withheld or not
- * in this bundle".
+ * no reading (capsule-viewer#987): how many claims there are, and whether
+ * some record one cites is absent from the bundle or not disclosed. Only
+ * then can the summary be "withheld or not in this bundle"; when every cited
+ * record is disclosed and none was read, a summary is in the bundle in a form
+ * the reader does not read (another or no `record_version`, a broken shape),
+ * which is the not-matching line.
  */
 export interface CitedCalibration {
   readonly claims: number;
-  readonly unreadSummary: boolean;
+  readonly undisclosed: boolean;
 }
 
 export function citedCalibrationOf(result: ResultRoot): CitedCalibration {
   const claims = result.claims.filter((c) => c.type === "calibration");
-  const unreadSummary = claims.some((claim) =>
+  const undisclosed = claims.some((claim) =>
     claim.evidence.some(({ digest }) => {
       const record = result.records.get(digest);
       const input = record?.carriedInput ?? record?.agentInput;
-      if (input?.state !== "disclosed") return false;
-      const version = (input.payload as { record_version?: unknown } | null)
-        ?.record_version;
-      return (
-        typeof version === "string" &&
-        version.startsWith("calibration-summary/")
-      );
+      return input?.state !== "disclosed";
     }),
   );
-  return { claims: claims.length, unreadSummary };
+  return { claims: claims.length, undisclosed };
 }
 
 /**
@@ -105,9 +101,9 @@ export function renderHumanChecks(
     const state =
       cited.claims === 0
         ? undefined
-        : cited.unreadSummary
-          ? "not_matching"
-          : "withheld";
+        : cited.undisclosed
+          ? "withheld"
+          : "not_matching";
     const none = el(
       "p",
       "",
