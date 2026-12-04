@@ -51,6 +51,8 @@ describe.skipIf(executablePath === undefined)(
     let runtime: string;
     let bundle: unknown;
     let options: Obj;
+    let euBundle: unknown;
+    let euOptions: Obj;
     let count = 0;
 
     beforeAll(async () => {
@@ -76,6 +78,8 @@ describe.skipIf(executablePath === undefined)(
         ) as unknown;
       bundle = testdata("airline-case-set-week.bundle.json");
       options = testdata("airline-case-set-week.options.json") as Obj;
+      euBundle = testdata("eu-case-set-week-days.bundle.json");
+      euOptions = testdata("eu-case-set-week-days.options.json") as Obj;
       browser = await launchChromium({ executablePath: executablePath! });
     });
 
@@ -88,13 +92,14 @@ describe.skipIf(executablePath === undefined)(
     async function open(
       notice: boolean,
       width: number,
+      eu = false,
     ): Promise<{
       page: Page;
       violations: string[];
       close: () => Promise<void>;
     }> {
-      let html = emitEvidenceGraphHtml(bundle, runtime, {
-        bootstrap: `renderEvidenceGraph(window.__BUNDLE__, document.getElementById("app"), undefined, ${JSON.stringify(options)});`,
+      let html = emitEvidenceGraphHtml(eu ? euBundle : bundle, runtime, {
+        bootstrap: `renderEvidenceGraph(window.__BUNDLE__, document.getElementById("app"), undefined, ${JSON.stringify(eu ? euOptions : options)});`,
       });
       if (notice) {
         const at = html.indexOf("<body>") + "<body>".length;
@@ -284,6 +289,31 @@ describe.skipIf(executablePath === undefined)(
       } finally {
         await close();
       }
+    }, 120_000);
+
+    it("an EU AI Act calendar with the Week column draws no 'Weekly human check: not stated' note beside it; without the notice the note stays (Sherlock2 on #976)", async () => {
+      const read = async (notice: boolean) => {
+        const { page, close } = await open(notice, 1280, true);
+        try {
+          await page.waitForSelector("figure[data-view=calendar] table.cv-cal");
+          return await page.evaluate(() => ({
+            refusal:
+              document.querySelector("[data-refusal]")?.textContent ?? null,
+            week: document.querySelectorAll("th.cv-wk").length,
+            note: document.querySelectorAll("[data-weekly-human-check]").length,
+          }));
+        } finally {
+          await close();
+        }
+      };
+      const marked = await read(true);
+      expect(marked.refusal).toBeNull();
+      expect(marked.week).toBe(1);
+      expect(marked.note).toBe(0);
+      const plain = await read(false);
+      expect(plain.refusal).toBeNull();
+      expect(plain.week).toBe(0);
+      expect(plain.note).toBe(1);
     }, 120_000);
 
     it("in print, a closed card in an open list shows its body; a card in a closed list stays hidden", async () => {

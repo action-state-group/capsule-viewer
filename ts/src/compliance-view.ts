@@ -3008,7 +3008,14 @@ function decorateCalendar(
       adjudication?.chart.groups.some((g) => (g.value ?? 0) > 0) ?? false;
     // Re-grades this Result states (x-human-regrades) are read in "The judge,
     // checked by people"; the note is only for a Result that states none.
-    if (!counted && !statesRegrades(model.statements.regrades)) {
+    // A case-set calendar's Week column already says each week's sealed blind
+    // checks, from the calibration readings (#963, Sherlock2's section 7
+    // rulings), so the note is not drawn beside it.
+    if (
+      !counted &&
+      !statesRegrades(model.statements.regrades) &&
+      figure.querySelector("th.cv-wk") === null
+    ) {
       const week = el("p", "cv-k eu-week", w.t("groups.eu.week"));
       week.dataset.weeklyHumanCheck = "not-stated";
       figure.append(expandMarksIn(week));
