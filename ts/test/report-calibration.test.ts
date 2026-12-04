@@ -174,9 +174,16 @@ describe("the section beside the calendar's Week column (#987)", () => {
     readings: readonly CalibrationReading[],
     cited: number,
     weekColumn: boolean,
+    unreadSummary = false,
   ): HTMLElement | null => {
     const host = document.createElement("div");
-    renderHumanChecks(host, readings, DEFAULT_WORDS.lines, cited, weekColumn);
+    renderHumanChecks(
+      host,
+      readings,
+      DEFAULT_WORDS.lines,
+      { claims: cited, unreadSummary },
+      weekColumn,
+    );
     return host.querySelector<HTMLElement>('[data-section="human-checks"]');
   };
   const ambiguous = {
@@ -202,6 +209,14 @@ describe("the section beside the calendar's Week column (#987)", () => {
       );
       expect(cal.textContent).not.toContain("No blind check sealed");
     }
+  });
+
+  it("a cited summary the reader does not read is in the bundle: its line says it does not match, not that it is withheld", () => {
+    const cal = draw([], 1, true, true)!;
+    expect(
+      cal.querySelector('[data-calibration="not_matching"]')!.textContent,
+    ).toContain("does not match its schema");
+    expect(cal.querySelector('[data-calibration="withheld"]')).toBeNull();
   });
 
   it("a reading keeps its line beside the Week column", () => {

@@ -50,38 +50,76 @@ export function calibrationOf(
   }
 }
 
-/** How many calibration claims `result` makes, read or not. */
-export function calibrationClaimsOf(result: ResultRoot): number {
-  return result.claims.filter((c) => c.type === "calibration").length;
+/**
+ * What a Result's calibration claims cite, for a section whose reader gave
+ * no reading (capsule-viewer#987): how many claims there are, and whether one
+ * cites a disclosed calibration summary the reader does not read (another
+ * `record_version`), which is in the bundle and so is not "withheld or not
+ * in this bundle".
+ */
+export interface CitedCalibration {
+  readonly claims: number;
+  readonly unreadSummary: boolean;
+}
+
+export function citedCalibrationOf(result: ResultRoot): CitedCalibration {
+  const claims = result.claims.filter((c) => c.type === "calibration");
+  const unreadSummary = claims.some((claim) =>
+    claim.evidence.some(({ digest }) => {
+      const record = result.records.get(digest);
+      const input = record?.carriedInput ?? record?.agentInput;
+      if (input?.state !== "disclosed") return false;
+      const version = (input.payload as { record_version?: unknown } | null)
+        ?.record_version;
+      return (
+        typeof version === "string" &&
+        version.startsWith("calibration-summary/")
+      );
+    }),
+  );
+  return { claims: claims.length, unreadSummary };
 }
 
 /**
- * Draw the section. `cited` is the Result's calibration claim count
- * (`calibrationClaimsOf`): with no reading, a cited claim means its summary
- * was not disclosed, which is not "none sealed". `weekColumn` says the page's
- * calendar drew its Week column, which already says "Blind check · none
- * sealed" of every week; a Result with no calibration claim then draws no
- * section, so the page says it once (capsule-viewer#987, Sherlock2 on #976).
+ * Draw the section. `cited` is what the Result's calibration claims cite
+ * (`citedCalibrationOf`): with no reading, a cited claim means its summary is
+ * withheld, absent, or one the reader does not read, none of which is "none
+ * sealed". `weekColumn` says the page's calendar drew its Week column, which
+ * already says "Blind check · none sealed" of every week; a Result with no
+ * calibration claim then draws no section, so the page says it once
+ * (capsule-viewer#987, Sherlock2 on #976).
  */
 export function renderHumanChecks(
   host: HTMLElement,
   calibration: readonly CalibrationReading[],
   w: Words,
-  cited: number,
+  cited: CitedCalibration,
   weekColumn = false,
 ): void {
-  if (calibration.length === 0 && cited === 0 && weekColumn) return;
+  if (calibration.length === 0 && cited.claims === 0 && weekColumn) return;
   const section = el("section", "sec");
   section.dataset.section = "human-checks";
   section.append(el("h2", "", w.t("front.cal.h")));
   section.append(el("p", "lede", w.t("front.cal.lede")));
   if (calibration.length === 0) {
+    const state =
+      cited.claims === 0
+        ? undefined
+        : cited.unreadSummary
+          ? "not_matching"
+          : "withheld";
     const none = el(
       "p",
       "",
-      w.t(cited === 0 ? "front.cal.none" : "front.cal.withheld"),
+      w.t(
+        state === undefined
+          ? "front.cal.none"
+          : state === "withheld"
+            ? "front.cal.withheld"
+            : "front.cal.not-matching",
+      ),
     );
-    if (cited > 0) none.dataset.calibration = "withheld";
+    if (state !== undefined) none.dataset.calibration = state;
     section.append(none);
     host.append(section);
     return;

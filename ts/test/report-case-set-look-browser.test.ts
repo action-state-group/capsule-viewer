@@ -412,13 +412,20 @@ describe.skipIf(executablePath === undefined)(
       const bad = await read({ ...SUMMARY, agreement: { k: 3, n: 4 } });
       expect(bad.states).toEqual(["not_matching"]);
       expect(bad.text).toContain("does not match its schema");
+      // A summary of a version the reader does not read is in the bundle.
+      const other = await read({
+        ...SUMMARY,
+        record_version: "calibration-summary/v2",
+      });
+      expect(other.states).toEqual(["not_matching"]);
+      expect(other.text).not.toContain("withheld");
       const missing = await read(undefined);
       expect(missing.states).toEqual(["withheld"]);
       expect(missing.text).toContain(
         "A blind check is cited, but its summary is withheld or not in this bundle, so its counts are not shown.",
       );
       expect(missing.text).not.toContain("No blind check sealed");
-      for (const seen of [read1, bad, missing]) {
+      for (const seen of [read1, bad, other, missing]) {
         expect(seen.text).toContain("Blind checks");
         expect(seen.text).not.toMatch(/human|a person/iu);
       }

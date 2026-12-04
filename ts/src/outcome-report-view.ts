@@ -70,7 +70,7 @@ import { expandableRow } from "./report-front.js";
 import { markNotMetRow } from "./core-strip.js";
 import {
   renderHumanChecks,
-  calibrationClaimsOf,
+  citedCalibrationOf,
 } from "./report-calibration.js";
 import {
   renderTrustSection,
@@ -3668,7 +3668,7 @@ export async function drawLines(
     levels.L1,
     model.calibration,
     w,
-    calibrationClaimsOf(result),
+    citedCalibrationOf(result),
     coreWeek,
   );
   const checks = trustChecks(
