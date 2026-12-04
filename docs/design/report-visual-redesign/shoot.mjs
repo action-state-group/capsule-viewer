@@ -80,6 +80,25 @@ const contrast = () => {
   }
   return { checked, fails };
 };
+// Non-text contrast (WCAG 2.2, 1.4.11): each segment of a day tile's bar, its fill composited at its opacity, against
+// the tile it sits on, at 3:1.
+const barContrast = () => {
+  const parse = (c) => { const m = c.match(/rgba?\(([^)]+)\)/); if (!m) return null; const v = m[1].split(/[ ,/]+/).filter(Boolean).map(Number); return { r: v[0], g: v[1], b: v[2], a: v.length > 3 ? v[3] : 1 }; };
+  const over = (f, b, a) => ({ r: f.r * a + b.r * (1 - a), g: f.g * a + b.g * (1 - a), b: f.b * a + b.b * (1 - a) });
+  const lum = (c) => { const ch = [c.r, c.g, c.b].map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2]; };
+  const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  const fails = []; let checked = 0;
+  for (const seg of document.querySelectorAll("table.cv-cal .cv-bar [class^=cv-bar-]")) {
+    const r = seg.getBoundingClientRect(); if (r.width === 0 || r.height === 0) continue;
+    const td = seg.closest("td"); const tile = parse(getComputedStyle(td).backgroundColor);
+    const bg = tile && tile.a > 0 ? tile : { r: 255, g: 255, b: 255 };
+    const s = getComputedStyle(seg); const f = parse(s.fill); if (!f) continue;
+    const a = f.a * Number(s.fillOpacity) * Number(s.opacity);
+    const x = ratio(over(f, bg, a), bg); checked++;
+    if (x < 3) fails.push({ day: td.dataset.day, seg: seg.getAttribute("class"), ratio: Math.round(x * 100) / 100 });
+  }
+  return { checked, fails };
+};
 for (const name of names) {
   const r = (report[name] = { widths: {} });
   for (const width of [393, 1280, 1440]) {
@@ -101,8 +120,7 @@ for (const name of names) {
       await ready(page);
       return { ctx, page, done: async () => { csp.push(...(await page.evaluate(() => window.__csp))); await ctx.close(); } };
     };
-    let { page, done } = await open();
-    const state = await page.evaluate(() => ({
+    const stateOf = () => ({
       verify: document.querySelector(".cv-pill[data-verify]").dataset.verify,
       verdict: document.querySelector(".cv-pill[data-verify]").dataset.verdict,
       reportRoot: !!document.querySelector('.oi[data-page="outcome-report"][data-level="L1"], .cc .eu-cards, .cc[data-level], .cc .l0-card'),
@@ -112,7 +130,10 @@ for (const name of names) {
       height: document.documentElement.scrollHeight,
       daySectionsShown: [...document.querySelectorAll(".cv-day-section")].filter((e) => e.getClientRects().length > 0).length,
       daySections: document.querySelectorAll(".cv-day-section").length,
-    }));
+    });
+    let { page, done } = await open();
+    const state = await page.evaluate(stateOf);
+    const bars = await page.evaluate(barContrast);
     const c0 = await page.evaluate(contrast);
     await page.screenshot({ path: `${outDir}/${name}-${width}.png`, fullPage: true });
     // Mouse, from a page with no fragment: click a linked day tile away from its date number (the cell's lower part).
@@ -145,6 +166,8 @@ for (const name of names) {
     await done();
     // Keyboard, from a fresh load with no fragment: Tab until focus is on a day link (or the focus order cycles), Enter.
     ({ page, done } = await open());
+    // The keyboard load is checked as fully as the first: verified, report root drawn, no refusal.
+    const { verify: kVerify, verdict: kVerdict, reportRoot: kRoot, refusal: kRefusal, calendars: kCals } = await page.evaluate(stateOf);
     let tabs = 0, onDay = null, first = null, cycled = false;
     for (; tabs < 6000; tabs++) {
       await page.keyboard.press("Tab");
@@ -155,10 +178,10 @@ for (const name of names) {
     let ring = null;
     if (onDay) ring = await page.evaluate(() => { const td = document.activeElement.closest("td"); const s = getComputedStyle(td); return { shown: s.outlineStyle !== "none" && parseFloat(s.outlineWidth) > 0, style: `${s.outlineStyle} ${s.outlineWidth} ${s.outlineColor} offset ${s.outlineOffset}` }; });
     if (onDay) { await page.keyboard.press("Enter"); await twoFrames(page); }
-    const keyboard = { tabs: tabs + 1, cycled, href: onDay, ring, ...(onDay ? await page.evaluate(atDay, onDay) : {}) };
+    const keyboard = { load: { verify: kVerify, verdict: kVerdict, reportRoot: kRoot, refusal: kRefusal, calendars: kCals }, tabs: tabs + 1, cycled, href: onDay, ring, ...(onDay ? await page.evaluate(atDay, onDay) : {}) };
     await done();
     const fails = [...c0.fails, ...c1.fails];
-    r.widths[width] = { ...state, dayOverflowX, requests, errors, csp, mouse, keyboard, contrast: { checked: c0.checked + c1.checked, failCount: fails.length, fails } };
+    r.widths[width] = { ...state, bars, dayOverflowX, requests, errors, csp, mouse, keyboard, contrast: { checked: c0.checked + c1.checked, failCount: fails.length, fails } };
   }
 }
 writeFileSync(`${outDir}/checks.json`, JSON.stringify(report, null, 1));

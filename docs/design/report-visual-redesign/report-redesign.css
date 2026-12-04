@@ -336,3 +336,9 @@ html body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome .oi table.rul
 /* The core's grey square mark (open with Steven whether it stays) keeps its shape; its grey #8a93a0 is under 4.5:1 on
    the strip, the seal bar and the witness line, so it takes the muted text colour. */
 html body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome :is(.cv-strip, .cv-shell-bar, .cv-witness-notice)::before { color: var(--rpt-muted); }
+/* Codex round 2: the day tile's bar is the only judgment breakdown on a phone (the judged line is hidden under 600 px),
+   so each segment is solid and at least 3:1 (WCAG 1.4.11) against the tile: the undecided segment's 45% slate becomes
+   the muted colour. */
+html body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome .cv-cal .cv-bar .cv-bar-open { fill: var(--rpt-muted); fill-opacity: 1; }
+html body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome .cv-cal .cv-bar .cv-bar-good { fill: var(--rpt-ok); }
+html body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome .cv-cal .cv-bar .cv-bar-bad { fill: var(--rpt-bad); }

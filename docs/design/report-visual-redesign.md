@@ -228,70 +228,72 @@ count in full, with up to 20 failures listed per page and width) and `compare/*.
   refusal appeared and the report root was drawn.
 - **One calendar, mouse and keyboard.** Each page has one calendar. Mouse: a click on the lower part of the first
   linked day tile (not its number) sets the day's fragment, shows that day's section and brings its heading into
-  view. Keyboard: Tab from the top of the second load until a day tile has focus, checking that the tile shows a
+  view. Keyboard: the second load is checked like the first (verified, the report root drawn, no refusal, one calendar),
+  then Tab from its top until a day tile has focus, checking that the tile shows a
   focus outline, then Enter, with the same three checks. The open day is screenshotted (`-day.png`), then every fold
   in it is opened ("Show evidence" and the record lists) and the page is checked again for sideways overflow and
   contrast.
 - **Contrast.** Every visible text run, and every `::before` and `::after` with text content (the toggle glyphs, the
   core's square mark, the mockup's Week column), has its colour composited over the first opaque background behind
   it (the worst stop of a gradient) and is measured against 4.5:1 (3:1 for 24 px, or 18.66 px bold, and up). The
-  open day with all its folds open is included.
+  open day with all its folds open is included. Each segment of a day tile's bar, the only judgment breakdown a phone
+  shows (the judged line is hidden under 600 px), is measured as a graphic against its tile at 3:1 (WCAG 1.4.11).
 
 In short: every page, in both options and at every width, opened offline and verified, with no request, CSP
 violation, console error, refusal or sideways overflow, and mouse and keyboard each opened a day from the one
-calendar. No text run measured under AA in option A or option B. Today's pages have 52 to 1,318 per page and width,
-more than half of them (2,486 of 4,538) in the slate grey #6b7482.
+calendar. No text run measured under AA and no bar segment under 3:1 in option A or option B. Today's pages have 52 to 1,318 text runs under AA per page and width,
+more than half of them (2,486 of 4,538) in the slate grey #6b7482, and 18 undecided bar segments at 1.71 to 1.75:1.
 
 **Baseline (today's page)**
 
-| Page | Width | Seal bar | Refusal | Requests | CSP violations | Sideways overflow, page / open day (px) | Height (px) | Day sections shown on load | Mouse opens a day | Keyboard opens a day | Text runs / under AA |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| airline-week | 393 | verified | none | 0 | 0 | 0 / 0 | 10657 | 6 of 6 | yes | yes (14 Tabs, ring shown) | 1022 / 52 |
-| airline-week | 1280 | verified | none | 0 | 0 | 0 / 0 | 6973 | 6 of 6 | yes | yes (14 Tabs, ring shown) | 1048 / 52 |
-| airline-week | 1440 | verified | none | 0 | 0 | 0 / 0 | 6949 | 6 of 6 | yes | yes (14 Tabs, ring shown) | 1048 / 52 |
-| airline-month | 393 | verified | none | 0 | 0 | 0 / 0 | 20370 | 28 of 28 | yes | yes (14 Tabs, ring shown) | 1904 / 96 |
-| airline-month | 1280 | verified | none | 0 | 0 | 0 / 0 | 14999 | 28 of 28 | yes | yes (14 Tabs, ring shown) | 2020 / 96 |
-| airline-month | 1440 | verified | none | 0 | 0 | 0 / 0 | 14975 | 28 of 28 | yes | yes (14 Tabs, ring shown) | 2020 / 96 |
-| eu-week | 393 | verified | none | 0 | 0 | 0 / 0 | 31005 | 6 of 6 | yes | yes (157 Tabs, ring shown) | 2930 / 248 |
-| eu-week | 1280 | verified | none | 0 | 0 | 0 / 0 | 19346 | 6 of 6 | yes | yes (157 Tabs, ring shown) | 3166 / 456 |
-| eu-week | 1440 | verified | none | 0 | 0 | 0 / 0 | 19322 | 6 of 6 | yes | yes (157 Tabs, ring shown) | 3166 / 456 |
-| eu-month | 393 | verified | none | 0 | 0 | 0 / 0 | 48382 | 28 of 28 | yes | yes (258 Tabs, ring shown) | 5858 / 298 |
-| eu-month | 1280 | verified | none | 0 | 0 | 0 / 0 | 31955 | 28 of 28 | yes | yes (258 Tabs, ring shown) | 7000 / 1318 |
-| eu-month | 1440 | verified | none | 0 | 0 | 0 / 0 | 31931 | 28 of 28 | yes | yes (258 Tabs, ring shown) | 7000 / 1318 |
+| Page | Width | Seal bar | Refusal | Requests | CSP violations | Sideways overflow, page / open day (px) | Height (px) | Day sections shown on load | Mouse opens a day | Keyboard opens a day | Text runs / under AA | Bar segments / under 3:1 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| airline-week | 393 | verified | none | 0 | 0 | 0 / 0 | 10657 | 6 of 6 | yes | yes (14 Tabs, ring shown; second load verified, root, no refusal) | 1022 / 52 | 6 / 1 |
+| airline-week | 1280 | verified | none | 0 | 0 | 0 / 0 | 6973 | 6 of 6 | yes | yes (14 Tabs, ring shown; second load verified, root, no refusal) | 1048 / 52 | 6 / 1 |
+| airline-week | 1440 | verified | none | 0 | 0 | 0 / 0 | 6949 | 6 of 6 | yes | yes (14 Tabs, ring shown; second load verified, root, no refusal) | 1048 / 52 | 6 / 1 |
+| airline-month | 393 | verified | none | 0 | 0 | 0 / 0 | 20370 | 28 of 28 | yes | yes (14 Tabs, ring shown; second load verified, root, no refusal) | 1904 / 96 | 29 / 2 |
+| airline-month | 1280 | verified | none | 0 | 0 | 0 / 0 | 14999 | 28 of 28 | yes | yes (14 Tabs, ring shown; second load verified, root, no refusal) | 2020 / 96 | 29 / 2 |
+| airline-month | 1440 | verified | none | 0 | 0 | 0 / 0 | 14975 | 28 of 28 | yes | yes (14 Tabs, ring shown; second load verified, root, no refusal) | 2020 / 96 | 29 / 2 |
+| eu-week | 393 | verified | none | 0 | 0 | 0 / 0 | 31005 | 6 of 6 | yes | yes (157 Tabs, ring shown; second load verified, root, no refusal) | 2930 / 248 | 6 / 1 |
+| eu-week | 1280 | verified | none | 0 | 0 | 0 / 0 | 19346 | 6 of 6 | yes | yes (157 Tabs, ring shown; second load verified, root, no refusal) | 3166 / 456 | 6 / 1 |
+| eu-week | 1440 | verified | none | 0 | 0 | 0 / 0 | 19322 | 6 of 6 | yes | yes (157 Tabs, ring shown; second load verified, root, no refusal) | 3166 / 456 | 6 / 1 |
+| eu-month | 393 | verified | none | 0 | 0 | 0 / 0 | 48382 | 28 of 28 | yes | yes (258 Tabs, ring shown; second load verified, root, no refusal) | 5858 / 298 | 29 / 2 |
+| eu-month | 1280 | verified | none | 0 | 0 | 0 / 0 | 31955 | 28 of 28 | yes | yes (258 Tabs, ring shown; second load verified, root, no refusal) | 7000 / 1318 | 29 / 2 |
+| eu-month | 1440 | verified | none | 0 | 0 | 0 / 0 | 31931 | 28 of 28 | yes | yes (258 Tabs, ring shown; second load verified, root, no refusal) | 7000 / 1318 | 29 / 2 |
 
 **Mockup, option A**
 
-| Page | Width | Seal bar | Refusal | Requests | CSP violations | Sideways overflow, page / open day (px) | Height (px) | Day sections shown on load | Mouse opens a day | Keyboard opens a day | Text runs / under AA |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| airline-week | 393 | verified | none | 0 | 0 | 0 / 0 | 8131 | 0 of 6 | yes | yes (14 Tabs, ring shown) | 838 / 0 |
-| airline-week | 1280 | verified | none | 0 | 0 | 0 / 0 | 5031 | 0 of 6 | yes | yes (14 Tabs, ring shown) | 864 / 0 |
-| airline-week | 1440 | verified | none | 0 | 0 | 0 / 0 | 5031 | 0 of 6 | yes | yes (14 Tabs, ring shown) | 864 / 0 |
-| airline-month | 393 | verified | none | 0 | 0 | 0 / 0 | 8465 | 0 of 28 | yes | yes (14 Tabs, ring shown) | 948 / 0 |
-| airline-month | 1280 | verified | none | 0 | 0 | 0 / 0 | 5544 | 0 of 28 | yes | yes (14 Tabs, ring shown) | 1064 / 0 |
-| airline-month | 1440 | verified | none | 0 | 0 | 0 / 0 | 5544 | 0 of 28 | yes | yes (14 Tabs, ring shown) | 1064 / 0 |
-| eu-week | 393 | verified | none | 0 | 0 | 0 / 0 | 25800 | 0 of 6 | yes | yes (157 Tabs, ring shown) | 2440 / 0 |
-| eu-week | 1280 | verified | none | 0 | 0 | 0 / 0 | 17390 | 0 of 6 | yes | yes (157 Tabs, ring shown) | 2676 / 0 |
-| eu-week | 1440 | verified | none | 0 | 0 | 0 / 0 | 17390 | 0 of 6 | yes | yes (157 Tabs, ring shown) | 2676 / 0 |
-| eu-month | 393 | verified | none | 0 | 0 | 0 / 0 | 27759 | 0 of 28 | yes | yes (258 Tabs, ring shown) | 3189 / 0 |
-| eu-month | 1280 | verified | none | 0 | 0 | 0 / 0 | 19099 | 0 of 28 | yes | yes (258 Tabs, ring shown) | 4331 / 0 |
-| eu-month | 1440 | verified | none | 0 | 0 | 0 / 0 | 19099 | 0 of 28 | yes | yes (258 Tabs, ring shown) | 4331 / 0 |
+| Page | Width | Seal bar | Refusal | Requests | CSP violations | Sideways overflow, page / open day (px) | Height (px) | Day sections shown on load | Mouse opens a day | Keyboard opens a day | Text runs / under AA | Bar segments / under 3:1 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| airline-week | 393 | verified | none | 0 | 0 | 0 / 0 | 8131 | 0 of 6 | yes | yes (14 Tabs, ring shown; second load verified, root, no refusal) | 838 / 0 | 6 / 0 |
+| airline-week | 1280 | verified | none | 0 | 0 | 0 / 0 | 5031 | 0 of 6 | yes | yes (14 Tabs, ring shown; second load verified, root, no refusal) | 864 / 0 | 6 / 0 |
+| airline-week | 1440 | verified | none | 0 | 0 | 0 / 0 | 5031 | 0 of 6 | yes | yes (14 Tabs, ring shown; second load verified, root, no refusal) | 864 / 0 | 6 / 0 |
+| airline-month | 393 | verified | none | 0 | 0 | 0 / 0 | 8465 | 0 of 28 | yes | yes (14 Tabs, ring shown; second load verified, root, no refusal) | 948 / 0 | 29 / 0 |
+| airline-month | 1280 | verified | none | 0 | 0 | 0 / 0 | 5544 | 0 of 28 | yes | yes (14 Tabs, ring shown; second load verified, root, no refusal) | 1064 / 0 | 29 / 0 |
+| airline-month | 1440 | verified | none | 0 | 0 | 0 / 0 | 5544 | 0 of 28 | yes | yes (14 Tabs, ring shown; second load verified, root, no refusal) | 1064 / 0 | 29 / 0 |
+| eu-week | 393 | verified | none | 0 | 0 | 0 / 0 | 25800 | 0 of 6 | yes | yes (157 Tabs, ring shown; second load verified, root, no refusal) | 2440 / 0 | 6 / 0 |
+| eu-week | 1280 | verified | none | 0 | 0 | 0 / 0 | 17390 | 0 of 6 | yes | yes (157 Tabs, ring shown; second load verified, root, no refusal) | 2676 / 0 | 6 / 0 |
+| eu-week | 1440 | verified | none | 0 | 0 | 0 / 0 | 17390 | 0 of 6 | yes | yes (157 Tabs, ring shown; second load verified, root, no refusal) | 2676 / 0 | 6 / 0 |
+| eu-month | 393 | verified | none | 0 | 0 | 0 / 0 | 27759 | 0 of 28 | yes | yes (258 Tabs, ring shown; second load verified, root, no refusal) | 3189 / 0 | 29 / 0 |
+| eu-month | 1280 | verified | none | 0 | 0 | 0 / 0 | 19099 | 0 of 28 | yes | yes (258 Tabs, ring shown; second load verified, root, no refusal) | 4331 / 0 | 29 / 0 |
+| eu-month | 1440 | verified | none | 0 | 0 | 0 / 0 | 19099 | 0 of 28 | yes | yes (258 Tabs, ring shown; second load verified, root, no refusal) | 4331 / 0 | 29 / 0 |
 
 **Mockup, option B (moved)**
 
-| Page | Width | Seal bar | Refusal | Requests | CSP violations | Sideways overflow, page / open day (px) | Height (px) | Day sections shown on load | Mouse opens a day | Keyboard opens a day | Text runs / under AA |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| airline-week | 393 | verified | none | 0 | 0 | 0 / 0 | 8159 | 0 of 6 | yes | yes (14 Tabs, ring shown) | 838 / 0 |
-| airline-week | 1280 | verified | none | 0 | 0 | 0 / 0 | 5059 | 0 of 6 | yes | yes (14 Tabs, ring shown) | 864 / 0 |
-| airline-week | 1440 | verified | none | 0 | 0 | 0 / 0 | 5059 | 0 of 6 | yes | yes (14 Tabs, ring shown) | 864 / 0 |
-| airline-month | 393 | verified | none | 0 | 0 | 0 / 0 | 8493 | 0 of 28 | yes | yes (14 Tabs, ring shown) | 948 / 0 |
-| airline-month | 1280 | verified | none | 0 | 0 | 0 / 0 | 5572 | 0 of 28 | yes | yes (14 Tabs, ring shown) | 1064 / 0 |
-| airline-month | 1440 | verified | none | 0 | 0 | 0 / 0 | 5572 | 0 of 28 | yes | yes (14 Tabs, ring shown) | 1064 / 0 |
-| eu-week | 393 | verified | none | 0 | 0 | 0 / 0 | 25828 | 0 of 6 | yes | yes (157 Tabs, ring shown) | 2440 / 0 |
-| eu-week | 1280 | verified | none | 0 | 0 | 0 / 0 | 17418 | 0 of 6 | yes | yes (157 Tabs, ring shown) | 2676 / 0 |
-| eu-week | 1440 | verified | none | 0 | 0 | 0 / 0 | 17418 | 0 of 6 | yes | yes (157 Tabs, ring shown) | 2676 / 0 |
-| eu-month | 393 | verified | none | 0 | 0 | 0 / 0 | 27787 | 0 of 28 | yes | yes (258 Tabs, ring shown) | 3189 / 0 |
-| eu-month | 1280 | verified | none | 0 | 0 | 0 / 0 | 19127 | 0 of 28 | yes | yes (258 Tabs, ring shown) | 4331 / 0 |
-| eu-month | 1440 | verified | none | 0 | 0 | 0 / 0 | 19127 | 0 of 28 | yes | yes (258 Tabs, ring shown) | 4331 / 0 |
+| Page | Width | Seal bar | Refusal | Requests | CSP violations | Sideways overflow, page / open day (px) | Height (px) | Day sections shown on load | Mouse opens a day | Keyboard opens a day | Text runs / under AA | Bar segments / under 3:1 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| airline-week | 393 | verified | none | 0 | 0 | 0 / 0 | 8159 | 0 of 6 | yes | yes (14 Tabs, ring shown; second load verified, root, no refusal) | 838 / 0 | 6 / 0 |
+| airline-week | 1280 | verified | none | 0 | 0 | 0 / 0 | 5059 | 0 of 6 | yes | yes (14 Tabs, ring shown; second load verified, root, no refusal) | 864 / 0 | 6 / 0 |
+| airline-week | 1440 | verified | none | 0 | 0 | 0 / 0 | 5059 | 0 of 6 | yes | yes (14 Tabs, ring shown; second load verified, root, no refusal) | 864 / 0 | 6 / 0 |
+| airline-month | 393 | verified | none | 0 | 0 | 0 / 0 | 8493 | 0 of 28 | yes | yes (14 Tabs, ring shown; second load verified, root, no refusal) | 948 / 0 | 29 / 0 |
+| airline-month | 1280 | verified | none | 0 | 0 | 0 / 0 | 5572 | 0 of 28 | yes | yes (14 Tabs, ring shown; second load verified, root, no refusal) | 1064 / 0 | 29 / 0 |
+| airline-month | 1440 | verified | none | 0 | 0 | 0 / 0 | 5572 | 0 of 28 | yes | yes (14 Tabs, ring shown; second load verified, root, no refusal) | 1064 / 0 | 29 / 0 |
+| eu-week | 393 | verified | none | 0 | 0 | 0 / 0 | 25828 | 0 of 6 | yes | yes (157 Tabs, ring shown; second load verified, root, no refusal) | 2440 / 0 | 6 / 0 |
+| eu-week | 1280 | verified | none | 0 | 0 | 0 / 0 | 17418 | 0 of 6 | yes | yes (157 Tabs, ring shown; second load verified, root, no refusal) | 2676 / 0 | 6 / 0 |
+| eu-week | 1440 | verified | none | 0 | 0 | 0 / 0 | 17418 | 0 of 6 | yes | yes (157 Tabs, ring shown; second load verified, root, no refusal) | 2676 / 0 | 6 / 0 |
+| eu-month | 393 | verified | none | 0 | 0 | 0 / 0 | 27787 | 0 of 28 | yes | yes (258 Tabs, ring shown; second load verified, root, no refusal) | 3189 / 0 | 29 / 0 |
+| eu-month | 1280 | verified | none | 0 | 0 | 0 / 0 | 19127 | 0 of 28 | yes | yes (258 Tabs, ring shown; second load verified, root, no refusal) | 4331 / 0 | 29 / 0 |
+| eu-month | 1440 | verified | none | 0 | 0 | 0 / 0 | 19127 | 0 of 28 | yes | yes (258 Tabs, ring shown; second load verified, root, no refusal) | 4331 / 0 | 29 / 0 |
 
 ### Block by block, baseline against mockup
 
@@ -563,8 +565,8 @@ decide it and draws both.
   case tiles, title, what was checked and the result lines for the airline pages; the EU header card, two reports,
   tiles and obligation cards), with the tier note(s) that open the same region; then the core's older stack in its
   own order: the aggregate strip, the check counts and not-met rows, the opening line, the seal bar, the witness note
-  and the core identity line; then the calendar, the rest of the report, and the case-set notice last before the
-  proofs' close. The mockup draws this with CSS alone (`order`, and `display: contents` on the region that holds both
+  and the core identity line; then the calendar and the rest of the report down to its closing line, and the case-set
+  notice last, after the whole report. The mockup draws this with CSS alone (`order`, and `display: contents` on the region that holds both
   the identity line and the report card), so the document order, the reading order and the Tab order are still
   today's. That is why the frame guard accepts it (section 5), and it proves nothing about moving the elements.
   Step 2 cannot ship B as CSS order (the visual order would differ from the reading and Tab order); it would move
@@ -622,6 +624,20 @@ for the coordinator to route:
 - Print: shadows off, the page white, every day section printed open.
 - The screenshots use Liberation faces (section 1); a hand look on a Mac is step 2's.
 - Steven's EU design is not side by side here: it is private (ops company-oss u697). The outcomes target's first
-  screen is (`png/outcomes-target-*`), as a picture beside the mockup's: the target is a hand-written sample page with
-  other blocks and data, so a block-by-block table against it would compare different content; the block-by-block
-  record is against the baselines, which is what the brief asks for.
+  screen is (`png/outcomes-target-{393,1280}-first.png` beside `png/airline-month-mockup-{393,1280}-first.png`). The
+  target is a hand-written sample page with other blocks and data, so there is no block-by-block table against it;
+  the block-by-block record is against the baselines, which is what the brief asks for. What the first screens show
+  for the blocks both have, as a picture comparison (the whole target page is for the hand look at acceptance):
+
+  | Block | Target | Mockup (option A) |
+  | --- | --- | --- |
+  | Title | a full-width navy band (#232F42) with a 13 px uppercase label above a 34 px Georgia title in white, and the sample mark as a gold pill in the band | a 26 px bold navy sans title on the grey page, no band; the case-set notice card above it (option A) or below the report (option B) |
+  | Headline | a 26 px Georgia sentence on a cream (#F6F2EA) band, its numbers in green and violet, the most common miss highlighted gold | the opening line in 15 px sans, ink, below the check counts; no band, no coloured numbers (the words and their order are the runtime's) |
+  | Count tiles | three white cards (radius 14 px, 1 px border, no shadow) on the cream band: a 30 px bold navy sans number with a 16 px "of N" beside it, a two-line label | white tiles (radius 10 px) with a 3 px status-coloured top edge, a 30 px bold sans number in the status colour, the label and "of N" on one line below |
+  | Section heads | a numbered 30 px navy disc beside a 26 px Georgia head and a 16 px slate lead | 20 px bold sans heads in a white card, no number |
+  | Cards | white, 1 px warm border (#E3DED3), radius 14 px, no shadow, on a white page | white, 1 px warm border, a soft shadow, on a #f4f5f7 page |
+
+  The mockup keeps the target's palette, its card shape and its tile layout, and departs from it in three ways the
+  approval should see: no navy title band, no serif face (the target's headings and headline are serif; the note
+  takes the system sans stack everywhere, section 2), no coloured numbers inside the headline sentence, and count numbers in the status colour where the target's are navy.
+
