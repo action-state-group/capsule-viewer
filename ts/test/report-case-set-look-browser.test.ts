@@ -642,11 +642,22 @@ describe.skipIf(executablePath === undefined)(
               };
               return {
                 // a claim is a row of the card's own criteria table, which
-                // may scroll sideways inside the card: its start is in view
-                claimInView:
-                  inView(focused, false) &&
-                  focused.getBoundingClientRect().left >= -1 &&
-                  focused.getBoundingClientRect().left < window.innerWidth,
+                // may scroll sideways inside the card: its start is in view,
+                // inside that table's scroller and the viewport
+                claimInView: (() => {
+                  if (!inView(focused, false)) return false;
+                  const start = focused.getBoundingClientRect().left;
+                  const box = focused
+                    .closest(".tscroll")
+                    ?.getBoundingClientRect() ?? {
+                    left: 0,
+                    right: window.innerWidth,
+                  };
+                  return (
+                    start >= Math.max(-1, box.left - 1) &&
+                    start < Math.min(window.innerWidth, box.right)
+                  );
+                })(),
                 headInView: inView(
                   focused
                     .closest("details[data-case-card]")
@@ -805,6 +816,19 @@ describe.skipIf(executablePath === undefined)(
             const problems: string[] = [];
             const name = (e: Element) =>
               `${e.tagName.toLowerCase()}.${(e as HTMLElement).className}`;
+            // what of a box the reader can see: the viewport cut by every
+            // ancestor that clips sideways (a panel, a card, a scroller)
+            const shown = (e: Element): { left: number; right: number } => {
+              let left = 0;
+              let right = innerWidth;
+              for (let a = e.parentElement; a !== null; a = a.parentElement) {
+                if (getComputedStyle(a).overflowX === "visible") continue;
+                const r = a.getBoundingClientRect();
+                left = Math.max(left, r.left);
+                right = Math.min(right, r.right);
+              }
+              return { left, right };
+            };
             for (const e of scrollers) {
               const overflow = getComputedStyle(e).overflowX;
               if (overflow !== "auto" && overflow !== "scroll") {
@@ -841,17 +865,20 @@ describe.skipIf(executablePath === undefined)(
                   .filter((c) => c.getBoundingClientRect().width > 0)
                   .map((c) => c.getBoundingClientRect().right),
               );
-              if (right > box.right + 1)
+              const seen = shown(e);
+              if (right > Math.min(box.right, seen.right) + 1)
                 problems.push(
-                  `${name(e)}: its last column ends at ${right}, past ${box.right}`,
+                  `${name(e)}: its last column ends at ${right}, past ${Math.min(box.right, seen.right)}`,
                 );
-              if (box.right > innerWidth + 1 || box.left < -1)
-                problems.push(`${name(e)} is not inside the viewport`);
+              if (box.right > seen.right + 1 || box.left < seen.left - 1)
+                problems.push(
+                  `${name(e)} reaches ${Math.round(box.left)}..${Math.round(box.right)}, cut to ${Math.round(seen.left)}..${Math.round(seen.right)}`,
+                );
               e.scrollLeft = 0;
               e.dispatchEvent(new Event("scroll"));
             }
-            // a box that does not scroll itself is not cut by the page:
-            // every one outside another scroller lies inside the viewport
+            // a box is not cut by the page or its panel: every one outside
+            // another scroller lies inside what of it can be seen
             const all = [
               ...document.querySelectorAll<HTMLElement>(
                 ":is(.oi, .cc, .cv-charts) :is(.tscroll, .cv-view-table, .cv-chart-table, table)",
@@ -868,9 +895,10 @@ describe.skipIf(executablePath === undefined)(
               )
                 continue;
               const r = e.getBoundingClientRect();
-              if (r.left < -1 || r.right > innerWidth + 1)
+              const seen = shown(e);
+              if (r.left < seen.left - 1 || r.right > seen.right + 1)
                 problems.push(
-                  `${name(e)} reaches ${Math.round(r.left)}..${Math.round(r.right)}, outside the viewport`,
+                  `${name(e)} reaches ${Math.round(r.left)}..${Math.round(r.right)}, cut to ${Math.round(seen.left)}..${Math.round(seen.right)}`,
                 );
             }
             const days = [
