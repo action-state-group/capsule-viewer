@@ -583,9 +583,9 @@ of look that needs no spec change.
   where it is: the header, the core's opening (the strip with its mock-judge mark, the check counts, the module's one
   line), the seal bar with its witness notice, the core identity line, then the report's own card and the rest of the
   report. Only evidencebook's case-set notice moves, from above everything to after the report, so the title band
-  comes first. At 1280 px the title and the core's opening then fill the first screen; on a 393 px phone the strip
-  alone is taller than one screen (the airline-week headline starts 1086 px below the title band,
-  `compare/mockup-airline-week-393.json`), so there the first screen is the title and the start of the strip. The
+  comes first. At 1280 px the title and the core's opening then fill the first screen. On a 393 px phone the
+  first 900 px screen holds the title band, the whole strip (221 to 762 px on airline-week) and the start of the
+  check counts; the headline sentence starts at 1141 px, below it (`compare/moved-airline-week-393.json`). The
   mockup draws the move with CSS `order` on `<body>`'s children; step 2 moves the element itself in evidencebook's
   `markCaseSet` (evidencebook's `report/report.go`, which adds the notice after `BuildOfflineHTML`). No spec, no frame
   guard and no viewer element changes. P1 2 is answered by the look (the older stack is restyled and the cream band
