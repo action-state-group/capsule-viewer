@@ -1960,6 +1960,7 @@ function renderObligationDetails(
     );
     for (const row of obligation.rows) {
       const rowBox = el("div", "ck");
+      rowBox.dataset.criterionId = row.criterionId;
       rowBox.dataset.wording = row.wording.source;
       const h = el("div", "h");
       h.append(rowName(w, "span", "", row), tierBadge(row.tier, w));
