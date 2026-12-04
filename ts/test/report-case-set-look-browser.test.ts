@@ -370,6 +370,28 @@ describe.skipIf(executablePath === undefined)(
       expect(plain.text).not.toMatch(/human|a person/iu);
     }, 120_000);
 
+    // With the section gone, the Week cell is the only place the page says
+    // what is not sealed, so its "Blind check" label shows at phone width too
+    // (the UX tester's hand run of #992: at 393 px it read only "none
+    // sealed" under "WK").
+    for (const width of [393, 1280])
+      it(`at ${width} px every Week cell shows "Blind check" above "none sealed" (#987)`, async () => {
+        const { page, close } = await open(true, width);
+        try {
+          await page.waitForSelector("table.cv-cal td.cv-wk");
+          const cells = await page.evaluate(() =>
+            [...document.querySelectorAll<HTMLElement>("td.cv-wk")].map(
+              (cell) => cell.innerText.replace(/\s+/gu, " ").trim(),
+            ),
+          );
+          expect(cells.length).toBeGreaterThan(0);
+          for (const text of cells)
+            expect(text).toBe("Blind check none sealed");
+        } finally {
+          await close();
+        }
+      }, 120_000);
+
     it("with calibration records the section keeps its detail and read-error lines, in the blind-check words (#987)", async () => {
       const read = async (summary: Record<string, unknown> | undefined) => {
         const { page, close } = await open(
