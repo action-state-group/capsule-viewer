@@ -38,7 +38,7 @@ const sha = (b) => createHash("sha256").update(b).digest("hex");
 export const FROZEN_PACK_SHA256 = sha(FROZEN_PACK);
 export const CURRENT_PACK_SHA256 = sha(CURRENT_PACK);
 // The one change the current pack makes to a frozen word: it drops the "⚠️ " the frozen pack opened these three
-// with (capsule-viewer#959, u711: no emoji, words alone). The oracle's pages are read with the current word in place
+// with (capsule-viewer#959, u712: no emoji, words alone). The oracle's pages are read with the current word in place
 // of the frozen one, so the rest of each line is still compared.
 const EMOJI = "\u26a0\ufe0f ";
 export const EMOJI_DROPPED = ["asked.mismatch", "statement.mismatch", "seller.asked.mismatch"];

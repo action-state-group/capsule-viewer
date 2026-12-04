@@ -2713,7 +2713,7 @@ function drawCardParts(f: CardFrame): CardParts {
         : oc2.didNotHold > 0
           ? {
               state: "not_met",
-              // The count of deals that didn't hold, in Steven's phrase (u712, #913).
+              // The count of deals that didn't hold, in Steven's phrase (u711, #913).
               text: [
                 say2(
                   oc2.didNotHold === 1
@@ -2791,7 +2791,7 @@ function drawCardParts(f: CardFrame): CardParts {
           ),
         );
   // Warnings live in the verdict layer only: each failed trust answer, in the shared wrapper, as words in the not-met
-  // colour with no emoji (#959, Sherlock2 u711).
+  // colour with no emoji (#959, Sherlock2 u712).
   const trustWarnings =
     answers === undefined
       ? []

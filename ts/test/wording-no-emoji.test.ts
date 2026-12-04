@@ -2,7 +2,7 @@
 /**
  * The shipped wording carries no emoji (capsule-viewer#959): the PM's
  * decision u676 (2026-12-01) says emoji glyphs are presentation, not wording,
- * and the design targets carry none, so a warning is words alone (u711). The mono
+ * and the design targets carry none, so a warning is words alone (u712). The mono
  * marks the targets use (✓ ✗ ◐ ○ ✦ ⚑ ↔ → ›) are text glyphs, not emoji, and
  * stay allowed. This reads every wording pack the pages ship; the warning
  * receipt_core.js drew in code is checked on the drawn page

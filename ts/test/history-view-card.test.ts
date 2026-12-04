@@ -227,7 +227,7 @@ describe("the shared layer order and trust line (capsule-viewer#448)", () => {
     );
     const warning = p.querySelector("[data-warning]")!;
     expect(warning.getAttribute("data-warning")).toBe("as_offered");
-    // The same words as the trust answer, with no emoji (#959, u711).
+    // The same words as the trust answer, with no emoji (#959, u712).
     expect(warning.textContent).toBe("5 deals didn't go as agreed");
     expect(p.querySelector('[data-history="hero"]')!.contains(warning)).toBe(
       true,
@@ -329,7 +329,7 @@ describe("the shared layer order and trust line (capsule-viewer#448)", () => {
     expect(badge(stamped(false, false), "signed")).toBe("not-checked");
   });
 
-  it("the as-offered answer counts the deals that didn't go as agreed, and says one deal in the singular (u712, #913)", () => {
+  it("the as-offered answer counts the deals that didn't go as agreed, and says one deal in the singular (u711, #913)", () => {
     const tally = (outcomes: Json): HTMLElement => {
       const input = clone(cases["card-theirs"]) as Json;
       delete input["sample"];
