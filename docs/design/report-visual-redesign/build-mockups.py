@@ -4,7 +4,7 @@
 
     python3 build-mockups.py BASELINE.html OUT.html [--css report-redesign.css] [--variant folded]
 
-It changes only what sits outside the page's evidence: it adds `class="rpt-case-set"` to <body>, a mockup label
+It changes only what sits outside the page's evidence: it adds a mockup label
 after <body>, the stylesheet as one <style> at the end of <head>, and that style's sha256 to the CSP meta's style-src.
 The bundle, the runtime and every script stay byte for byte (checked below), so the page renders and verifies as
 the baseline does.
@@ -29,7 +29,7 @@ def build(page: str, css: str, label: str) -> str:
     out = csp.sub(lambda m: m.group(1) + f"'sha256-{digest}' ", page, count=1)
     if out.count("<body>") != 1 or out.count("</head>") != 1:
         raise SystemExit("expected one <body> and one </head>")
-    out = out.replace("<body>", '<body class="rpt-case-set">\n    <p class="rpt-mockup-label"><span>' + label + "</span></p>", 1)
+    out = out.replace("<body>", '<body>\n    <p class="rpt-mockup-label"><span>' + label + "</span></p>", 1)
     # In <head>, so it applies before the runtime's script runs: the runtime compares the core's frame (bar, strip,
     # counts, identity) as drawn before and after the report module renders, and refuses the module
     # ("presentation-failed") when its look changed in between (ts/src/evidence-graph-view.ts, looks and sameLook).

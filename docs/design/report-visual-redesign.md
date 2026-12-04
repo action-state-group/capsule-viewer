@@ -48,8 +48,7 @@ carries its bundle, and they can be regenerated: `build-mockups.py BASELINE OUT`
 2026-12-04 a rebuild of all eight matched the pages screenshotted here byte for byte. Each mockup is a single
 self-contained page that opens offline and verifies as the real page does.
 
-How they are made (`report-visual-redesign/build-mockups.py`): the baseline page gets `class="rpt-case-set"` on its
-`<body>`, a "Design mockup" label as the first element of `<body>`, the stylesheet `report-redesign.css` (plus
+How they are made (`report-visual-redesign/build-mockups.py`): the baseline page gets a "Design mockup" label as the first element of `<body>`, the stylesheet `report-redesign.css` (plus
 `report-redesign-moved.css` for option B) as one `<style>` at the end of `<head>`, and that style's sha256 in the
 page's CSP `style-src`. Nothing else changes: the bundle, the runtime and every script are byte for byte the
 baseline's (the script refuses to write otherwise), so the mockup checks its own records exactly as the page does.
@@ -103,7 +102,8 @@ links, a white page with boxes inside boxes, ten different greys, and every day 
   blue and the judged box in violet; four tiles with sans counts; obligation cards with a monospace article badge,
   the method box dashed, each test row its own bordered row with a left edge in its method's colour, "Drill into
   the sealed sessions" as a pill button.
-- **Unchanged on purpose.** The grey square mark of the core (open with Steven, #942 thread); the seal bar's and the
+- **Unchanged on purpose.** The grey square mark of the core keeps its shape (whether it stays is open with Steven,
+  #942 thread); only its grey, under 4.5:1, becomes the muted text colour. The seal bar's and the
   witness line's layout (the core's frame); every word, element and order (checked, section 5).
 
 ## 3. Tokens
@@ -169,15 +169,21 @@ as it is:
 | `tokens.json` `report` (new) → `report-tokens.generated.ts` | none yet | read by the case-set scope only: `outcome-report-styles.ts` (`.oi`), `compliance-styles.ts` (`.cc`), `chart-view.ts` (`.cv-charts`), `core-strip.ts` (`.cv-strip`, `.cv-counts`, `.cv-core-id`), `report-front-styles.ts`, `report-levels.ts`, `report-legend.ts`, `case-tiles.ts`, and the shell rules for the case-set notice and the seal bar |
 | `palette` → `frame-tokens.generated.ts` (`OUTCOME_FRAME_VARS`, `COMPLIANCE_FRAME_VARS`) | `.oi`, `.cv-strip`, `.cv-charts` (outcome vars); `.cc`, `.gr` the generic contract report (compliance vars) | values unchanged. On the case-set scope `--slate` and `--ink` are overridden to the report tokens; `.gr`, the single-Result report and every page without the scope keep today's values |
 | `shell` → `--aac-*` in `go/emitter/shell.html` and `ts/src/emitter-shell.html` (`--aac-report-width`, `-gutter`, `-box`, `--aac-ok`, `--aac-ok-bg`, `--aac-page-bg`, ...) | every page the emitter writes: the seal bar, the Checked fold, the case-set notice (`.aac-banner`), the report column, `report-page-styles.ts`'s hints, legend and row details, the generic report's `--inset` | values unchanged. The notice's and the seal bar's case-set look is added as rules under the case-set scope, so receipts, the single-Result report and the generic contract report keep theirs |
-| `kit` / `kit-dark` → `kit.css`, `kit-dark.css`, `tokens.py` | the receipt modules (`go/receipt`) | untouched |
+| `kit` / `kit-dark` → `kit.css`, `kit-dark.css`, `tokens.py` | the receipt modules (`go/receipt`), and the Python module slots that inline `static/kit.css`: the receipt slot (`src/capsule_viewer/receipt_slot/__init__.py`), Adjudications (`src/capsule_viewer/adjudications/module_slot.py`) and the standard History card (`src/capsule_viewer/standard_history/module_slot.py`) | untouched |
 | `kit` → `history-view-tokens.generated.ts` | the History page | untouched |
 | none (literal colours in `studio-view.ts`) | the studio home | untouched |
 
-The case-set scope is a class the emitter puts on `<body>` (the mockups' `rpt-case-set`) when the page shows a case
-set, the same condition that draws the case-set notice today; static from the first byte, so the frame guard reads
-the same look before and after the module renders. The single-Result report and the generic contract report, which
-share the #942 layout, keep today's look in step 2 on purpose: their bundles and goldens are other pages, and moving
-them is a separate change if Steven wants one look everywhere (section 7).
+The case-set scope is the case-set notice itself: every rule is written under
+`body:has(> .aac-banner[data-case-set])`. The notice is not the viewer's: evidencebook adds it after the viewer's
+emitter returns the page (`markCaseSet`, called from `report/report.go` after `emitter.BuildOfflineHTML`, at
+evidencebook c4de0c80), so the emitter cannot set a class on the same condition, and the runtime's own test
+(`isCaseSet`, `ts/src/case-day.ts`) runs after the frame guard's first look. The notice is in the page from the first
+byte, so a selector on it gives the frame guard the same look before and after the module renders; the mockups use
+exactly this selector, and `build-mockups.py` adds no class. A page the runtime draws as a case set that carries no
+notice (a case-set page built by another tool than evidencebook) keeps today's look; whether it should change too is
+a question for step 2 (section 7). The single-Result report and the generic contract report, which share the #942
+layout, keep today's look in step 2 on purpose: their bundles and goldens are other pages, and moving them is a
+separate change if Steven wants one look everywhere (section 7).
 
 ## 4. Per component, for step 2
 
@@ -208,84 +214,97 @@ on a case-set page with the new core styles, a token-only check for the report s
 
 <!-- BEGIN GENERATED CHECKS -->
 Run by `report-visual-redesign/shoot.mjs` and `compare.mjs` in the render environment of section 1, 2026-12-04, on
-the baseline pages and on the mockups as committed (option A) and with option B. Each run loads the page from a
-fresh context with no fragment, offline. To run them again, put the pages in `<dir>/pages/{baseline,mockup,moved}/`,
-`report-visual-redesign/*.mjs` in `<dir>/shoot/` and `ci/visual/fonts.conf` in `<dir>/`, then run
-`node shoot.mjs /w/pages/mockup /w/shots/mockup airline-week airline-month eu-week eu-month` (and the same for
-`baseline` and `moved`, then `compare.mjs BASE MOCK OUT WIDTH`) in `$VISUAL_IMAGE` from `ci/visual/env`, with `<dir>`
-mounted at `/w` and `FONTCONFIG_FILE=/w/fonts.conf`.
+the baseline pages and on the mockups as committed (option A) and with option B. To run them again, put the pages in
+`<dir>/pages/{baseline,mockup,moved}/`, `report-visual-redesign/*.mjs` in `<dir>/shoot/` and `ci/visual/fonts.conf` in
+`<dir>/`, then run `node shoot.mjs /w/pages/mockup /w/shots/mockup airline-week airline-month eu-week eu-month` (and
+the same for `baseline` and `moved`, then `compare.mjs BASE MOCK OUT WIDTH`) in `$VISUAL_IMAGE` from `ci/visual/env`,
+with `<dir>` mounted at `/w` and `FONTCONFIG_FILE=/w/fonts.conf`. The raw results are `checks/*.json` (each failure
+count in full, with up to 20 failures listed per page and width) and `compare/*.json`.
 
-- **Opens offline.** Every page loaded with the browser context offline: no request left the page, no CSP violation
-  and no console error, and the seal bar reached "verified" (the bundle's own check ran) with no presentation-failed
-  refusal and the report root drawn.
+- **Opens offline.** Each page is loaded twice, each time in a fresh browser context that is offline and has no
+  fragment: once for the screenshot and the mouse check, once for the keyboard check. Over both loads no request was
+  made for anything but the page's own file (another local file would count), no CSP violation was reported, no
+  console error was logged, the seal bar reached "verified" (the bundle's own check ran), no presentation-failed
+  refusal appeared and the report root was drawn.
 - **One calendar, mouse and keyboard.** Each page has one calendar. Mouse: a click on the lower part of the first
   linked day tile (not its number) sets the day's fragment, shows that day's section and brings its heading into
-  view. Keyboard: Tab from the top of a fresh load until a day tile has focus (its focus ring recorded), then Enter,
-  with the same three checks. The open day is screenshotted (`-day.png`) and its text scanned for contrast too.
-- **Contrast.** Every visible text run, its colour composited over the first opaque background behind it (the worst
-  stop of a gradient), against 4.5:1 (3:1 for 24 px, or 18.66 px bold, and up), with the open day included.
+  view. Keyboard: Tab from the top of the second load until a day tile has focus, checking that the tile shows a
+  focus outline, then Enter, with the same three checks. The open day is screenshotted (`-day.png`), then every fold
+  in it is opened ("Show evidence" and the record lists) and the page is checked again for sideways overflow and
+  contrast.
+- **Contrast.** Every visible text run, and every `::before` and `::after` with text content (the toggle glyphs, the
+  core's square mark, the mockup's Week column), has its colour composited over the first opaque background behind
+  it (the worst stop of a gradient) and is measured against 4.5:1 (3:1 for 24 px, or 18.66 px bold, and up). The
+  open day with all its folds open is included.
 
+In short: every page, in both options and at every width, opened offline and verified, with no request, CSP
+violation, console error, refusal or sideways overflow, and mouse and keyboard each opened a day from the one
+calendar. No text run measured under AA in option A or option B. Today's pages have 52 to 1,318 per page and width,
+more than half of them (2,486 of 4,538) in the slate grey #6b7482.
 
 **Baseline (today's page)**
 
-| Page | Width | Seal bar | Refusal | Requests | CSP violations | Sideways overflow (px) | Height (px) | Day sections shown on load | Mouse opens a day | Keyboard opens a day | Text runs / under AA |
+| Page | Width | Seal bar | Refusal | Requests | CSP violations | Sideways overflow, page / open day (px) | Height (px) | Day sections shown on load | Mouse opens a day | Keyboard opens a day | Text runs / under AA |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| airline-week | 393 | verified | none | 0 | 0 | 0 | 10657 | 6 of 6 | yes | yes (14 Tabs) | 978 / 46 |
-| airline-week | 1280 | verified | none | 0 | 0 | 0 | 6973 | 6 of 6 | yes | yes (14 Tabs) | 1004 / 46 |
-| airline-week | 1440 | verified | none | 0 | 0 | 0 | 6949 | 6 of 6 | yes | yes (14 Tabs) | 1004 / 46 |
-| airline-month | 393 | verified | none | 0 | 0 | 0 | 20370 | 28 of 28 | yes | yes (14 Tabs) | 1858 / 90 |
-| airline-month | 1280 | verified | none | 0 | 0 | 0 | 14999 | 28 of 28 | yes | yes (14 Tabs) | 1974 / 90 |
-| airline-month | 1440 | verified | none | 0 | 0 | 0 | 14975 | 28 of 28 | yes | yes (14 Tabs) | 1974 / 90 |
-| eu-week | 393 | verified | none | 0 | 0 | 0 | 31005 | 6 of 6 | yes | yes (157 Tabs) | 2826 / 240 |
-| eu-week | 1280 | verified | none | 0 | 0 | 0 | 19346 | 6 of 6 | yes | yes (157 Tabs) | 3062 / 448 |
-| eu-week | 1440 | verified | none | 0 | 0 | 0 | 19322 | 6 of 6 | yes | yes (157 Tabs) | 3062 / 448 |
-| eu-month | 393 | verified | none | 0 | 0 | 0 | 48382 | 28 of 28 | yes | yes (258 Tabs) | 5752 / 290 |
-| eu-month | 1280 | verified | none | 0 | 0 | 0 | 31955 | 28 of 28 | yes | yes (258 Tabs) | 6894 / 1310 |
-| eu-month | 1440 | verified | none | 0 | 0 | 0 | 31931 | 28 of 28 | yes | yes (258 Tabs) | 6894 / 1310 |
+| airline-week | 393 | verified | none | 0 | 0 | 0 / 0 | 10657 | 6 of 6 | yes | yes (14 Tabs, ring shown) | 1022 / 52 |
+| airline-week | 1280 | verified | none | 0 | 0 | 0 / 0 | 6973 | 6 of 6 | yes | yes (14 Tabs, ring shown) | 1048 / 52 |
+| airline-week | 1440 | verified | none | 0 | 0 | 0 / 0 | 6949 | 6 of 6 | yes | yes (14 Tabs, ring shown) | 1048 / 52 |
+| airline-month | 393 | verified | none | 0 | 0 | 0 / 0 | 20370 | 28 of 28 | yes | yes (14 Tabs, ring shown) | 1904 / 96 |
+| airline-month | 1280 | verified | none | 0 | 0 | 0 / 0 | 14999 | 28 of 28 | yes | yes (14 Tabs, ring shown) | 2020 / 96 |
+| airline-month | 1440 | verified | none | 0 | 0 | 0 / 0 | 14975 | 28 of 28 | yes | yes (14 Tabs, ring shown) | 2020 / 96 |
+| eu-week | 393 | verified | none | 0 | 0 | 0 / 0 | 31005 | 6 of 6 | yes | yes (157 Tabs, ring shown) | 2930 / 248 |
+| eu-week | 1280 | verified | none | 0 | 0 | 0 / 0 | 19346 | 6 of 6 | yes | yes (157 Tabs, ring shown) | 3166 / 456 |
+| eu-week | 1440 | verified | none | 0 | 0 | 0 / 0 | 19322 | 6 of 6 | yes | yes (157 Tabs, ring shown) | 3166 / 456 |
+| eu-month | 393 | verified | none | 0 | 0 | 0 / 0 | 48382 | 28 of 28 | yes | yes (258 Tabs, ring shown) | 5858 / 298 |
+| eu-month | 1280 | verified | none | 0 | 0 | 0 / 0 | 31955 | 28 of 28 | yes | yes (258 Tabs, ring shown) | 7000 / 1318 |
+| eu-month | 1440 | verified | none | 0 | 0 | 0 / 0 | 31931 | 28 of 28 | yes | yes (258 Tabs, ring shown) | 7000 / 1318 |
 
 **Mockup, option A**
 
-| Page | Width | Seal bar | Refusal | Requests | CSP violations | Sideways overflow (px) | Height (px) | Day sections shown on load | Mouse opens a day | Keyboard opens a day | Text runs / under AA |
+| Page | Width | Seal bar | Refusal | Requests | CSP violations | Sideways overflow, page / open day (px) | Height (px) | Day sections shown on load | Mouse opens a day | Keyboard opens a day | Text runs / under AA |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| airline-week | 393 | verified | none | 0 | 0 | 0 | 8131 | 0 of 6 | yes | yes (14 Tabs) | 790 / 0 |
-| airline-week | 1280 | verified | none | 0 | 0 | 0 | 5031 | 0 of 6 | yes | yes (14 Tabs) | 816 / 0 |
-| airline-week | 1440 | verified | none | 0 | 0 | 0 | 5031 | 0 of 6 | yes | yes (14 Tabs) | 816 / 0 |
-| airline-month | 393 | verified | none | 0 | 0 | 0 | 8465 | 0 of 28 | yes | yes (14 Tabs) | 890 / 0 |
-| airline-month | 1280 | verified | none | 0 | 0 | 0 | 5544 | 0 of 28 | yes | yes (14 Tabs) | 1006 / 0 |
-| airline-month | 1440 | verified | none | 0 | 0 | 0 | 5544 | 0 of 28 | yes | yes (14 Tabs) | 1006 / 0 |
-| eu-week | 393 | verified | none | 0 | 0 | 0 | 25800 | 0 of 6 | yes | yes (157 Tabs) | 2332 / 0 |
-| eu-week | 1280 | verified | none | 0 | 0 | 0 | 17390 | 0 of 6 | yes | yes (157 Tabs) | 2568 / 0 |
-| eu-week | 1440 | verified | none | 0 | 0 | 0 | 17390 | 0 of 6 | yes | yes (157 Tabs) | 2568 / 0 |
-| eu-month | 393 | verified | none | 0 | 0 | 0 | 27759 | 0 of 28 | yes | yes (258 Tabs) | 3071 / 0 |
-| eu-month | 1280 | verified | none | 0 | 0 | 0 | 19099 | 0 of 28 | yes | yes (258 Tabs) | 4213 / 0 |
-| eu-month | 1440 | verified | none | 0 | 0 | 0 | 19099 | 0 of 28 | yes | yes (258 Tabs) | 4213 / 0 |
+| airline-week | 393 | verified | none | 0 | 0 | 0 / 0 | 8131 | 0 of 6 | yes | yes (14 Tabs, ring shown) | 838 / 0 |
+| airline-week | 1280 | verified | none | 0 | 0 | 0 / 0 | 5031 | 0 of 6 | yes | yes (14 Tabs, ring shown) | 864 / 0 |
+| airline-week | 1440 | verified | none | 0 | 0 | 0 / 0 | 5031 | 0 of 6 | yes | yes (14 Tabs, ring shown) | 864 / 0 |
+| airline-month | 393 | verified | none | 0 | 0 | 0 / 0 | 8465 | 0 of 28 | yes | yes (14 Tabs, ring shown) | 948 / 0 |
+| airline-month | 1280 | verified | none | 0 | 0 | 0 / 0 | 5544 | 0 of 28 | yes | yes (14 Tabs, ring shown) | 1064 / 0 |
+| airline-month | 1440 | verified | none | 0 | 0 | 0 / 0 | 5544 | 0 of 28 | yes | yes (14 Tabs, ring shown) | 1064 / 0 |
+| eu-week | 393 | verified | none | 0 | 0 | 0 / 0 | 25800 | 0 of 6 | yes | yes (157 Tabs, ring shown) | 2440 / 0 |
+| eu-week | 1280 | verified | none | 0 | 0 | 0 / 0 | 17390 | 0 of 6 | yes | yes (157 Tabs, ring shown) | 2676 / 0 |
+| eu-week | 1440 | verified | none | 0 | 0 | 0 / 0 | 17390 | 0 of 6 | yes | yes (157 Tabs, ring shown) | 2676 / 0 |
+| eu-month | 393 | verified | none | 0 | 0 | 0 / 0 | 27759 | 0 of 28 | yes | yes (258 Tabs, ring shown) | 3189 / 0 |
+| eu-month | 1280 | verified | none | 0 | 0 | 0 / 0 | 19099 | 0 of 28 | yes | yes (258 Tabs, ring shown) | 4331 / 0 |
+| eu-month | 1440 | verified | none | 0 | 0 | 0 / 0 | 19099 | 0 of 28 | yes | yes (258 Tabs, ring shown) | 4331 / 0 |
 
 **Mockup, option B (moved)**
 
-| Page | Width | Seal bar | Refusal | Requests | CSP violations | Sideways overflow (px) | Height (px) | Day sections shown on load | Mouse opens a day | Keyboard opens a day | Text runs / under AA |
+| Page | Width | Seal bar | Refusal | Requests | CSP violations | Sideways overflow, page / open day (px) | Height (px) | Day sections shown on load | Mouse opens a day | Keyboard opens a day | Text runs / under AA |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| airline-week | 393 | verified | none | 0 | 0 | 0 | 8155 | 0 of 6 | yes | yes (14 Tabs) | 790 / 0 |
-| airline-week | 1280 | verified | none | 0 | 0 | 0 | 5055 | 0 of 6 | yes | yes (14 Tabs) | 816 / 0 |
-| airline-week | 1440 | verified | none | 0 | 0 | 0 | 5055 | 0 of 6 | yes | yes (14 Tabs) | 816 / 0 |
-| airline-month | 393 | verified | none | 0 | 0 | 0 | 8489 | 0 of 28 | yes | yes (14 Tabs) | 890 / 0 |
-| airline-month | 1280 | verified | none | 0 | 0 | 0 | 5568 | 0 of 28 | yes | yes (14 Tabs) | 1006 / 0 |
-| airline-month | 1440 | verified | none | 0 | 0 | 0 | 5568 | 0 of 28 | yes | yes (14 Tabs) | 1006 / 0 |
-| eu-week | 393 | verified | none | 0 | 0 | 0 | 25824 | 0 of 6 | yes | yes (157 Tabs) | 2332 / 0 |
-| eu-week | 1280 | verified | none | 0 | 0 | 0 | 17414 | 0 of 6 | yes | yes (157 Tabs) | 2568 / 0 |
-| eu-week | 1440 | verified | none | 0 | 0 | 0 | 17414 | 0 of 6 | yes | yes (157 Tabs) | 2568 / 0 |
-| eu-month | 393 | verified | none | 0 | 0 | 0 | 27783 | 0 of 28 | yes | yes (258 Tabs) | 3071 / 0 |
-| eu-month | 1280 | verified | none | 0 | 0 | 0 | 19123 | 0 of 28 | yes | yes (258 Tabs) | 4213 / 0 |
-| eu-month | 1440 | verified | none | 0 | 0 | 0 | 19123 | 0 of 28 | yes | yes (258 Tabs) | 4213 / 0 |
+| airline-week | 393 | verified | none | 0 | 0 | 0 / 0 | 8159 | 0 of 6 | yes | yes (14 Tabs, ring shown) | 838 / 0 |
+| airline-week | 1280 | verified | none | 0 | 0 | 0 / 0 | 5059 | 0 of 6 | yes | yes (14 Tabs, ring shown) | 864 / 0 |
+| airline-week | 1440 | verified | none | 0 | 0 | 0 / 0 | 5059 | 0 of 6 | yes | yes (14 Tabs, ring shown) | 864 / 0 |
+| airline-month | 393 | verified | none | 0 | 0 | 0 / 0 | 8493 | 0 of 28 | yes | yes (14 Tabs, ring shown) | 948 / 0 |
+| airline-month | 1280 | verified | none | 0 | 0 | 0 / 0 | 5572 | 0 of 28 | yes | yes (14 Tabs, ring shown) | 1064 / 0 |
+| airline-month | 1440 | verified | none | 0 | 0 | 0 / 0 | 5572 | 0 of 28 | yes | yes (14 Tabs, ring shown) | 1064 / 0 |
+| eu-week | 393 | verified | none | 0 | 0 | 0 / 0 | 25828 | 0 of 6 | yes | yes (157 Tabs, ring shown) | 2440 / 0 |
+| eu-week | 1280 | verified | none | 0 | 0 | 0 / 0 | 17418 | 0 of 6 | yes | yes (157 Tabs, ring shown) | 2676 / 0 |
+| eu-week | 1440 | verified | none | 0 | 0 | 0 / 0 | 17418 | 0 of 6 | yes | yes (157 Tabs, ring shown) | 2676 / 0 |
+| eu-month | 393 | verified | none | 0 | 0 | 0 / 0 | 27787 | 0 of 28 | yes | yes (258 Tabs, ring shown) | 3189 / 0 |
+| eu-month | 1280 | verified | none | 0 | 0 | 0 / 0 | 19127 | 0 of 28 | yes | yes (258 Tabs, ring shown) | 4331 / 0 |
+| eu-month | 1440 | verified | none | 0 | 0 | 0 / 0 | 19127 | 0 of 28 | yes | yes (258 Tabs, ring shown) | 4331 / 0 |
 
-### Block by block, baseline against mockup (option A)
+### Block by block, baseline against mockup
 
-For every block: its words and element tree (identical in every row), where it sits and how tall it is at 1280 px,
-and the look the browser computed for the block and its first heading. Both widths' raw measurements are in
-`report-visual-redesign/compare/<page>-{1280,393}.json`; at 393 the words and elements are identical too. A day section
-reads `0, 0` in the mockup because it is closed until a tile opens it (tester P2 3); opened, it is the
-`-day.png` screenshot. Font names are as the page asks: `ci/visual/fonts.conf` draws every one in Liberation.
+For every block the tables give whether its words and element tree are the same (a nested signature: each element,
+its attributes and its children), where it sits and how tall it is at 1280 px, and the look the browser computed for
+the block and its first heading. The same measurements at 393 and 1440 px are in `compare/*.json`, and the words and
+elements are identical at every width. A day section reads `0, 0` in the mockups because it is closed until a tile
+opens it (tester P2 3); opened, it is the `-day.png` screenshot. Font names are as the page asks: `ci/visual/fonts.conf`
+draws every one in Liberation.
 
-**airline-week** (words and element tree of `#app` and the notice identical to the baseline at 1280 and 393: True; page height 6973 → 5031 px at 1280, 10657 → 8131 px at 393)
+#### Option A
+
+**airline-week** (words and element tree of `#app` and the notice identical to the baseline at 393, 1280 and 1440: yes; page height 10657 → 8131 px at 393, 6973 → 5031 px at 1280, 6949 → 5031 px at 1440)
 
 | Block | Same words / elements | Top, height at 1280 (px) | Baseline look | Mockup look |
 | --- | --- | --- | --- | --- |
@@ -315,7 +334,7 @@ reads `0, 0` in the mockup because it is closed until a tile opens it (tester P2
 | legend | yes | 6818, 84 → 4833, 82 | bg none, border none, radius 0px, shadow none; head -apple-system 12.5px 400 normal #6b7482 | bg none, border none, radius 0px, shadow none; head system-ui 11.5px 400 normal #5f6877 |
 | closing line | yes | 6918, 55 → 4931, 52 | bg none, border 1px #e3ded3, radius 0px, shadow none; head -apple-system 14px 400 normal #6b7482 | bg none, border 1px #e3ded3, radius 0px, shadow none; head system-ui 12.5px 400 normal #5f6877 |
 
-**airline-month** (words and element tree of `#app` and the notice identical to the baseline at 1280 and 393: True; page height 14999 → 5544 px at 1280, 20370 → 8465 px at 393)
+**airline-month** (words and element tree of `#app` and the notice identical to the baseline at 393, 1280 and 1440: yes; page height 20370 → 8465 px at 393, 14999 → 5544 px at 1280, 14975 → 5544 px at 1440)
 
 | Block | Same words / elements | Top, height at 1280 (px) | Baseline look | Mockup look |
 | --- | --- | --- | --- | --- |
@@ -345,7 +364,7 @@ reads `0, 0` in the mockup because it is closed until a tile opens it (tester P2
 | legend | yes | 14844, 84 → 5346, 82 | bg none, border none, radius 0px, shadow none; head -apple-system 12.5px 400 normal #6b7482 | bg none, border none, radius 0px, shadow none; head system-ui 11.5px 400 normal #5f6877 |
 | closing line | yes | 14944, 55 → 5444, 52 | bg none, border 1px #e3ded3, radius 0px, shadow none; head -apple-system 14px 400 normal #6b7482 | bg none, border 1px #e3ded3, radius 0px, shadow none; head system-ui 12.5px 400 normal #5f6877 |
 
-**eu-week** (words and element tree of `#app` and the notice identical to the baseline at 1280 and 393: True; page height 19346 → 17390 px at 1280, 31005 → 25800 px at 393)
+**eu-week** (words and element tree of `#app` and the notice identical to the baseline at 393, 1280 and 1440: yes; page height 31005 → 25800 px at 393, 19346 → 17390 px at 1280, 19322 → 17390 px at 1440)
 
 | Block | Same words / elements | Top, height at 1280 (px) | Baseline look | Mockup look |
 | --- | --- | --- | --- | --- |
@@ -375,7 +394,7 @@ reads `0, 0` in the mockup because it is closed until a tile opens it (tester P2
 | legend | yes | 19191, 84 → 17192, 82 | bg none, border none, radius 0px, shadow none; head -apple-system 12.5px 400 normal #6b7482 | bg none, border none, radius 0px, shadow none; head system-ui 11.5px 400 normal #5f6877 |
 | closing line | yes | 19291, 55 → 17290, 52 | bg none, border 1px #e3ded3, radius 0px, shadow none; head -apple-system 14px 400 normal #6b7482 | bg none, border 1px #e3ded3, radius 0px, shadow none; head system-ui 12.5px 400 normal #5f6877 |
 
-**eu-month** (words and element tree of `#app` and the notice identical to the baseline at 1280 and 393: True; page height 31955 → 19099 px at 1280, 48382 → 27759 px at 393)
+**eu-month** (words and element tree of `#app` and the notice identical to the baseline at 393, 1280 and 1440: yes; page height 48382 → 27759 px at 393, 31955 → 19099 px at 1280, 31931 → 19099 px at 1440)
 
 | Block | Same words / elements | Top, height at 1280 (px) | Baseline look | Mockup look |
 | --- | --- | --- | --- | --- |
@@ -405,6 +424,130 @@ reads `0, 0` in the mockup because it is closed until a tile opens it (tester P2
 | legend | yes | 31800, 84 → 18901, 82 | bg none, border none, radius 0px, shadow none; head -apple-system 12.5px 400 normal #6b7482 | bg none, border none, radius 0px, shadow none; head system-ui 11.5px 400 normal #5f6877 |
 | closing line | yes | 31900, 55 → 18999, 52 | bg none, border 1px #e3ded3, radius 0px, shadow none; head -apple-system 14px 400 normal #6b7482 | bg none, border 1px #e3ded3, radius 0px, shadow none; head system-ui 12.5px 400 normal #5f6877 |
 
+#### Option B (moved)
+
+The tops differ from option A because the blocks are reordered (section 6).
+
+**airline-week** (words and element tree of `#app` and the notice identical to the baseline at 393, 1280 and 1440: yes; page height 10657 → 8159 px at 393, 6973 → 5059 px at 1280, 6949 → 5059 px at 1440)
+
+| Block | Same words / elements | Top, height at 1280 (px) | Baseline look | Mockup look |
+| --- | --- | --- | --- | --- |
+| case-set notice | yes | 0, 218 → 4782, 245 | bg #e3f1ea, border 1px #e3ded3, radius 10px, shadow none; head system-ui 16px 700 normal #2e7d5b | bg #ffffff, border 1px #e4e1da, radius 12px, shadow yes; head system-ui 15px 700 normal #1f2733 |
+| title | yes | 234, 24 → 67, 33 | bg none, border none, radius 0px, shadow none; head system-ui 16px 700 normal #1f2733 | bg none, border none, radius 0px, shadow none; head system-ui 26px 700 normal #232f42 |
+| aggregate strip | yes | 258, 304 → 1167, 307 | bg #faf8f4, border 1px #e3ded3, radius 10px, shadow none; head Georgia 28px 700 normal #2e7d5b | bg #ffffff, border 1px #e4e1da, radius 12px, shadow yes; head system-ui 30px 700 normal #2a7453 |
+| check counts and not-met rows | yes | 574, 268 → 1490, 161 | bg none, border none, radius 0px, shadow none; head system-ui 14px 700 normal #1b2430 | bg none, border none, radius 0px, shadow none; head system-ui 13.5px 700 normal #3f4856 |
+| opening line | yes | 859, 56 → 1667, 25 | bg none, border none, radius 0px, shadow none; head -apple-system 16px 400 normal #1f2733 | bg none, border none, radius 0px, shadow none; head system-ui 15px 400 normal #1f2733 |
+| seal bar | yes | 931, 52 → 1707, 52 | bg #e3f1ea, border 1px #2e7d5b, radius 10px, shadow none; head system-ui 16px 400 normal #1f2733 | bg #e3f1ea, border 1px #2e7d5b, radius 12px, shadow yes; head system-ui 15px 400 normal #1f2733 |
+| witness notice | yes | 988, 39 → 1767, 39 | bg none, border none, radius 0px, shadow none; head system-ui 13px 400 normal #8a6a2f | bg none, border none, radius 0px, shadow none; head system-ui 12.5px 400 normal #8a6a2f |
+| core identity | yes | 1027, 42 → 1810, 44 | bg none, border none, radius 0px, shadow none; head system-ui 16px 400 normal #1f5c99 | bg none, border none, radius 0px, shadow none; head system-ui 15px 400 normal #1f5c99 |
+| tier note(s) | yes | 1085, 20 → 113, 19 | bg none, border none, radius 0px, shadow none; head -apple-system 13px 400 normal #6b7482 | bg none, border none, radius 0px, shadow none; head system-ui 12.5px 400 normal #5f6877 |
+| outcomes card: case tiles | yes | 1161, 84 → 174, 89 | bg none, border none, radius 0px, shadow none; head Georgia 32px 700 normal #2e7d5b | bg none, border none, radius 0px, shadow none; head system-ui 32px 700 normal #2e7d5b |
+| outcomes card: title | yes | 1273, 42 → 290, 40 | bg none, border none, radius 0px, shadow none; head Georgia 28px 700 normal #232f42 | bg none, border none, radius 0px, shadow none; head system-ui 26px 700 normal #232f42 |
+| outcomes card: what was checked | yes | 1339, 240 → 359, 212 | bg none, border none, radius 0px, shadow none; head -apple-system 16px 400 normal #1f2733 | bg none, border none, radius 0px, shadow none; head system-ui 15px 400 normal #1f2733 |
+| outcomes card: result lines | yes | 1627, 317 → 599, 314 | bg none, border none, radius 0px, shadow none; head -apple-system 14.5px 700 normal #232f42 | bg none, border none, radius 0px, shadow none; head system-ui 15px 700 normal #1f2733 |
+| outcomes card: footnotes | yes | 1966, 222 → 937, 177 | bg none, border none, radius 0px, shadow none; head -apple-system 12.5px 400 normal #6b7482 | bg none, border 1px #e4e1da, radius 0px, shadow none; head system-ui 12.5px 400 normal #5f6877 |
+| calendar card | yes | 2245, 2457 → 1869, 460 | bg #ffffff, border 1px #e3ded3, radius 10px, shadow none; head system-ui 13px 400 normal #6b7482 | bg #ffffff, border 1px #e4e1da, radius 12px, shadow yes; head system-ui 17px 700 normal #232f42 |
+| calendar grid | yes | 2392, 184 → 1991, 199 | bg none, border none, radius 0px, shadow none; head system-ui 12px 400 normal #1f2733 | bg none, border none, radius 0px, shadow none; head system-ui 20px 700 normal #1f2733 |
+| day sections | yes (shown 6 → 0 of 6) | 2689, 1910 → 0, 0 | bg none, border 1px #e3ded3, radius 0px, shadow none; head system-ui 15px 700 normal #1f2733 | bg #f8f7f4, border 1px #e4e1da, radius 10px, shadow none; head system-ui 15px 700 normal #232f42 |
+| rules / tests table | yes | 4718, 1142 → 2345, 1272 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 22px 700 normal #232f42 | bg #ffffff, border 1px #e4e1da, radius 12px, shadow yes; head system-ui 20px 700 normal #232f42 |
+| human spot checks | yes | 5876, 185 → 3633, 186 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 22px 700 normal #232f42 | bg #ffffff, border 1px #e4e1da, radius 12px, shadow yes; head system-ui 20px 700 normal #232f42 |
+| trust card | yes | 6077, 293 → 3835, 317 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 19px 700 normal #232f42 | bg #ffffff, border 1px #e4e1da, radius 12px, shadow yes; head system-ui 20px 700 normal #232f42 |
+| how this page was checked | yes | 6386, 59 → 4168, 60 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head system-ui 14px 700 normal #6b7482 | bg #ffffff, border 1px #e3ded3, radius 12px, shadow yes; head system-ui 14px 700 normal #6b7482 |
+| producer's note | yes | 6461, 271 → 4244, 253 | bg #fbefd9, border 1px #e8a33d, radius 14px, shadow none; head Georgia 20px 700 normal #232f42 | bg #fffaf0, border 1px #f0dcb4, radius 12px, shadow none; head system-ui 17px 700 normal #232f42 |
+| proofs | yes | 6748, 54 → 4513, 55 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head -apple-system 16px 400 normal #1f2733 | bg #ffffff, border 1px #e4e1da, radius 12px, shadow yes; head system-ui 15px 400 normal #1f2733 |
+| legend | yes | 6818, 84 → 4584, 82 | bg none, border none, radius 0px, shadow none; head -apple-system 12.5px 400 normal #6b7482 | bg none, border none, radius 0px, shadow none; head system-ui 11.5px 400 normal #5f6877 |
+| closing line | yes | 6918, 55 → 4682, 52 | bg none, border 1px #e3ded3, radius 0px, shadow none; head -apple-system 14px 400 normal #6b7482 | bg none, border 1px #e3ded3, radius 0px, shadow none; head system-ui 12.5px 400 normal #5f6877 |
+
+**airline-month** (words and element tree of `#app` and the notice identical to the baseline at 393, 1280 and 1440: yes; page height 20370 → 8493 px at 393, 14999 → 5572 px at 1280, 14975 → 5572 px at 1440)
+
+| Block | Same words / elements | Top, height at 1280 (px) | Baseline look | Mockup look |
+| --- | --- | --- | --- | --- |
+| case-set notice | yes | 0, 218 → 5295, 245 | bg #e3f1ea, border 1px #e3ded3, radius 10px, shadow none; head system-ui 16px 700 normal #2e7d5b | bg #ffffff, border 1px #e4e1da, radius 12px, shadow yes; head system-ui 15px 700 normal #1f2733 |
+| title | yes | 234, 24 → 67, 33 | bg none, border none, radius 0px, shadow none; head system-ui 16px 700 normal #1f2733 | bg none, border none, radius 0px, shadow none; head system-ui 26px 700 normal #232f42 |
+| aggregate strip | yes | 258, 304 → 1167, 307 | bg #faf8f4, border 1px #e3ded3, radius 10px, shadow none; head Georgia 28px 700 normal #2e7d5b | bg #ffffff, border 1px #e4e1da, radius 12px, shadow yes; head system-ui 30px 700 normal #2a7453 |
+| check counts and not-met rows | yes | 574, 268 → 1490, 161 | bg none, border none, radius 0px, shadow none; head system-ui 14px 700 normal #1b2430 | bg none, border none, radius 0px, shadow none; head system-ui 13.5px 700 normal #3f4856 |
+| opening line | yes | 859, 56 → 1667, 25 | bg none, border none, radius 0px, shadow none; head -apple-system 16px 400 normal #1f2733 | bg none, border none, radius 0px, shadow none; head system-ui 15px 400 normal #1f2733 |
+| seal bar | yes | 931, 52 → 1707, 52 | bg #e3f1ea, border 1px #2e7d5b, radius 10px, shadow none; head system-ui 16px 400 normal #1f2733 | bg #e3f1ea, border 1px #2e7d5b, radius 12px, shadow yes; head system-ui 15px 400 normal #1f2733 |
+| witness notice | yes | 988, 39 → 1767, 39 | bg none, border none, radius 0px, shadow none; head system-ui 13px 400 normal #8a6a2f | bg none, border none, radius 0px, shadow none; head system-ui 12.5px 400 normal #8a6a2f |
+| core identity | yes | 1027, 42 → 1810, 44 | bg none, border none, radius 0px, shadow none; head system-ui 16px 400 normal #1f5c99 | bg none, border none, radius 0px, shadow none; head system-ui 15px 400 normal #1f5c99 |
+| tier note(s) | yes | 1085, 20 → 113, 19 | bg none, border none, radius 0px, shadow none; head -apple-system 13px 400 normal #6b7482 | bg none, border none, radius 0px, shadow none; head system-ui 12.5px 400 normal #5f6877 |
+| outcomes card: case tiles | yes | 1161, 84 → 174, 89 | bg none, border none, radius 0px, shadow none; head Georgia 32px 700 normal #2e7d5b | bg none, border none, radius 0px, shadow none; head system-ui 32px 700 normal #2e7d5b |
+| outcomes card: title | yes | 1273, 42 → 290, 40 | bg none, border none, radius 0px, shadow none; head Georgia 28px 700 normal #232f42 | bg none, border none, radius 0px, shadow none; head system-ui 26px 700 normal #232f42 |
+| outcomes card: what was checked | yes | 1339, 240 → 359, 212 | bg none, border none, radius 0px, shadow none; head -apple-system 16px 400 normal #1f2733 | bg none, border none, radius 0px, shadow none; head system-ui 15px 400 normal #1f2733 |
+| outcomes card: result lines | yes | 1627, 317 → 599, 314 | bg none, border none, radius 0px, shadow none; head -apple-system 14.5px 700 normal #232f42 | bg none, border none, radius 0px, shadow none; head system-ui 15px 700 normal #1f2733 |
+| outcomes card: footnotes | yes | 1966, 222 → 937, 177 | bg none, border none, radius 0px, shadow none; head -apple-system 12.5px 400 normal #6b7482 | bg none, border 1px #e4e1da, radius 0px, shadow none; head system-ui 12.5px 400 normal #5f6877 |
+| calendar card | yes | 2245, 10483 → 1869, 973 | bg #ffffff, border 1px #e3ded3, radius 10px, shadow none; head system-ui 13px 400 normal #6b7482 | bg #ffffff, border 1px #e4e1da, radius 12px, shadow yes; head system-ui 17px 700 normal #232f42 |
+| calendar grid | yes | 2392, 650 → 1991, 712 | bg none, border none, radius 0px, shadow none; head system-ui 12px 400 normal #1f2733 | bg none, border none, radius 0px, shadow none; head system-ui 20px 700 normal #1f2733 |
+| day sections | yes (shown 28 → 0 of 28) | 3155, 9118 → 0, 0 | bg none, border 1px #e3ded3, radius 0px, shadow none; head system-ui 15px 700 normal #1f2733 | bg #f8f7f4, border 1px #e4e1da, radius 10px, shadow none; head system-ui 15px 700 normal #232f42 |
+| rules / tests table | yes | 12744, 1142 → 2858, 1272 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 22px 700 normal #232f42 | bg #ffffff, border 1px #e4e1da, radius 12px, shadow yes; head system-ui 20px 700 normal #232f42 |
+| human spot checks | yes | 13902, 185 → 4146, 186 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 22px 700 normal #232f42 | bg #ffffff, border 1px #e4e1da, radius 12px, shadow yes; head system-ui 20px 700 normal #232f42 |
+| trust card | yes | 14103, 293 → 4348, 317 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 19px 700 normal #232f42 | bg #ffffff, border 1px #e4e1da, radius 12px, shadow yes; head system-ui 20px 700 normal #232f42 |
+| how this page was checked | yes | 14412, 59 → 4681, 60 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head system-ui 14px 700 normal #6b7482 | bg #ffffff, border 1px #e3ded3, radius 12px, shadow yes; head system-ui 14px 700 normal #6b7482 |
+| producer's note | yes | 14487, 271 → 4757, 253 | bg #fbefd9, border 1px #e8a33d, radius 14px, shadow none; head Georgia 20px 700 normal #232f42 | bg #fffaf0, border 1px #f0dcb4, radius 12px, shadow none; head system-ui 17px 700 normal #232f42 |
+| proofs | yes | 14774, 54 → 5026, 55 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head -apple-system 16px 400 normal #1f2733 | bg #ffffff, border 1px #e4e1da, radius 12px, shadow yes; head system-ui 15px 400 normal #1f2733 |
+| legend | yes | 14844, 84 → 5097, 82 | bg none, border none, radius 0px, shadow none; head -apple-system 12.5px 400 normal #6b7482 | bg none, border none, radius 0px, shadow none; head system-ui 11.5px 400 normal #5f6877 |
+| closing line | yes | 14944, 55 → 5195, 52 | bg none, border 1px #e3ded3, radius 0px, shadow none; head -apple-system 14px 400 normal #6b7482 | bg none, border 1px #e3ded3, radius 0px, shadow none; head system-ui 12.5px 400 normal #5f6877 |
+
+**eu-week** (words and element tree of `#app` and the notice identical to the baseline at 393, 1280 and 1440: yes; page height 31005 → 25828 px at 393, 19346 → 17418 px at 1280, 19322 → 17418 px at 1440)
+
+| Block | Same words / elements | Top, height at 1280 (px) | Baseline look | Mockup look |
+| --- | --- | --- | --- | --- |
+| case-set notice | yes | 0, 242 → 17119, 267 | bg #e3f1ea, border 1px #e3ded3, radius 10px, shadow none; head system-ui 16px 700 normal #2e7d5b | bg #ffffff, border 1px #e4e1da, radius 12px, shadow yes; head system-ui 15px 700 normal #1f2733 |
+| title | yes | 258, 24 → 67, 33 | bg none, border none, radius 0px, shadow none; head system-ui 16px 700 normal #1f2733 | bg none, border none, radius 0px, shadow none; head system-ui 26px 700 normal #232f42 |
+| aggregate strip | yes | 282, 348 → 1045, 348 | bg #faf8f4, border 1px #e3ded3, radius 10px, shadow none; head Georgia 28px 700 normal #2e7d5b | bg #ffffff, border 1px #e4e1da, radius 12px, shadow yes; head system-ui 30px 700 normal #2a7453 |
+| check counts and not-met rows | yes | 642, 244 → 1409, 198 | bg none, border none, radius 0px, shadow none; head system-ui 14px 700 normal #1b2430 | bg none, border none, radius 0px, shadow none; head system-ui 13.5px 700 normal #3f4856 |
+| opening line | yes | 902, 56 → 1623, 25 | bg none, border none, radius 0px, shadow none; head -apple-system 16px 400 normal #1f2733 | bg none, border none, radius 0px, shadow none; head system-ui 15px 400 normal #1f2733 |
+| seal bar | yes | 974, 52 → 1648, 52 | bg #e3f1ea, border 1px #2e7d5b, radius 10px, shadow none; head system-ui 16px 400 normal #1f2733 | bg #e3f1ea, border 1px #2e7d5b, radius 12px, shadow yes; head system-ui 15px 400 normal #1f2733 |
+| witness notice | yes | 1031, 39 → 1708, 39 | bg none, border none, radius 0px, shadow none; head system-ui 13px 400 normal #8a6a2f | bg none, border none, radius 0px, shadow none; head system-ui 12.5px 400 normal #8a6a2f |
+| core identity | yes | 1070, 42 → 1750, 44 | bg none, border none, radius 0px, shadow none; head system-ui 16px 400 normal #1f5c99 | bg none, border none, radius 0px, shadow none; head system-ui 15px 400 normal #1f5c99 |
+| tier note(s) | yes | 1128, 137 → 113, 136 | bg none, border none, radius 0px, shadow none; head -apple-system 13px 400 normal #6b7482 | bg none, border none, radius 0px, shadow none; head system-ui 12.5px 400 normal #5f6877 |
+| EU header card | yes | 1304, 279 → 285, 253 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 30px 700 normal #232f42 | bg #ffffff, border 1px #e4e1da, radius 12px, shadow yes; head system-ui 26px 700 normal #232f42 |
+| EU two reports | yes | 1599, 328 → 554, 325 | bg #ffffff, border none, radius 14px, shadow none; head Georgia 16px 700 normal #232f42 | bg #ffffff, border 1px #e4e1da, radius 12px, shadow yes; head system-ui 15px 700 normal #232f42 |
+| EU four tiles | yes | 1943, 90 → 895, 126 | bg none, border none, radius 0px, shadow none; head -apple-system 16px 400 normal #1f2733 | bg none, border none, radius 0px, shadow none; head system-ui 15px 400 normal #1f2733 |
+| EU obligation cards | yes | 2057, 3730 → 1834, 3987 | bg none, border none, radius 0px, shadow none; head Georgia 21px 700 normal #232f42 | bg none, border none, radius 0px, shadow none; head system-ui 20px 700 normal #232f42 |
+| EU judge checked by people | yes | 14158, 215 → 14738, 205 | bg #ffffff, border none, radius 14px, shadow none; head Georgia 21px 700 normal #232f42 | bg #ffffff, border 1px #e4e1da, radius 12px, shadow yes; head system-ui 20px 700 normal #232f42 |
+| calendar card | yes | 14389, 4323 → 14959, 1451 | bg #ffffff, border 1px #e3ded3, radius 10px, shadow none; head system-ui 13px 400 normal #6b7482 | bg #ffffff, border 1px #e4e1da, radius 12px, shadow yes; head system-ui 17px 700 normal #232f42 |
+| calendar grid | yes | 14536, 262 → 15081, 326 | bg none, border none, radius 0px, shadow none; head system-ui 12px 400 normal #1f2733 | bg none, border none, radius 0px, shadow none; head system-ui 20px 700 normal #1f2733 |
+| day sections | yes (shown 6 → 0 of 6) | 14911, 2821 → 0, 0 | bg none, border 1px #e3ded3, radius 0px, shadow none; head system-ui 15px 700 normal #1f2733 | bg #f8f7f4, border 1px #e4e1da, radius 10px, shadow none; head system-ui 15px 700 normal #232f42 |
+| rules / tests table | yes | 5803, 7160 → 5837, 7738 | bg #ffffff, border none, radius 14px, shadow none; head Georgia 21px 700 normal #232f42 | bg #ffffff, border 1px #e4e1da, radius 12px, shadow yes; head system-ui 20px 700 normal #232f42 |
+| findings | yes | 12979, 980 → 13591, 997 | bg #fffbf2, border none, radius 14px, shadow none; head Georgia 21px 700 normal #232f42 | bg #ffffff, border 1px #e4e1da, radius 12px, shadow yes; head system-ui 20px 700 normal #232f42 |
+| human spot checks | yes | 14158, 215 → 14738, 205 | bg #ffffff, border none, radius 14px, shadow none; head Georgia 21px 700 normal #232f42 | bg #ffffff, border 1px #e4e1da, radius 12px, shadow yes; head system-ui 20px 700 normal #232f42 |
+| trust card | yes | 18744, 287 → 16441, 317 | bg #ffffff, border none, radius 14px, shadow none; head Georgia 21px 700 normal #232f42 | bg #ffffff, border 1px #e4e1da, radius 12px, shadow yes; head system-ui 20px 700 normal #232f42 |
+| how this page was checked | yes | 19047, 59 → 16774, 60 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head system-ui 14px 700 normal #6b7482 | bg #ffffff, border 1px #e3ded3, radius 12px, shadow yes; head system-ui 14px 700 normal #6b7482 |
+| proofs | yes | 19122, 53 → 16850, 55 | bg #ffffff, border none, radius 14px, shadow none; head -apple-system 16px 400 normal #1f2733 | bg #ffffff, border 1px #e4e1da, radius 12px, shadow yes; head system-ui 15px 400 normal #1f2733 |
+| legend | yes | 19191, 84 → 16921, 82 | bg none, border none, radius 0px, shadow none; head -apple-system 12.5px 400 normal #6b7482 | bg none, border none, radius 0px, shadow none; head system-ui 11.5px 400 normal #5f6877 |
+| closing line | yes | 19291, 55 → 17019, 52 | bg none, border 1px #e3ded3, radius 0px, shadow none; head -apple-system 14px 400 normal #6b7482 | bg none, border 1px #e3ded3, radius 0px, shadow none; head system-ui 12.5px 400 normal #5f6877 |
+
+**eu-month** (words and element tree of `#app` and the notice identical to the baseline at 393, 1280 and 1440: yes; page height 48382 → 27787 px at 393, 31955 → 19127 px at 1280, 31931 → 19127 px at 1440)
+
+| Block | Same words / elements | Top, height at 1280 (px) | Baseline look | Mockup look |
+| --- | --- | --- | --- | --- |
+| case-set notice | yes | 0, 242 → 18828, 267 | bg #e3f1ea, border 1px #e3ded3, radius 10px, shadow none; head system-ui 16px 700 normal #2e7d5b | bg #ffffff, border 1px #e4e1da, radius 12px, shadow yes; head system-ui 15px 700 normal #1f2733 |
+| title | yes | 258, 24 → 67, 33 | bg none, border none, radius 0px, shadow none; head system-ui 16px 700 normal #1f2733 | bg none, border none, radius 0px, shadow none; head system-ui 26px 700 normal #232f42 |
+| aggregate strip | yes | 282, 348 → 1045, 348 | bg #faf8f4, border 1px #e3ded3, radius 10px, shadow none; head Georgia 28px 700 normal #2e7d5b | bg #ffffff, border 1px #e4e1da, radius 12px, shadow yes; head system-ui 30px 700 normal #2a7453 |
+| check counts and not-met rows | yes | 642, 268 → 1409, 236 | bg none, border none, radius 0px, shadow none; head system-ui 14px 700 normal #1b2430 | bg none, border none, radius 0px, shadow none; head system-ui 13.5px 700 normal #3f4856 |
+| opening line | yes | 926, 56 → 1661, 25 | bg none, border none, radius 0px, shadow none; head -apple-system 16px 400 normal #1f2733 | bg none, border none, radius 0px, shadow none; head system-ui 15px 400 normal #1f2733 |
+| seal bar | yes | 998, 52 → 1685, 52 | bg #e3f1ea, border 1px #2e7d5b, radius 10px, shadow none; head system-ui 16px 400 normal #1f2733 | bg #e3f1ea, border 1px #2e7d5b, radius 12px, shadow yes; head system-ui 15px 400 normal #1f2733 |
+| witness notice | yes | 1056, 39 → 1745, 39 | bg none, border none, radius 0px, shadow none; head system-ui 13px 400 normal #8a6a2f | bg none, border none, radius 0px, shadow none; head system-ui 12.5px 400 normal #8a6a2f |
+| core identity | yes | 1095, 42 → 1788, 44 | bg none, border none, radius 0px, shadow none; head system-ui 16px 400 normal #1f5c99 | bg none, border none, radius 0px, shadow none; head system-ui 15px 400 normal #1f5c99 |
+| tier note(s) | yes | 1152, 137 → 113, 136 | bg none, border none, radius 0px, shadow none; head -apple-system 13px 400 normal #6b7482 | bg none, border none, radius 0px, shadow none; head system-ui 12.5px 400 normal #5f6877 |
+| EU header card | yes | 1329, 279 → 285, 253 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head Georgia 30px 700 normal #232f42 | bg #ffffff, border 1px #e4e1da, radius 12px, shadow yes; head system-ui 26px 700 normal #232f42 |
+| EU two reports | yes | 1623, 328 → 554, 325 | bg #ffffff, border none, radius 14px, shadow none; head Georgia 16px 700 normal #232f42 | bg #ffffff, border 1px #e4e1da, radius 12px, shadow yes; head system-ui 15px 700 normal #232f42 |
+| EU four tiles | yes | 1968, 90 → 895, 126 | bg none, border none, radius 0px, shadow none; head -apple-system 16px 400 normal #1f2733 | bg none, border none, radius 0px, shadow none; head system-ui 15px 400 normal #1f2733 |
+| EU obligation cards | yes | 2081, 3854 → 1871, 4119 | bg none, border none, radius 0px, shadow none; head Georgia 21px 700 normal #232f42 | bg none, border none, radius 0px, shadow none; head system-ui 20px 700 normal #232f42 |
+| EU judge checked by people | yes | 14920, 215 → 15402, 205 | bg #ffffff, border none, radius 14px, shadow none; head Georgia 21px 700 normal #232f42 | bg #ffffff, border 1px #e4e1da, radius 12px, shadow yes; head system-ui 20px 700 normal #232f42 |
+| calendar card | yes | 15151, 16170 → 15623, 2496 | bg #ffffff, border 1px #e3ded3, radius 10px, shadow none; head system-ui 13px 400 normal #6b7482 | bg #ffffff, border 1px #e4e1da, radius 12px, shadow yes; head system-ui 17px 700 normal #232f42 |
+| calendar grid | yes | 15297, 1040 → 15745, 1371 | bg none, border none, radius 0px, shadow none; head system-ui 12px 400 normal #1f2733 | bg none, border none, radius 0px, shadow none; head system-ui 20px 700 normal #1f2733 |
+| day sections | yes (shown 28 → 0 of 28) | 16451, 13538 → 0, 0 | bg none, border 1px #e3ded3, radius 0px, shadow none; head system-ui 15px 700 normal #1f2733 | bg #f8f7f4, border 1px #e4e1da, radius 10px, shadow none; head system-ui 15px 700 normal #232f42 |
+| rules / tests table | yes | 5951, 7679 → 6007, 8137 | bg #ffffff, border none, radius 14px, shadow none; head Georgia 21px 700 normal #232f42 | bg #ffffff, border 1px #e4e1da, radius 12px, shadow yes; head system-ui 20px 700 normal #232f42 |
+| findings | yes | 13646, 1075 → 14159, 1093 | bg #fffbf2, border none, radius 14px, shadow none; head Georgia 21px 700 normal #232f42 | bg #ffffff, border 1px #e4e1da, radius 12px, shadow yes; head system-ui 20px 700 normal #232f42 |
+| human spot checks | yes | 14920, 215 → 15402, 205 | bg #ffffff, border none, radius 14px, shadow none; head Georgia 21px 700 normal #232f42 | bg #ffffff, border 1px #e4e1da, radius 12px, shadow yes; head system-ui 20px 700 normal #232f42 |
+| trust card | yes | 31353, 287 → 18150, 317 | bg #ffffff, border none, radius 14px, shadow none; head Georgia 21px 700 normal #232f42 | bg #ffffff, border 1px #e4e1da, radius 12px, shadow yes; head system-ui 20px 700 normal #232f42 |
+| how this page was checked | yes | 31656, 59 → 18484, 60 | bg #ffffff, border 1px #e3ded3, radius 14px, shadow none; head system-ui 14px 700 normal #6b7482 | bg #ffffff, border 1px #e3ded3, radius 12px, shadow yes; head system-ui 14px 700 normal #6b7482 |
+| proofs | yes | 31731, 53 → 18559, 55 | bg #ffffff, border none, radius 14px, shadow none; head -apple-system 16px 400 normal #1f2733 | bg #ffffff, border 1px #e4e1da, radius 12px, shadow yes; head system-ui 15px 400 normal #1f2733 |
+| legend | yes | 31800, 84 → 18630, 82 | bg none, border none, radius 0px, shadow none; head -apple-system 12.5px 400 normal #6b7482 | bg none, border none, radius 0px, shadow none; head system-ui 11.5px 400 normal #5f6877 |
+| closing line | yes | 31900, 55 → 18728, 52 | bg none, border 1px #e3ded3, radius 0px, shadow none; head -apple-system 14px 400 normal #6b7482 | bg none, border 1px #e3ded3, radius 0px, shadow none; head system-ui 12.5px 400 normal #5f6877 |
+
 <!-- END GENERATED CHECKS -->
 
 ## 6. The two structural findings: option A and option B (Ethan decides)
@@ -416,13 +559,25 @@ decide it and draws both.
 
 - **Option A, kept in place** (`build-mockups.py`; `png/<page>-mockup-*`). The notice moves into the column as a card and the older stack
   is restyled, both where they are today. The title starts lower than in the target.
-- **Option B, moved** (`--variant moved`; `png/<page>-moved-*`). Under the title the report's own card comes first (the case tiles,
-  title, what was checked and the result lines for the airline pages; the EU header card, two reports, tiles and
-  obligation cards); the core's older stack follows, unchanged in content and order; the case-set notice moves after
-  the report. The mockup draws it with CSS `order` only; the frame guard still accepts the page (checked, section 5),
-  because the core's parts keep their own order and only move down. Step 2 would move the elements themselves, and
-  the presentation contract's 9.1 (the core's strip and counts above the module's tiles, `contract-report-layout.md`)
-  would need its rule changed with it: that is Steven's to rule if Ethan chooses B.
+- **Option B, moved** (`--variant moved`; `png/<page>-moved-*`). Under the title the report's own card comes first (the
+  case tiles, title, what was checked and the result lines for the airline pages; the EU header card, two reports,
+  tiles and obligation cards), with the tier note(s) that open the same region; then the core's older stack in its
+  own order: the aggregate strip, the check counts and not-met rows, the opening line, the seal bar, the witness note
+  and the core identity line; then the calendar, the rest of the report, and the case-set notice last before the
+  proofs' close. The mockup draws this with CSS alone (`order`, and `display: contents` on the region that holds both
+  the identity line and the report card), so the document order, the reading order and the Tab order are still
+  today's. That is why the frame guard accepts it (section 5), and it proves nothing about moving the elements.
+  Step 2 cannot ship B as CSS order (the visual order would differ from the reading and Tab order); it would move
+  the elements, and today two rules forbid that:
+  - the presentation contract's page order (`spec/presentation-contract-v0.md`, section 9.1: the header chrome, L0's
+    opening with the core strip, the verification banner with its witness notice, then the rest of L0; nothing a
+    module supplies goes above the strip);
+  - the runtime's frame guard, which enforces that order on the elements (`ts/src/evidence-graph-view.ts`,
+    `stripIntact`: L0 directly after the header, the strip first in L0, the rest of L0 after the banner's parts, the
+    identity line first in it).
+
+  Choosing B therefore needs a change to the contract's 9.1 order (Steven's to rule; the contract now lives in this
+  repository, moved from agent-action-capsule by AAC#379) and the matching change to the guard, before step 2 can build it.
 - **Folding instead of moving** (either option): the notice could show its lead sentence with the rest behind a
   disclosure, and the older stack's tiles could be dropped where the report's tiles state the same counts (the
   tester's "counts repeat" note; Sherlock2 allows the headline and the first tile to both state the counts, a third
@@ -431,12 +586,16 @@ decide it and draws both.
 ## 7. For Sherlock2: labels and marks the layout adds
 
 - "Week" (the calendar's eighth column head; "Wk" under 760 px) and "Person's check" with "not stated" (each week's
-  cell; "not stated" alone under 760 px). The EU page already says the weekly human check "not stated" (#943); the
-  mockup draws these words from CSS only to show the column; step 2 takes them from the wording pack.
+  cell; "not stated" alone under 760 px). The mockup writes "not stated" in every week as a placeholder, from CSS,
+  only to show the column. In step 2 the column is a real header cell and one cell per week, filled from the
+  report's own data for that week (the adjudication records the page already reads, `ts/src/report-view-render.ts`),
+  and "not stated" appears only for a week that has none; the words come from the wording pack.
 - The producer mark: roman text with a 2 px violet left rule instead of italics. The legend's "producer" chip is
   unchanged.
 - No other word changes. A "Day by day" heading over the calendar (tester P3 12) would be a new label; not drawn,
   listed as optional.
+- Should a case-set page that carries no case-set notice (built by another tool) take the new look too? Step 2 as
+  proposed keys the look to the notice.
 - Should the single-Result report and the generic contract report take the same look later? This note keeps them
   unchanged.
 
@@ -462,5 +621,7 @@ for the coordinator to route:
   pages declare one.
 - Print: shadows off, the page white, every day section printed open.
 - The screenshots use Liberation faces (section 1); a hand look on a Mac is step 2's.
-- Steven's EU design is not side by side here: it is private (ops company-oss u697). The outcomes target is
-  (section 5).
+- Steven's EU design is not side by side here: it is private (ops company-oss u697). The outcomes target's first
+  screen is (`png/outcomes-target-*`), as a picture beside the mockup's: the target is a hand-written sample page with
+  other blocks and data, so a block-by-block table against it would compare different content; the block-by-block
+  record is against the baselines, which is what the brief asks for.

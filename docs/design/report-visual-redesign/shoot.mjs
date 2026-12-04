@@ -56,23 +56,52 @@ const contrast = () => {
       fails.push({ path: path.join(" > "), text: n.textContent.trim().slice(0, 50), ratio: Math.round(worst * 100) / 100, need, color: s.color });
     }
   }
+  // Generated content (::before and ::after: toggle glyphs, the mockup's Week column words) is text the walker above
+  // does not see; it is measured the same way, against the element's own backgrounds.
+  for (const el of document.body.querySelectorAll("*")) {
+    if (el.closest("script,style,noscript,[hidden]")) continue;
+    const rect = el.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0 || (el.checkVisibility && !el.checkVisibility({ opacityProperty: true, visibilityProperty: true }))) continue;
+    for (const pseudo of ["::before", "::after"]) {
+      const ps = getComputedStyle(el, pseudo);
+      const raw = ps.content;
+      if (!raw || raw === "none" || raw === "normal") continue;
+      const text = (raw.match(/"((?:[^"\\]|\\.)*)"/g) || []).map((q) => q.slice(1, -1)).join("").replace(/\\A/g, " ").trim();
+      if (!text || ps.display === "none" || ps.visibility !== "visible") continue;
+      const fg = parse(ps.color); if (!fg) continue;
+      const size = parseFloat(ps.fontSize), bold = Number(ps.fontWeight) >= 700;
+      const need = size >= 24 || (bold && size >= 18.66) ? 3 : 4.5;
+      const own = parse(ps.backgroundColor);
+      const bases = own && own.a >= 1 ? [own] : bgsOf(el);
+      const worst = Math.min(...bases.map((b) => ratio(over(fg, b), b)));
+      checked++;
+      if (worst < need) fails.push({ path: el.tagName.toLowerCase() + (el.classList.length ? "." + [...el.classList].slice(0, 2).join(".") : "") + pseudo, text: text.slice(0, 50), ratio: Math.round(worst * 100) / 100, need, color: ps.color });
+    }
+  }
   return { checked, fails };
 };
 for (const name of names) {
   const r = (report[name] = { widths: {} });
   for (const width of [393, 1280, 1440]) {
-    const ctx = await browser.newContext({ viewport: { width, height: 900 }, offline: true, deviceScaleFactor: 1, reducedMotion: "reduce", locale: "en-US", timezoneId: "America/Chicago" });
-    const requests = [], errors = [];
-    ctx.on("request", (q) => { if (!/^(file|data|about):/.test(q.url())) requests.push(q.url()); });
-    await ctx.addInitScript(() => {
-      window.__csp = [];
-      document.addEventListener("securitypolicyviolation", (e) => window.__csp.push(e.violatedDirective + " " + (e.blockedURI || "") + " " + (e.sample || "").slice(0, 40)));
-    });
-    const page = await ctx.newPage();
-    page.on("pageerror", (e) => errors.push(String(e)));
-    page.on("console", (m) => { if (m.type() === "error") errors.push(m.text().slice(0, 200)); });
-    await page.goto("file://" + dir + "/" + name + ".html");
-    await ready(page);
+    const url = "file://" + dir + "/" + name + ".html";
+    const requests = [], errors = [], csp = [];
+    // Each load is its own context, so every load's requests, errors and CSP violations are recorded; only the page's
+    // own document may load (any other URL, file: included, is a request off the page).
+    const open = async () => {
+      const ctx = await browser.newContext({ viewport: { width, height: 900 }, offline: true, deviceScaleFactor: 1, reducedMotion: "reduce", locale: "en-US", timezoneId: "America/Chicago" });
+      ctx.on("request", (q) => { if (q.url() !== url && !/^(data|about|blob):/.test(q.url())) requests.push(q.url()); });
+      await ctx.addInitScript(() => {
+        window.__csp = [];
+        document.addEventListener("securitypolicyviolation", (e) => window.__csp.push(e.violatedDirective + " " + (e.blockedURI || "") + " " + (e.sample || "").slice(0, 40)));
+      });
+      const page = await ctx.newPage();
+      page.on("pageerror", (e) => errors.push(String(e)));
+      page.on("console", (m) => { if (m.type() === "error") errors.push(m.text().slice(0, 200)); });
+      await page.goto(url);
+      await ready(page);
+      return { ctx, page, done: async () => { csp.push(...(await page.evaluate(() => window.__csp))); await ctx.close(); } };
+    };
+    let { page, done } = await open();
     const state = await page.evaluate(() => ({
       verify: document.querySelector(".cv-pill[data-verify]").dataset.verify,
       verdict: document.querySelector(".cv-pill[data-verify]").dataset.verdict,
@@ -104,10 +133,18 @@ for (const name of names) {
     // The open day, in its expanded state: its own screenshot and contrast.
     const sec = page.locator(`[data-day-section="${day}"]`);
     let c1 = { checked: 0, fails: [] };
-    if (await sec.isVisible()) { await sec.screenshot({ path: `${outDir}/${name}-${width}-day.png` }); c1 = await page.evaluate(contrast); }
+    let dayOverflowX = null;
+    if (await sec.isVisible()) {
+      await sec.screenshot({ path: `${outDir}/${name}-${width}-day.png` });
+      // Every fold in the open day opened too ("Show evidence" and the record lists), then measured.
+      await sec.evaluate((s) => s.querySelectorAll("details").forEach((d) => { d.open = true; }));
+      await twoFrames(page);
+      c1 = await page.evaluate(contrast);
+      dayOverflowX = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    }
+    await done();
     // Keyboard, from a fresh load with no fragment: Tab until focus is on a day link (or the focus order cycles), Enter.
-    await page.goto("file://" + dir + "/" + name + ".html");
-    await ready(page);
+    ({ page, done } = await open());
     let tabs = 0, onDay = null, first = null, cycled = false;
     for (; tabs < 6000; tabs++) {
       await page.keyboard.press("Tab");
@@ -116,12 +153,12 @@ for (const name of names) {
       if (first === null) first = f.id; else if (f.id === first) { cycled = true; break; }
     }
     let ring = null;
-    if (onDay) ring = await page.evaluate(() => { const td = document.activeElement.closest("td"); const s = getComputedStyle(td); return `${s.outlineStyle} ${s.outlineWidth} ${s.outlineColor} offset ${s.outlineOffset}`; });
+    if (onDay) ring = await page.evaluate(() => { const td = document.activeElement.closest("td"); const s = getComputedStyle(td); return { shown: s.outlineStyle !== "none" && parseFloat(s.outlineWidth) > 0, style: `${s.outlineStyle} ${s.outlineWidth} ${s.outlineColor} offset ${s.outlineOffset}` }; });
     if (onDay) { await page.keyboard.press("Enter"); await twoFrames(page); }
     const keyboard = { tabs: tabs + 1, cycled, href: onDay, ring, ...(onDay ? await page.evaluate(atDay, onDay) : {}) };
-    const csp = await page.evaluate(() => window.__csp);
-    r.widths[width] = { ...state, requests, errors, csp, mouse, keyboard, contrast: { checked: c0.checked + c1.checked, fails: [...c0.fails, ...c1.fails] } };
-    await ctx.close();
+    await done();
+    const fails = [...c0.fails, ...c1.fails];
+    r.widths[width] = { ...state, dayOverflowX, requests, errors, csp, mouse, keyboard, contrast: { checked: c0.checked + c1.checked, failCount: fails.length, fails } };
   }
 }
 writeFileSync(`${outDir}/checks.json`, JSON.stringify(report, null, 1));

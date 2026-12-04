@@ -8,9 +8,10 @@
     "calendars": 1,
     "refusal": [],
     "overflowX": 0,
-    "height": 8155,
+    "height": 8159,
     "daySectionsShown": 0,
     "daySections": 6,
+    "dayOverflowX": 0,
     "requests": [],
     "errors": [],
     "csp": [],
@@ -25,13 +26,17 @@
      "tabs": 14,
      "cycled": false,
      "href": "#cv-day-0-2025-11-03",
-     "ring": "solid 2px rgb(36, 84, 138) offset 2px",
+     "ring": {
+      "shown": true,
+      "style": "solid 2px rgb(36, 84, 138) offset 2px"
+     },
      "hash": "#cv-day-0-2025-11-03",
      "sectionShown": true,
      "headingInView": true
     },
     "contrast": {
-     "checked": 790,
+     "checked": 838,
+     "failCount": 0,
      "fails": []
     }
    },
@@ -42,9 +47,10 @@
     "calendars": 1,
     "refusal": [],
     "overflowX": 0,
-    "height": 5055,
+    "height": 5059,
     "daySectionsShown": 0,
     "daySections": 6,
+    "dayOverflowX": 0,
     "requests": [],
     "errors": [],
     "csp": [],
@@ -59,13 +65,17 @@
      "tabs": 14,
      "cycled": false,
      "href": "#cv-day-0-2025-11-03",
-     "ring": "solid 2px rgb(36, 84, 138) offset 2px",
+     "ring": {
+      "shown": true,
+      "style": "solid 2px rgb(36, 84, 138) offset 2px"
+     },
      "hash": "#cv-day-0-2025-11-03",
      "sectionShown": true,
      "headingInView": true
     },
     "contrast": {
-     "checked": 816,
+     "checked": 864,
+     "failCount": 0,
      "fails": []
     }
    },
@@ -76,9 +86,10 @@
     "calendars": 1,
     "refusal": [],
     "overflowX": 0,
-    "height": 5055,
+    "height": 5059,
     "daySectionsShown": 0,
     "daySections": 6,
+    "dayOverflowX": 0,
     "requests": [],
     "errors": [],
     "csp": [],
@@ -93,13 +104,17 @@
      "tabs": 14,
      "cycled": false,
      "href": "#cv-day-0-2025-11-03",
-     "ring": "solid 2px rgb(36, 84, 138) offset 2px",
+     "ring": {
+      "shown": true,
+      "style": "solid 2px rgb(36, 84, 138) offset 2px"
+     },
      "hash": "#cv-day-0-2025-11-03",
      "sectionShown": true,
      "headingInView": true
     },
     "contrast": {
-     "checked": 816,
+     "checked": 864,
+     "failCount": 0,
      "fails": []
     }
    }
@@ -114,9 +129,10 @@
     "calendars": 1,
     "refusal": [],
     "overflowX": 0,
-    "height": 8489,
+    "height": 8493,
     "daySectionsShown": 0,
     "daySections": 28,
+    "dayOverflowX": 0,
     "requests": [],
     "errors": [],
     "csp": [],
@@ -131,13 +147,17 @@
      "tabs": 14,
      "cycled": false,
      "href": "#cv-day-0-2025-11-01",
-     "ring": "solid 2px rgb(36, 84, 138) offset 2px",
+     "ring": {
+      "shown": true,
+      "style": "solid 2px rgb(36, 84, 138) offset 2px"
+     },
      "hash": "#cv-day-0-2025-11-01",
      "sectionShown": true,
      "headingInView": true
     },
     "contrast": {
-     "checked": 890,
+     "checked": 948,
+     "failCount": 0,
      "fails": []
     }
    },
@@ -148,9 +168,10 @@
     "calendars": 1,
     "refusal": [],
     "overflowX": 0,
-    "height": 5568,
+    "height": 5572,
     "daySectionsShown": 0,
     "daySections": 28,
+    "dayOverflowX": 0,
     "requests": [],
     "errors": [],
     "csp": [],
@@ -165,13 +186,17 @@
      "tabs": 14,
      "cycled": false,
      "href": "#cv-day-0-2025-11-01",
-     "ring": "solid 2px rgb(36, 84, 138) offset 2px",
+     "ring": {
+      "shown": true,
+      "style": "solid 2px rgb(36, 84, 138) offset 2px"
+     },
      "hash": "#cv-day-0-2025-11-01",
      "sectionShown": true,
      "headingInView": true
     },
     "contrast": {
-     "checked": 1006,
+     "checked": 1064,
+     "failCount": 0,
      "fails": []
     }
    },
@@ -182,9 +207,10 @@
     "calendars": 1,
     "refusal": [],
     "overflowX": 0,
-    "height": 5568,
+    "height": 5572,
     "daySectionsShown": 0,
     "daySections": 28,
+    "dayOverflowX": 0,
     "requests": [],
     "errors": [],
     "csp": [],
@@ -199,13 +225,17 @@
      "tabs": 14,
      "cycled": false,
      "href": "#cv-day-0-2025-11-01",
-     "ring": "solid 2px rgb(36, 84, 138) offset 2px",
+     "ring": {
+      "shown": true,
+      "style": "solid 2px rgb(36, 84, 138) offset 2px"
+     },
      "hash": "#cv-day-0-2025-11-01",
      "sectionShown": true,
      "headingInView": true
     },
     "contrast": {
-     "checked": 1006,
+     "checked": 1064,
+     "failCount": 0,
      "fails": []
     }
    }
@@ -220,9 +250,10 @@
     "calendars": 1,
     "refusal": [],
     "overflowX": 0,
-    "height": 25824,
+    "height": 25828,
     "daySectionsShown": 0,
     "daySections": 6,
+    "dayOverflowX": 0,
     "requests": [],
     "errors": [],
     "csp": [],
@@ -237,13 +268,17 @@
      "tabs": 157,
      "cycled": false,
      "href": "#cv-day-0-2025-11-03",
-     "ring": "solid 2px rgb(36, 84, 138) offset 2px",
+     "ring": {
+      "shown": true,
+      "style": "solid 2px rgb(36, 84, 138) offset 2px"
+     },
      "hash": "#cv-day-0-2025-11-03",
      "sectionShown": true,
      "headingInView": true
     },
     "contrast": {
-     "checked": 2332,
+     "checked": 2440,
+     "failCount": 0,
      "fails": []
     }
    },
@@ -254,9 +289,10 @@
     "calendars": 1,
     "refusal": [],
     "overflowX": 0,
-    "height": 17414,
+    "height": 17418,
     "daySectionsShown": 0,
     "daySections": 6,
+    "dayOverflowX": 0,
     "requests": [],
     "errors": [],
     "csp": [],
@@ -271,13 +307,17 @@
      "tabs": 157,
      "cycled": false,
      "href": "#cv-day-0-2025-11-03",
-     "ring": "solid 2px rgb(36, 84, 138) offset 2px",
+     "ring": {
+      "shown": true,
+      "style": "solid 2px rgb(36, 84, 138) offset 2px"
+     },
      "hash": "#cv-day-0-2025-11-03",
      "sectionShown": true,
      "headingInView": true
     },
     "contrast": {
-     "checked": 2568,
+     "checked": 2676,
+     "failCount": 0,
      "fails": []
     }
    },
@@ -288,9 +328,10 @@
     "calendars": 1,
     "refusal": [],
     "overflowX": 0,
-    "height": 17414,
+    "height": 17418,
     "daySectionsShown": 0,
     "daySections": 6,
+    "dayOverflowX": 0,
     "requests": [],
     "errors": [],
     "csp": [],
@@ -305,13 +346,17 @@
      "tabs": 157,
      "cycled": false,
      "href": "#cv-day-0-2025-11-03",
-     "ring": "solid 2px rgb(36, 84, 138) offset 2px",
+     "ring": {
+      "shown": true,
+      "style": "solid 2px rgb(36, 84, 138) offset 2px"
+     },
      "hash": "#cv-day-0-2025-11-03",
      "sectionShown": true,
      "headingInView": true
     },
     "contrast": {
-     "checked": 2568,
+     "checked": 2676,
+     "failCount": 0,
      "fails": []
     }
    }
@@ -326,9 +371,10 @@
     "calendars": 1,
     "refusal": [],
     "overflowX": 0,
-    "height": 27783,
+    "height": 27787,
     "daySectionsShown": 0,
     "daySections": 28,
+    "dayOverflowX": 0,
     "requests": [],
     "errors": [],
     "csp": [],
@@ -343,13 +389,17 @@
      "tabs": 258,
      "cycled": false,
      "href": "#cv-day-0-2025-11-01",
-     "ring": "solid 2px rgb(36, 84, 138) offset 2px",
+     "ring": {
+      "shown": true,
+      "style": "solid 2px rgb(36, 84, 138) offset 2px"
+     },
      "hash": "#cv-day-0-2025-11-01",
      "sectionShown": true,
      "headingInView": true
     },
     "contrast": {
-     "checked": 3071,
+     "checked": 3189,
+     "failCount": 0,
      "fails": []
     }
    },
@@ -360,9 +410,10 @@
     "calendars": 1,
     "refusal": [],
     "overflowX": 0,
-    "height": 19123,
+    "height": 19127,
     "daySectionsShown": 0,
     "daySections": 28,
+    "dayOverflowX": 0,
     "requests": [],
     "errors": [],
     "csp": [],
@@ -377,13 +428,17 @@
      "tabs": 258,
      "cycled": false,
      "href": "#cv-day-0-2025-11-01",
-     "ring": "solid 2px rgb(36, 84, 138) offset 2px",
+     "ring": {
+      "shown": true,
+      "style": "solid 2px rgb(36, 84, 138) offset 2px"
+     },
      "hash": "#cv-day-0-2025-11-01",
      "sectionShown": true,
      "headingInView": true
     },
     "contrast": {
-     "checked": 4213,
+     "checked": 4331,
+     "failCount": 0,
      "fails": []
     }
    },
@@ -394,9 +449,10 @@
     "calendars": 1,
     "refusal": [],
     "overflowX": 0,
-    "height": 19123,
+    "height": 19127,
     "daySectionsShown": 0,
     "daySections": 28,
+    "dayOverflowX": 0,
     "requests": [],
     "errors": [],
     "csp": [],
@@ -411,13 +467,17 @@
      "tabs": 258,
      "cycled": false,
      "href": "#cv-day-0-2025-11-01",
-     "ring": "solid 2px rgb(36, 84, 138) offset 2px",
+     "ring": {
+      "shown": true,
+      "style": "solid 2px rgb(36, 84, 138) offset 2px"
+     },
      "hash": "#cv-day-0-2025-11-01",
      "sectionShown": true,
      "headingInView": true
     },
     "contrast": {
-     "checked": 4213,
+     "checked": 4331,
+     "failCount": 0,
      "fails": []
     }
    }

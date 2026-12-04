@@ -1,5 +1,5 @@
 // Block-by-block: for each block of a page, baseline vs mockup at one width: present, words (textContent digest),
-// structure (tag sequence digest), box (top, height) and the look (background, border, radius, heading font).
+// structure (nested element tree with attributes, digest), box (top, height) and the look (background, border, radius, heading font).
 import { chromium } from "playwright-core";
 import { createHash } from "node:crypto";
 import { writeFileSync } from "node:fs";
@@ -24,14 +24,20 @@ const BLOCKS = [
 ];
 const browser = await chromium.launch({ args: ["--font-render-hinting=none"] });
 const measure = async (file) => {
-  const page = await (await browser.newContext({ viewport: { width, height: 900 }, offline: true, deviceScaleFactor: 1, reducedMotion: "reduce" })).newPage();
+  const ctx = await browser.newContext({ viewport: { width, height: 900 }, offline: true, deviceScaleFactor: 1, reducedMotion: "reduce" });
+  // One fixed clock for both pages: the closing line prints the time the page checked itself, which otherwise
+  // differs between the two loads when they straddle a minute.
+  await ctx.clock.setFixedTime(new Date("2026-12-04T12:00:00Z"));
+  const page = await ctx.newPage();
   await page.goto("file://" + file);
   await page.waitForFunction(() => { const p = document.querySelector(".cv-pill[data-verify]"); return p && p.dataset.verify !== "checking" && document.querySelector("[data-region=L2]"); }, null, { timeout: 120000 });
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(300);
   const res = await page.evaluate((BLOCKS) => {
     const out = {};
-    const tags = (el) => { const a = []; const w = document.createTreeWalker(el, NodeFilter.SHOW_ELEMENT); for (let n = el; n; n = w.nextNode()) if (!n.classList?.contains("rpt-mockup-label")) a.push(n.tagName); return a.join(","); };
+    // The element tree with its parent-child shape and each element's attributes (the mockup label left out), so a
+    // moved, added or re-parented element changes the signature, not only a changed tag sequence.
+    const tags = (el) => el.classList?.contains("rpt-mockup-label") ? "" : `${el.tagName}[${[...el.attributes].filter((a) => a.name !== "style").map((a) => a.name + "=" + a.value).sort().join(" ")}](${[...el.children].map(tags).join(",")})`;
     for (const [name, sel] of BLOCKS) {
       const els = [...document.querySelectorAll(sel)];
       if (!els.length) continue;

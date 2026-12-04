@@ -5,18 +5,22 @@
  *  - P1 1: the case-set notice moves from the top of the page to after the report, above the proofs' close.
  *  - P1 2: the report's own designed card (title, case tiles, what was checked, result lines) comes first under the
  *    title; the core's older stack (evaluation tiles, check counts, not-met rows, opening line, seal bar, witness
- *    note, identity) follows it, unchanged in content and order.
+ *    note, identity) follows it, in its own order. The identity line sits inside the L0-rest region with the
+ *    report card, so that region is drawn as "display: contents" and the identity line is ordered after the
+ *    witness note. The tier note(s) stay with the report card.
  */
-html body.rpt-case-set { display: flex; flex-direction: column; }
-html body.rpt-case-set > .rpt-mockup-label { order: 0; }
-html body.rpt-case-set > #app.cv-shell-chrome { order: 1; width: 100%; display: flex; flex-direction: column; }
-html body.rpt-case-set > .aac-banner[data-case-set] { order: 2; margin-top: 0; margin-bottom: 32px; }
-html body.rpt-case-set > script, html body.rpt-case-set > noscript { order: 3; }
-html body.rpt-case-set > #app.cv-shell-chrome > header[data-presentation="header"] { order: 0; }
-html body.rpt-case-set > #app.cv-shell-chrome > [data-region="L0-rest"] { order: 1; }
-html body.rpt-case-set > #app.cv-shell-chrome > [data-region="L0"] { order: 2; }
-html body.rpt-case-set > #app.cv-shell-chrome > .cv-shell-bar { order: 3; }
-html body.rpt-case-set > #app.cv-shell-chrome > .cv-witness-notice, html body.rpt-case-set > #app.cv-shell-chrome > .cv-banner-detail { order: 4; }
-html body.rpt-case-set > #app.cv-shell-chrome > [data-region="L1"] { order: 5; }
-html body.rpt-case-set > #app.cv-shell-chrome > [data-region="L2"] { order: 6; }
-html body.rpt-case-set > #app.cv-shell-chrome > [data-region="L0"] { margin-top: 8px; }
+html body:has(> .aac-banner[data-case-set]) { display: flex; flex-direction: column; }
+html body:has(> .aac-banner[data-case-set]) > .rpt-mockup-label { order: 0; }
+html body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome { order: 1; width: 100%; display: flex; flex-direction: column; }
+html body:has(> .aac-banner[data-case-set]) > .aac-banner[data-case-set] { order: 2; margin-top: 0; margin-bottom: 32px; }
+html body:has(> .aac-banner[data-case-set]) > script, html body:has(> .aac-banner[data-case-set]) > noscript { order: 3; }
+html body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome > header[data-presentation="header"] { order: 0; }
+html body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome > [data-region="L0-rest"] { display: contents; }
+html body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome > [data-region="L0-rest"] > * { order: 1; }
+html body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome > [data-region="L0-rest"] > .cv-core-id { order: 5; }
+html body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome > [data-region="L0"] { order: 2; }
+html body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome > .cv-shell-bar { order: 3; }
+html body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome > .cv-witness-notice, html body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome > .cv-banner-detail { order: 4; }
+html body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome > [data-region="L1"] { order: 6; }
+html body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome > [data-region="L2"] { order: 7; }
+html body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome > [data-region="L0"] { margin-top: 8px; }

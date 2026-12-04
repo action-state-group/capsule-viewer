@@ -11,6 +11,7 @@
     "height": 8131,
     "daySectionsShown": 0,
     "daySections": 6,
+    "dayOverflowX": 0,
     "requests": [],
     "errors": [],
     "csp": [],
@@ -25,13 +26,17 @@
      "tabs": 14,
      "cycled": false,
      "href": "#cv-day-0-2025-11-03",
-     "ring": "solid 2px rgb(36, 84, 138) offset 2px",
+     "ring": {
+      "shown": true,
+      "style": "solid 2px rgb(36, 84, 138) offset 2px"
+     },
      "hash": "#cv-day-0-2025-11-03",
      "sectionShown": true,
      "headingInView": true
     },
     "contrast": {
-     "checked": 790,
+     "checked": 838,
+     "failCount": 0,
      "fails": []
     }
    },
@@ -45,6 +50,7 @@
     "height": 5031,
     "daySectionsShown": 0,
     "daySections": 6,
+    "dayOverflowX": 0,
     "requests": [],
     "errors": [],
     "csp": [],
@@ -59,13 +65,17 @@
      "tabs": 14,
      "cycled": false,
      "href": "#cv-day-0-2025-11-03",
-     "ring": "solid 2px rgb(36, 84, 138) offset 2px",
+     "ring": {
+      "shown": true,
+      "style": "solid 2px rgb(36, 84, 138) offset 2px"
+     },
      "hash": "#cv-day-0-2025-11-03",
      "sectionShown": true,
      "headingInView": true
     },
     "contrast": {
-     "checked": 816,
+     "checked": 864,
+     "failCount": 0,
      "fails": []
     }
    },
@@ -79,6 +89,7 @@
     "height": 5031,
     "daySectionsShown": 0,
     "daySections": 6,
+    "dayOverflowX": 0,
     "requests": [],
     "errors": [],
     "csp": [],
@@ -93,13 +104,17 @@
      "tabs": 14,
      "cycled": false,
      "href": "#cv-day-0-2025-11-03",
-     "ring": "solid 2px rgb(36, 84, 138) offset 2px",
+     "ring": {
+      "shown": true,
+      "style": "solid 2px rgb(36, 84, 138) offset 2px"
+     },
      "hash": "#cv-day-0-2025-11-03",
      "sectionShown": true,
      "headingInView": true
     },
     "contrast": {
-     "checked": 816,
+     "checked": 864,
+     "failCount": 0,
      "fails": []
     }
    }
@@ -117,6 +132,7 @@
     "height": 8465,
     "daySectionsShown": 0,
     "daySections": 28,
+    "dayOverflowX": 0,
     "requests": [],
     "errors": [],
     "csp": [],
@@ -131,13 +147,17 @@
      "tabs": 14,
      "cycled": false,
      "href": "#cv-day-0-2025-11-01",
-     "ring": "solid 2px rgb(36, 84, 138) offset 2px",
+     "ring": {
+      "shown": true,
+      "style": "solid 2px rgb(36, 84, 138) offset 2px"
+     },
      "hash": "#cv-day-0-2025-11-01",
      "sectionShown": true,
      "headingInView": true
     },
     "contrast": {
-     "checked": 890,
+     "checked": 948,
+     "failCount": 0,
      "fails": []
     }
    },
@@ -151,6 +171,7 @@
     "height": 5544,
     "daySectionsShown": 0,
     "daySections": 28,
+    "dayOverflowX": 0,
     "requests": [],
     "errors": [],
     "csp": [],
@@ -165,13 +186,17 @@
      "tabs": 14,
      "cycled": false,
      "href": "#cv-day-0-2025-11-01",
-     "ring": "solid 2px rgb(36, 84, 138) offset 2px",
+     "ring": {
+      "shown": true,
+      "style": "solid 2px rgb(36, 84, 138) offset 2px"
+     },
      "hash": "#cv-day-0-2025-11-01",
      "sectionShown": true,
      "headingInView": true
     },
     "contrast": {
-     "checked": 1006,
+     "checked": 1064,
+     "failCount": 0,
      "fails": []
     }
    },
@@ -185,6 +210,7 @@
     "height": 5544,
     "daySectionsShown": 0,
     "daySections": 28,
+    "dayOverflowX": 0,
     "requests": [],
     "errors": [],
     "csp": [],
@@ -199,13 +225,17 @@
      "tabs": 14,
      "cycled": false,
      "href": "#cv-day-0-2025-11-01",
-     "ring": "solid 2px rgb(36, 84, 138) offset 2px",
+     "ring": {
+      "shown": true,
+      "style": "solid 2px rgb(36, 84, 138) offset 2px"
+     },
      "hash": "#cv-day-0-2025-11-01",
      "sectionShown": true,
      "headingInView": true
     },
     "contrast": {
-     "checked": 1006,
+     "checked": 1064,
+     "failCount": 0,
      "fails": []
     }
    }
@@ -223,6 +253,7 @@
     "height": 25800,
     "daySectionsShown": 0,
     "daySections": 6,
+    "dayOverflowX": 0,
     "requests": [],
     "errors": [],
     "csp": [],
@@ -237,13 +268,17 @@
      "tabs": 157,
      "cycled": false,
      "href": "#cv-day-0-2025-11-03",
-     "ring": "solid 2px rgb(36, 84, 138) offset 2px",
+     "ring": {
+      "shown": true,
+      "style": "solid 2px rgb(36, 84, 138) offset 2px"
+     },
      "hash": "#cv-day-0-2025-11-03",
      "sectionShown": true,
      "headingInView": true
     },
     "contrast": {
-     "checked": 2332,
+     "checked": 2440,
+     "failCount": 0,
      "fails": []
     }
    },
@@ -257,6 +292,7 @@
     "height": 17390,
     "daySectionsShown": 0,
     "daySections": 6,
+    "dayOverflowX": 0,
     "requests": [],
     "errors": [],
     "csp": [],
@@ -271,13 +307,17 @@
      "tabs": 157,
      "cycled": false,
      "href": "#cv-day-0-2025-11-03",
-     "ring": "solid 2px rgb(36, 84, 138) offset 2px",
+     "ring": {
+      "shown": true,
+      "style": "solid 2px rgb(36, 84, 138) offset 2px"
+     },
      "hash": "#cv-day-0-2025-11-03",
      "sectionShown": true,
      "headingInView": true
     },
     "contrast": {
-     "checked": 2568,
+     "checked": 2676,
+     "failCount": 0,
      "fails": []
     }
    },
@@ -291,6 +331,7 @@
     "height": 17390,
     "daySectionsShown": 0,
     "daySections": 6,
+    "dayOverflowX": 0,
     "requests": [],
     "errors": [],
     "csp": [],
@@ -305,13 +346,17 @@
      "tabs": 157,
      "cycled": false,
      "href": "#cv-day-0-2025-11-03",
-     "ring": "solid 2px rgb(36, 84, 138) offset 2px",
+     "ring": {
+      "shown": true,
+      "style": "solid 2px rgb(36, 84, 138) offset 2px"
+     },
      "hash": "#cv-day-0-2025-11-03",
      "sectionShown": true,
      "headingInView": true
     },
     "contrast": {
-     "checked": 2568,
+     "checked": 2676,
+     "failCount": 0,
      "fails": []
     }
    }
@@ -329,6 +374,7 @@
     "height": 27759,
     "daySectionsShown": 0,
     "daySections": 28,
+    "dayOverflowX": 0,
     "requests": [],
     "errors": [],
     "csp": [],
@@ -343,13 +389,17 @@
      "tabs": 258,
      "cycled": false,
      "href": "#cv-day-0-2025-11-01",
-     "ring": "solid 2px rgb(36, 84, 138) offset 2px",
+     "ring": {
+      "shown": true,
+      "style": "solid 2px rgb(36, 84, 138) offset 2px"
+     },
      "hash": "#cv-day-0-2025-11-01",
      "sectionShown": true,
      "headingInView": true
     },
     "contrast": {
-     "checked": 3071,
+     "checked": 3189,
+     "failCount": 0,
      "fails": []
     }
    },
@@ -363,6 +413,7 @@
     "height": 19099,
     "daySectionsShown": 0,
     "daySections": 28,
+    "dayOverflowX": 0,
     "requests": [],
     "errors": [],
     "csp": [],
@@ -377,13 +428,17 @@
      "tabs": 258,
      "cycled": false,
      "href": "#cv-day-0-2025-11-01",
-     "ring": "solid 2px rgb(36, 84, 138) offset 2px",
+     "ring": {
+      "shown": true,
+      "style": "solid 2px rgb(36, 84, 138) offset 2px"
+     },
      "hash": "#cv-day-0-2025-11-01",
      "sectionShown": true,
      "headingInView": true
     },
     "contrast": {
-     "checked": 4213,
+     "checked": 4331,
+     "failCount": 0,
      "fails": []
     }
    },
@@ -397,6 +452,7 @@
     "height": 19099,
     "daySectionsShown": 0,
     "daySections": 28,
+    "dayOverflowX": 0,
     "requests": [],
     "errors": [],
     "csp": [],
@@ -411,13 +467,17 @@
      "tabs": 258,
      "cycled": false,
      "href": "#cv-day-0-2025-11-01",
-     "ring": "solid 2px rgb(36, 84, 138) offset 2px",
+     "ring": {
+      "shown": true,
+      "style": "solid 2px rgb(36, 84, 138) offset 2px"
+     },
      "hash": "#cv-day-0-2025-11-01",
      "sectionShown": true,
      "headingInView": true
     },
     "contrast": {
-     "checked": 4213,
+     "checked": 4331,
+     "failCount": 0,
      "fails": []
     }
    }
