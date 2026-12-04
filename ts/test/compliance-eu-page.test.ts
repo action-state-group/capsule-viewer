@@ -899,6 +899,7 @@ describe("the day-tile label, the folded line and the CORE pack count (#953)", (
   it("a tile label drops an aside but keeps enumerated references", () => {
     expect(shortLabel("Art 5(1)(a)")).toBe("Art 5(1)(a)");
     expect(shortLabel("Art 50(1), (5)")).toBe("Art 50(1), (5)");
+    expect(shortLabel("Art 15(1), 15(4)")).toBe("Art 15(1), 15(4)");
     expect(
       shortLabel(
         "Art 5(1)(ba), (bb), (1a), (1b) (inserted by Regulation (EU) 2026/1744, Art 1(7))",

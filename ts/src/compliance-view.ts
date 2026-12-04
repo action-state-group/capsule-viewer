@@ -2831,7 +2831,8 @@ function daySentence(
  * An obligation's article without its aside, for a tile: cut at the first
  * ", " that does not open another enumerated reference, or at a bracketed
  * word ("Airline rules (policy.md)", "... (inserted by ...)"). Enumerated
- * references stay: "Art 50(1), (5)", "Art 5(1)(ba), (bb), (1a), (1b)".
+ * references stay: "Art 50(1), (5)", "Art 15(1), 15(4)",
+ * "Art 5(1)(ba), (bb), (1a), (1b)".
  */
 /** Whether an obligation is not evaluable in every one of a day's sessions (a session with no claim for it is not). */
 export const undecidedAllDay = (
@@ -2839,7 +2840,7 @@ export const undecidedAllDay = (
   sessions: number,
 ): boolean => sessions > 0 && n.notEvaluable === sessions;
 
-export const SHORT_LABEL_CUT = /, (?!\()| \((?=[A-Za-z]{3})/u;
+export const SHORT_LABEL_CUT = /, (?![(\d])| \((?=[A-Za-z]{3})/u;
 export const shortLabel = (article: string): string =>
   article.split(SHORT_LABEL_CUT)[0]!.trim();
 
