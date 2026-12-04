@@ -201,7 +201,8 @@ describe.skipIf(executablePath === undefined)(
     }
 
     // An opened step's boxes and record line (#986): on the ruling step, whose tint is the step's own background, and on the
-    // agreement step, an ordinary one, the Sealed words and Record boxes end 0.75rem (12 px) before the step's right edge.
+    // agreement step, an ordinary one, the Sealed words and Record boxes and the summary row's chevron end 0.75rem (12 px)
+    // before the step's right edge, and its time no nearer.
     // The record line is one line at a desktop width; at a phone's it wraps, and every "·" keeps words on both sides of it on
     // its own line, so none stands alone or starts or ends a line. Lines are read from the text's own fragments.
     for (const width of [393, 1440]) {
@@ -285,7 +286,30 @@ describe.skipIf(executablePath === undefined)(
                     },
                   )
                 : [];
+              // The summary row: its time's right edge, and its last grid track's, where the chevron sits (column 4 at a
+              // desktop width, 3 at a phone's), from the resolved track sizes.
+              const summary = li.querySelector<HTMLElement>(
+                ":scope > details > summary",
+              )!;
+              const cs = getComputedStyle(summary);
+              const tracks = cs.gridTemplateColumns
+                .split(" ")
+                .map((t) => parseFloat(t));
+              const chevronRight =
+                summary.getBoundingClientRect().left +
+                parseFloat(cs.paddingLeft) +
+                tracks.reduce((a, b) => a + b, 0) +
+                parseFloat(cs.columnGap) * (tracks.length - 1);
+              const time = summary.querySelector(".cv-rcpt-step__time");
               return {
+                chevron: getComputedStyle(summary, "::after").content,
+                summary: {
+                  chevron: right - chevronRight,
+                  time:
+                    time === null
+                      ? null
+                      : right - time.getBoundingClientRect().right,
+                },
                 tint: getComputedStyle(li).backgroundColor,
                 sealed: sealed.map(
                   (b) => right - b.getBoundingClientRect().right,
@@ -316,6 +340,22 @@ describe.skipIf(executablePath === undefined)(
           ] as const) {
             expect(got.sealed.length, `${name}: one Sealed words box`).toBe(1);
             expect(got.records.length, `${name}: one Record box`).toBe(1);
+            expect(
+              got.chevron,
+              `${name}: the summary draws its chevron`,
+            ).not.toBe("none");
+            expect(
+              Math.abs(got.summary.chevron - inset),
+              `${name}: the summary's chevron ends ${got.summary.chevron}px before the step's right edge`,
+            ).toBeLessThanOrEqual(1);
+            expect(
+              got.summary.time,
+              `${name}: the summary shows its time`,
+            ).not.toBeNull();
+            expect(
+              got.summary.time!,
+              `${name}: the summary's time ends ${got.summary.time}px before the step's right edge`,
+            ).toBeGreaterThanOrEqual(inset - 1);
             for (const gap of [...got.sealed, ...got.records])
               expect(
                 Math.abs(gap - inset),
