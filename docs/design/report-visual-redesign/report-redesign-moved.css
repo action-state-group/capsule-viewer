@@ -1,0 +1,22 @@
+/*
+ * Variant "moved" (option B for the asg-tester's P1 1 and P1 2, capsule-viewer#963 comment 7405881234): Ethan decides
+ * whether the redesign may move these blocks; this layer only shows what moving them looks like. Added on top of
+ * report-redesign.css. CSS order alone draws it here; step 2 would move the elements themselves.
+ *  - P1 1: the case-set notice moves from the top of the page to after the report, above the proofs' close.
+ *  - P1 2: the report's own designed card (title, case tiles, what was checked, result lines) comes first under the
+ *    title; the core's older stack (evaluation tiles, check counts, not-met rows, opening line, seal bar, witness
+ *    note, identity) follows it, unchanged in content and order.
+ */
+html body.rpt-case-set { display: flex; flex-direction: column; }
+html body.rpt-case-set > .rpt-mockup-label { order: 0; }
+html body.rpt-case-set > #app.cv-shell-chrome { order: 1; width: 100%; display: flex; flex-direction: column; }
+html body.rpt-case-set > .aac-banner[data-case-set] { order: 2; margin-top: 0; margin-bottom: 32px; }
+html body.rpt-case-set > script, html body.rpt-case-set > noscript { order: 3; }
+html body.rpt-case-set > #app.cv-shell-chrome > header[data-presentation="header"] { order: 0; }
+html body.rpt-case-set > #app.cv-shell-chrome > [data-region="L0-rest"] { order: 1; }
+html body.rpt-case-set > #app.cv-shell-chrome > [data-region="L0"] { order: 2; }
+html body.rpt-case-set > #app.cv-shell-chrome > .cv-shell-bar { order: 3; }
+html body.rpt-case-set > #app.cv-shell-chrome > .cv-witness-notice, html body.rpt-case-set > #app.cv-shell-chrome > .cv-banner-detail { order: 4; }
+html body.rpt-case-set > #app.cv-shell-chrome > [data-region="L1"] { order: 5; }
+html body.rpt-case-set > #app.cv-shell-chrome > [data-region="L2"] { order: 6; }
+html body.rpt-case-set > #app.cv-shell-chrome > [data-region="L0"] { margin-top: 8px; }
