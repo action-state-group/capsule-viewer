@@ -545,8 +545,9 @@ describe("a failed producer-signature answer on a receipt (#913)", () => {
       '[data-checks="capsulectl"] [data-check="capsulectl-producer_signatures"]',
     );
     expect(row?.dataset["checkStatus"]).toBe("fail");
-    expect(row?.textContent).toContain(
-      "Each step is signed by the key that made it",
+    // The label never stands alone on a failed check: the status and the verifier's attribution follow it.
+    expect(row?.textContent).toMatch(
+      /^Each step is signed by the key that made it: failed, as the verifier reported it\. /u,
     );
     expect(row?.textContent).not.toContain("agent's device");
   });
