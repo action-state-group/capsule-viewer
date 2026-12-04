@@ -396,8 +396,8 @@ describe.skipIf(executablePath === undefined)(
       readonly terms: readonly { id: string; tier: string; text: string }[];
       /** Each rule of the EU AI Act obligation detail: its criterion id and text. */
       readonly obligations: readonly { id: string; text: string }[];
-      /** The most case bodies a round found still pending, before it built them. */
-      readonly lazyPending: number;
+      /** The cases whose body a round found still pending, before it built them. */
+      readonly lazyPending: readonly string[];
       readonly violations: readonly string[];
     }
 
@@ -447,7 +447,7 @@ describe.skipIf(executablePath === undefined)(
         await page.waitForSelector("#app [data-section]", {
           state: "attached",
         });
-        let lazyPending = 0;
+        const lazyPending = new Set<string>();
         // A spot check's toggle is drawn inside its case's body, which the
         // page builds only when the case comes near the view (lazyBody), so a
         // pending body hides its spot check: scrolling past a case on a busy
@@ -481,12 +481,20 @@ describe.skipIf(executablePath === undefined)(
               clicked: n,
               // A case body (lazyBody); a toggle's own pending body is the
               // <details> itself.
-              lazy: document.querySelectorAll(
-                '[data-body="pending"]:not(details)',
-              ).length,
+              lazy: Array.from(
+                document.querySelectorAll('[data-body="pending"]:not(details)'),
+                (body) => {
+                  const host = body.closest<HTMLElement>(
+                    "[data-conversation], [data-session]",
+                  );
+                  return (
+                    host?.dataset.conversation ?? host?.dataset.session ?? ""
+                  );
+                },
+              ),
             };
           });
-          lazyPending = Math.max(lazyPending, lazy);
+          for (const id of lazy) lazyPending.add(id);
           return { clicked, ...(await page.evaluate(openAll)) };
         };
         for (let round = 0; round < 30; round++) {
@@ -549,7 +557,7 @@ describe.skipIf(executablePath === undefined)(
             ),
           };
         });
-        return { ...seen, lazyPending, violations };
+        return { ...seen, lazyPending: [...lazyPending].sort(), violations };
       } finally {
         await context.close();
       }
@@ -702,9 +710,13 @@ describe.skipIf(executablePath === undefined)(
           read("eu-case-set-week.options.json"),
           unseen,
         );
-        // Every case body was still pending when a round reached it.
+        // Every case's body was still pending when a round reached it.
         if (unseen)
-          expect(seen.lazyPending).toBeGreaterThanOrEqual(expected.length);
+          expect(
+            seen.lazyPending.map((id) => id.replace(/^urn:/u, "")).sort(),
+          ).toEqual(
+            [...new Set(expected.map((id) => id.replace(/^urn:/u, "")))].sort(),
+          );
         expectWithheldSpots(seen, expected);
         // The obligations block keeps its own withheld sentence, once a rule.
         expectWithheldObligations(seen, rules);
