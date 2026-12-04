@@ -76,7 +76,11 @@ describe("the dealing wording pack", () => {
       ["trust.as_offered.met", {}, "Every deal went as agreed"],
       ["trust.as_offered.met.one", {}, "The deal went as agreed"],
       ["trust.as_offered.not_met", { k: "5" }, "5 deals didn't go as agreed"],
-      ["trust.as_offered.not_met.one", { k: "1" }, "1 deal didn't go as agreed"],
+      [
+        "trust.as_offered.not_met.one",
+        { k: "1" },
+        "1 deal didn't go as agreed",
+      ],
       ["trust.as_offered.absent", {}, "No offer in this copy"],
       ["trust.stands_behind.met", { name: "N" }, "Countersigned by N"],
       [

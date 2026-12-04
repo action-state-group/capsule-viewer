@@ -38,7 +38,9 @@ describe("shipped wording carries no emoji (#959, u676)", () => {
     const all: [string, string][] = [];
     strings(JSON.parse(readFileSync(resolve(ROOT, pack), "utf8")), "", all);
     expect(all.length).toBeGreaterThan(0);
-    const hits = all.filter(([, s]) => EMOJI.test(s)).map(([p, s]) => `${p}: ${s}`);
+    const hits = all
+      .filter(([, s]) => EMOJI.test(s))
+      .map(([p, s]) => `${p}: ${s}`);
     expect(hits).toEqual([]);
   });
 

@@ -349,7 +349,7 @@ describe("the shared layer order and trust line (capsule-viewer#448)", () => {
       if (!built.ok) throw new Error(JSON.stringify(built.reasons));
       return page(input);
     };
-    const said = (p: HTMLElement): [string, string | undefined] => [
+    const said = (p: HTMLElement): [string | undefined, string | undefined] => [
       answer(p, "as_offered"),
       p.querySelector('[data-warning="as_offered"]')?.textContent ?? undefined,
     ];
