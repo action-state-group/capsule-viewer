@@ -1,4 +1,9 @@
 // SPDX-License-Identifier: BSD-3-Clause
+import type {
+  ViewRegions,
+  ViewRequirement,
+  ViewSource,
+} from "./report-view-panels.js";
 import { claimText, claimsDerived, expandMarksIn } from "./report-marks.js";
 import { markNotMetRow } from "./core-strip.js";
 import { caseTextNote } from "./case-text-withheld.js";
@@ -694,7 +699,9 @@ export async function drawGeneric(
   reasons?: ReasonsOf,
   given?: ReceiptsInput,
   trust?: TrustOptions,
-): Promise<void> {
+  /** All obligations' own regions (capsule-viewer#801): what the view holds goes there. */
+  views?: ViewRegions,
+): Promise<ViewSource> {
   const receipts: DrawnReceipts | undefined =
     given === undefined
       ? undefined
@@ -781,9 +788,10 @@ export async function drawGeneric(
   section.append(
     tagSource(el("p", "rnote", w.t("generic.producer.note")), "core"),
   );
-  levels.L1.append(section);
+  const why = views?.L1 ?? levels.L1;
+  why.append(section);
   renderHumanChecks(
-    levels.L1,
+    why,
     calibrationOf(result),
     w,
     calibrationClaimsOf(result),
@@ -803,4 +811,56 @@ export async function drawGeneric(
   levels.L1.append(renderTrustSection(checks, bundle, w, trust, result.claims));
   // The page's last text (#593): after the core's section and the detail.
   levels.L2.append(renderClosingLine(checks, w, trust));
+  return genericViewSource(inForce, w);
+}
+
+/**
+ * What the generic page hands its views (capsule-viewer#801): its in-force
+ * claims, each counted by its own id, its requirements keyed by
+ * (contract_ref, requirement_ref) in the rows' order, and, as it has no
+ * conversation card, a row per claim: its id and verdict.
+ */
+function genericViewSource(
+  claims: readonly ResultClaim[],
+  w: Words,
+): ViewSource {
+  const keyOf = (claim: ResultClaim): string =>
+    `${claim.contractRef}\u0000${claim.requirementRef}`;
+  const contracts = new Set(claims.map((c) => c.contractRef));
+  const requirements = new Map<string, ViewRequirement>();
+  for (const claim of claims)
+    if (!requirements.has(keyOf(claim)))
+      requirements.set(keyOf(claim), {
+        key: keyOf(claim),
+        label:
+          contracts.size > 1
+            ? `${claim.contractRef} · ${claim.requirementRef}`
+            : claim.requirementRef,
+      });
+  const verdictOf = new Map(claims.map((c) => [c.id, c.verdict] as const));
+  return {
+    requirements: [...requirements.values()],
+    claims: claims.map((claim) => ({
+      id: claim.id,
+      requirement: keyOf(claim),
+      verdict: claim.verdict,
+    })),
+    cases: [],
+    claimRow: (claim) => {
+      const row = el("span", "vs-claim");
+      row.append(el("code", "", claim.id));
+      const verdict = verdictOf.get(claim.id) ?? claim.verdict;
+      row.append(
+        " ",
+        el(
+          "span",
+          "vs-verdicts",
+          ["met", "not_met", "not_evaluable", "out_of_scope"].includes(verdict)
+            ? w.t(`front.agg.bucket.${verdict}`)
+            : verdict,
+        ),
+      );
+      return row;
+    },
+  };
 }

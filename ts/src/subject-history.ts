@@ -268,7 +268,11 @@ const halvesOf = (e: SubjectEntry, w: Words): string =>
         of: fmt(e.halves.of),
       });
 
-/** `3f9a1c…d21e`: the head and tail of the handle, enough to tell two apart on the line of identity; `data-handle` holds the whole value read. */
+/**
+ * `3f9a1c…d21e`: the head and tail of a handle or commitment, enough to tell
+ * two apart on the line of identity. The page writes only this short form,
+ * never the whole value (capsule-viewer#801, Contacts).
+ */
 export const shortHandle = (handle: string): string =>
   `${handle.slice(0, 6)}…${handle.slice(-4)}`;
 
@@ -335,7 +339,7 @@ function customerBlock(
   tiered: boolean,
 ): HTMLElement {
   const block = el("article", "sh-cust");
-  block.dataset.handle = handle;
+  block.dataset.contact = shortHandle(handle);
   const n = rows.length;
   const count = (s: SubjectConversation["status"]): number =>
     rows.filter((r) => r.status === s).length;

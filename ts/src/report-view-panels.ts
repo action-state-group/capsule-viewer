@@ -17,14 +17,11 @@ import { caseAddress } from "./report-levels.js";
 import type { SubjectHistory } from "./subject-history.js";
 
 /**
- * All obligations' own regions, which a grouping draws into in place of the
- * host's (capsule-viewer#801): its L0 part (the requirement table and its
- * notes), its L1 part (`data-depth-region="L1"`: what the host's depth opens
- * at L1), the slot the core puts the By day / week view's charts in, and the
- * copy as the caller stated it.
+ * All obligations' own region, which a grouping draws its L1 into in place
+ * of the host's (capsule-viewer#801), the slot the core puts the By day /
+ * week view's charts in, and the copy as the caller stated it.
  */
 export interface ViewRegions {
-  readonly L0: HTMLElement;
   readonly L1: HTMLElement;
   readonly daySlot: HTMLElement;
   readonly statedCopy?: "private" | "shared";

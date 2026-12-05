@@ -185,17 +185,8 @@ export function frontCard(...children: HTMLElement[]): HTMLElement {
  */
 export function applyDepth(levels: ReportLevels): void {
   if (levels.depth === "L0") return;
-  // All obligations' own L1 part sits in L0, in the view (capsule-viewer#801):
-  // the depth opens it as it opens L1.
   const regions =
-    levels.depth === "L1"
-      ? [
-          levels.L1,
-          ...levels.L0.querySelectorAll<HTMLElement>(
-            '[data-depth-region="L1"]',
-          ),
-        ]
-      : [levels.L0, levels.L1, levels.L2];
+    levels.depth === "L1" ? [levels.L1] : [levels.L0, levels.L1, levels.L2];
   for (const region of regions) {
     if (levels.depth === "L2") region.dataset.openAll = "";
     // A case's card is level 2 (report-levels.ts `caseCard`): open at L2 only.
@@ -262,8 +253,6 @@ export interface ChoiceGroup {
   readonly panes: ReadonlyMap<string, HTMLElement>;
 }
 
-let choiceGroups = 0;
-
 /**
  * One exclusive choice, drawn once for a page that runs script and once for
  * a page that runs none (capsule-viewer#801, The switcher and No script):
@@ -288,7 +277,6 @@ export function choiceGroup(
   const group = el("div", kind === "view" ? "vs" : "vs-choice");
   group.dataset[kind === "view" ? "viewset" : "choiceGroup"] = name;
   const panes = new Map<string, HTMLElement>();
-  const n = ++choiceGroups;
   const pane = (choice: Choice): HTMLElement => {
     const node = el("section", "vs-pane");
     if (kind === "view") node.dataset.viewPanel = choice.key;
@@ -334,7 +322,8 @@ export function choiceGroup(
     const label = document.createElement("label");
     const input = document.createElement("input");
     input.type = "radio";
-    input.name = `${name}-${n}`;
+    // One group of each name on a page, so every render draws the same name.
+    input.name = name;
     input.value = choice.key;
     inputs.set(choice.key, input);
     if (i === 0) input.checked = true;

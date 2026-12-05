@@ -28,6 +28,8 @@ import {
 } from "./generic-report-view.js";
 import { drawLines, LINES_FRAME } from "./outcome-report-view.js";
 import { anchorCases, refusedWordingNotice } from "./report-levels.js";
+import { caseContactsOf } from "./case-nested.js";
+import { shortHandle } from "./subject-history.js";
 import { CHARTS_PLACED_EVENT, type ChartsPlaced } from "./report-view-render.js";
 import {
   buildContactView,
@@ -532,68 +534,58 @@ export async function renderContractReport(
     levels.L0.append(note);
   }
   // One page, four views (capsule-viewer#801, docs/design/report-views.md
-  // section 6): the switcher after the module's header and counts, All
+  // section 6): the switcher at the head of L1, after the module's header
+  // and counts in L0, All
   // obligations drawn now into its panel, each other view built the first
   // time it is shown, from what the grouping hands it.
-  const viewed = input.grouping !== "generic";
   let source: ViewSource | undefined;
-  let viewRegions: ViewRegions | undefined;
-  let switcher: ReturnType<typeof viewSwitcher> | undefined;
+  // What the core read when it placed the charts: each `case` record's case.
   let caseOfRecord: ReadonlyMap<string, string> = new Map();
-  if (viewed) {
-    const after = (pane: HTMLElement): void =>
-      applyPaneDepth(pane, regions.depth);
-    const panel = (view: ViewName): HTMLElement => switcher!.panels[view];
-    switcher = viewSwitcher(
-      w,
-      {
-        day: () =>
-          buildDayView(
-            panel("day"),
-            source!,
-            w,
-            views.noScript,
-            after,
-            caseOfRecord,
-          ),
-        contact: () => buildContactView(source!, w),
-        obligation: () =>
-          buildObligationView(source!, w, views.noScript, after),
-      },
-      views.noScript,
-      after,
-    );
-    // The core's charts go to the view of their kind (evidence-graph-view.ts
-    // placeChartsInSlot), each slot at the head of its panel.
-    const slot = (view: ViewName): HTMLElement => {
-      const node = document.createElement("div");
-      node.className = "vs-charts";
-      node.dataset.chartsSlot = view;
-      switcher!.panels[view].append(node);
-      return node;
-    };
-    slot("all");
-    const daySlot = slot("day");
-    daySlot.addEventListener(CHARTS_PLACED_EVENT, (event) => {
-      caseOfRecord = (event as CustomEvent<ChartsPlaced>).detail.caseOf;
-    });
-    slot("obligation");
-    const allL0 = document.createElement("div");
-    const allL1 = document.createElement("div");
-    allL1.dataset.depthRegion = "L1";
-    switcher.panels.all.append(allL0, allL1);
-    viewRegions = {
-      L0: allL0,
-      L1: allL1,
-      daySlot,
-      ...(views.statedCopy === undefined
-        ? {}
-        : { statedCopy: views.statedCopy }),
-    };
-    const viewStyle = document.createElement("style");
-    viewStyle.textContent = VIEWSET_CSS;
-    levels.L0.append(viewStyle);
-  }
+  const after = (pane: HTMLElement): void =>
+    applyPaneDepth(pane, regions.depth);
+  const switcher = viewSwitcher(
+    w,
+    {
+      day: () =>
+        buildDayView(
+          switcher.panels.day,
+          source!,
+          w,
+          views.noScript,
+          after,
+          caseOfRecord,
+        ),
+      contact: () => buildContactView(source!, w),
+      obligation: () => buildObligationView(source!, w, views.noScript, after),
+    },
+    views.noScript,
+    after,
+  );
+  // The core's charts go to the view of their kind (evidence-graph-view.ts
+  // placeChartsInSlot), each slot at the head of its panel.
+  const slot = (view: ViewName): HTMLElement => {
+    const node = document.createElement("div");
+    node.className = "vs-charts";
+    node.dataset.chartsSlot = view;
+    switcher.panels[view].append(node);
+    return node;
+  };
+  slot("all");
+  const daySlot = slot("day");
+  daySlot.addEventListener(CHARTS_PLACED_EVENT, (event) => {
+    caseOfRecord = (event as CustomEvent<ChartsPlaced>).detail.caseOf;
+  });
+  slot("obligation");
+  const allL1 = document.createElement("div");
+  switcher.panels.all.append(allL1);
+  const viewRegions: ViewRegions = {
+    L1: allL1,
+    daySlot,
+    ...(views.statedCopy === undefined ? {} : { statedCopy: views.statedCopy }),
+  };
+  const viewStyle = document.createElement("style");
+  viewStyle.textContent = VIEWSET_CSS;
+  levels.L0.append(viewStyle);
   if (input.grouping === "lines")
     source = await drawLines(
       levels,
@@ -625,7 +617,7 @@ export async function renderContractReport(
       viewRegions,
     );
   else
-    await drawGeneric(
+    source = await drawGeneric(
       levels,
       result,
       bundle,
@@ -637,13 +629,30 @@ export async function renderContractReport(
       input.reasons,
       receipts,
       trust,
+      viewRegions,
     );
-  if (switcher !== undefined && source !== undefined) {
-    const list = conversationList(source);
-    if (list !== undefined) switcher.panels.all.append(list);
-    levels.L0.append(switcher.node);
-    anchorCases(switcher.panels.all);
+  // The contact of each case (docs/design/report-views.md, Contacts): the
+  // committed `counterparty_ref` of each case's verified subject root when
+  // the Result carries one for any case; else the grouping's (the producer's
+  // subject history, gated by the stated copy). One view never mixes two.
+  const committed = caseContactsOf(sealed);
+  if (committed !== undefined && committed.size > 0) {
+    const { contactExtra: _extra, ...rest } = source;
+    source = {
+      ...rest,
+      contactOf: (caseId) => {
+        const commitment = committed.get(caseId);
+        return commitment === undefined ? undefined : shortHandle(commitment);
+      },
+    };
   }
+  const list = conversationList(source);
+  if (list !== undefined) switcher.panels.all.append(list);
+  // At the head of L1, before the trust section: the views are the
+  // module's why, and producer text never opens in L0 (presentation
+  // contract section 6).
+  levels.L1.prepend(switcher.node);
+  anchorCases(switcher.panels.all);
   // The opening is always first, so the host keeps it before the banner and
   // moves the rest after it; with no Result line it is empty and hidden.
   levels.L0open.hidden = levels.L0open.childElementCount === 0;

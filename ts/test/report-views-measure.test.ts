@@ -1,11 +1,14 @@
 // SPDX-License-Identifier: BSD-3-Clause
 // @vitest-environment jsdom
 /**
- * capsule-viewer#801: the measurement the PR body reports, per fixture, as a
- * reader first sees the page (every drawer closed): the words on the page and
- * above its trust section, and how many times each conversation is named.
- * Run with MEASURE_OUT=<file> to write the figures as JSON; without it the
- * test only checks that every fixture renders.
+ * capsule-viewer#801: the measurement the PR body reports, per fixture and
+ * per view, as a reader first sees the page (every drawer closed): the words
+ * on the page and above its trust section, and how many times each
+ * conversation is named; then with every drawer of the shown view opened,
+ * the names again and how many cards each case has there (at most one). Run
+ * with MEASURE_OUT=<file> to write the figures as JSON; without it the test
+ * checks that every fixture renders and that no view draws a case's card
+ * twice.
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -69,16 +72,36 @@ function openAll(root: HTMLElement): void {
   }
 }
 
+/** Shows a view as a reader does: checks its radio (none on a page with no switcher). */
+function show(root: HTMLElement, view: string): boolean {
+  const input = root.querySelector<HTMLInputElement>(
+    `[data-viewset] > .vs-pick input[value="${view}"]`,
+  );
+  if (input === null) return false;
+  input.checked = true;
+  input.dispatchEvent(new Event("change"));
+  return true;
+}
+
+const VIEWS = ["all", "day", "contact", "obligation"];
+
 async function measure(
   name: string,
   bundle: unknown,
   options: Record<string, unknown>,
 ): Promise<void> {
-  const root = document.createElement("main");
-  await renderEvidenceGraph(bundle, root, undefined, {
-    trust: FIXED_TRUST,
-    ...options,
-  });
+  for (const view of VIEWS) {
+    const root = document.createElement("main");
+    await renderEvidenceGraph(bundle, root, undefined, {
+      trust: FIXED_TRUST,
+      ...options,
+    });
+    if (!show(root, view) && view !== "all") continue;
+    await measureShown(view === "all" ? name : `${name}#${view}`, root);
+  }
+}
+
+async function measureShown(name: string, root: HTMLElement): Promise<void> {
   const page = visibleText(root);
   // Above the trust section: the text before it in document order.
   const trust = root.querySelector('[data-section="trust"]');
@@ -96,6 +119,16 @@ async function measure(
   const opened = visibleText(root);
   const openAbove = opened.slice(0, Math.max(0, opened.indexOf("\u0000TRUST\u0000")) || opened.length);
   const namedOpen = names(openAbove);
+  // Cards per case in the shown view (each view draws a case's card once).
+  const shown = root.querySelector<HTMLElement>(
+    "[data-view-panel]:not([hidden])",
+  );
+  const cards = new Map<string, number>();
+  for (const card of (shown ?? root).querySelectorAll<HTMLElement>(
+    "[data-case-card]",
+  ))
+    cards.set(card.dataset.case!, (cards.get(card.dataset.case!) ?? 0) + 1);
+  expect(Math.max(0, ...cards.values())).toBeLessThanOrEqual(1);
   if (process.env.MEASURE_SECTIONS !== undefined) {
     const rows: string[] = [];
     for (const sec of root.querySelectorAll<HTMLElement>("[data-section], [data-charts-slot], .l0-card, .sheet, [data-core-strip]")) {
@@ -110,6 +143,7 @@ async function measure(
     openWordsAboveTrust: words(openAbove),
     openNamesAboveTrust: Object.values(namedOpen).reduce((a, b) => a + b, 0),
     openMaxNamesOfOne: Math.max(0, ...Object.values(namedOpen)),
+    openMaxCardsOfOne: Math.max(0, ...cards.values()),
     words: words(page),
     wordsAboveTrust: words(above),
     conversationsNamed: Object.keys(named).length,

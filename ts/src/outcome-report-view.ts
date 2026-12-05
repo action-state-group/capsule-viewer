@@ -3542,31 +3542,14 @@ export async function drawLines(
     coreDating !== undefined &&
       coreDating === stripMarks(datingNote(model, w) ?? ""),
   );
-  // The header and its counts stay above the views; the result table and
-  // its notes are All obligations' (capsule-viewer#801).
-  const allSheet = el("div", "sheet");
-  const allPad = el("div", "pad");
-  renderLines(
-    views === undefined ? pad : allPad,
-    model,
-    runInfo,
-    w,
-    notes,
-    levels.L0open,
-    caseSet,
-  );
+  renderLines(pad, model, runInfo, w, notes, levels.L0open, caseSet);
   renderCanvasNotes(notes, model, bundle, w);
-  if (notes.childElementCount > 0)
-    (views === undefined ? pad : allPad).append(notes);
+  if (notes.childElementCount > 0) pad.append(notes);
   // Days are the By day / week view's, from the producer's checked
   // calendar only: the page dates no conversation by its records' times
   // (capsule-viewer#801, retiring #942's Day by day).
   sheet.append(pad);
   levels.L0.append(sheet);
-  if (views !== undefined) {
-    allSheet.append(allPad);
-    views.L0.append(allSheet);
-  }
   // Same customer in this report (Outcomes frame 5), when the Result carries
   // the producer's slice; every count in it is of this report's
   // conversations. It is the By contact view's (capsule-viewer#801).
