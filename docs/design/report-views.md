@@ -533,7 +533,16 @@ its summary, All obligations open. Opening one closes the others, and a
 browser opens the closed `<details>` that holds the target of a followed
 link, which the static page already relies on for `#case-` addresses
 (section 3, Case address). Every link on the static page therefore lands on
-a visible target, from `file://` with no network and no script. The radios,
+a visible target, from `file://` with no network and no script, except a
+number inside a calendar day section, which the calendar already hides
+unless the section itself is the target (`chart-view.ts`; pre-existing,
+capsule-viewer#1046). `packageStatic` tells the report it draws a page with
+no script through one render option it passes beside `format: "html"`
+(which keeps HTML module resolution), and the report draws the toggles only
+then. The view toggles are page chrome, not report levels: the one nesting
+rule (report-levels.ts, SEAMS ruling 11) counts the toggles inside a view,
+and `nestingProblems` does not count a `details[name="cv-views"]` ancestor;
+the rule's text there says so. The radios,
 their `:has()` rule and the reveal path are the scripted page's only; the
 radio rule is part of the report stylesheet the page runtime already hashes
 for its CSP (the TypeScript emitter's and the Go emitter's style lists).
@@ -797,6 +806,9 @@ rules`, `By rule`), as its other words do; that is part of the same review.
   requirement pick operated by click, one Show evidence opened; print of a
   non-default view; at 1280 px the first screen holds the aggregate, the
   module line and the counts; at 393 px no sideways scroll in any view.
+- **Static page:** the serialized `static` artifact holds one
+  `details[name="cv-views"]` group with All obligations open and no radio;
+  `nestingProblems` over the fully built static page reports nothing.
 - **Goldens:** the contract-report closed and open goldens record the default
   view; one golden per fixture and view records each other view.
 
@@ -812,4 +824,8 @@ view that is not shown on the page with no script, and it came back in all
 three rounds: an approach problem, not a patch. The static page's views
 became native exclusive toggles, All obligations is always built at draw,
 and "Cited by" runs at draw over All obligations and the chart slots. The
-coordinator approved the change and one more verify-only round.
+coordinator approved the change and one more verify-only round. Round 4 (verify only) left no new P1: Codex's P1 there, a "Cited by"
+link to a number inside a calendar day section landing on the hidden
+section, is on `main` today and is capsule-viewer#1046; its two P2 findings
+and Kimi's one (how the static packager signals no script, and the view
+toggles against the nesting rule) are answered above (No script, Tests).
