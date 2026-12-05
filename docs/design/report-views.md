@@ -509,9 +509,10 @@ page's address names a target inside another panel (Addresses, below).
 
 **Panels.** Each view is a `<section data-view-panel="all|day|contact|obligation">`.
 On the page that runs script only the checked panel is shown; the others are
-`hidden`. Each panel is drawn at once as a frame holding only its slots for
-the core's charts (below); everything else in it is built the first time its
-view is checked, and never again. Panels are not `<details>`, so
+`hidden`. All obligations, the default, is built at draw on every page,
+whatever the address. Each other panel is drawn at once as a frame holding
+only its slots for the core's charts (below); everything else in it is built
+the first time its view is checked, and never again. Panels are not `<details>`, so
 `report-levels.ts` gains one registry for them beside the toggles'
 (`deferPanel`, `fillPanels`): `fillPendingBodies`, which the core calls to
 open a Not met row, never builds a panel, and `fillForNoScript` builds every
@@ -523,12 +524,19 @@ requirement drawers and rows that sit in L1 today) open, at L2 every toggle
 and Show evidence list does. The policy is one function both call, so a panel
 built late opens exactly as one built at draw would.
 
-**No script.** A stylesheet rule shows the panel of the checked radio and
-hides the rest (`.cv-views:has(#cv-view-day:checked) [data-view-panel="day"]`).
-The rule is part of the report stylesheet the page runtime already hashes
-for its CSP (the TypeScript emitter's and the Go emitter's style lists), so
-the switch works from `file://` with no network and no script. No `:target`
-rule overrides the radios: what the reader checked is what shows.
+**No script.** A CSS switcher cannot follow a link: on a page with no script
+a link into a view that is not shown would land on a hidden target (design
+review rounds 1 to 3 found this class three times; see Review, below). So
+the `static` packaging draws the views not as radios but as one exclusive
+group of native toggles, `<details name="cv-views">` with the view's name as
+its summary, All obligations open. Opening one closes the others, and a
+browser opens the closed `<details>` that holds the target of a followed
+link, which the static page already relies on for `#case-` addresses
+(section 3, Case address). Every link on the static page therefore lands on
+a visible target, from `file://` with no network and no script. The radios,
+their `:has()` rule and the reveal path are the scripted page's only; the
+radio rule is part of the report stylesheet the page runtime already hashes
+for its CSP (the TypeScript emitter's and the Go emitter's style lists).
 
 **Print.** The page prints the view on screen, as it shows it. Every view
 holds every claim and every conversation's card (below), so printing one
@@ -661,7 +669,11 @@ never mixes two sources):
    `readSubjectHistory` already applies (grouped only on the operator tier,
    or on a shared member salted per share), plus the page's own audience: an
    operator-tier member is grouped only on a page whose render states it is
-   the holder's own copy (`trust.copy` is `private`, given, not defaulted).
+   the holder's own copy: the caller's own `trust.copy` is `private`. The
+   gate reads the option as the caller gave it, not the host's value, which
+   defaults an omitted copy to `private` for the trust section
+   (evidence-graph-view.ts `copyOf`); that default stays for the trust
+   section.
    The `static`, `embedded` and offline packagings pass no copy today, so on
    them only a shared member salted per share is grouped; a shared copy
    exported by any packaging never groups operator-tier data.
@@ -697,17 +709,19 @@ change: an id the page holds is revealed where it is; an id with a panel
 prefix (`cv-<view>-`) builds that panel first; any other id not yet on the
 page (a `#case-` card or a Show evidence number of All obligations not built
 yet) builds All obligations first. The core's Not met links (their rows are
-in All obligations) and the "Cited by" links go through it too. The page with
-no script opens on All obligations whatever its address, so a `#case-`
-address, a `#record-` address and a "Cited by" link land on a visible target;
-a panel id is reached there only from inside its own panel, which is then the
-one checked.
+in All obligations) and the "Cited by" links go through it too. On the page with
+no script the browser opens the view toggle that holds a followed link's
+target (No script, above), so every address and link lands on a visible
+target.
 
-**"Cited by"** (evidence-graph-view.ts, `linkCitedBy`) runs once at draw
-and appends a line per record. It links only to numbers in All obligations,
-which holds every claim, so its links land on a visible target in every
-packaging; it is not run over the other panels, and no record gets a second
-line.
+**"Cited by"** (evidence-graph-view.ts, `linkCitedBy`) runs once at draw, as
+today, over All obligations (always built at draw) and the chart slots (the
+core's charts are placed at draw), so every record a number of the page's
+requirement table or of a producer chart cites keeps its line, as
+capsule-viewer#83 shipped it; it is not run over the other panels' lazily
+built bodies, so no record gets a second line. On the scripted page its
+links go through `revealTarget`, which switches views; on the static page
+the browser opens the view toggle that holds the target.
 
 ### Words
 
@@ -757,7 +771,8 @@ rules`, `By rule`), as its other words do; that is part of the same review.
   (`data-case` of the row or card that draws it); the PR body gives before
   and after, and the airline spot check counted once in the selected view.
 - **Contacts:** a page with no copy stated and one stated as the holder's,
-  each given an operator-tier handle (direct render and every packaging), a
+  each given an operator-tier handle, by direct render and through the
+  `static`, `embedded` and offline packagings (which state no copy), a
   shared page given an operator-tier handle, a handle not
   salted per share, a `counterparty_ref` root that binds, one with the same
   subject id that does not bind, mixed sources and a single contact: grouped
@@ -768,9 +783,13 @@ rules`, `By rule`), as its other words do; that is part of the same review.
   id and at a Show evidence number of All obligations, then at `#case-<id>`
   again (All's card holds the address after a panel-id open), a compact-row
   link after a switch, a Not met link and a "Cited by" link while another
-  view is checked: the target is visible each time. Script off, static page:
-  a `#case-` and a `#record-` address, a "Cited by" link, and a compact-row
-  link followed inside its checked panel are visible.
+  view is checked: the target is visible each time. Script off, static page
+  (views as `<details name="cv-views">`): with By day / week open, a chart's
+  evidence link to a record, then that record's "Cited by" link to a number
+  in All obligations; a `#case-`, a `#record-` and a panel-id address opened
+  fresh; a compact-row link: each target is visible, and one view toggle is
+  open. A record cited only by a chart outside All obligations keeps its
+  "Cited by" line.
 - **Depth:** at host depth L1 and L2, a panel built by a later switch opens
   the same toggles as the same panel built at draw.
 - **Browser** (headless Chrome, existing harness), script on and off, and a
@@ -780,3 +799,17 @@ rules`, `By rule`), as its other words do; that is part of the same review.
   module line and the counts; at 393 px no sideways scroll in any view.
 - **Goldens:** the contract-report closed and open goldens record the default
   view; one golden per fixture and view records each other view.
+
+### Review
+
+Design review with Codex and Kimi (the `cross-review` skill), three rounds:
+the brief's two plus one the coordinator added after round 2 (round 2 left
+three P1 findings, each a local fix). Round 3 left two P1 findings, and the
+reassessment rule applied. One finding (the contact gate read the host's
+defaulted copy) was a local fix. The others, with earlier rounds' address
+and backlink findings, were one class this design introduced, links into a
+view that is not shown on the page with no script, and it came back in all
+three rounds: an approach problem, not a patch. The static page's views
+became native exclusive toggles, All obligations is always built at draw,
+and "Cited by" runs at draw over All obligations and the chart slots. The
+coordinator approved the change and one more verify-only round.
