@@ -848,7 +848,10 @@ it("dating: with no case record cited, a session keeps the day its reports were 
     "2026-09-23",
   );
   expect(method.querySelector("[data-period]")!.textContent).toBe("2026-09-23");
-  expect(method.querySelector("[data-sealed]")).toBeNull();
+  // The Result's own seal date, on every page (#834, u338).
+  expect(method.querySelector("[data-sealed]")!.textContent).toBe(
+    "2026-09-14 (UTC)",
+  );
   expect(method.querySelector("[data-date-note]")).toBeNull();
 });
 

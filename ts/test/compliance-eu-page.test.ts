@@ -1077,3 +1077,69 @@ describe("the contract-facts note, once where its two places meet (#995)", () =>
     expect(tiles[tiles.length - 1]!.dataset.bucket).toBe("out_of_scope");
   });
 });
+
+describe("re-grades awaiting their summary are never said to be none (#1004 review)", () => {
+  it("the charts carry the awaiting mark, so no Week column and no empty calibration section is drawn", async () => {
+    const source = withRegrades([], "rated_awaiting_summary", true);
+    const { bundle } = await sealEvidenceBundle(source);
+    if (document.querySelector("body > .aac-banner[data-case-set]") === null) {
+      const notice = document.createElement("details");
+      notice.className = "aac-banner";
+      notice.dataset.caseSet = "";
+      document.body.prepend(notice);
+    }
+    const { charts } = testdata("eu-case-set-week.options.json");
+    const root = await draw(bundle, { charts });
+    const node = root.querySelector<HTMLElement>('[data-section="charts"]');
+    expect(node).not.toBeNull();
+    expect(node!.dataset.regradesAwaiting).toBe("");
+    expect(root.querySelector("th.cv-wk")).toBeNull();
+    expect(text(root)).not.toContain("No blind check sealed in this bundle.");
+  });
+});
+
+describe("counts the page cannot tell are not stated, never a final zero (#969 review)", () => {
+  const counts = (root: HTMLElement): Record<string, string> =>
+    Object.fromEntries(
+      [
+        ...root.querySelectorAll<HTMLElement>(
+          '[data-section="human-checks"] [data-regrade-count]',
+        ),
+      ].map((row) => [
+        row.dataset.regradeCount!,
+        text(row.querySelector("dd")),
+      ]),
+    );
+
+  it("a withheld calibration summary: the sealed re-grades are not stated, not one too many", async () => {
+    const source = withRegrades([
+      { alias: "r1", claim: ART5_S1, report: "s1.art5", label: "met" },
+    ]);
+    delete (source.disclosures as Obj)["cal-summary"];
+    const { bundle } = await sealEvidenceBundle(source);
+    const root = await draw(bundle);
+    expect(counts(root).ratings).toBe("not stated");
+  });
+
+  it("one pair out of scope and one refused: not stated, never no comparable pair", async () => {
+    const source = withRegrades([
+      {
+        alias: "r3",
+        claim: ART50_S1,
+        report: "s1.art50j",
+        label: "out_of_scope",
+      },
+      // The record rated s1's report, not the pair's: refused.
+      {
+        alias: "r2",
+        claim: ART5_S2,
+        report: "s2.art5",
+        rated: "s1.art5",
+        label: "met",
+      },
+    ]);
+    const { bundle } = await sealEvidenceBundle(source);
+    const root = await draw(bundle);
+    expect(tiles(root).agreement).toBe("not stated");
+  });
+});

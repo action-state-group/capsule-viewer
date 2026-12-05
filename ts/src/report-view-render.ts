@@ -12,6 +12,7 @@ import type {
   CalibrationReading,
   ResultRoot,
 } from "@action-state-group/agent-action-capsule";
+import { utcDateOf } from "@action-state-group/agent-action-capsule";
 import type { Words } from "./contract-report-wording.js";
 import { calibrationOf } from "./report-calibration.js";
 import { compareScalar, resolveField } from "./chart-spec.js";
@@ -396,10 +397,6 @@ export interface CaseSetDays {
   readonly raters?: ReadonlyMap<string, readonly string[]>;
 }
 
-/** RFC 3339 with a stated offset: the only `computed_at` a check is placed by. */
-const RFC3339 =
-  /^\d{4}-\d{2}-\d{2}[Tt]\d{2}:\d{2}:\d{2}(\.\d+)?([Zz]|[+-]\d{2}:\d{2})$/u;
-
 /**
  * The sealed blind checks of a Result, by the week each covers: a
  * calibration claim's cited ratings count for the Monday-to-Sunday UTC week
@@ -417,7 +414,8 @@ const RFC3339 =
  * summary not read, a rating not matching its schema, a cited record the
  * bundle does not carry or withholds), a calibration claim gave no reading
  * at all (the reader skips a claim whose summary is not disclosed), a
- * summary's `computed_at` is not RFC 3339 with an offset, or `awaiting`:
+ * summary's `computed_at` is not an RFC 3339 time with an offset on a real
+ * calendar date (`utcDateOf`), or `awaiting`:
  * the Result states re-grades that no summary carries yet (its
  * `x-human-regrades` state `rated_awaiting_summary`).
  */
@@ -439,19 +437,19 @@ export function blindChecksFrom(
   const byWeek = new Map<string, string[]>();
   for (const reading of readings) {
     const cited = new Set(reading.claim.evidence.map((e) => e.digest)).size;
+    // The UTC day of an RFC 3339 time with a stated offset, a real calendar
+    // date, or undefined (agent-action-capsule's one reading of a time).
     const computed = reading.summary?.computedAt;
+    const day = computed === undefined ? undefined : utcDateOf(computed);
     if (
       reading.state !== "read" ||
       reading.ratingsNotMatching > 0 ||
       reading.claim.missing.length > 0 ||
       cited > 1 + reading.ratings.length ||
-      computed === undefined ||
-      !RFC3339.test(computed)
+      day === undefined
     )
       return undefined;
-    const at = Date.parse(computed);
-    if (Number.isNaN(at)) return undefined;
-    const week = mondayOf(isoOf(at));
+    const week = mondayOf(day);
     const raters = byWeek.get(week) ?? [];
     for (const { rating } of reading.ratings)
       if (!raters.includes(rating.raterRef)) raters.push(rating.raterRef);

@@ -2121,7 +2121,9 @@ function renderWhatRan(
             w.t(
               model.dating.stated === true
                 ? "groups.ran.period.selection"
-                : "groups.ran.period.conversations",
+                : model.dating.basis === "judged"
+                  ? "groups.ran.period.judged"
+                  : "groups.ran.period.conversations",
             ),
             span([model.dating.from, model.dating.to], w, (end, day) =>
               modelText(w, model.dating, end === 0 ? "from" : "to", day),
@@ -2129,15 +2131,12 @@ function renderWhatRan(
             { period: "" },
           ] as [string, string, Record<string, string>],
         ]),
-    ...(model.dating.basis === "judged"
-      ? []
-      : [
-          [
-            w.t("groups.ran.sealed"),
-            sealedDateOf(model.dating, w) ?? w.t("card.sealed.none"),
-            { sealed: "" },
-          ] as [string, string, Record<string, string>],
-        ]),
+    // When the Result itself was sealed, on every page (#834, u338).
+    [
+      w.t("groups.ran.sealed"),
+      sealedDateOf(model.dating, w) ?? w.t("card.sealed.none"),
+      { sealed: "" },
+    ] as [string, string, Record<string, string>],
     [
       w.t("card.pf.result-capsule"),
       modelText(w, model, "capsuleId", model.capsuleId),
@@ -2406,8 +2405,9 @@ function renderEuTiles(
  * both sides; otherwise the state in its own words. Re-grades awaiting their
  * summary are "not counted yet", never "none"; a rated week whose re-grades
  * were all read and none compares is final, "no comparable pair" (#1005);
- * one with a re-grade withheld or unreadable here, or a state this page does
- * not know, is "not stated", never a final zero.
+ * one with a re-grade withheld or unreadable here, a stated pair refused, a
+ * calibration claim whose re-grades the page cannot count, or a state this
+ * page does not know, is "not stated", never a final zero.
  */
 function agreementValue(r: ComplianceRegrades | undefined, w: Words): string {
   if (r === undefined) return w.t("groups.eu.not-stated");
@@ -2422,6 +2422,8 @@ function agreementValue(r: ComplianceRegrades | undefined, w: Words): string {
     return w.t("groups.eu.tile.agreement.uncounted");
   if (
     r.state === "rated" &&
+    r.refused === 0 &&
+    r.sealedRatings !== undefined &&
     r.pairs.length > 0 &&
     r.pairs.every(
       (p) => p.uncompared !== "withheld" && p.uncompared !== "unreadable",
@@ -2757,7 +2759,13 @@ function renderJudgeChecked(
     row.dataset.regradeCount = key;
     row.append(
       el("dt", "", w.t(`groups.eu.judge.count.${key}`)),
-      el("dd", "", modelText(w, r, field, fmt(n), "number")),
+      el(
+        "dd",
+        "",
+        n === undefined
+          ? w.t("groups.eu.not-stated")
+          : modelText(w, r, field, fmt(n), "number"),
+      ),
     );
     counts.append(row);
   }
@@ -3117,7 +3125,11 @@ function decorateCalendar(
     // dates (evidencebook-skills run_case_set.py adjudication_rows), so this
     // calendar's own count, as its header prints it, is said with the two
     // others. No adjudication lane, no line: never a zero it did not count.
-    if (adjudication !== undefined && r !== undefined && r.sealedRatings > 0) {
+    if (
+      adjudication !== undefined &&
+      r !== undefined &&
+      r.calibrationClaims > 0
+    ) {
       const note = el(
         "p",
         "cv-k eu-adj-note",

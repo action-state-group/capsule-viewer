@@ -132,6 +132,7 @@
     "lines.meta.locked": "Terms locked: {locked}",
     "lines.meta.period.selection": "Selection period",
     "lines.meta.period.conversations": "Conversation dates",
+    "lines.meta.period.judged": "Days judged",
     "lines.meta.no-conversations": "no conversations",
     "lines.meta.sealed": "Report sealed",
     "lines.meta.conversations": "Conversations",

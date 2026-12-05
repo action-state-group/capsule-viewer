@@ -105,7 +105,7 @@ describe("round 3's EU week page: 12 sealed re-grades, 0 comparable pairs", () =
     const note = root.querySelector<HTMLElement>(".eu-adj-note");
     expect(note?.dataset.adjudicationRecords).toBe("0");
     expect(text(note)).toBe(
-      "This calendar counts a blind-check pair only when it is comparable and was rated inside this calendar's dates: 0 here. The section below counts every re-grade sealed for this report.",
+      "This calendar counts a blind-check pair only when it is comparable and was rated inside this calendar's dates: 0 here. The section above counts every re-grade sealed for this report.",
     );
   });
 

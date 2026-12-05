@@ -1867,14 +1867,18 @@ function renderMeta(
     line.append(element("span", label), element("span", value));
     details.append(line);
   };
-  // Each date row says what its date is (#834): a period the case set
-  // states is the one its conversations were selected from, not judged in;
-  // otherwise the row spans the conversations' own dates.
+  // Each date row says what its date is (#834; Sherlock2, ops u337 and
+  // u338): a period the case set states is the one its conversations were
+  // selected from, not judged in; a span of days no conversation dates
+  // itself is the days they were judged; otherwise the conversations' own
+  // dates (a mix is explained by the dating note).
   metaRow(
     w.t(
       stated !== undefined
         ? "lines.meta.period.selection"
-        : "lines.meta.period.conversations",
+        : model.dating.basis === "judged"
+          ? "lines.meta.period.judged"
+          : "lines.meta.period.conversations",
     ),
     stated !== undefined
       ? stated.from === stated.to
@@ -1889,13 +1893,12 @@ function renderMeta(
   if (stated !== undefined)
     details.lastElementChild!.setAttribute("data-period", "case-set");
   const note = datingNote(model, w);
-  if (note !== undefined) {
-    metaRow(
-      w.t("lines.meta.sealed"),
-      sealedDateOf(model.dating, w) ?? w.t("card.sealed.none"),
-    );
-    details.lastElementChild!.setAttribute("data-sealed", "");
-  }
+  // When the Result itself was sealed, on every page (u338).
+  metaRow(
+    w.t("lines.meta.sealed"),
+    sealedDateOf(model.dating, w) ?? w.t("card.sealed.none"),
+  );
+  details.lastElementChild!.setAttribute("data-sealed", "");
   metaRow(
     w.t("lines.meta.conversations"),
     modelText(w, model, "totalCount", fmtCount(model.totalCount), "number"),

@@ -335,10 +335,11 @@ export interface ComplianceRegrades {
   readonly calibrationClaims: number;
   /**
    * The re-grades those claims cite: each distinct cited record other than
-   * a calibration summary (`sealedRatings`), read or not, so a rating whose
-   * pair statement is refused still counts here.
+   * the claim's calibration summary (`sealedRatings`), read or not, so a
+   * rating whose pair statement is refused still counts here. Undefined
+   * when a claim's summary could not be told from its ratings.
    */
-  readonly sealedRatings: number;
+  readonly sealedRatings: number | undefined;
 }
 
 export interface ComplianceModel {
@@ -1121,25 +1122,23 @@ function readRegrades(
 
 /**
  * The distinct records the Result's in-force calibration claims cite, less
- * their calibration summaries: the summary the calibration reader took for
- * each claim, and any disclosed `calibration-summary/v1` record.
+ * each claim's calibration summary, as the calibration reader took it. A
+ * claim the reader gave no reading (its summary withheld, absent or not
+ * read) leaves its citations unsorted: which of them is the summary is not
+ * known here, so the count is undefined (drawn "not stated"), never one too
+ * many.
  */
-function sealedRatings(result: ResultRoot): number {
-  const summaries = new Set(calibrationOf(result).map((r) => r.summaryDigest));
+function sealedRatings(result: ResultRoot): number | undefined {
+  const summaryOf = new Map(
+    calibrationOf(result).map((r) => [r.claim, r.summaryDigest] as const),
+  );
   const ratings = new Set<string>();
   for (const claim of result.claims) {
     if (claim.type !== CALIBRATION_CLAIM || claim.later) continue;
-    for (const { digest } of claim.evidence) {
-      if (summaries.has(digest)) continue;
-      const input = result.records.get(digest)?.agentInput;
-      if (
-        input?.state === "disclosed" &&
-        isObject(input.payload) &&
-        input.payload.record_version === "calibration-summary/v1"
-      )
-        continue;
-      ratings.add(digest);
-    }
+    const summary = summaryOf.get(claim);
+    if (summary === undefined) return undefined;
+    for (const { digest } of claim.evidence)
+      if (digest !== summary) ratings.add(digest);
   }
   return ratings.size;
 }

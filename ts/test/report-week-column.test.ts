@@ -109,6 +109,8 @@ describe("the blind checks a page can read, by week (#963, #1004)", () => {
     ["a time with no zone", "2026-09-13T23:59:59"],
     ["a bare date", "2026-09-13"],
     ["not a time", "soon"],
+    ["a day no calendar has", "2026-02-30T12:00:00Z"],
+    ["a UTC day past year 9999", "9999-12-31T23:00:00-02:00"],
   ])("a summary with %s: unknown", (_name, at) => {
     expect(blindChecksFrom([reading(at, ["ana"])], 1)).toBeUndefined();
   });

@@ -160,7 +160,10 @@ it("renders the header meta: pack id/version, period, conversation count, result
   expect(meta.textContent).toContain("tau2-airline-outcomes/v1 v1");
   expect(meta.textContent).not.toContain("Terms locked");
   expect(meta.textContent).not.toContain("2026-08-31");
-  expect(meta.textContent).toContain("Conversation dates2026-09-23");
+  // No conversation dates itself: the span is the days judged, and the
+  // Result's own seal date is said too (#834, u338).
+  expect(meta.textContent).toContain("Days judged2026-09-23");
+  expect(meta.textContent).toContain("Report sealed2026-09-14 (UTC)");
   expect(meta.textContent).toContain("50");
   // what was checked, in one plain sentence
   expect(
@@ -2018,7 +2021,12 @@ it("dating: with no case record cited, the calendar keeps the judged day and the
   const days = [...root.querySelectorAll<HTMLElement>("[data-day]")];
   expect(days.map((d) => d.dataset.day)).toEqual(["2026-09-23"]);
   expect(root.querySelector("[data-date-note]")).toBeNull();
-  expect(root.querySelector("[data-sealed]")).toBeNull();
+  // The one seal row is the Result's own, on every page (#834, u338); no
+  // day carries a judged span of its own.
+  const sealed = [...root.querySelectorAll<HTMLElement>("[data-sealed]")];
+  expect(sealed.map((n) => n.textContent)).toEqual([
+    "Report sealed2026-09-14 (UTC)",
+  ]);
   expand(root);
   const conv = open(root.querySelector<HTMLElement>("details.conv")!);
   const box = proofs(conv);
