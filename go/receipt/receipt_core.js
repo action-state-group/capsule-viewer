@@ -6305,8 +6305,9 @@
     // "Intact, not true" is said once, in the closing (Sherlock2, #713 step 6b). Only the closing that checked nothing does not carry it, so
     // that one case keeps the line under the Checks.
     if (!failedPage && this.closingKey(model, list, verdict) === "deal.closing.unchecked") parts.push(this.note(w("deal.seal.short"), { "data-trust-disclaimer": "" }));
-    // A fact keeps the stamp's hooks (its detailed state, "open", and its words), so what reads the stamp from the list still finds it.
-    facts.forEach(function (c) { parts.push(d.el("p", { "data-trust-fact": c.key, "data-stamp": c.stamp, "data-stamp-state": c.detail }, [d.el("span", { class: "cv-rcpt-stamp__text" }, [c.text])])); });
+    // A fact keeps the stamp's hooks (its detailed state, "open"), so what reads the stamp from the list still finds it. Its words are
+    // the owner pages' and the provider's fact line, "No countersignature" (Sherlock2's u332 item 1: not "not countersigned").
+    facts.forEach(function (c) { parts.push(d.el("p", { "data-trust-fact": c.key, "data-stamp": c.stamp, "data-stamp-state": c.detail }, [d.el("span", { class: "cv-rcpt-stamp__text" }, [w("deal.trust.fact.no_countersignature")])])); });
     parts.push(d.el("ul", { class: "cv-rcpt-proof" }, rowItems));
     // The rows after the list (about, challenge or problem, share, every record) are in the same card, as in v14 and v11.
     (after || []).forEach(function (n) { if (n) parts.push(n); });

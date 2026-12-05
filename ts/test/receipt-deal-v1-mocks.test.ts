@@ -480,7 +480,7 @@ describe("round 5: countersignature wording by state, rows with no verifier answ
     expect(own.querySelector('[data-trust-row="countersigned"]')).toBeNull();
     expect(
       text(own.querySelector('[data-trust-fact="countersigned"]')),
-    ).toBe("Not countersigned");
+    ).toBe("No countersignature");
     const none = await drawPage(run("kestrel-ruled"), "page");
     expect(
       text(

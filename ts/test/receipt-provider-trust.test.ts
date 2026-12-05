@@ -240,9 +240,12 @@ describe("the provider receipt's banner carries no second count and no token (#1
     expect(checked.querySelector(":scope > summary")?.textContent).toBe(
       "How this page was checked",
     );
-    expect(
-      checked.querySelector("[data-checked-line]")?.textContent,
-    ).toMatch(/^9 of 10 checks passed, 1 not run · 3 top-level records/u);
+    // Opened, it says no count of the numbered checks either (u672 item 1, u332 item 2): its numbers would count other
+    // things than the Checks section's rows.
+    expect(checked.querySelector("[data-checked-line]")?.textContent).toBe(
+      "3 top-level records",
+    );
+    expect(checked.textContent).not.toMatch(/\d+ of \d+ checks/u);
     // The verifier's own sentence, its token included, stays where checkers read the page's checks.
     expect(checked.querySelector("[data-checked-detail]")?.textContent).toBe(
       "This page did not check interval coverage (selection_not_checkable).",

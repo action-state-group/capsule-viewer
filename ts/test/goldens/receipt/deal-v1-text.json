@@ -690,7 +690,7 @@
    },
    {
     "at": ".cv-rcpt-stamp__text",
-    "text": "Not countersigned"
+    "text": "No countersignature"
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
@@ -1590,7 +1590,7 @@
    },
    {
     "at": ".cv-checked cv-checked--card data-checked=",
-    "text": "How this page was checked · 10 of 10 checks passed · 5 top-level records"
+    "text": "How this page was checked · 5 top-level records"
    },
    {
     "at": "data-page=verification",
@@ -3714,7 +3714,7 @@
    },
    {
     "at": ".cv-checked cv-checked--card data-checked=",
-    "text": "How this page was checked · 10 of 10 checks passed · 5 top-level records"
+    "text": "How this page was checked · 5 top-level records"
    },
    {
     "at": "data-witness=self",
@@ -5806,7 +5806,7 @@
    },
    {
     "at": ".cv-checked cv-checked--card data-checked=",
-    "text": "How this page was checked · 10 of 10 checks passed · 5 top-level records"
+    "text": "How this page was checked · 5 top-level records"
    },
    {
     "at": "data-witness=self",
@@ -6683,7 +6683,7 @@
    },
    {
     "at": ".cv-rcpt-stamp__text",
-    "text": "Not countersigned"
+    "text": "No countersignature"
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
@@ -7308,7 +7308,7 @@
    },
    {
     "at": ".cv-checked cv-checked--card data-checked=",
-    "text": "How this page was checked · 10 of 10 checks passed · 1 top-level record"
+    "text": "How this page was checked · 1 top-level record"
    },
    {
     "at": "data-witness=self",
@@ -8577,7 +8577,7 @@
    },
    {
     "at": ".cv-checked cv-checked--card data-checked=",
-    "text": "How this page was checked · 10 of 10 checks passed · 1 top-level record"
+    "text": "How this page was checked · 1 top-level record"
    },
    {
     "at": "data-witness=self",
@@ -9846,7 +9846,7 @@
    },
    {
     "at": ".cv-checked cv-checked--card data-checked=",
-    "text": "How this page was checked · 10 of 10 checks passed · 1 top-level record"
+    "text": "How this page was checked · 1 top-level record"
    },
    {
     "at": "data-witness=self",
@@ -11517,7 +11517,7 @@
    },
    {
     "at": ".cv-checked cv-checked--card data-checked=",
-    "text": "How this page was checked · 10 of 10 checks passed · 4 top-level records"
+    "text": "How this page was checked · 4 top-level records"
    },
    {
     "at": "data-witness=self",
@@ -13335,7 +13335,7 @@
    },
    {
     "at": ".cv-checked cv-checked--card data-checked=",
-    "text": "How this page was checked · 10 of 10 checks passed · 4 top-level records"
+    "text": "How this page was checked · 4 top-level records"
    },
    {
     "at": "data-witness=self",
@@ -15153,7 +15153,7 @@
    },
    {
     "at": ".cv-checked cv-checked--card data-checked=",
-    "text": "How this page was checked · 10 of 10 checks passed · 4 top-level records"
+    "text": "How this page was checked · 4 top-level records"
    },
    {
     "at": "data-witness=self",
@@ -16079,7 +16079,7 @@
    },
    {
     "at": ".cv-rcpt-stamp__text",
-    "text": "Not countersigned"
+    "text": "No countersignature"
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
@@ -16797,7 +16797,7 @@
    },
    {
     "at": ".cv-checked cv-checked--card data-checked=",
-    "text": "How this page was checked · 10 of 10 checks passed · 1 top-level record"
+    "text": "How this page was checked · 1 top-level record"
    },
    {
     "at": "data-witness=self",
@@ -18220,7 +18220,7 @@
    },
    {
     "at": ".cv-checked cv-checked--card data-checked=",
-    "text": "How this page was checked · 10 of 10 checks passed · 1 top-level record"
+    "text": "How this page was checked · 1 top-level record"
    },
    {
     "at": "data-witness=self",
@@ -19643,7 +19643,7 @@
    },
    {
     "at": ".cv-checked cv-checked--card data-checked=",
-    "text": "How this page was checked · 10 of 10 checks passed · 1 top-level record"
+    "text": "How this page was checked · 1 top-level record"
    },
    {
     "at": "data-witness=self",
@@ -20450,7 +20450,7 @@
    },
    {
     "at": ".cv-rcpt-stamp__text",
-    "text": "Not countersigned"
+    "text": "No countersignature"
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
@@ -21168,7 +21168,7 @@
    },
    {
     "at": ".cv-checked cv-checked--card data-checked=",
-    "text": "How this page was checked · 10 of 10 checks passed · 1 top-level record"
+    "text": "How this page was checked · 1 top-level record"
    },
    {
     "at": "data-witness=self",
@@ -22591,7 +22591,7 @@
    },
    {
     "at": ".cv-checked cv-checked--card data-checked=",
-    "text": "How this page was checked · 10 of 10 checks passed · 1 top-level record"
+    "text": "How this page was checked · 1 top-level record"
    },
    {
     "at": "data-witness=self",
@@ -24014,7 +24014,7 @@
    },
    {
     "at": ".cv-checked cv-checked--card data-checked=",
-    "text": "How this page was checked · 10 of 10 checks passed · 1 top-level record"
+    "text": "How this page was checked · 1 top-level record"
    },
    {
     "at": "data-witness=self",
@@ -24801,7 +24801,7 @@
    },
    {
     "at": ".cv-rcpt-stamp__text",
-    "text": "Not countersigned"
+    "text": "No countersignature"
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
@@ -25519,7 +25519,7 @@
    },
    {
     "at": ".cv-checked cv-checked--card data-checked=",
-    "text": "How this page was checked · 10 of 10 checks passed · 1 top-level record"
+    "text": "How this page was checked · 1 top-level record"
    },
    {
     "at": "data-witness=self",
@@ -26942,7 +26942,7 @@
    },
    {
     "at": ".cv-checked cv-checked--card data-checked=",
-    "text": "How this page was checked · 10 of 10 checks passed · 1 top-level record"
+    "text": "How this page was checked · 1 top-level record"
    },
    {
     "at": "data-witness=self",
@@ -28365,7 +28365,7 @@
    },
    {
     "at": ".cv-checked cv-checked--card data-checked=",
-    "text": "How this page was checked · 10 of 10 checks passed · 1 top-level record"
+    "text": "How this page was checked · 1 top-level record"
    },
    {
     "at": "data-witness=self",
@@ -29202,7 +29202,7 @@
    },
    {
     "at": ".cv-rcpt-stamp__text",
-    "text": "Not countersigned"
+    "text": "No countersignature"
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
@@ -29944,7 +29944,7 @@
    },
    {
     "at": ".cv-checked cv-checked--card data-checked=",
-    "text": "How this page was checked · 10 of 10 checks passed · 2 top-level records"
+    "text": "How this page was checked · 2 top-level records"
    },
    {
     "at": "data-witness=self",
@@ -31492,7 +31492,7 @@
    },
    {
     "at": ".cv-checked cv-checked--card data-checked=",
-    "text": "How this page was checked · 10 of 10 checks passed · 2 top-level records"
+    "text": "How this page was checked · 2 top-level records"
    },
    {
     "at": "data-witness=self",
@@ -33032,7 +33032,7 @@
    },
    {
     "at": ".cv-checked cv-checked--card data-checked=",
-    "text": "How this page was checked · 10 of 10 checks passed · 2 top-level records"
+    "text": "How this page was checked · 2 top-level records"
    },
    {
     "at": "data-witness=self",
@@ -34049,7 +34049,7 @@
    },
    {
     "at": ".cv-rcpt-stamp__text",
-    "text": "Not countersigned"
+    "text": "No countersignature"
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
@@ -34847,7 +34847,7 @@
    },
    {
     "at": ".cv-checked cv-checked--card data-checked=",
-    "text": "How this page was checked · 10 of 10 checks passed · 3 top-level records"
+    "text": "How this page was checked · 3 top-level records"
    },
    {
     "at": "data-witness=self",
@@ -36645,7 +36645,7 @@
    },
    {
     "at": ".cv-checked cv-checked--card data-checked=",
-    "text": "How this page was checked · 10 of 10 checks passed · 3 top-level records"
+    "text": "How this page was checked · 3 top-level records"
    },
    {
     "at": "data-witness=self",
@@ -38427,7 +38427,7 @@
    },
    {
     "at": ".cv-checked cv-checked--card data-checked=",
-    "text": "How this page was checked · 10 of 10 checks passed · 3 top-level records"
+    "text": "How this page was checked · 3 top-level records"
    },
    {
     "at": "data-witness=self",
@@ -39866,7 +39866,7 @@
    },
    {
     "at": ".cv-checked cv-checked--card data-checked=",
-    "text": "How this page was checked · 10 of 10 checks passed · 2 top-level records"
+    "text": "How this page was checked · 2 top-level records"
    },
    {
     "at": "data-witness=self",
@@ -41232,7 +41232,7 @@
    },
    {
     "at": ".cv-checked cv-checked--card data-checked=",
-    "text": "How this page was checked · 10 of 10 checks passed · 2 top-level records"
+    "text": "How this page was checked · 2 top-level records"
    },
    {
     "at": "data-witness=self",
@@ -42598,7 +42598,7 @@
    },
    {
     "at": ".cv-checked cv-checked--card data-checked=",
-    "text": "How this page was checked · 10 of 10 checks passed · 2 top-level records"
+    "text": "How this page was checked · 2 top-level records"
    },
    {
     "at": "data-witness=self",
@@ -44035,7 +44035,7 @@
    },
    {
     "at": ".cv-checked cv-checked--card data-checked=",
-    "text": "How this page was checked · 10 of 10 checks passed · 2 top-level records"
+    "text": "How this page was checked · 2 top-level records"
    },
    {
     "at": "data-witness=self",
@@ -45495,7 +45495,7 @@
    },
    {
     "at": ".cv-checked cv-checked--card data-checked=",
-    "text": "How this page was checked · 10 of 10 checks passed · 2 top-level records"
+    "text": "How this page was checked · 2 top-level records"
    },
    {
     "at": "data-witness=self",
@@ -46955,7 +46955,7 @@
    },
    {
     "at": ".cv-checked cv-checked--card data-checked=",
-    "text": "How this page was checked · 10 of 10 checks passed · 2 top-level records"
+    "text": "How this page was checked · 2 top-level records"
    },
    {
     "at": "data-witness=self",
@@ -47972,7 +47972,7 @@
    },
    {
     "at": ".cv-rcpt-stamp__text",
-    "text": "Not countersigned"
+    "text": "No countersignature"
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
@@ -48762,7 +48762,7 @@
    },
    {
     "at": ".cv-checked cv-checked--card data-checked=",
-    "text": "How this page was checked · 10 of 10 checks passed · 3 top-level records"
+    "text": "How this page was checked · 3 top-level records"
    },
    {
     "at": "data-witness=self",
@@ -50552,7 +50552,7 @@
    },
    {
     "at": ".cv-checked cv-checked--card data-checked=",
-    "text": "How this page was checked · 10 of 10 checks passed · 3 top-level records"
+    "text": "How this page was checked · 3 top-level records"
    },
    {
     "at": "data-witness=self",
@@ -52326,7 +52326,7 @@
    },
    {
     "at": ".cv-checked cv-checked--card data-checked=",
-    "text": "How this page was checked · 10 of 10 checks passed · 3 top-level records"
+    "text": "How this page was checked · 3 top-level records"
    },
    {
     "at": "data-witness=self",
@@ -53393,7 +53393,7 @@
    },
    {
     "at": ".cv-rcpt-stamp__text",
-    "text": "Not countersigned"
+    "text": "No countersignature"
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
@@ -54183,7 +54183,7 @@
    },
    {
     "at": ".cv-checked cv-checked--card data-checked=",
-    "text": "How this page was checked · 10 of 10 checks passed · 3 top-level records"
+    "text": "How this page was checked · 3 top-level records"
    },
    {
     "at": "data-witness=self",
@@ -55973,7 +55973,7 @@
    },
    {
     "at": ".cv-checked cv-checked--card data-checked=",
-    "text": "How this page was checked · 10 of 10 checks passed · 3 top-level records"
+    "text": "How this page was checked · 3 top-level records"
    },
    {
     "at": "data-witness=self",
@@ -57747,7 +57747,7 @@
    },
    {
     "at": ".cv-checked cv-checked--card data-checked=",
-    "text": "How this page was checked · 10 of 10 checks passed · 3 top-level records"
+    "text": "How this page was checked · 3 top-level records"
    },
    {
     "at": "data-witness=self",
@@ -58814,7 +58814,7 @@
    },
    {
     "at": ".cv-rcpt-stamp__text",
-    "text": "Not countersigned"
+    "text": "No countersignature"
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
@@ -59604,7 +59604,7 @@
    },
    {
     "at": ".cv-checked cv-checked--card data-checked=",
-    "text": "How this page was checked · 10 of 10 checks passed · 3 top-level records"
+    "text": "How this page was checked · 3 top-level records"
    },
    {
     "at": "data-witness=self",
@@ -61394,7 +61394,7 @@
    },
    {
     "at": ".cv-checked cv-checked--card data-checked=",
-    "text": "How this page was checked · 10 of 10 checks passed · 3 top-level records"
+    "text": "How this page was checked · 3 top-level records"
    },
    {
     "at": "data-witness=self",
@@ -63168,7 +63168,7 @@
    },
    {
     "at": ".cv-checked cv-checked--card data-checked=",
-    "text": "How this page was checked · 10 of 10 checks passed · 3 top-level records"
+    "text": "How this page was checked · 3 top-level records"
    },
    {
     "at": "data-witness=self",
@@ -64253,7 +64253,7 @@
    },
    {
     "at": ".cv-rcpt-stamp__text",
-    "text": "Not countersigned"
+    "text": "No countersignature"
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
@@ -65043,7 +65043,7 @@
    },
    {
     "at": ".cv-checked cv-checked--card data-checked=",
-    "text": "How this page was checked · 10 of 10 checks passed · 3 top-level records"
+    "text": "How this page was checked · 3 top-level records"
    },
    {
     "at": "data-witness=self",
@@ -66836,7 +66836,7 @@
    },
    {
     "at": ".cv-checked cv-checked--card data-checked=",
-    "text": "How this page was checked · 10 of 10 checks passed · 3 top-level records"
+    "text": "How this page was checked · 3 top-level records"
    },
    {
     "at": "data-witness=self",
@@ -68613,7 +68613,7 @@
    },
    {
     "at": ".cv-checked cv-checked--card data-checked=",
-    "text": "How this page was checked · 10 of 10 checks passed · 3 top-level records"
+    "text": "How this page was checked · 3 top-level records"
    },
    {
     "at": "data-witness=self",
@@ -69698,7 +69698,7 @@
    },
    {
     "at": ".cv-rcpt-stamp__text",
-    "text": "Not countersigned"
+    "text": "No countersignature"
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
@@ -70488,7 +70488,7 @@
    },
    {
     "at": ".cv-checked cv-checked--card data-checked=",
-    "text": "How this page was checked · 10 of 10 checks passed · 3 top-level records"
+    "text": "How this page was checked · 3 top-level records"
    },
    {
     "at": "data-witness=self",
@@ -72281,7 +72281,7 @@
    },
    {
     "at": ".cv-checked cv-checked--card data-checked=",
-    "text": "How this page was checked · 10 of 10 checks passed · 3 top-level records"
+    "text": "How this page was checked · 3 top-level records"
    },
    {
     "at": "data-witness=self",
@@ -74058,7 +74058,7 @@
    },
    {
     "at": ".cv-checked cv-checked--card data-checked=",
-    "text": "How this page was checked · 10 of 10 checks passed · 3 top-level records"
+    "text": "How this page was checked · 3 top-level records"
    },
    {
     "at": "data-witness=self",
@@ -75133,7 +75133,7 @@
    },
    {
     "at": ".cv-rcpt-stamp__text",
-    "text": "Not countersigned"
+    "text": "No countersignature"
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
@@ -75923,7 +75923,7 @@
    },
    {
     "at": ".cv-checked cv-checked--card data-checked=",
-    "text": "How this page was checked · 10 of 10 checks passed · 3 top-level records"
+    "text": "How this page was checked · 3 top-level records"
    },
    {
     "at": "data-witness=self",
@@ -77713,7 +77713,7 @@
    },
    {
     "at": ".cv-checked cv-checked--card data-checked=",
-    "text": "How this page was checked · 10 of 10 checks passed · 3 top-level records"
+    "text": "How this page was checked · 3 top-level records"
    },
    {
     "at": "data-witness=self",
@@ -79487,7 +79487,7 @@
    },
    {
     "at": ".cv-checked cv-checked--card data-checked=",
-    "text": "How this page was checked · 10 of 10 checks passed · 3 top-level records"
+    "text": "How this page was checked · 3 top-level records"
    },
    {
     "at": "data-witness=self",
@@ -81040,7 +81040,7 @@
    },
    {
     "at": ".cv-checked cv-checked--card data-checked=",
-    "text": "How this page was checked · 10 of 10 checks passed · 2 top-level records"
+    "text": "How this page was checked · 2 top-level records"
    },
    {
     "at": "data-witness=self",
@@ -82601,7 +82601,7 @@
    },
    {
     "at": ".cv-checked cv-checked--card data-checked=",
-    "text": "How this page was checked · 10 of 10 checks passed · 2 top-level records"
+    "text": "How this page was checked · 2 top-level records"
    },
    {
     "at": "data-witness=self",
@@ -84162,7 +84162,7 @@
    },
    {
     "at": ".cv-checked cv-checked--card data-checked=",
-    "text": "How this page was checked · 10 of 10 checks passed · 2 top-level records"
+    "text": "How this page was checked · 2 top-level records"
    },
    {
     "at": "data-witness=self",
@@ -85707,7 +85707,7 @@
    },
    {
     "at": ".cv-checked cv-checked--card data-checked=",
-    "text": "How this page was checked · 10 of 10 checks passed · 2 top-level records"
+    "text": "How this page was checked · 2 top-level records"
    },
    {
     "at": "data-witness=self",
@@ -87252,7 +87252,7 @@
    },
    {
     "at": ".cv-checked cv-checked--card data-checked=",
-    "text": "How this page was checked · 10 of 10 checks passed · 2 top-level records"
+    "text": "How this page was checked · 2 top-level records"
    },
    {
     "at": "data-witness=self",
@@ -88797,7 +88797,7 @@
    },
    {
     "at": ".cv-checked cv-checked--card data-checked=",
-    "text": "How this page was checked · 10 of 10 checks passed · 2 top-level records"
+    "text": "How this page was checked · 2 top-level records"
    },
    {
     "at": "data-witness=self",
@@ -90470,7 +90470,7 @@
    },
    {
     "at": ".cv-checked cv-checked--card data-checked=",
-    "text": "How this page was checked · 10 of 10 checks passed · 3 top-level records"
+    "text": "How this page was checked · 3 top-level records"
    },
    {
     "at": "data-witness=self",
@@ -92151,7 +92151,7 @@
    },
    {
     "at": ".cv-checked cv-checked--card data-checked=",
-    "text": "How this page was checked · 10 of 10 checks passed · 3 top-level records"
+    "text": "How this page was checked · 3 top-level records"
    },
    {
     "at": "data-witness=self",
@@ -93832,7 +93832,7 @@
    },
    {
     "at": ".cv-checked cv-checked--card data-checked=",
-    "text": "How this page was checked · 10 of 10 checks passed · 3 top-level records"
+    "text": "How this page was checked · 3 top-level records"
    },
    {
     "at": "data-witness=self",
@@ -95883,7 +95883,7 @@
    },
    {
     "at": ".cv-checked cv-checked--card data-checked=",
-    "text": "How this page was checked · 10 of 10 checks passed · 5 top-level records"
+    "text": "How this page was checked · 5 top-level records"
    },
    {
     "at": "data-witness=self",
@@ -98022,7 +98022,7 @@
    },
    {
     "at": ".cv-checked cv-checked--card data-checked=",
-    "text": "How this page was checked · 10 of 10 checks passed · 5 top-level records"
+    "text": "How this page was checked · 5 top-level records"
    },
    {
     "at": "data-witness=self",
@@ -100161,7 +100161,7 @@
    },
    {
     "at": ".cv-checked cv-checked--card data-checked=",
-    "text": "How this page was checked · 10 of 10 checks passed · 5 top-level records"
+    "text": "How this page was checked · 5 top-level records"
    },
    {
     "at": "data-witness=self",
@@ -101894,7 +101894,7 @@
    },
    {
     "at": ".cv-checked cv-checked--card data-checked=",
-    "text": "How this page was checked · 10 of 10 checks passed · 1 top-level record"
+    "text": "How this page was checked · 1 top-level record"
    },
    {
     "at": "data-witness=self",
@@ -103333,7 +103333,7 @@
    },
    {
     "at": ".cv-checked cv-checked--card data-checked=",
-    "text": "How this page was checked · 10 of 10 checks passed · 1 top-level record"
+    "text": "How this page was checked · 1 top-level record"
    },
    {
     "at": "data-witness=self",
@@ -104772,7 +104772,7 @@
    },
    {
     "at": ".cv-checked cv-checked--card data-checked=",
-    "text": "How this page was checked · 10 of 10 checks passed · 1 top-level record"
+    "text": "How this page was checked · 1 top-level record"
    },
    {
     "at": "data-witness=self",

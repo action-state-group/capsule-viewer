@@ -298,7 +298,7 @@ describe("the tiles and the badges", () => {
     for (const [badgeKey, rowKey] of [["counterparty_half", "counterparty_half"], ["witnesses", "witnesses"]]) expect(badge(host, badgeKey)).toBe(row(host, rowKey));
     // This copy carries no countersignature: the Checks section says it as a fact, not a row (#1027); the circle keeps its state.
     expect(q(host.L0, '[data-trust-row="countersigned"]')).toBeNull();
-    expect(q(host.L0, '[data-surface="trust"] [data-trust-fact="countersigned"]').textContent).toBe("Not countersigned");
+    expect(q(host.L0, '[data-surface="trust"] [data-trust-fact="countersigned"]').textContent).toBe("No countersignature");
     expect(q(host.L0, '[data-trust-row="counterparty_half"]').textContent).toContain("Both sides signed the agreement, not its outcome.");
     // States by the failing check: each is its own.
     const failed = await draw(bundleOf(SELLER, asKeep), { assurance: { counterparty_half: "failed", book_witnessed: { status: "failed" }, countersigned: [{ kind: "invalid", name: null, at: null }] } });
@@ -360,7 +360,7 @@ describe("the tiles and the badges", () => {
     const fact = (host) => q(host.L0, '[data-surface="trust"] [data-trust-fact="countersigned"]');
     const trustRow = (host) => q(host.L0, '[data-surface="trust"] [data-trust-row="countersigned"]');
     const absent = await draw(bundleOf(SELLER, asKeep));
-    expect(fact(absent.host).textContent).toBe("Not countersigned");
+    expect(fact(absent.host).textContent).toBe("No countersignature");
     expect(fact(absent.host).closest("ul, [data-trust-fold]")).toBeNull();
     expect(trustRow(absent.host)).toBeNull();
     // An empty classification is the same absence.

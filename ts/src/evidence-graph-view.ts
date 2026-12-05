@@ -691,6 +691,13 @@ export function checkedSummaryLine(
      * in its Verify layer (#650).
      */
     readonly omitRecords?: boolean;
+    /**
+     * Say no count of the numbered checks when none failed: a deal or provider receipt (#1027), whose Checks section is
+     * the page's one count. Its numbers count the ten numbered checks, not the section's rows, so a count here would be a
+     * second tally that disagrees, and "N of M checks passed" is the refused form (u672 item 1, u332 item 2). A check that
+     * holds only against an unauthenticated checkpoint is still said (#542); a failure keeps its count.
+     */
+    readonly omitCounts?: boolean;
   },
 ): string {
   const { total, failed, passed, unanchored, notRun, pageFailed } =
@@ -711,7 +718,9 @@ export function checkedSummaryLine(
     leads.push(
       `${pageFailed} ${pageFailed === 1 ? "check" : "checks"} on this page failed`,
     );
-  if (failed === 0 && pageFailed === 0)
+  if (failed === 0 && pageFailed === 0 && verified && model.omitCounts === true)
+    leads.push(...(unanchoredNote === "" ? [] : [unanchoredNote.slice(2)]));
+  else if (failed === 0 && pageFailed === 0)
     leads.push(
       verified
         ? `${passed} of ${total} checks passed${notRunNote}`
@@ -2092,13 +2101,18 @@ async function renderVerificationPage(
       ],
     },
   };
-  const line = checkedSummaryLine(passed, summaryModel);
+  // A count-free receipt that drew its Checks section says no count of the numbered checks here either (#1027).
+  const countFree =
+    receipt?.countFreeBanner === true && receipt.checksDrawn === true;
+  const line = checkedSummaryLine(passed, {
+    ...summaryModel,
+    ...(countFree ? { omitCounts: true } : {}),
+  });
   const heading = element(inline ? "h4" : "summary");
   // A count-free receipt whose section is a toggle of its own (the provider's, which leaves no slot in Technical
   // details) keeps the count off the closed toggle, which a reader sees beside the Checks section's own count (#1027):
   // the count opens with the section, as its first line.
-  const countInside =
-    receipt?.countFreeBanner === true && receipt.checksDrawn === true && !inline;
+  const countInside = countFree && !inline;
   heading.append(element("strong", CHECKED_SECTION_TITLE));
   // The verifier's own details line, its finding tokens included, which the count-free banner says in words: kept here,
   // where checkers read the page's checks.
