@@ -13,7 +13,7 @@
 
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { renderEvidenceGraph } from "../src/browser.js";
 import { makeCaseSet } from "./helpers/case-set.js";
 import { buildResultRoot } from "@action-state-group/agent-action-capsule";
@@ -36,6 +36,13 @@ const testdata = (name: string): Obj =>
   JSON.parse(
     readFileSync(resolve(process.cwd(), "test", "testdata", name), "utf8"),
   ) as Obj;
+
+// Each test's page is drawn into this file's one document; remove it after
+// the test, or every later getComputedStyle scans all earlier pages and their
+// styles, and the file's last tests run for tens of minutes (#1011).
+afterEach(() => {
+  document.body.replaceChildren();
+});
 
 async function draw(bundle: unknown, options: Obj = {}): Promise<HTMLElement> {
   const root = document.body.appendChild(document.createElement("main"));
