@@ -66,7 +66,10 @@ top to bottom by `drawDealTagged` (`go/receipt/receipt_core.js`):
 7. Three badges (Both sides signed, Witnessed, Countersigned), each with the state of its trust row. One checks list
    (`checkList`) feeds the badges, the pills and the rows, so they cannot disagree (V6). On the holder's own copy, a copy
    that carries no countersignature has no Countersigned row: the Checks section says "No countersignature" as a fact line
-   outside its rows (Steven's #790 ruling, #1027), and the badge keeps the entry's state.
+   outside its rows (Steven's #790 ruling, #1027), and the Countersigned badge says the same words as a fact (#1034): no
+   mark, a solid neutral ring, its label kept, "No countersignature" under it, the hint "What this means" and the tip
+   "Not countersigned in this copy. ..." (Sherlock2, Buzz thread 79ce90a8). V6 holds a fact badge to that fact line. The
+   Witnessed badge with no witness reading stays not checked: nothing on the page establishes the book has none.
 8. The steps ("n steps", no lede), one level of rows. A row shows human words only; the record kind, leg token, payment reference and
    record id are in the technical details (V5).
 9. "Checks": one legend line (✓ this page ran it · ◐ your verifier's answer · ○ not checked here), and one row per check that did not fold
