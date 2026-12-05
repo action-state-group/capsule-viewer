@@ -135,16 +135,15 @@ scripts/pageruntime.sh --stage
 # script's test) run one after another in the background, beside the ts/ legs
 # in the foreground: they share no files with ts/ (python uses .venv, js the
 # root node_modules, go its module, and the refresh test clones HEAD into
-# temporary trees with their own ts/node_modules; its TMPDIR is under $tmp,
-# so cleanup removes what an interrupted run leaves). They run one at a time, and the
+# temporary trees with their own ts/node_modules, which its own EXIT trap
+# removes when cleanup stops it). They run one at a time, and the
 # root js suite gets two vitest workers, so the machine carries the ts/ vitest
 # pool (ASG_GATE_CPUS workers under the gate, else its CPU count less one) plus
 # at most two more workers (#466, #604).
 light() {
   set -euo pipefail
   phase "light: pageruntime-refresh-test.sh"
-  mkdir "$tmp/refresh-tmp"
-  TMPDIR="$tmp/refresh-tmp" scripts/pageruntime-refresh-test.sh
+  scripts/pageruntime-refresh-test.sh
 
   # ci.yml: python
   phase "light: python"
