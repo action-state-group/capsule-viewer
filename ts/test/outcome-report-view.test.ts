@@ -1054,9 +1054,7 @@ it("drill-down: says plainly the transcript is absent, and gives the record ids 
   const { bundle, ids } = await sealEvidenceBundle(source);
   const root = await render(bundle);
   expand(root);
-  const conv = open(
-    cardsIn(root.querySelector('[data-drill="missed"]'))[0]!,
-  );
+  const conv = open(cardsIn(root.querySelector('[data-drill="missed"]'))[0]!);
   proofs(conv);
   const id = conv.dataset.conversation!;
   const anyReport = [...reports.entries()].find(([claimId]) =>
@@ -1702,9 +1700,7 @@ function withClauseClaims(
 
 function fareRow(root: HTMLElement): HTMLElement {
   expand(root);
-  const conv = open(
-    cardsIn(root.querySelector('[data-drill="missed"]'))[0]!,
-  );
+  const conv = open(cardsIn(root.querySelector('[data-drill="missed"]'))[0]!);
   return conv.querySelector<HTMLElement>(
     'tr[data-crit="policy_compliance.within_fare_rules"]',
   )!;

@@ -39,8 +39,23 @@ function visibleText(node: Node): string {
 
 /** Elements that do not break a line, so their text joins its neighbours'. */
 const INLINE = new Set([
-  "A", "ABBR", "B", "CODE", "EM", "I", "LABEL", "MARK", "SMALL", "SPAN",
-  "STRONG", "SUB", "SUP", "TIME", "Q", "S", "U",
+  "A",
+  "ABBR",
+  "B",
+  "CODE",
+  "EM",
+  "I",
+  "LABEL",
+  "MARK",
+  "SMALL",
+  "SPAN",
+  "STRONG",
+  "SUB",
+  "SUP",
+  "TIME",
+  "Q",
+  "S",
+  "U",
 ]);
 
 const words = (text: string): number =>
@@ -117,7 +132,10 @@ async function measureShown(name: string, root: HTMLElement): Promise<void> {
   // reader can reach above the trust section.
   openAll(root);
   const opened = visibleText(root);
-  const openAbove = opened.slice(0, Math.max(0, opened.indexOf("\u0000TRUST\u0000")) || opened.length);
+  const openAbove = opened.slice(
+    0,
+    Math.max(0, opened.indexOf("\u0000TRUST\u0000")) || opened.length,
+  );
   const namedOpen = names(openAbove);
   // Cards per case in the shown view (each view draws a case's card once).
   const shown = root.querySelector<HTMLElement>(
@@ -131,13 +149,25 @@ async function measureShown(name: string, root: HTMLElement): Promise<void> {
   expect(Math.max(0, ...cards.values())).toBeLessThanOrEqual(1);
   if (process.env.MEASURE_SECTIONS !== undefined) {
     const rows: string[] = [];
-    for (const sec of root.querySelectorAll<HTMLElement>("[data-section], [data-charts-slot], .l0-card, .sheet, [data-core-strip]")) {
-      if (sec.parentElement?.closest("[data-section], [data-charts-slot], .l0-card, .sheet") != null) continue;
+    for (const sec of root.querySelectorAll<HTMLElement>(
+      "[data-section], [data-charts-slot], .l0-card, .sheet, [data-core-strip]",
+    )) {
+      if (
+        sec.parentElement?.closest(
+          "[data-section], [data-charts-slot], .l0-card, .sheet",
+        ) != null
+      )
+        continue;
       const t = visibleText(sec);
       const n = Object.values(names(t)).reduce((a, b) => a + b, 0);
-      rows.push(`${name}\t${sec.dataset.section ?? sec.className}\t${words(t)}\t${n}`);
+      rows.push(
+        `${name}\t${sec.dataset.section ?? sec.className}\t${words(t)}\t${n}`,
+      );
     }
-    writeFileSync(`${process.env.MEASURE_SECTIONS}.${name}.tsv`, rows.join("\n"));
+    writeFileSync(
+      `${process.env.MEASURE_SECTIONS}.${name}.tsv`,
+      rows.join("\n"),
+    );
   }
   figures[name] = {
     openWordsAboveTrust: words(openAbove),
