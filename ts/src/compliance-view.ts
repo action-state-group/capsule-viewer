@@ -2655,9 +2655,11 @@ function renderObligationCards(
         "cal",
         (calState !== "pairs"
           ? w.t(`groups.eu.cal.${calState}`)
-          : // Three figures, each its own count (#1020): every re-grade of
-            // these rows (a row may carry more than one rating, so never a
-            // count of rows), those both sides decided, and those that agree.
+          : // Three figures, each its own count and never one "N of M"
+            // (Sherlock2, capsule-viewer#993 twin round, u672): every
+            // re-grade of these rows (a row may carry more than one rating,
+            // so never a count of rows), the comparable pairs, and those that
+            // agree (#1020). Each count picks its own singular or plural.
             w.p("groups.eu.cal.pairs", pairs.length, {
               n: modelDerived(
                 w,
@@ -2665,12 +2667,14 @@ function renderObligationCards(
                 [[regrades!, "pairs"]],
                 fmt(pairs.length),
               ),
-              c: modelDerived(
-                w,
-                `pairscompared:${o.key}`,
-                [[regrades!, "pairs"]],
-                fmt(compared.length),
-              ),
+              comparable: w.p("groups.eu.cal.comparable", compared.length, {
+                c: modelDerived(
+                  w,
+                  `pairscompared:${o.key}`,
+                  [[regrades!, "pairs"]],
+                  fmt(compared.length),
+                ),
+              }),
               k: modelDerived(
                 w,
                 `pairsagreed:${o.key}`,
