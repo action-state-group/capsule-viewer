@@ -695,12 +695,12 @@ export async function drawGeneric(
   bundle: unknown,
   verified: BundleVerificationResult,
   w: Words,
-  tierOf?: TierOf,
-  reasons?: ReasonsOf,
-  given?: ReceiptsInput,
-  trust?: TrustOptions,
+  tierOf: TierOf | undefined,
+  reasons: ReasonsOf | undefined,
+  given: ReceiptsInput | undefined,
+  trust: TrustOptions | undefined,
   /** All obligations' own regions (capsule-viewer#801): what the view holds goes there. */
-  views?: ViewRegions,
+  views: ViewRegions,
 ): Promise<ViewSource> {
   const receipts: DrawnReceipts | undefined =
     given === undefined
@@ -788,14 +788,9 @@ export async function drawGeneric(
   section.append(
     tagSource(el("p", "rnote", w.t("generic.producer.note")), "core"),
   );
-  const why = views?.L1 ?? levels.L1;
+  const why = views.L1;
   why.append(section);
-  renderHumanChecks(
-    why,
-    calibrationOf(result),
-    w,
-    calibrationClaimsOf(result),
-  );
+  renderHumanChecks(why, calibrationOf(result), w, calibrationClaimsOf(result));
   const checks = trustChecks(
     await provenanceLines(
       result.records,

@@ -79,6 +79,8 @@ export interface ViewSource {
   readonly contactOf?: (caseId: string) => string | undefined;
   /** What the By contact view shows above its groups (the Same customer timeline), if anything. */
   readonly contactExtra?: () => HTMLElement | undefined;
+  /** What the By obligation view shows above its pick (the EU cards' heading and the obligations no session decided), if anything. */
+  readonly obligationHead?: () => HTMLElement | undefined;
 }
 
 /** The verdicts in the order every view counts them; any other verdict follows, by its own name. */
@@ -240,7 +242,9 @@ function sundayOf(day: string): string {
 function dayHeading(day: string, w: Words): string {
   const d = new Date(`${day}T00:00:00Z`);
   return w.t("calendar.day.heading", {
-    weekday: w.t(`calendar.weekday.long.${String(((d.getUTCDay() + 6) % 7) + 1)}`),
+    weekday: w.t(
+      `calendar.weekday.long.${String(((d.getUTCDay() + 6) % 7) + 1)}`,
+    ),
     month: w.t(`calendar.month.${String(d.getUTCMonth() + 1)}`),
     day: d.getUTCDate(),
   });
@@ -328,7 +332,7 @@ export function buildDayView(
   const body = el("div", "vs-body");
   const figure = panel.querySelector('figure[data-view="calendar"]');
   if (figure === null) {
-    if (panel.querySelector('[data-chart-refused]') === null) {
+    if (panel.querySelector("[data-chart-refused]") === null) {
       const none = el("p", "vs-none", w.t("viewset.day.none"));
       none.dataset.viewNone = "day";
       body.append(none);
@@ -356,7 +360,11 @@ export function buildDayView(
       else dated.set(day, [...(dated.get(day) ?? []), claim]);
     }
     const status = (notRun: boolean, noCases: boolean): string | undefined =>
-      noCases ? w.t("chart.no_cases") : notRun ? w.t("chart.not_run") : undefined;
+      noCases
+        ? w.t("chart.no_cases")
+        : notRun
+          ? w.t("chart.not_run")
+          : undefined;
     const last = calendar.days.at(-1)?.day;
     const byDay = (): Node => {
       const out = el("div");
@@ -386,7 +394,11 @@ export function buildDayView(
       for (const [monday, days] of weeks) {
         const claims = days.flatMap((d) => dated.get(d.day) ?? []);
         let title = w.t("period.week", { date: monday });
-        if (last !== undefined && sundayOf(monday) > last && days.at(-1)!.day === last)
+        if (
+          last !== undefined &&
+          sundayOf(monday) > last &&
+          days.at(-1)!.day === last
+        )
           title += ` (${w.t("viewset.week.partial", { date: last })})`;
         const notRun = days.filter((d) => d.notRun && !d.noCases).length;
         const noCases = days.filter((d) => d.noCases).length;
@@ -502,6 +514,8 @@ export function buildObligationView(
   afterBuild: (pane: HTMLElement) => void,
 ): HTMLElement {
   const body = el("div", "vs-body");
+  const head = source.obligationHead?.();
+  if (head !== undefined) body.append(head);
   if (source.requirements.length > 0)
     body.append(
       choiceGroup(

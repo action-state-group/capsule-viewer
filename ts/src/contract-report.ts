@@ -30,7 +30,10 @@ import { drawLines, LINES_FRAME } from "./outcome-report-view.js";
 import { anchorCases, refusedWordingNotice } from "./report-levels.js";
 import { caseContactsOf } from "./case-nested.js";
 import { shortHandle } from "./subject-history.js";
-import { CHARTS_PLACED_EVENT, type ChartsPlaced } from "./report-view-render.js";
+import {
+  CHARTS_PLACED_EVENT,
+  type ChartsPlaced,
+} from "./report-view-render.js";
 import {
   buildContactView,
   buildDayView,
@@ -565,7 +568,10 @@ export async function renderContractReport(
   // placeChartsInSlot), each slot at the head of its panel.
   const slot = (view: ViewName): HTMLElement => {
     const node = document.createElement("div");
-    node.className = "vs-charts";
+    // The EU page's stylesheet leaves a chart slot's contents to the
+    // core's own chart styles (compliance-styles.ts, `.eu-charts`).
+    node.className =
+      input.grouping === "groups" ? "vs-charts eu-charts" : "vs-charts";
     node.dataset.chartsSlot = view;
     switcher.panels[view].append(node);
     return node;

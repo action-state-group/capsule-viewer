@@ -3478,22 +3478,22 @@ export async function drawLines(
   bundle: unknown,
   verified: BundleVerificationResult,
   w: Words,
-  tierOf?: TierOf,
-  trust?: TrustOptions,
+  tierOf: TierOf | undefined,
+  trust: TrustOptions | undefined,
   /**
    * The core drew the producer's checked calendar on this page (#942): the
    * page's one calendar is that one, so Day by day is not drawn beside it.
    */
   coreCalendar = false,
   /** The dating note the core drew under its calendar: the footnote drops the same statement (#942). */
-  coreDating?: string,
+  coreDating: string | undefined,
   /**
    * That calendar drew its Week column, which says each week's sealed blind
    * checks (#963): an empty calibration section is then not drawn (#987).
    */
   coreWeek = false,
   /** All obligations' own regions (capsule-viewer#801): what the view holds goes there. */
-  views?: ViewRegions,
+  views: ViewRegions,
 ): Promise<ViewSource> {
   installScrollCues(levels.L0.ownerDocument);
   const built = outcomeModelOf(result, options);
@@ -3555,7 +3555,7 @@ export async function drawLines(
   // conversations. It is the By contact view's (capsule-viewer#801).
   const slice = gateSubjectHistory(
     readSubjectHistory(await resultDocument(result, bundle)),
-    views?.statedCopy,
+    views.statedCopy,
   );
   const subject = (): HTMLElement | undefined =>
     slice === undefined
@@ -3567,13 +3567,9 @@ export async function drawLines(
           w,
           statesTiers(model),
         );
-  if (views === undefined) {
-    const drawn = subject();
-    if (drawn !== undefined) levels.L0.append(drawn);
-  }
 
   // L1, why: rule by rule, led by who judged, who witnessed, what verified.
-  const why = views?.L1 ?? levels.L1;
+  const why = views.L1;
   renderRules(why, model, runInfo, result, w);
   renderNotYetInForce(why, model, w);
   renderHumanChecks(
@@ -3641,9 +3637,8 @@ function linesViewSource(
       card: () => renderConversation(c, model, runInfo, w),
     })),
     contactOf: (caseId) => {
-      const handle = slice?.grouped === true
-        ? slice.entries.get(caseId)?.handle
-        : undefined;
+      const handle =
+        slice?.grouped === true ? slice.entries.get(caseId)?.handle : undefined;
       return handle === undefined ? undefined : shortHandle(handle);
     },
     contactExtra: subject,

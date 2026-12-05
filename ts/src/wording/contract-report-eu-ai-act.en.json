@@ -118,7 +118,6 @@
     "groups.od.wording.withheld": "This copy withholds the judge's reports, so it cannot show the rule's wording the judge was given.",
     "groups.exceptions.h": "Where requirements were Not met",
     "groups.exceptions.sep": ": not met in ",
-    "groups.session.ref": "{session}: its full card is shown once, under another requirement. Go to it.",
     "groups.q.h": "Quality of judged results",
     "groups.q.none": "No quality protocol declared in this pack.",
     "groups.q.protocol": "Protocol ",
