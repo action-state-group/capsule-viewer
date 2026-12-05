@@ -263,7 +263,10 @@ interface CalendarReading {
   readonly dayOf: ReadonlyMap<string, string>;
 }
 
-function readCalendar(figure: Element): CalendarReading {
+function readCalendar(
+  figure: Element,
+  caseOfRecord: ReadonlyMap<string, string>,
+): CalendarReading {
   const days: { day: string; notRun: boolean; noCases: boolean }[] = [];
   const seen = new Set<string>();
   for (const cell of figure.querySelectorAll<HTMLElement>(
@@ -280,12 +283,32 @@ function readCalendar(figure: Element): CalendarReading {
   }
   days.sort((a, b) => a.day.localeCompare(b.day));
   const dayOf = new Map<string, string>();
+  // A day section names its cases (a case-set calendar's day list) or the
+  // records its counts cite, each read back to its case by the disclosed
+  // `case` record the core read (`ChartsPlaced`).
+  const place = (caseId: string | undefined, day: string): void => {
+    if (caseId !== undefined && !dayOf.has(caseId)) dayOf.set(caseId, day);
+  };
   for (const section of figure.querySelectorAll<HTMLElement>(
     "[data-day-section]",
-  ))
+  )) {
+    const day = section.dataset.daySection!;
     for (const link of section.querySelectorAll<HTMLElement>("a[data-case]"))
-      if (!dayOf.has(link.dataset.case!))
-        dayOf.set(link.dataset.case!, section.dataset.daySection!);
+      place(link.dataset.case, day);
+    for (const link of section.querySelectorAll<HTMLElement>(
+      'a[href^="#record-"]',
+    )) {
+      let record: string;
+      try {
+        record = decodeURIComponent(
+          link.getAttribute("href")!.slice("#record-".length),
+        );
+      } catch {
+        continue;
+      }
+      place(caseOfRecord.get(record), day);
+    }
+  }
   return { days, dayOf };
 }
 
@@ -302,6 +325,8 @@ export function buildDayView(
   w: Words,
   noScript: boolean,
   afterBuild: (pane: HTMLElement) => void,
+  /** Each disclosed `case` record's case, as the core read it when it placed the charts. */
+  caseOfRecord: ReadonlyMap<string, string> = new Map(),
 ): HTMLElement {
   const body = el("div", "vs-body");
   const figure = panel.querySelector('figure[data-view="calendar"]');
@@ -322,7 +347,7 @@ export function buildDayView(
       ),
     );
   } else {
-    const calendar = readCalendar(figure);
+    const calendar = readCalendar(figure, caseOfRecord);
     const dated = new Map<string, ViewClaim[]>();
     const undated: ViewClaim[] = [];
     for (const claim of source.claims) {

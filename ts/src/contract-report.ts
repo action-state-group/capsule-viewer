@@ -28,6 +28,7 @@ import {
 } from "./generic-report-view.js";
 import { drawLines, LINES_FRAME } from "./outcome-report-view.js";
 import { anchorCases, refusedWordingNotice } from "./report-levels.js";
+import { CHARTS_PLACED_EVENT, type ChartsPlaced } from "./report-view-render.js";
 import {
   buildContactView,
   buildDayView,
@@ -534,10 +535,11 @@ export async function renderContractReport(
   // section 6): the switcher after the module's header and counts, All
   // obligations drawn now into its panel, each other view built the first
   // time it is shown, from what the grouping hands it.
-  const viewed = input.grouping === "lines";
+  const viewed = input.grouping !== "generic";
   let source: ViewSource | undefined;
   let viewRegions: ViewRegions | undefined;
   let switcher: ReturnType<typeof viewSwitcher> | undefined;
+  let caseOfRecord: ReadonlyMap<string, string> = new Map();
   if (viewed) {
     const after = (pane: HTMLElement): void =>
       applyPaneDepth(pane, regions.depth);
@@ -546,7 +548,14 @@ export async function renderContractReport(
       w,
       {
         day: () =>
-          buildDayView(panel("day"), source!, w, views.noScript, after),
+          buildDayView(
+            panel("day"),
+            source!,
+            w,
+            views.noScript,
+            after,
+            caseOfRecord,
+          ),
         contact: () => buildContactView(source!, w),
         obligation: () =>
           buildObligationView(source!, w, views.noScript, after),
@@ -565,6 +574,9 @@ export async function renderContractReport(
     };
     slot("all");
     const daySlot = slot("day");
+    daySlot.addEventListener(CHARTS_PLACED_EVENT, (event) => {
+      caseOfRecord = (event as CustomEvent<ChartsPlaced>).detail.caseOf;
+    });
     slot("obligation");
     const allL0 = document.createElement("div");
     const allL1 = document.createElement("div");
@@ -598,7 +610,7 @@ export async function renderContractReport(
       viewRegions,
     );
   else if (input.grouping === "groups")
-    await drawGroups(
+    source = await drawGroups(
       levels,
       result,
       input.presentation,
@@ -610,6 +622,7 @@ export async function renderContractReport(
       coreCalendar,
       coreDating,
       resultDoc,
+      viewRegions,
     );
   else
     await drawGeneric(

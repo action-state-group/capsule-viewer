@@ -1,4 +1,10 @@
 // SPDX-License-Identifier: BSD-3-Clause
+import type {
+  ViewClaim,
+  ViewRegions,
+  ViewRequirement,
+  ViewSource,
+} from "./report-view-panels.js";
 import { idText } from "./case-nested.js";
 import { caseTextNote, caseTextWithheld } from "./case-text-withheld.js";
 import {
@@ -1438,29 +1444,55 @@ function renderSessionList(
   const byId = new Map(model.sessions.map((s) => [s.conversationId, s]));
   const list = el("div", "convs");
   list.dataset.sessionCount = String(conversationIds.length);
+  // A compact row, never the card: each view draws a session's card once,
+  // in its conversation list (capsule-viewer#801, One card home per view;
+  // #541: two sessions made a page 12,600 px tall).
   for (const id of conversationIds) {
     const session = byId.get(id);
     if (session === undefined) continue;
-    // One full card per session on the page; a later mention is one line
-    // that links to it (#541: two sessions made a page 12,600 px tall).
-    if (drawn.has(id)) {
-      const ref = el("p", "conv-ref");
-      ref.dataset.sessionRef = id;
-      ref.append(
-        sessionLink(
-          id,
-          w.t("groups.session.ref", {
-            session: caseParts(id, w, sessionIdRef(model, id)).label,
-          }),
-        ),
-      );
-      list.append(ref);
-      continue;
-    }
     drawn.add(id);
-    list.append(renderSession(session, model, presentation, w, criterionId));
+    list.append(sessionRow(session, model, w, criterionId));
   }
   return list;
+}
+
+/**
+ * A session named where a list or drawer names it (capsule-viewer#801): its
+ * name as its card names it, its result for the row's requirement, and a
+ * link to its card in All obligations' conversation list.
+ */
+function sessionRow(
+  session: Session,
+  model: ComplianceModel,
+  w: Words,
+  criterionId?: string,
+): HTMLElement {
+  const row = el("div", "conv-row vs-row");
+  row.dataset.rowCase = session.conversationId;
+  row.dataset.sessionRef = session.conversationId;
+  const parts = caseParts(
+    session.conversationId,
+    w,
+    sessionIdRef(model, session.conversationId),
+  );
+  const link = sessionLink(session.conversationId, parts.label);
+  link.className = "cid";
+  row.append(link);
+  if (parts.model !== undefined) row.append(el("span", "cmodel", parts.model));
+  const own =
+    criterionId === undefined
+      ? undefined
+      : session.tests.find((t) => t.criterionId === criterionId);
+  if (own !== undefined) {
+    row.dataset.ruleResult = own.criterionId;
+    row.append(
+      wordPill(
+        ruleWord(own.verdict, judgedOf(own.reportState, own.judgePinDigest), w),
+        own.verdict,
+      ),
+    );
+  }
+  return row;
 }
 
 /**
@@ -3262,7 +3294,9 @@ export async function drawGroups(
   coreDating?: string,
   /** The verified Result document, for its own `x-` statements (#943). */
   resultDoc?: unknown,
-): Promise<void> {
+  /** All obligations' own regions (capsule-viewer#801): what the view holds goes there. */
+  views?: ViewRegions,
+): Promise<ViewSource> {
   installScrollCues(levels.L0.ownerDocument);
   const model = buildComplianceModel(
     result,
@@ -3289,24 +3323,27 @@ export async function drawGroups(
   renderEuTiles(levels.L0, model, w);
 
   // L1, why: one card per decided obligation, the tests behind them, the
-  // judge blind-checked, then the month day by day (#943).
-  renderObligationCards(levels.L1, model, w);
-  renderSummary(levels.L1, model, presentation, result, w, tierOf, caseSet);
-  renderFindings(levels.L1, model, w);
-  renderCanvasNotes(levels.L1, model, bundle, w, tierOf !== undefined);
+  // judge blind-checked, then the month day by day (#943). With views
+  // (capsule-viewer#801) the obligation cards are By obligation's and the
+  // calendar By day / week's; the rest is All obligations'.
+  const why = views?.L1 ?? levels.L1;
+  if (views === undefined) renderObligationCards(levels.L1, model, w);
+  renderSummary(why, model, presentation, result, w, tierOf, caseSet);
+  renderFindings(why, model, w);
+  renderCanvasNotes(why, model, bundle, w, tierOf !== undefined);
   // The Result's own re-grade statement when it carries one; else the
   // calibration summaries it cites, as before.
   if (model.statements.regrades !== undefined)
-    renderJudgeChecked(levels.L1, model, w);
+    renderJudgeChecked(why, model, w);
   else
     renderHumanChecks(
-      levels.L1,
+      why,
       calibrationOf(result),
       w,
       calibrationClaimsOf(result),
     );
-  const slot = el("div", "eu-charts");
-  slot.dataset.chartsSlot = "";
+  const slot = views?.daySlot ?? el("div", "eu-charts");
+  if (views === undefined) slot.dataset.chartsSlot = "";
   slot.addEventListener(CHARTS_PLACED_EVENT, (event) =>
     decorateCalendar(
       slot,
@@ -3315,7 +3352,7 @@ export async function drawGroups(
       (event as CustomEvent<ChartsPlaced>).detail.caseOf,
     ),
   );
-  levels.L1.append(slot);
+  if (views === undefined) levels.L1.append(slot);
   const checks = trustChecks(
     await provenanceLines(
       result.records,
@@ -3347,6 +3384,65 @@ export async function drawGroups(
   if (caseSet) levels.L2.append(renderLegend(w));
   // The page's last text (#593): after the core's section and the detail.
   levels.L2.append(renderClosingLine(checks, w, trust));
+  return groupsViewSource(model, presentation, w);
+}
+
+/**
+ * What the EU AI Act page hands its views (capsule-viewer#801): each test's
+ * claims, the tests in the order "What was checked" lists them, each with
+ * the decided obligation card that holds it, and each session with its card.
+ */
+function groupsViewSource(
+  model: ComplianceModel,
+  presentation: CompliancePresentation,
+  w: Words,
+): ViewSource {
+  const names = testNames(model, w);
+  const requirements = new Map<string, ViewRequirement>();
+  for (const o of model.obligations)
+    for (const r of o.rows)
+      if (!requirements.has(r.criterionId))
+        requirements.set(r.criterionId, {
+          key: r.criterionId,
+          label: stripMarks(names(r.criterionId, "span", "").textContent ?? ""),
+          card: () => {
+            if (!isCardObligation(o)) return undefined;
+            const host = el("div", "");
+            renderObligationCards(host, { ...model, obligations: [o] }, w);
+            return (
+              host.querySelector<HTMLElement>(
+                `article[data-obligation]`,
+              ) ?? undefined
+            );
+          },
+        });
+  const claims: ViewClaim[] = [];
+  for (const session of model.sessions)
+    for (const test of session.tests) {
+      if (test.claim === undefined) continue;
+      if (!requirements.has(test.criterionId))
+        requirements.set(test.criterionId, {
+          key: test.criterionId,
+          label: stripMarks(
+            names(test.criterionId, "span", "").textContent ?? "",
+          ),
+        });
+      claims.push({
+        id: test.claim.id,
+        caseId: session.conversationId,
+        requirement: test.criterionId,
+        verdict: test.claim.verdict,
+      });
+    }
+  return {
+    requirements: [...requirements.values()],
+    claims,
+    cases: model.sessions.map((session) => ({
+      id: session.conversationId,
+      name: stripMarks(caseParts(session.conversationId, w).label),
+      card: () => renderSession(session, model, presentation, w),
+    })),
+  };
 }
 
 export type {
