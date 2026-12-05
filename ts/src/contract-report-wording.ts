@@ -959,6 +959,15 @@ export const LOCKED_ENTRIES: ReadonlySet<string> = new Set([
   "evidence.label.interpretation",
   "evidence.no-evidence.one",
   "evidence.no-evidence.other",
+  // The views (capsule-viewer#801): what a view says it does not sort by
+  // states what the page was given, so none is a pack's to reword.
+  "viewset.day.none",
+  "viewset.day.undated",
+  "viewset.day.undated.none",
+  "viewset.week.partial",
+  "viewset.contact.group",
+  "viewset.contact.unknown",
+  "viewset.contact.none",
   // Charts (chart-view.ts): every word a chart draws states what the
   // checked data is (its count, window, units and labels), so none is a
   // pack's to reword.

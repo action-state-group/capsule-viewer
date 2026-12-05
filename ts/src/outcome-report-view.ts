@@ -1,5 +1,12 @@
 // SPDX-License-Identifier: BSD-3-Clause
 import {
+  gateSubjectHistory,
+  type ViewClaim,
+  type ViewRegions,
+  type ViewRequirement,
+  type ViewSource,
+} from "./report-view-panels.js";
+import {
   modelDerived,
   modelRef,
   modelSelf,
@@ -84,6 +91,8 @@ import { spotCheckToggle } from "./spot-check.js";
 import {
   readSubjectHistory,
   renderSubjectHistory,
+  shortHandle,
+  type SubjectHistory,
   type SubjectConversation,
 } from "./subject-history.js";
 import type { Words } from "./contract-report-wording.js";
@@ -1462,9 +1471,51 @@ function renderConversationList(
   if (conversations.length === 0)
     list.append(el("p", "small", w.t("lines.list.empty")));
   const rule = key.startsWith("rule:") ? key.slice("rule:".length) : undefined;
+  // A compact row, never the card: each view draws a case's card once, in
+  // its conversation list (capsule-viewer#801, One card home per view).
   for (const conversation of conversations)
-    list.append(renderConversation(conversation, model, runInfo, w, rule));
+    list.append(conversationRow(conversation, model, w, rule));
   return list;
+}
+
+/**
+ * A conversation named where a list or drawer names it (capsule-viewer#801):
+ * its name as its card names it, its result for the row's rule (or its own
+ * status), and a link to its card in All obligations' conversation list.
+ */
+function conversationRow(
+  conversation: Conversation,
+  model: LinesModel,
+  w: Words,
+  rule?: string,
+): HTMLElement {
+  const row = el("div", "conv-row vs-row");
+  row.dataset.rowCase = conversation.conversationId;
+  const parts = caseParts(
+    conversation.conversationId,
+    w,
+    modelRef(conversation, "conversationId"),
+  );
+  const link = el("a", "cid", parts.label);
+  link.setAttribute("href", caseHref(conversation.conversationId));
+  row.append(link);
+  if (parts.model !== undefined) row.append(el("span", "cmodel", parts.model));
+  const own =
+    rule === undefined
+      ? undefined
+      : conversation.criteria.find(
+          (c) => `${c.checkId}.${c.criterionId}` === rule,
+        );
+  if (own !== undefined) {
+    row.dataset.ruleResult = rule!;
+    row.append(wordPill(criterionWord(own, w), own.verdict));
+  } else {
+    const status = conversationStatus(conversation, model.gating);
+    row.append(
+      wordPill(statusWord(status, conversation, w, model.gating), status),
+    );
+  }
+  return row;
 }
 
 /** Toggle 1 on a summary line: the conversations behind it, listed in place, built on open. */
@@ -3644,7 +3695,9 @@ export async function drawLines(
    * checks (#963): an empty calibration section is then not drawn (#987).
    */
   coreWeek = false,
-): Promise<void> {
+  /** All obligations' own regions (capsule-viewer#801): what the view holds goes there. */
+  views?: ViewRegions,
+): Promise<ViewSource> {
   installScrollCues(levels.L0.ownerDocument);
   const built = outcomeModelOf(result, options);
   const model: LinesModel =
@@ -3692,33 +3745,59 @@ export async function drawLines(
     coreDating !== undefined &&
       coreDating === stripMarks(datingNote(model, w) ?? ""),
   );
-  renderLines(pad, model, runInfo, w, notes, levels.L0open, caseSet);
+  // The header and its counts stay above the views; the result table and
+  // its notes are All obligations' (capsule-viewer#801).
+  const allSheet = el("div", "sheet");
+  const allPad = el("div", "pad");
+  renderLines(
+    views === undefined ? pad : allPad,
+    model,
+    runInfo,
+    w,
+    notes,
+    levels.L0open,
+    caseSet,
+  );
   renderCanvasNotes(notes, model, bundle, w);
-  if (notes.childElementCount > 0) pad.append(notes);
-  // The notes stay directly under the result table they explain; Day by day
-  // follows them.
-  if (caseSet && !coreCalendar) renderCalendar(pad, model, w, true);
+  if (notes.childElementCount > 0)
+    (views === undefined ? pad : allPad).append(notes);
+  // Days are the By day / week view's, from the producer's checked
+  // calendar only: the page dates no conversation by its records' times
+  // (capsule-viewer#801, retiring #942's Day by day).
   sheet.append(pad);
   levels.L0.append(sheet);
+  if (views !== undefined) {
+    allSheet.append(allPad);
+    views.L0.append(allSheet);
+  }
   // Same customer in this report (Outcomes frame 5), when the Result carries
-  // the producer's slice; every count in it is of this report's conversations.
-  const slice = readSubjectHistory(await resultDocument(result, bundle));
-  if (slice !== undefined) {
-    const subject = renderSubjectHistory(
-      subjectConversations(model, w),
-      slice,
-      model.totalCount,
-      w,
-      statesTiers(model),
-    );
-    if (subject !== undefined) levels.L0.append(subject);
+  // the producer's slice; every count in it is of this report's
+  // conversations. It is the By contact view's (capsule-viewer#801).
+  const slice = gateSubjectHistory(
+    readSubjectHistory(await resultDocument(result, bundle)),
+    views?.statedCopy,
+  );
+  const subject = (): HTMLElement | undefined =>
+    slice === undefined
+      ? undefined
+      : renderSubjectHistory(
+          subjectConversations(model, w),
+          slice,
+          model.totalCount,
+          w,
+          statesTiers(model),
+        );
+  if (views === undefined) {
+    const drawn = subject();
+    if (drawn !== undefined) levels.L0.append(drawn);
   }
 
   // L1, why: rule by rule, led by who judged, who witnessed, what verified.
-  renderRules(levels.L1, model, runInfo, result, w);
-  renderNotYetInForce(levels.L1, model, w);
+  const why = views?.L1 ?? levels.L1;
+  renderRules(why, model, runInfo, result, w);
+  renderNotYetInForce(why, model, w);
   renderHumanChecks(
-    levels.L1,
+    why,
     model.calibration,
     w,
     calibrationClaimsOf(result),
@@ -3732,12 +3811,63 @@ export async function drawLines(
   levels.L1.append(renderTrustSection(checks, bundle, w, trust, claims));
 
   // L2, module detail after the core's verification section.
-  if (!caseSet && !coreCalendar) renderCalendar(levels.L2, model, w);
   renderProducerNote(levels.L2, model, w);
   renderReportProofs(levels.L2, model, runInfo, bundle, verified, w);
   if (caseSet) levels.L2.append(renderLegend(w));
   // The page's last text (#593): after the core's section and the detail.
   levels.L2.append(renderClosingLine(checks, w, trust));
+  return linesViewSource(model, runInfo, w, slice, subject);
+}
+
+/**
+ * What the Outcomes page hands its views (capsule-viewer#801): each judged
+ * rule's claims, the rules in the order they are first judged, each
+ * conversation with its card, and its contact from the producer's
+ * subject history where the slice groups it.
+ */
+function linesViewSource(
+  model: LinesModel,
+  runInfo: OutcomeReportRunInfo,
+  w: Words,
+  slice: SubjectHistory | undefined,
+  subject: () => HTMLElement | undefined,
+): ViewSource {
+  const requirements = new Map<string, ViewRequirement>();
+  const claims: ViewClaim[] = [];
+  for (const c of model.conversations)
+    for (const cr of c.criteria) {
+      if (cr.claim === undefined) continue;
+      const key = `${cr.checkId}.${cr.criterionId}`;
+      if (!requirements.has(key))
+        requirements.set(key, {
+          key,
+          label: stripMarks(
+            criterionLabel(model, cr.checkId, cr.criterionId, w).label,
+          ),
+        });
+      claims.push({
+        id: cr.claim.id,
+        caseId: c.conversationId,
+        requirement: key,
+        verdict: cr.claim.verdict,
+      });
+    }
+  return {
+    requirements: [...requirements.values()],
+    claims,
+    cases: model.conversations.map((c) => ({
+      id: c.conversationId,
+      name: stripMarks(caseParts(c.conversationId, w).label),
+      card: () => renderConversation(c, model, runInfo, w),
+    })),
+    contactOf: (caseId) => {
+      const handle = slice?.grouped === true
+        ? slice.entries.get(caseId)?.handle
+        : undefined;
+      return handle === undefined ? undefined : shortHandle(handle);
+    },
+    contactExtra: subject,
+  };
 }
 
 export type {

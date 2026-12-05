@@ -27,13 +27,28 @@ import {
   type ReceiptsInput,
 } from "./generic-report-view.js";
 import { drawLines, LINES_FRAME } from "./outcome-report-view.js";
-import { refusedWordingNotice } from "./report-levels.js";
+import { anchorCases, refusedWordingNotice } from "./report-levels.js";
+import {
+  buildContactView,
+  buildDayView,
+  buildObligationView,
+  conversationList,
+  type ViewRegions,
+  type ViewSource,
+} from "./report-view-panels.js";
 import {
   rowTier,
   type CheckedContract,
   type TierOf,
 } from "./evidence-contract.js";
-import { applyDepth, type ReportLevels } from "./report-front.js";
+import {
+  applyDepth,
+  applyPaneDepth,
+  VIEWSET_CSS,
+  viewSwitcher,
+  type ReportLevels,
+  type ViewName,
+} from "./report-front.js";
 import type { TrustOptions } from "./report-trust.js";
 
 /**
@@ -515,8 +530,60 @@ export async function renderContractReport(
     note.textContent = w.t(`${input.grouping}.rtier.sealed-note`);
     levels.L0.append(note);
   }
+  // One page, four views (capsule-viewer#801, docs/design/report-views.md
+  // section 6): the switcher after the module's header and counts, All
+  // obligations drawn now into its panel, each other view built the first
+  // time it is shown, from what the grouping hands it.
+  const viewed = input.grouping === "lines";
+  let source: ViewSource | undefined;
+  let viewRegions: ViewRegions | undefined;
+  let switcher: ReturnType<typeof viewSwitcher> | undefined;
+  if (viewed) {
+    const after = (pane: HTMLElement): void =>
+      applyPaneDepth(pane, regions.depth);
+    const panel = (view: ViewName): HTMLElement => switcher!.panels[view];
+    switcher = viewSwitcher(
+      w,
+      {
+        day: () =>
+          buildDayView(panel("day"), source!, w, views.noScript, after),
+        contact: () => buildContactView(source!, w),
+        obligation: () =>
+          buildObligationView(source!, w, views.noScript, after),
+      },
+      views.noScript,
+      after,
+    );
+    // The core's charts go to the view of their kind (evidence-graph-view.ts
+    // placeChartsInSlot), each slot at the head of its panel.
+    const slot = (view: ViewName): HTMLElement => {
+      const node = document.createElement("div");
+      node.className = "vs-charts";
+      node.dataset.chartsSlot = view;
+      switcher!.panels[view].append(node);
+      return node;
+    };
+    slot("all");
+    const daySlot = slot("day");
+    slot("obligation");
+    const allL0 = document.createElement("div");
+    const allL1 = document.createElement("div");
+    allL1.dataset.depthRegion = "L1";
+    switcher.panels.all.append(allL0, allL1);
+    viewRegions = {
+      L0: allL0,
+      L1: allL1,
+      daySlot,
+      ...(views.statedCopy === undefined
+        ? {}
+        : { statedCopy: views.statedCopy }),
+    };
+    const viewStyle = document.createElement("style");
+    viewStyle.textContent = VIEWSET_CSS;
+    levels.L0.append(viewStyle);
+  }
   if (input.grouping === "lines")
-    await drawLines(
+    source = await drawLines(
       levels,
       result,
       input.options,
@@ -528,6 +595,7 @@ export async function renderContractReport(
       coreCalendar,
       coreDating,
       coreWeek,
+      viewRegions,
     );
   else if (input.grouping === "groups")
     await drawGroups(
@@ -557,6 +625,12 @@ export async function renderContractReport(
       receipts,
       trust,
     );
+  if (switcher !== undefined && source !== undefined) {
+    const list = conversationList(source);
+    if (list !== undefined) switcher.panels.all.append(list);
+    levels.L0.append(switcher.node);
+    anchorCases(switcher.panels.all);
+  }
   // The opening is always first, so the host keeps it before the banner and
   // moves the rest after it; with no Result line it is empty and hidden.
   levels.L0open.hidden = levels.L0open.childElementCount === 0;

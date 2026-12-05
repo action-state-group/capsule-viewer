@@ -185,8 +185,17 @@ export function frontCard(...children: HTMLElement[]): HTMLElement {
  */
 export function applyDepth(levels: ReportLevels): void {
   if (levels.depth === "L0") return;
+  // All obligations' own L1 part sits in L0, in the view (capsule-viewer#801):
+  // the depth opens it as it opens L1.
   const regions =
-    levels.depth === "L1" ? [levels.L1] : [levels.L0, levels.L1, levels.L2];
+    levels.depth === "L1"
+      ? [
+          levels.L1,
+          ...levels.L0.querySelectorAll<HTMLElement>(
+            '[data-depth-region="L1"]',
+          ),
+        ]
+      : [levels.L0, levels.L1, levels.L2];
   for (const region of regions) {
     if (levels.depth === "L2") region.dataset.openAll = "";
     // A case's card is level 2 (report-levels.ts `caseCard`): open at L2 only.
@@ -204,6 +213,31 @@ export function applyDepth(levels: ReportLevels): void {
       ))
         toggle.open = true;
   }
+}
+
+/**
+ * The host's depth over one view's panel or choice built after the page was
+ * drawn (capsule-viewer#801): what `applyDepth` opens in a region opens here
+ * too, so a panel built late opens as one built at draw would. At L1 its
+ * level-1 toggles, at L2 every toggle and Show evidence list.
+ */
+export function applyPaneDepth(
+  pane: HTMLElement,
+  depth: ReportLevels["depth"],
+): void {
+  if (depth === "L0") return;
+  for (const toggle of pane.querySelectorAll<HTMLDetailsElement>(
+    depth === "L2" ? "details.lv" : "details.lv:not([data-case-card])",
+  )) {
+    if (toggle.open) continue;
+    toggle.dataset.openedBy = "view";
+    openToggle(toggle);
+  }
+  if (depth === "L2")
+    for (const toggle of pane.querySelectorAll<HTMLDetailsElement>(
+      "details.cv-ev",
+    ))
+      toggle.open = true;
 }
 
 /**
@@ -278,18 +312,21 @@ export function choiceGroup(
           toggle.open = true;
         }, afterBuild);
     });
+    if (kind === "choice") {
+      const first = panes.get(choices[0]?.key ?? "");
+      if (first !== undefined) fillPanel(first);
+    }
     return { node: group, panes };
   }
   const pick = document.createElement("fieldset");
   pick.className = "vs-pick";
   pick.append(el("legend", "", legend));
   group.append(pick);
+  const inputs = new Map<string, HTMLInputElement>();
   const show = (key: string): void => {
     for (const [k, p] of panes) p.hidden = k !== key;
-    const input = pick.querySelector<HTMLInputElement>(
-      `input[value="${CSS.escape(key)}"]`,
-    );
-    if (input !== null && !input.checked) input.checked = true;
+    const input = inputs.get(key);
+    if (input !== undefined && !input.checked) input.checked = true;
     const shown = panes.get(key);
     if (shown !== undefined) fillPanel(shown);
   };
@@ -299,6 +336,7 @@ export function choiceGroup(
     input.type = "radio";
     input.name = `${name}-${n}`;
     input.value = choice.key;
+    inputs.set(choice.key, input);
     if (i === 0) input.checked = true;
     input.addEventListener("change", () => {
       if (input.checked) show(choice.key);
@@ -311,6 +349,12 @@ export function choiceGroup(
     if (choice.build !== undefined)
       deferPanel(body, choice.build, () => show(choice.key), afterBuild);
   });
+  // A choice inside a view is drawn with its view: its first pane is built
+  // now. The views' own first, All obligations, is the caller's to fill.
+  if (kind === "choice") {
+    const first = panes.get(choices[0]?.key ?? "");
+    if (first !== undefined) fillPanel(first);
+  }
   return { node: group, panes };
 }
 

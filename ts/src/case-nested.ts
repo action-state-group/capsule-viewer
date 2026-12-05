@@ -135,11 +135,17 @@ function leafCount(size: number): number | undefined {
   return leaves;
 }
 
-/** What one verified case bundle gives: its judge's reports. */
+/** What one verified case bundle gives: its judge's reports, and the commitment to the person its case is about. */
 interface NestedCase {
   readonly context: VerifiedBundleContext;
   /** Disclosed reports' inputs, by capsule id. */
   readonly reports: ReadonlyMap<string, Obj>;
+  /**
+   * The subject root's committed `counterparty_ref` (evidencebook#1209): the
+   * commitment only, as a bundle carries it; the opening stays in the
+   * holder's store and no bundle carries it.
+   */
+  readonly counterparty?: string;
 }
 
 /** Whether the record is a disclosed case_bundle, valid or not. */
@@ -238,7 +244,31 @@ async function openCase(
     )
       reports.set(record.capsule_id, input);
   }
-  return { context, reports };
+  const commitments = root.field_commitments;
+  const counterparty = isObject(commitments)
+    ? str(commitments.counterparty_ref)
+    : undefined;
+  return {
+    context,
+    reports,
+    ...(counterparty !== undefined && HEX64.test(counterparty)
+      ? { counterparty }
+      : {}),
+  };
+}
+
+/** Each case's committed contact (`counterparty_ref`), by case id, for a Result root `withNestedCases` read. */
+const contacts = new WeakMap<ResultRoot, ReadonlyMap<string, string>>();
+
+/**
+ * The committed contact of each case whose case bundle verified and is
+ * rooted at that case's subject root (capsule-viewer#801, Contacts):
+ * undefined for a root `withNestedCases` did not read or with none.
+ */
+export function caseContactsOf(
+  root: ResultRoot,
+): ReadonlyMap<string, string> | undefined {
+  return contacts.get(root);
 }
 
 /** Whether the log does not bind the nested record (the verifier lets one pass). */
@@ -318,6 +348,7 @@ export async function withNestedCases(
       : undefined;
   if (outer === undefined) return root;
   const opened = new Map<string, NestedCase | undefined>();
+  const found = new Map<string, string>();
   const records = new Map(root.records);
   let changed = false;
   const claims: ResultClaim[] = [];
@@ -342,6 +373,9 @@ export async function withNestedCases(
       opened.set(only.capsuleId, await openCase(outer, header));
     const nested = opened.get(only.capsuleId);
     const caseId = caseOf(claim);
+    // The contact is the claim's case's only when the bundle's root is.
+    if (nested?.counterparty !== undefined && header.statement.case === caseId)
+      found.set(caseId, nested.counterparty);
     const matches =
       nested === undefined
         ? []
@@ -399,5 +433,7 @@ export async function withNestedCases(
     claims.push(next);
     changed = true;
   }
-  return changed ? { ...root, claims, records } : root;
+  const out = changed ? { ...root, claims, records } : root;
+  if (found.size > 0) contacts.set(out, found);
+  return out;
 }

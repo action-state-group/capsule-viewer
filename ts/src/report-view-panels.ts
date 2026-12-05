@@ -1,0 +1,516 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * The views of one contract report (capsule-viewer#801,
+ * docs/design/report-views.md section 6) other than All obligations, which
+ * each grouping draws itself: By day / week, By contact and By obligation.
+ * Each is built from what the grouping hands it (`ViewSource`): the claims
+ * its requirement table counts, its requirements in that table's order, and
+ * its cases, each with the grouping's own card builder. A view partitions
+ * those claims into groups, a catch-all group included, so every view's
+ * totals by verdict equal the table's; it names a case in a group as a
+ * compact row that links to the case's one card in the view's own
+ * conversation list, at the panel's foot.
+ */
+import type { Words } from "./contract-report-wording.js";
+import { choiceGroup, type ViewName } from "./report-front.js";
+import { caseAddress } from "./report-levels.js";
+import type { SubjectHistory } from "./subject-history.js";
+
+/**
+ * All obligations' own regions, which a grouping draws into in place of the
+ * host's (capsule-viewer#801): its L0 part (the requirement table and its
+ * notes), its L1 part (`data-depth-region="L1"`: what the host's depth opens
+ * at L1), the slot the core puts the By day / week view's charts in, and the
+ * copy as the caller stated it.
+ */
+export interface ViewRegions {
+  readonly L0: HTMLElement;
+  readonly L1: HTMLElement;
+  readonly daySlot: HTMLElement;
+  readonly statedCopy?: "private" | "shared";
+}
+
+/**
+ * The producer's subject history as this page may group it (capsule-viewer#801,
+ * Contacts): an operator-tier slice groups its conversations only on a page
+ * stated to be the holder's own copy (the caller's `trust.copy` is
+ * `private`); on any other page it is not drawn, so a page that does not
+ * say whose copy it is never groups holder-only data. A shared slice salted
+ * per share groups on every page, as `readSubjectHistory` reads it.
+ */
+export function gateSubjectHistory(
+  slice: SubjectHistory | undefined,
+  statedCopy: "private" | "shared" | undefined,
+): SubjectHistory | undefined {
+  if (slice === undefined) return undefined;
+  if (slice.tier === "operator" && statedCopy !== "private") return undefined;
+  return slice;
+}
+
+/** A claim as the views count it: its id, its case (none on the generic page), its requirement's key and its verdict. */
+export interface ViewClaim {
+  readonly id: string;
+  readonly caseId?: string;
+  readonly requirement: string;
+  readonly verdict: string;
+}
+
+/** A requirement, keyed by (contract_ref, requirement_ref), as the requirement table names it. */
+export interface ViewRequirement {
+  readonly key: string;
+  readonly label: string;
+  /** The requirement's decided obligation card, where the grouping has one (the EU obligation card). */
+  readonly card?: () => HTMLElement | undefined;
+}
+
+/** A case: its id, its name as its card names it, and the grouping's builder of its card. */
+export interface ViewCase {
+  readonly id: string;
+  readonly name: string;
+  readonly card: () => HTMLElement;
+}
+
+/** What a grouping hands the views. */
+export interface ViewSource {
+  readonly requirements: readonly ViewRequirement[];
+  readonly claims: readonly ViewClaim[];
+  /** In the order the grouping lists them; empty on the generic page. */
+  readonly cases: readonly ViewCase[];
+  /** The generic page's row for a claim, which each view draws once; undefined on a page with cases. */
+  readonly claimRow?: (claim: ViewClaim) => HTMLElement;
+  /** Each case's contact label (Contacts, below), or undefined: the case records no contact. */
+  readonly contactOf?: (caseId: string) => string | undefined;
+  /** What the By contact view shows above its groups (the Same customer timeline), if anything. */
+  readonly contactExtra?: () => HTMLElement | undefined;
+}
+
+/** The verdicts in the order every view counts them; any other verdict follows, by its own name. */
+const VERDICTS = ["met", "not_met", "not_evaluable", "out_of_scope"];
+
+function el(tag: string, className = "", text?: string): HTMLElement {
+  const node = document.createElement(tag);
+  if (className !== "") node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+const verdictWord = (verdict: string, w: Words): string =>
+  VERDICTS.includes(verdict) ? w.t(`front.agg.bucket.${verdict}`) : verdict;
+
+/** Each verdict and how many of `claims` carry it, in the views' order. */
+export function tally(
+  claims: readonly ViewClaim[],
+): readonly (readonly [string, number])[] {
+  const counts = new Map<string, number>();
+  for (const claim of claims)
+    counts.set(claim.verdict, (counts.get(claim.verdict) ?? 0) + 1);
+  return [...counts].sort(
+    ([a], [b]) =>
+      (VERDICTS.includes(a) ? VERDICTS.indexOf(a) : VERDICTS.length) -
+        (VERDICTS.includes(b) ? VERDICTS.indexOf(b) : VERDICTS.length) ||
+      a.localeCompare(b),
+  );
+}
+
+/** The id of a case's card in a view: `case-<id>` in All obligations, `cv-<view>-case-<id>` elsewhere. */
+export function viewCaseAddress(view: ViewName, caseId: string): string {
+  return view === "all"
+    ? caseAddress(caseId)
+    : `cv-${view}-${caseAddress(caseId)}`;
+}
+
+/**
+ * The rows of a group: one compact row per case (its name, its claims'
+ * verdicts, a link to its card in this view), in the source's case order;
+ * on the generic page, the grouping's row for each claim.
+ */
+export function compactRows(
+  view: ViewName,
+  claims: readonly ViewClaim[],
+  source: ViewSource,
+  w: Words,
+): HTMLElement {
+  const list = el("ul", "vs-rows");
+  if (source.claimRow !== undefined) {
+    for (const claim of claims) {
+      const item = el("li", "vs-row");
+      item.dataset.rowClaim = claim.id;
+      item.append(source.claimRow(claim));
+      list.append(item);
+    }
+    return list;
+  }
+  const byCase = new Map<string, ViewClaim[]>();
+  for (const claim of claims) {
+    const key = claim.caseId ?? "";
+    byCase.set(key, [...(byCase.get(key) ?? []), claim]);
+  }
+  const names = new Map(source.cases.map((c) => [c.id, c.name] as const));
+  const order = [
+    ...source.cases.map((c) => c.id).filter((id) => byCase.has(id)),
+    ...[...byCase.keys()].filter((id) => !names.has(id)),
+  ];
+  for (const caseId of order) {
+    const own = byCase.get(caseId)!;
+    const item = el("li", "vs-row");
+    item.dataset.rowCase = caseId;
+    item.dataset.rowClaims = own.map((c) => c.id).join(" ");
+    if (names.has(caseId)) {
+      const link = el("a", "", names.get(caseId));
+      link.setAttribute(
+        "href",
+        `#${encodeURIComponent(viewCaseAddress(view, caseId))}`,
+      );
+      item.append(link);
+    } else item.append(el("code", "", caseId === "" ? own[0]!.id : caseId));
+    item.append(
+      el(
+        "span",
+        "vs-verdicts",
+        tally(own)
+          .map(([v, n]) =>
+            own.length === 1 ? verdictWord(v, w) : `${verdictWord(v, w)} ${n}`,
+          )
+          .join(" · "),
+      ),
+    );
+    list.append(item);
+  }
+  return list;
+}
+
+/**
+ * One group of a view: its heading, a status line when it has one (Not
+ * run, No cases), its counts by verdict, each non-zero count a link to the
+ * rows it counts, and those rows. `id` names the group on the page.
+ */
+export function claimGroup(
+  view: ViewName,
+  id: string,
+  title: string,
+  claims: readonly ViewClaim[],
+  source: ViewSource,
+  w: Words,
+  status?: string,
+): HTMLElement {
+  const group = el("section", "vs-group");
+  group.id = `cv-${view}-${id}`;
+  group.dataset.group = id;
+  group.dataset.groupClaims = String(claims.length);
+  group.append(el("h3", "", title));
+  if (status !== undefined) group.append(el("p", "vs-status", status));
+  if (claims.length > 0) {
+    const counts = el("p", "vs-counts");
+    tally(claims).forEach(([verdict, n], i) => {
+      if (i > 0) counts.append(" · ");
+      const link = el("a", "", `${verdictWord(verdict, w)} ${n}`);
+      link.setAttribute("href", `#cv-${view}-${id}-rows`);
+      link.dataset.verdict = verdict;
+      counts.append(link);
+    });
+    group.append(counts);
+    const rows = compactRows(view, claims, source, w);
+    rows.id = `cv-${view}-${id}-rows`;
+    group.append(rows);
+  }
+  return group;
+}
+
+/** A view's conversation list, at its panel's foot: every case's card, once. */
+export function conversationList(source: ViewSource): HTMLElement | undefined {
+  if (source.cases.length === 0) return undefined;
+  const list = el("div", "vs-convs");
+  list.dataset.viewConversations = "";
+  for (const c of source.cases) list.append(c.card());
+  return list;
+}
+
+const DAY = /^\d{4}-\d{2}-\d{2}$/u;
+
+/** The Monday (UTC) of a day's week, YYYY-MM-DD. */
+function mondayOf(day: string): string {
+  const d = new Date(`${day}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
+  return d.toISOString().slice(0, 10);
+}
+
+function sundayOf(day: string): string {
+  const d = new Date(`${mondayOf(day)}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + 6);
+  return d.toISOString().slice(0, 10);
+}
+
+function dayHeading(day: string, w: Words): string {
+  const d = new Date(`${day}T00:00:00Z`);
+  return w.t("calendar.day.heading", {
+    weekday: w.t(`calendar.weekday.long.${String(((d.getUTCDay() + 6) % 7) + 1)}`),
+    month: w.t(`calendar.month.${String(d.getUTCMonth() + 1)}`),
+    day: d.getUTCDate(),
+  });
+}
+
+/**
+ * What the first calendar the checker accepted says (its drawn figure, in
+ * the By day / week panel's chart slot): each day of its window and whether
+ * it ran or had no case, and the day it dates each case on.
+ */
+interface CalendarReading {
+  readonly days: readonly {
+    readonly day: string;
+    readonly notRun: boolean;
+    readonly noCases: boolean;
+  }[];
+  readonly dayOf: ReadonlyMap<string, string>;
+}
+
+function readCalendar(figure: Element): CalendarReading {
+  const days: { day: string; notRun: boolean; noCases: boolean }[] = [];
+  const seen = new Set<string>();
+  for (const cell of figure.querySelectorAll<HTMLElement>(
+    "td[data-day]:not([data-outside])",
+  )) {
+    const day = cell.dataset.day!;
+    if (!DAY.test(day) || seen.has(day)) continue;
+    seen.add(day);
+    days.push({
+      day,
+      notRun: cell.dataset.notRun !== undefined,
+      noCases: cell.dataset.noCases !== undefined,
+    });
+  }
+  days.sort((a, b) => a.day.localeCompare(b.day));
+  const dayOf = new Map<string, string>();
+  for (const section of figure.querySelectorAll<HTMLElement>(
+    "[data-day-section]",
+  ))
+    for (const link of section.querySelectorAll<HTMLElement>("a[data-case]"))
+      if (!dayOf.has(link.dataset.case!))
+        dayOf.set(link.dataset.case!, section.dataset.daySection!);
+  return { days, dayOf };
+}
+
+/**
+ * By day / week. Claims are placed by the first calendar the checker
+ * accepted; a claim whose case it does not date goes under "Not in the day
+ * calendar". With no accepted calendar the view says why (a refused one's
+ * notice is already in the chart slot) and lists every claim under "Not
+ * dated". It never dates a claim by its claims' or records' times.
+ */
+export function buildDayView(
+  panel: HTMLElement,
+  source: ViewSource,
+  w: Words,
+  noScript: boolean,
+  afterBuild: (pane: HTMLElement) => void,
+): HTMLElement {
+  const body = el("div", "vs-body");
+  const figure = panel.querySelector('figure[data-view="calendar"]');
+  if (figure === null) {
+    if (panel.querySelector('[data-chart-refused]') === null) {
+      const none = el("p", "vs-none", w.t("viewset.day.none"));
+      none.dataset.viewNone = "day";
+      body.append(none);
+    }
+    body.append(
+      claimGroup(
+        "day",
+        "undated",
+        w.t("viewset.day.undated.none"),
+        source.claims,
+        source,
+        w,
+      ),
+    );
+  } else {
+    const calendar = readCalendar(figure);
+    const dated = new Map<string, ViewClaim[]>();
+    const undated: ViewClaim[] = [];
+    for (const claim of source.claims) {
+      const day =
+        claim.caseId === undefined
+          ? undefined
+          : calendar.dayOf.get(claim.caseId);
+      if (day === undefined) undated.push(claim);
+      else dated.set(day, [...(dated.get(day) ?? []), claim]);
+    }
+    const status = (notRun: boolean, noCases: boolean): string | undefined =>
+      noCases ? w.t("chart.no_cases") : notRun ? w.t("chart.not_run") : undefined;
+    const last = calendar.days.at(-1)?.day;
+    const byDay = (): Node => {
+      const out = el("div");
+      for (const { day, notRun, noCases } of calendar.days)
+        out.append(
+          claimGroup(
+            "day",
+            `d-${day}`,
+            dayHeading(day, w),
+            dated.get(day) ?? [],
+            source,
+            w,
+            (dated.get(day) ?? []).length > 0
+              ? undefined
+              : (status(notRun, noCases) ?? w.t("chart.no_cases")),
+          ),
+        );
+      return out;
+    };
+    const byWeek = (): Node => {
+      const out = el("div");
+      const weeks = new Map<string, (typeof calendar.days)[number][]>();
+      for (const d of calendar.days) {
+        const monday = mondayOf(d.day);
+        weeks.set(monday, [...(weeks.get(monday) ?? []), d]);
+      }
+      for (const [monday, days] of weeks) {
+        const claims = days.flatMap((d) => dated.get(d.day) ?? []);
+        let title = w.t("period.week", { date: monday });
+        if (last !== undefined && sundayOf(monday) > last && days.at(-1)!.day === last)
+          title += ` (${w.t("viewset.week.partial", { date: last })})`;
+        const notRun = days.filter((d) => d.notRun && !d.noCases).length;
+        const noCases = days.filter((d) => d.noCases).length;
+        const notes: string[] = [];
+        if (notRun === days.length) notes.push(w.t("chart.not_run"));
+        else if (noCases === days.length) notes.push(w.t("chart.no_cases"));
+        else {
+          if (notRun > 0) notes.push(w.p("period.not_run_days", notRun));
+          if (noCases > 0) notes.push(w.p("period.no_case_days", noCases));
+        }
+        out.append(
+          claimGroup(
+            "day",
+            `w-${monday}`,
+            title,
+            claims,
+            source,
+            w,
+            notes.length === 0 ? undefined : notes.join(" · "),
+          ),
+        );
+      }
+      return out;
+    };
+    body.append(
+      choiceGroup(
+        "cv-day",
+        w.t("viewset.day"),
+        [
+          { key: "day", label: w.t("viewset.day.day"), build: byDay },
+          { key: "week", label: w.t("viewset.day.week"), build: byWeek },
+        ],
+        noScript,
+        "choice",
+        afterBuild,
+      ).node,
+    );
+    body.append(
+      claimGroup(
+        "day",
+        "undated",
+        w.t("viewset.day.undated"),
+        undated,
+        source,
+        w,
+      ),
+    );
+  }
+  const list = conversationList(source);
+  if (list !== undefined) body.append(list);
+  return body;
+}
+
+/**
+ * By contact: one group per contact, by its label, headed with the
+ * person-field wording ("Conversations whose source names contact ..."),
+ * then "No contact recorded" for every claim whose case records none. A
+ * Result with no contact for any case says so.
+ */
+export function buildContactView(source: ViewSource, w: Words): HTMLElement {
+  const body = el("div", "vs-body");
+  const extra = source.contactExtra?.();
+  if (extra !== undefined) body.append(extra);
+  const groups = new Map<string, ViewClaim[]>();
+  const unknown: ViewClaim[] = [];
+  for (const claim of source.claims) {
+    const contact =
+      claim.caseId === undefined ? undefined : source.contactOf?.(claim.caseId);
+    if (contact === undefined) unknown.push(claim);
+    else groups.set(contact, [...(groups.get(contact) ?? []), claim]);
+  }
+  if (groups.size === 0) {
+    const none = el("p", "vs-none", w.t("viewset.contact.none"));
+    none.dataset.viewNone = "contact";
+    body.append(none);
+  }
+  let n = 0;
+  for (const [contact, claims] of groups)
+    body.append(
+      claimGroup(
+        "contact",
+        `c-${++n}`,
+        w.t("viewset.contact.group", { contact }),
+        claims,
+        source,
+        w,
+      ),
+    );
+  body.append(
+    claimGroup(
+      "contact",
+      "unknown",
+      w.t("viewset.contact.unknown"),
+      unknown,
+      source,
+      w,
+    ),
+  );
+  const list = conversationList(source);
+  if (list !== undefined) body.append(list);
+  return body;
+}
+
+/**
+ * By obligation: one requirement at a time, picked from the requirements in
+ * the table's order (the first is shown on open): its obligation card where
+ * the grouping has one, its counts and its claims as compact rows.
+ */
+export function buildObligationView(
+  source: ViewSource,
+  w: Words,
+  noScript: boolean,
+  afterBuild: (pane: HTMLElement) => void,
+): HTMLElement {
+  const body = el("div", "vs-body");
+  if (source.requirements.length > 0)
+    body.append(
+      choiceGroup(
+        "cv-obligation",
+        w.t("viewset.obligation.pick"),
+        source.requirements.map((r, i) => ({
+          key: r.key,
+          label: r.label,
+          build: () => {
+            const pane = el("div");
+            const card = r.card?.();
+            if (card !== undefined) pane.append(card);
+            pane.append(
+              claimGroup(
+                "obligation",
+                `r-${String(i + 1)}`,
+                r.label,
+                source.claims.filter((c) => c.requirement === r.key),
+                source,
+                w,
+              ),
+            );
+            return pane;
+          },
+        })),
+        noScript,
+        "choice",
+        afterBuild,
+      ).node,
+    );
+  const list = conversationList(source);
+  if (list !== undefined) body.append(list);
+  return body;
+}

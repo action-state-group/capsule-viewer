@@ -1114,8 +1114,11 @@ export function revealCase(from: Node, caseId: string): void {
  * detail row holds it; then scrolls to it.
  */
 export function revealAround(target: Element): void {
-  const panel = target.closest<HTMLElement>("[data-view-panel]");
-  if (panel !== null) panelShowers.get(panel)?.();
+  // Every view or choice around it that is not shown, outermost first.
+  const panes: HTMLElement[] = [];
+  for (let at = target.parentElement; at !== null; at = at.parentElement)
+    if (panelShowers.has(at)) panes.unshift(at);
+  for (const pane of panes) panelShowers.get(pane)!();
   const shows: HTMLDetailsElement[] = [];
   for (let at = target.parentElement; at !== null; at = at.parentElement) {
     if (at.localName === "details") shows.push(at as HTMLDetailsElement);
@@ -1171,14 +1174,18 @@ export function fillPanel(panel: HTMLElement): boolean {
   return true;
 }
 
-/** Builds every pending view panel under `root`, in page order. Returns how many. */
+/** Builds every pending view panel and choice pane under `root`, in page order, and the ones they bring. Returns how many. */
 export function fillPanels(root: ParentNode): number {
   let built = 0;
-  for (const panel of root.querySelectorAll<HTMLElement>(
-    '[data-view-panel][data-panel="pending"]',
-  ))
-    if (fillPanel(panel)) built++;
-  return built;
+  for (;;) {
+    let more = 0;
+    for (const panel of root.querySelectorAll<HTMLElement>(
+      '[data-panel="pending"]',
+    ))
+      if (fillPanel(panel)) more++;
+    if (more === 0) return built;
+    built += more;
+  }
 }
 
 /**
@@ -1195,7 +1202,14 @@ export function revealTarget(doc: Document, id: string): boolean {
     const panel = doc.querySelector<HTMLElement>(
       `[data-view-panel="${view ?? "all"}"]`,
     );
-    if (panel !== null && fillPanel(panel)) target = doc.getElementById(id);
+    if (panel !== null) {
+      fillPanel(panel);
+      target = doc.getElementById(id);
+      // A choice inside the view (Day or Week, the picked requirement) that
+      // holds it: every choice of that view is built.
+      if (target === null && fillPanels(panel) > 0)
+        target = doc.getElementById(id);
+    }
   }
   if (target === null) return false;
   revealAround(target);
