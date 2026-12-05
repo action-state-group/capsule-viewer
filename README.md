@@ -243,7 +243,10 @@ or verdict moves, and nothing is re-judged.
   `ts/src/contract-report-wording.ts`) are fixed, because they are the page's
   account of its own checking, and a reworded one could claim a check that
   never ran. So are each claim's assurance words (`status.*`, `grade.*`,
-  `sufficiency.*`). A pack that breaks any of these, or does not hash to
+  `sufficiency.*`). A pack copied from an older default keeps that
+  default's locked lines, and is refused once a release changes one of
+  them: delete the locked lines from the copy, and the page uses the
+  built-in ones. A pack that breaks any of these, or does not hash to
   its `wording_sha256`, is refused: the live page draws the card with the
   built-in words and a visible notice, and `render-report.mjs` and the
   presentation builder refuse to write the page, naming every problem. The raw

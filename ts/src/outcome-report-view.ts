@@ -23,6 +23,7 @@ import { renderCaseTiles } from "./case-tiles.js";
 import type { BundleVerificationResult } from "@action-state-group/agent-action-capsule";
 import {
   disclosureOf,
+  utcDateOf,
   verifiedBundleContext,
 } from "@action-state-group/agent-action-capsule";
 import {
@@ -1706,15 +1707,17 @@ function datingNote(model: LinesModel, w: Words): string | undefined {
 
 /** `datingNote` over any card's dating (both groupings share it), `total` being the conversations it counts. */
 export function datingStatement(
-  dating: OutcomeReportModel["dating"],
+  dating: SealedDating,
   total: number,
   w: Words,
 ): string | undefined {
-  const { basis, counts, judgedDays, zoneNotStated } = dating;
+  const { basis, counts, zoneNotStated } = dating;
   if (basis === "judged") return undefined;
-  const sealed = w.t("card.dating.sealed", {
-    span: span(judgedDays, w, spanOf(w, judgedDays)),
-  });
+  const date = sealedDateOf(dating, w);
+  const sealed =
+    date === undefined
+      ? w.t("card.dating.sealed.none")
+      : w.t("card.dating.sealed", { date });
   const parts: string[] = [];
   if (basis === "source") parts.push(w.t("card.dating.source"));
   else if (basis === "record") parts.push(w.t("card.dating.record"));
@@ -1740,7 +1743,7 @@ export function datingStatement(
 }
 
 /**
- * The canvas's H1 names the month ("Outcome report, October 2026"). The month
+ * The canvas's H1 names the month ("Outcome report: conversations of October 2026", #834). The month
  * is the calendar month of the dates the report covers, drawn only when
  * every dated conversation falls in the one month; a report over a longer or
  * dateless period keeps the plain title, never a guessed month. When the
@@ -1864,8 +1867,15 @@ function renderMeta(
     line.append(element("span", label), element("span", value));
     details.append(line);
   };
+  // Each date row says what its date is (#834): a period the case set
+  // states is the one its conversations were selected from, not judged in;
+  // otherwise the row spans the conversations' own dates.
   metaRow(
-    w.t("lines.meta.period"),
+    w.t(
+      stated !== undefined
+        ? "lines.meta.period.selection"
+        : "lines.meta.period.conversations",
+    ),
     stated !== undefined
       ? stated.from === stated.to
         ? stated.from
@@ -1882,7 +1892,7 @@ function renderMeta(
   if (note !== undefined) {
     metaRow(
       w.t("lines.meta.sealed"),
-      span(model.dating.judgedDays, w, spanOf(w, model.dating.judgedDays)),
+      sealedDateOf(model.dating, w) ?? w.t("card.sealed.none"),
     );
     details.lastElementChild!.setAttribute("data-sealed", "");
   }
@@ -2875,7 +2885,7 @@ function renderCalendar(
       const sealed = el(
         "div",
         "sealed",
-        w.t("lines.cal.sealed", {
+        w.t("lines.cal.judged", {
           span: span(day.judgedDays, w, spanOf(w, day.judgedDays)),
         }),
       );
@@ -3549,17 +3559,55 @@ export function outcomeModelOf(
       changed = true;
     }
   }
-  if (!changed) return built;
+  if (!changed) return withSeal(built, result);
   const daysOf = (list: readonly Conversation[]): string[] =>
     [...new Set(list.map((c) => c.judgedDay))].sort();
-  return {
-    ...built,
-    dating: { ...built.dating, judgedDays: daysOf(built.conversations) },
-    days: built.days.map((d) => ({
-      ...d,
-      judgedDays: daysOf(d.conversations),
-    })),
-  };
+  return withSeal(
+    {
+      ...built,
+      dating: { ...built.dating, judgedDays: daysOf(built.conversations) },
+      days: built.days.map((d) => ({
+        ...d,
+        judgedDays: daysOf(d.conversations),
+      })),
+    },
+    result,
+  );
+}
+
+/** A dating with the Result's own seal time (`RecordTimes.sealTime`, the capsule's `timestamp`), as written. */
+export type SealedDating = OutcomeReportModel["dating"] & {
+  readonly sealTime?: string;
+};
+
+/** `built` with the Result's seal time on its dating (#834): when the report was sealed, apart from the days it judged. */
+function withSeal(
+  built: OutcomeReportModel,
+  result: ResultRoot,
+): OutcomeReportModel {
+  if (result.sealTime === undefined) return built;
+  const dating: SealedDating = { ...built.dating, sealTime: result.sealTime };
+  return { ...built, dating };
+}
+
+/**
+ * When the Result was sealed, as the UTC date of its own seal time and
+ * marked "(UTC)" (Sherlock2, #993 ruling item 9 and ops u337), or undefined
+ * when the bundle states none this page can read. Never the judged days: a
+ * case set can be judged and sealed long after its conversations, and its
+ * reports are dated by the day they judged (#834).
+ */
+export function sealedDateOf(
+  dating: SealedDating,
+  w: Words,
+): string | undefined {
+  const date =
+    dating.sealTime === undefined ? undefined : utcDateOf(dating.sealTime);
+  return date === undefined
+    ? undefined
+    : w.t("card.sealed.date", {
+        date: modelText(w, dating, "sealTime", date, "sealedday"),
+      });
 }
 
 /**

@@ -4488,8 +4488,20 @@ async function drawCharts(
     found === undefined ? undefined : caseDatingNote(result!, caseDays, words);
   // The calendar's Week column: each week's sealed blind checks (#963), on
   // a page that carries the case-set notice, as the case-set look is.
+  // Re-grades the Result states as awaiting their summary are sealed but
+  // not yet in a calibration claim: the column is not drawn rather than say
+  // "none sealed" of their week (#1004 plan review).
+  const regrades = (
+    result === undefined ? undefined : resultDocument(context, result)
+  )?.["x-human-regrades"];
+  const awaiting =
+    typeof regrades === "object" &&
+    regrades !== null &&
+    (regrades as { state?: unknown }).state === "rated_awaiting_summary";
   const raters =
-    found === undefined || !caseSet ? undefined : blindChecksOf(result!);
+    found === undefined || !caseSet
+      ? undefined
+      : blindChecksOf(result!, awaiting);
   const cases =
     found === undefined
       ? found
