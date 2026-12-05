@@ -119,17 +119,33 @@ function airlineContract(): { text: string; sha256: string } {
   return { text, sha256: createHash("sha256").update(text).digest("hex") };
 }
 
+/**
+ * The page as its holder reads it (the copy stated as the holder's own, so
+ * an operator-tier slice groups: capsule-viewer#801, Contacts), with the By
+ * contact view shown, which holds the Same customer section.
+ */
 async function page(
   bundle: Obj,
   contract?: { text: string; sha256: string },
+  copy: "private" | "shared" | "unstated" = "private",
 ): Promise<HTMLElement> {
   const root = document.createElement("main");
   await renderEvidenceGraph(
     (await sealEvidenceBundle(bundle)).bundle,
     root,
     undefined,
-    contract === undefined ? undefined : { contract },
+    {
+      ...(contract === undefined ? {} : { contract }),
+      ...(copy === "unstated" ? {} : { trust: { copy } }),
+    },
   );
+  const contact = root.querySelector<HTMLInputElement>(
+    '[data-viewset] > .vs-pick input[value="contact"]',
+  );
+  if (contact !== null) {
+    contact.checked = true;
+    contact.dispatchEvent(new Event("change"));
+  }
   return root;
 }
 
@@ -236,6 +252,41 @@ describe("subject-history reader (the producer's fixtures)", () => {
 });
 
 describe("subject-history page", () => {
+  // capsule-viewer#801, Contacts: an operator-tier slice is the holder's
+  // own; a page that does not state it is the holder's copy (the static,
+  // embedded and offline packagings state none) or states a shared copy
+  // groups nothing from it, and By contact says no contact is recorded.
+  for (const copy of ["unstated", "shared"] as const)
+    it(`operator tier on a page whose copy is ${copy}: no customer is grouped`, async () => {
+      const root = await page(bundleWith(operator), undefined, copy);
+      expect(section(root)).toBeNull();
+      expect(root.querySelector("[data-contact], .sh-cust")).toBeNull();
+      const panel = root.querySelector<HTMLElement>(
+        '[data-view-panel="contact"]',
+      )!;
+      expect(
+        panel.querySelector('[data-view-none="contact"]')!.textContent,
+      ).toBe("No contact is recorded for these conversations.");
+      expect(
+        panel.querySelectorAll('.vs-group:not([data-group="unknown"])'),
+      ).toHaveLength(0);
+    });
+
+  it("operator tier on the holder's own copy: By contact groups the customer's conversations under its short handle", async () => {
+    const root = await page(bundleWith(operator));
+    const panel = root.querySelector<HTMLElement>(
+      '[data-view-panel="contact"]',
+    )!;
+    const groups = panel.querySelectorAll<HTMLElement>(
+      '.vs-group:not([data-group="unknown"])',
+    );
+    expect(groups).toHaveLength(1);
+    expect(groups[0]!.querySelector("h3")!.textContent).toMatch(
+      /^Conversations whose source names contact [0-9a-f]{6}…[0-9a-f]{4}$/u,
+    );
+    expect(panel.querySelector('[data-view-none="contact"]')).toBeNull();
+  });
+
   it("operator: one customer, the tiles with denominators, the follow-up link, a row per conversation", async () => {
     const root = await page(bundleWith(operator));
     const s = section(root)!;
@@ -264,9 +315,12 @@ describe("subject-history page", () => {
     const s = section(root)!;
     expect(s.dataset.tier).toBe("shared");
     expect(s.querySelectorAll("article.sh-cust")).toHaveLength(1);
-    expect(s.querySelector<HTMLElement>(".sh-cust")!.dataset.handle).toBe(
-      sharedHandle,
+    // The short form only: the page never writes the whole handle
+    // (capsule-viewer#801, Contacts).
+    expect(s.querySelector<HTMLElement>(".sh-cust")!.dataset.contact).toBe(
+      `${sharedHandle.slice(0, 6)}…${sharedHandle.slice(-4)}`,
     );
+    expect(root.innerHTML).not.toContain(sharedHandle);
     const text = s.textContent!;
     expect(text).toContain("made for this share only");
     expect(text).toContain(
@@ -287,7 +341,7 @@ describe("subject-history page", () => {
     expect(s.dataset.tier).toBe("shared");
     expect(s.querySelector("article.sh-cust")).toBeNull();
     expect(s.querySelector(".sh-link")).toBeNull();
-    expect(s.querySelector("[data-handle]")).toBeNull();
+    expect(s.querySelector("[data-contact]")).toBeNull();
     expect(s.querySelector(".sh-tile")).toBeNull();
     expect(s.querySelectorAll("details.sh-conv")).toHaveLength(4);
     expect(root.innerHTML).not.toContain(sharedHandle.slice(0, 6));
@@ -322,7 +376,7 @@ describe("subject-history page", () => {
       );
       const s = section(root)!;
       expect(s.dataset.tier).toBe("shared");
-      expect(s.querySelector("[data-handle], .sh-link, .sh-cust")).toBeNull();
+      expect(s.querySelector("[data-contact], .sh-link, .sh-cust")).toBeNull();
       expect(root.innerHTML).not.toContain("17959ed5fca2");
     }
   });
