@@ -53,7 +53,7 @@ cleanup() {
     # A failed or interrupted run still shows what the light sections said,
     # a failure of theirs included.
     if [ "$status" -ne 0 ] && [ -s "$tmp/light.log" ]; then
-      echo "== light sections (python, js, go), stopped:" >&2
+      echo "== light sections (refresh test, python, js, go), stopped:" >&2
       cat "$tmp/light.log" >&2
     fi
   fi
@@ -108,8 +108,6 @@ scripts/tests/downstream-wording-check-test.sh
 scripts/downstream-wording-check.sh "${acks[@]+"${acks[@]}"}"
 phase "pageruntime-squash-test.sh"
 scripts/pageruntime-squash-test.sh
-phase "pageruntime-refresh-test.sh"
-scripts/pageruntime-refresh-test.sh
 
 # ci.yml: go's formatting and module-file check, before the staging below
 # changes go/pageruntime.
@@ -125,14 +123,21 @@ cp go/pageruntime/pageruntime.go "$tmp/pageruntime.go"
 phase "pageruntime.sh --stage"
 scripts/pageruntime.sh --stage
 
-# The light sections (ci.yml's python, js and go jobs) run one
-# after another in the background, beside the ts/ legs in the foreground: they
-# share no files with ts/ (python uses .venv, js the root node_modules, go its
-# module). They run one at a time, and the
+# The light sections (ci.yml's python, js and go jobs, and the refresh
+# script's test) run one after another in the background, beside the ts/ legs
+# in the foreground: they share no files with ts/ (python uses .venv, js the
+# root node_modules, go its module, and the refresh test clones HEAD into
+# temporary trees with their own ts/node_modules; its TMPDIR is under $tmp,
+# so cleanup removes what an interrupted run leaves). They run one at a time, and the
 # root js suite gets two vitest workers, so the machine carries the ts/ vitest
-# pool (its CPU count less one) plus at most two more workers (#466).
+# pool (ASG_GATE_CPUS workers under the gate, else its CPU count less one) plus
+# at most two more workers (#466, #604).
 light() {
   set -euo pipefail
+  phase "light: pageruntime-refresh-test.sh"
+  mkdir "$tmp/refresh-tmp"
+  TMPDIR="$tmp/refresh-tmp" scripts/pageruntime-refresh-test.sh
+
   # ci.yml: python
   phase "light: python"
   python3 -m venv .venv >/dev/null 2>&1 || true
@@ -211,7 +216,7 @@ wait "$light_pid" || light_status=$?
 light_pid=
 cat "$tmp/light.log"
 if [ "$light_status" -ne 0 ]; then
-  echo "error: a light section (python, js or go) failed; its output is above" >&2
+  echo "error: a light section (refresh test, python, js or go) failed; its last \"== ... light:\" line above names it" >&2
   exit "$light_status"
 fi
 phase "done"
