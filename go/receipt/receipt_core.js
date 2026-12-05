@@ -6194,24 +6194,19 @@
     });
     return d.el("div", { class: "cv-rcpt-circles", "data-surface": "badges" }, [d.el("ul", { class: "cv-rcpt-badges" }, items)].concat(tips.map(function (t) { return t.tip; })));
   };
-  P.trustSection = function (model, list, verdict, after) {
+  // The rows of a trust section, failed first, then checked or reported, then not checked, with the passed and reported
+  // rows folded (#713 steps 5 and 6b): the deal receipt's (trustSection) and the provider's (#832) draw the same rows.
+  // `passedLabel` names the passed fold's words, one form and the other ({n} passed), when they are not the deal's.
+  // Only a verifier's (capsulectl's) reported answers fold: a ◐ the record's producer reported stays a row (#832).
+  P.trustRows = function (shown, passedLabel) {
     var d = this.d;
-    // The holder's own copy says the verifier is theirs; capsulectl itself is named once, above (Steven's #461 bar).
-    var ownCopy = this.ownPage(model);
-    var failedPage = verdict.line === "failed";
-    // Every check, one row each, with the counts above them (the v14/v11 mocks). Beside the page core, its own list stays in
-    // Technical details as the checker's; this one is the reader's, in plain words.
-    var core = !!this.core;
-    var shown = list;
-    // A failed copy's trust section holds only what failed (#557): no answer in another state, no gloss on Sealed.
-    if (failedPage) shown = shown.filter(function (c) { return c.state === "failed"; });
     // Failed first, then what was checked or reported, then what was not checked (v14 lists the rows that held first). Only this list
     // is ordered so: the three status circles keep their own order whatever their states.
     var rank = function (c) { return c.state === "failed" ? 0 : c.state === "not_checked" ? 2 : 1; };
     shown = shown.map(function (c, i) { return { c: c, i: i }; }).sort(function (a, b) { return rank(a.c) - rank(b.c) || a.i - b.i; }).map(function (e) { return e.c; });
     // Which rows fold: the passed ones (#713 step 5) and, in a fold of their own, the ones the verifier reported (step 6b: a ◐ never folds
     // into "passed", and a ◐ this page produced itself, a partly countersigned copy, is not "your verifier's" and stays a row). The other side's half stays its own row whatever its state, even when this page ran its check (#733, Sherlock2's #729 ruling), and so does the witness when reported: a reader looks for them by name.
-    var foldKind = function (c) { return c.state === "passed" ? (c.key === "counterparty_half" ? null : "passed") : c.state === "reported" && c.by !== "page" && c.key !== "counterparty_half" && c.key !== "witnesses" ? "reported" : null; };
+    var foldKind = function (c) { return c.state === "passed" ? (c.key === "counterparty_half" ? null : "passed") : c.state === "reported" && c.by === "capsulectl" && c.key !== "counterparty_half" && c.key !== "witnesses" ? "reported" : null; };
     var rows = shown.map(function (c) {
       // A row opens to its note, else to its state in words ("Tap any line for more"). A row whose note is its reason for "not checked
       // here" (c.stated) shows that reason in the summary itself, so the state stays where a reader and a screen reader meet it first
@@ -6250,7 +6245,8 @@
     var makeFold = function (kind) {
       var inside = rows.filter(function (r, i) { return foldKind(shown[i]) === kind; });
       if (!inside.length) return null;
-      var label = w(kind === "passed" ? (inside.length === 1 ? "deal.trust.pill.passed.one" : "deal.trust.pill.passed") : "deal.trust.fold.reported", { n: derivedNode(d, "tally", inside.length, [{ pack: "id" }], { "data-where": "state=" + kind }) });
+      var passedKeys = passedLabel || ["deal.trust.pill.passed.one", "deal.trust.pill.passed"];
+      var label = w(kind === "passed" ? passedKeys[inside.length === 1 ? 0 : 1] : "deal.trust.fold.reported", { n: derivedNode(d, "tally", inside.length, [{ pack: "id" }], { "data-where": "state=" + kind }) });
       return d.el("li", { class: "cv-rcpt-proof__fold", "data-trust-fold": kind }, [d.el("details", { class: "cv-rcpt-proof__details" }, [
         d.el("summary", { class: "cv-rcpt-proof__summary" }, [d.el("span", { class: "cv-rcpt-proof__text" }, [d.el("span", { class: "cv-rcpt-proof__label", "data-pill": kind }, [label])])]),
         d.el("ul", { class: "cv-rcpt-proof cv-rcpt-proof--folded" }, inside),
@@ -6259,6 +6255,20 @@
     // After the failed rows, before the rest: passed, then reported.
     var folds = [makeFold("passed"), makeFold("reported")].filter(function (f) { return f !== null; });
     rowItems.splice.apply(rowItems, [shown.filter(function (c) { return c.state === "failed"; }).length, 0].concat(folds));
+    return rowItems;
+  };
+  P.trustSection = function (model, list, verdict, after) {
+    var d = this.d;
+    // The holder's own copy says the verifier is theirs; capsulectl itself is named once, above (Steven's #461 bar).
+    var ownCopy = this.ownPage(model);
+    var failedPage = verdict.line === "failed";
+    // Every check, one row each, with the counts above them (the v14/v11 mocks). Beside the page core, its own list stays in
+    // Technical details as the checker's; this one is the reader's, in plain words.
+    var core = !!this.core;
+    var shown = list;
+    // A failed copy's trust section holds only what failed (#557): no answer in another state, no gloss on Sealed.
+    if (failedPage) shown = shown.filter(function (c) { return c.state === "failed"; });
+    var rowItems = this.trustRows(shown);
     // The summary names the verifier whose answers the rows show, and says the page did not re-check them (V12).
     var checks = model.checks;
     var statuses = PROOF_ROWS.map(function (name) { return checks !== null && own(checks, name) ? checks[name].status : null; });
@@ -6934,6 +6944,165 @@
     return model;
   }
 
+  // ---- the provider receipt's trust section (capsule-viewer#832) ------------
+  // What this page can say about who checked the record, from the page's own
+  // check only: capsulectl's report never reaches this module (a provider
+  // bundle has no x-deal extension, ts/src/verifier-report.ts
+  // verifierReportReading). A row is passed or failed only for a check this
+  // page ran itself (its strict claims and its own verifier's claims, read
+  // from the context, never from env.verification, which a host may fill with
+  // another verifier's answers); what the node itself recorded is reported by
+  // the node; anything else is not checked here. Not on the frozen Python
+  // twin's model: it is the viewer's own, like proof_file.
+
+  // A witness receipt as the core reads one (ts/src/report-provenance.ts witnessEntries, isReceipt).
+  var WITNESS_RECEIPT_FIELDS = ["ts_url", "entry_hash", "receipt_b64", "leaf_index", "tree_size"];
+
+  // The page's own answer for one of its strict claims: "pass", "fail" or null (not run here).
+  function strictClaim(context, name) {
+    var strict = map(map(context).strict);
+    var c = seq(strict.claims).map(map).find(function (x) { return x.name === name; });
+    return c !== undefined && (c.status === "pass" || c.status === "fail") ? c.status : null;
+  }
+
+  // The witness row's state, by the core's rule (report-provenance.ts witnessStatus): "failed" when the
+  // page's strict check failed a receipt, "absent" when the checkpoint carries none, "passed" when the page
+  // passed one, else "named" (carried, not verified here). The witness named is the first readable receipt's
+  // transparency-service address, with where the bundle holds it.
+  function providerWitness(context) {
+    var c = map(context);
+    var list = seq(map(map(c.bundle).checkpoint).witnesses);
+    var strict = c.strict === undefined ? null : map(map(c.strict).witnesses);
+    var results = strict !== null && Array.isArray(strict.receipts) && strict.receipts.length === list.length ? strict.receipts.map(map) : null;
+    var entries = [];
+    list.forEach(function (e, i) {
+      var r = map(e);
+      if (!isMap(e) || typeof r.ts_url !== "string" || !WITNESS_RECEIPT_FIELDS.every(function (k) { return own(r, k); }) || r.is_stub === true) return;
+      entries.push({ url: r.ts_url, at: { bundle: "/checkpoint/witnesses/" + i + "/ts_url" }, passed: results !== null && results[i].status === "pass" });
+    });
+    if (strict !== null && strict.status === "fail") return { state: "failed", witness: entries.length ? entries[0] : null };
+    // Entries carried but none a readable receipt (a stub, or malformed): not "no witness evidence".
+    if (!entries.length) return { state: list.length ? "unreadable" : "absent", witness: null };
+    var passed = entries.find(function (e) { return e.passed; });
+    return passed !== undefined ? { state: "passed", witness: passed } : { state: "named", witness: entries[0] };
+  }
+
+  // Who made the record: one key named by every record, the producer-key extension and the checkpoint
+  // (each where present), else every distinct record key and no claim that one node made it.
+  function providerProducer(v) {
+    var records = seq(get(v.bundle, "records")).map(map);
+    var keys = [];
+    records.forEach(function (r) {
+      if (typeof r.key_id === "string" && !keys.some(function (k) { return k.value === r.key_id; })) keys.push({ value: r.key_id, at: inRecord(pyText(r.capsule_id), "/record/key_id") });
+    });
+    var declared = get(map(get(map(get(v.bundle, "extensions")), "producer-key/v1")), "public_key");
+    var checkpoint = get(map(get(v.bundle, "checkpoint")), "key_id");
+    var one = keys.length === 1 && records.every(function (r) { return r.key_id === keys[0].value; }) &&
+      (declared === undefined || declared === keys[0].value) && (checkpoint === undefined || checkpoint === keys[0].value);
+    return { one: one, keys: keys };
+  }
+
+  function providerTrust(v, model) {
+    var context = v.context;
+    var page = pageVerification(context);
+    var ranHere = map(context).strict !== undefined;
+    var stateOfClaim = function (name) {
+      var c = page.checks.find(function (x) { return x.name === name; });
+      if (!ranHere || c === undefined) return "not_checked";
+      return c.outcome === "verified" ? "passed" : c.outcome === "failed" ? "failed" : "not_checked";
+    };
+    var strictState = function (name) {
+      var s = strictClaim(context, name);
+      return s === "pass" ? "passed" : s === "fail" ? "failed" : "not_checked";
+    };
+    var coverage = claim(map(map(context).verification).intervalCoverage);
+    var selection = coverage.status === "withheld" && coverage.findings.indexOf("selection_not_checkable") >= 0;
+    var producer = providerProducer(v);
+    // A record the file says it left out is not "missing" to the closure check, so the row says so when there is one.
+    var declaredMissing = seq(get(map(get(v.bundle, "completeness")), "missing")).length > 0;
+    var rows = [
+      { key: "producer_signatures", by: "page", state: strictState("signatures"), oneKey: producer.one },
+      { key: "checkpoint", by: "page", state: strictState("checkpoint"), oneKey: producer.one },
+      { key: "per_record_membership", by: "page", state: stateOfClaim("per record membership") },
+      { key: "graph_closure", by: "page", state: stateOfClaim("graph closure"), declaredMissing: declaredMissing },
+      { key: "interval_coverage", by: "page", state: selection ? "not_checked" : stateOfClaim("interval coverage"), selection: selection },
+    ];
+    if (model.payments.length) rows.push({ key: "payments", by: "producer", state: "reported" });
+    rows.push({ key: "exchange", by: "producer", state: "reported", effect: model.effect });
+    var witness = providerWitness(context);
+    rows.push({ key: "witnesses", by: "page", state: witness.state === "passed" ? "passed" : witness.state === "failed" ? "failed" : "not_checked", witness: witness });
+    var countersigned = seq(map(context).countersignatures).length > 0;
+    rows.push({ key: "countersigned", by: "page", state: "not_checked", carried: countersigned });
+    return { producer: producer, rows: rows };
+  }
+
+  // The provider's trust section (#832): the deal receipt's rows and marks (trustRows), under the pack's provider
+  // words, drawn with their sources marked as the x-deal-v1 drawer marks (`tagging`, for this section only).
+  function drawProviderTrust(doc, model) {
+    var trust = model.trust;
+    if (!trust) return null;
+    var dr = new Drawer(doc, "L0", false);
+    var d = dr.d;
+    var outer = tagging;
+    tagging = d;
+    try {
+      var T = "provider.trust.";
+      // One rule for "this node" (Sherlock2 on #832): when the keys do not agree, every line that would say "this node" says
+      // "the node that made this file" instead (each such word has a ".maker" form).
+      var one = trust.producer.one;
+      var tw = function (key, values) { return w(!one && own(WORDS, key + ".maker") ? key + ".maker" : key, values); };
+      var mono = function (value, at) { return dr.val(value, at, "text", { class: "cv-mono" }); };
+      // An absence (no witness entry, no countersignature) is a fact, not a check (u689, u325-3): a line of its own outside
+      // the rows and the count; every other state of those two is a row.
+      var isFact = function (r) { return (r.key === "witnesses" && r.witness.state === "absent") || (r.key === "countersigned" && !r.carried); };
+      var facts = trust.rows.filter(isFact).map(function (r) {
+        return d.el("p", { "data-trust-fact": r.key }, [tw(T + (r.key === "witnesses" ? "fact.no_witness" : "fact.no_countersignature"))]);
+      });
+      var rows = trust.rows.filter(function (r) { return !isFact(r); }).map(function (r) {
+        var c = { key: r.key, by: r.by, state: r.state, badge: null, note: null, stated: false };
+        // Each row's words follow what was found: whose key (one key, or the keys the records name), a declared gap,
+        // and the coverage check's own result; never more than the check showed (Codex on the #832 plan).
+        var variant = r.key === "exchange" ? "." + (r.effect === "confirmed" ? "confirmed" : r.effect === "failed" ? "failed" : "dispatched")
+          : (r.key === "producer_signatures" || r.key === "checkpoint") && !r.oneKey ? ".keys"
+          : r.key === "graph_closure" && r.declaredMissing ? ".declared"
+          : r.key === "interval_coverage" && (r.state === "passed" || r.state === "failed") ? "." + r.state : "";
+        c.text = tw(T + "row." + r.key + variant);
+        if (r.key === "interval_coverage" && r.state === "not_checked") { c.note = tw(T + "row.interval_coverage." + (r.selection ? "note" : "not_run")); c.stated = true; }
+        // A check this page ran that gave no answer says so on its face, with the reason (Sherlock2 on #832).
+        if (["producer_signatures", "checkpoint", "per_record_membership", "graph_closure"].indexOf(r.key) >= 0 && r.state === "not_checked") { c.note = w(T + "row.not_run"); c.stated = true; }
+        if (r.key === "payments" || r.key === "exchange") c.note = tw(T + "row." + r.key + ".note");
+        if (r.key === "witnesses") {
+          var named = r.witness.witness;
+          var who = named ? mono(named.url, named.at) : null;
+          c.note = tw(T + "row.witnesses." + r.witness.state + (r.witness.state === "failed" && !who ? "_unnamed" : ""), who ? { witness: who } : {});
+          c.stated = r.state === "not_checked";
+        }
+        if (r.key === "countersigned") { c.note = w(T + "row.countersigned.carried"); c.stated = true; }
+        if (r.state === "passed" && r.by === "page") c.pageRan = true;
+        return c;
+      });
+      var count = function (state) { return rows.filter(function (c) { return c.state === state; }).length; };
+      var summary = ["passed", "reported", "not_checked", "failed"].filter(function (st) { return count(st) > 0; }).map(function (st) {
+        return tw(T + "summary." + st, { n: derivedNode(d, "tally", count(st), [{ pack: "id" }], { "data-where": "state=" + st }) });
+      });
+      var summaryLine = d.el("p", { class: "cv-rcpt-lede", "data-trust-summary": "" }, summary.reduce(function (acc, n, i) { return i ? acc.concat([" · ", n]) : [n]; }, []));
+      var p = trust.producer;
+      var producer = p.one
+        ? w(T + "producer.one", { key: mono(p.keys[0].value, p.keys[0].at) })
+        : w(T + "producer.keys", { keys: dr.joined(p.keys.map(function (k) { return mono(k.value, k.at); }), "comma") });
+      return d.el("section", { class: "cv-rcpt-panel", "data-surface": "trust", "data-section": "trust" }, [
+        d.el("h3", { class: "cv-rcpt-h" }, [w(T + "title")]),
+        dr.note(tw(T + "legend"), { "data-trust-legend": "" }),
+        summaryLine,
+        d.el("p", { "data-trust-producer": p.one ? "one" : "keys" }, [producer]),
+      ].concat(facts, [
+        d.el("ul", { class: "cv-rcpt-proof" }, dr.trustRows(rows, [T + "fold.passed.one", T + "fold.passed"])),
+      ]));
+    } finally {
+      tagging = outer;
+    }
+  }
+
   // provider.render, all in L0 (the twin's page has one level and shows the
   // payments expanded), under the title the twin's page heads it with. The
   // title addresses the owner ("Your receipt ..."), so a shared copy (a page
@@ -7000,6 +7169,9 @@
         d.el("p", { "data-provider": "no-content" }, [WW("provider.no_content" + tail, {}, by)]),
         kit.metricGrid(metrics),
         d.el("p", { class: "cv-muted", "data-provider": "minute" }, [w("provider.minute_note")]),
+        // How a reader can trust this record (#832): after what it records, above the record ids and payment hashes,
+        // since nothing but plain words stands above a trust section (#556 V5).
+        drawProviderTrust(doc, model),
       ].concat(records)),
     ]);
     // The re-check block (#531) sits where the deal receipts put theirs, the end of L1.
@@ -7196,7 +7368,7 @@
     var withProofFile = function (v, model) { model.proof_file = proofFile(v.bundle); return model; };
     var buildChecked = function (context) {
       var v = view(context, e);
-      if (kind === "provider") return withProofFile(v, buildProvider(v));
+      if (kind === "provider") { var served = buildProvider(v); served.trust = providerTrust(v, served); return withProofFile(v, served); }
       if (kind === "deal") return buildDeal(v, e.audience);
       if (kind === "bilateral") {
         var both = buildBilateral(v, e);
