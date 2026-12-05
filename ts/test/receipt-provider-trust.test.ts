@@ -12,6 +12,7 @@ import {
   renderEvidenceGraph,
 } from "../src/evidence-graph-view.js";
 import { receiptModules, renderReceipt } from "../src/receipt.js";
+import { providerReceiptContext } from "../src/verifier-report.js";
 
 type Obj = Record<string, unknown>;
 const receipt = (name: string): Obj =>
@@ -135,6 +136,21 @@ describe("the provider receipt's trust section on the real page (#832)", () => {
     ).not.toBeNull();
     expect(root.querySelector('[data-trust-fact="countersigned"]')).toBeNull();
     root.remove();
+  });
+
+  // One classification per page (Codex on #832): the provider context takes the stamps the page classified for its banner
+  // and check list, and never classifies again. A kind no classifier would give this fixture shows it used the stamps.
+  it("the provider context carries the page's own stamps, not a second classification", async () => {
+    const context = await buildVerifiedBundleContext(
+      receipt("mesh-provider-selected.bundle.json"),
+    );
+    const given = await providerReceiptContext(context, [
+      { kind: "resolved", name: "Page's own" } as never,
+    ]);
+    expect(
+      (given as unknown as { countersigned: unknown }).countersigned,
+    ).toEqual([{ kind: "resolved", name: "Page's own" }]);
+    expect(given.bundle).toBe(context.bundle);
   });
 
   // The standalone export builds the same provider model as the page (providerReceiptContext): its row agrees.
