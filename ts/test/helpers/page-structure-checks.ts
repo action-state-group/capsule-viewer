@@ -252,10 +252,13 @@ export function readSnapshot(
       state: e.dataset.state ?? "",
       factWords: factWords(e),
     })),
-    trustFacts: q<HTMLElement>("[data-trust-fact]").map((e) => ({
-      id: e.dataset.trustFact ?? "",
-      words: factWords(e),
-    })),
+    // Only the trust section's fact lines count: the same words elsewhere on the page are not its fact line.
+    trustFacts: q<HTMLElement>('[data-section="trust"] [data-trust-fact]').map(
+      (e) => ({
+        id: e.dataset.trustFact ?? "",
+        words: factWords(e),
+      }),
+    ),
     trustRows: q<HTMLElement>("[data-trust-row]").map((e) => ({
       id: e.dataset.trustRow ?? "",
       state: e.dataset.state ?? "",

@@ -388,7 +388,7 @@ describe.skipIf(executablePath === undefined)(
         const badge = (words: string) =>
           `<b data-badge="countersigned" data-state="fact"><span data-fact-words="countersigned">${words}</span></b>`;
         const line = (words: string) =>
-          `<p data-trust-fact="countersigned"><span data-fact-words="countersigned">${words}</span></p>`;
+          `<section data-section="trust"><p data-trust-fact="countersigned"><span data-fact-words="countersigned">${words}</span></p></section>`;
         const ok = await open(
           synthetic(badge("No countersignature") + line("No countersignature")),
         );
@@ -403,6 +403,16 @@ describe.skipIf(executablePath === undefined)(
         const empty = await open(synthetic(badge("") + line("")));
         expect(ALL_CHECKS.V6!(empty)).toEqual([
           'V6:badge countersigned says "", its fact line ""',
+        ]);
+        // A fact line outside the trust section is not the trust section's fact line.
+        const outside = await open(
+          synthetic(
+            badge("No countersignature") +
+              '<p data-trust-fact="countersigned"><span data-fact-words="countersigned">No countersignature</span></p>',
+          ),
+        );
+        expect(ALL_CHECKS.V6!(outside)).toEqual([
+          "V6:badge countersigned is a fact with 0 fact lines",
         ]);
         const noLine = await open(synthetic(badge("No countersignature")));
         expect(ALL_CHECKS.V6!(noLine)).toEqual([
