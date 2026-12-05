@@ -7037,12 +7037,17 @@
     var declaredMissing = seq(completeness.missing).length > 0;
     // At a closure depth of 0 the check follows no link (AAC bundle.ts graph), so its pass says nothing about them.
     var noWalk = completeness.closure_depth === 0;
+    // A depth below the record count may stop before a chain ends, so a pass then speaks only of the links it followed
+    // (Codex on #832); at or above it the walk checks the links of every supplied record (a record's links are read only
+    // while its distance is below the depth, so n records need depth n, not n-1), and an absent depth is AAC's default of 2.
+    var depth = completeness.closure_depth === undefined || completeness.closure_depth === null ? 2 : completeness.closure_depth;
+    var bounded = typeof depth === "number" && depth > 0 && depth < seq(get(v.bundle, "records")).length;
     var rows = [
       // With no record naming its key there is no key to check against (Sherlock2 on #832): both rows are not checked here.
       { key: "producer_signatures", by: "page", state: producer.keys.length ? strictState("signatures") : "not_checked", oneKey: producer.one, noKey: !producer.keys.length },
       { key: "checkpoint", by: "page", state: producer.keys.length ? strictState("checkpoint") : "not_checked", oneKey: producer.one, noKey: !producer.keys.length },
       { key: "per_record_membership", by: "page", state: strictState("per_record_membership") },
-      { key: "graph_closure", by: "page", state: noWalk ? "not_checked" : strictState("graph_closure"), declaredMissing: declaredMissing, noWalk: noWalk },
+      { key: "graph_closure", by: "page", state: noWalk ? "not_checked" : strictState("graph_closure"), declaredMissing: declaredMissing, noWalk: noWalk, bounded: bounded },
       { key: "interval_coverage", by: "page", state: selection ? "not_checked" : strictState("interval_coverage"), selection: selection },
     ];
     if (model.payments.length) rows.push({ key: "payments", by: "producer", state: "reported" });
@@ -7081,7 +7086,7 @@
         // and the coverage check's own result; never more than the check showed (Codex on the #832 plan).
         var variant = r.key === "exchange" ? "." + (r.effect === "confirmed" ? "confirmed" : r.effect === "failed" ? "failed" : "dispatched")
           : (r.key === "producer_signatures" || r.key === "checkpoint") && !r.oneKey ? ".keys"
-          : r.key === "graph_closure" && r.declaredMissing && !r.noWalk ? ".declared"
+          : r.key === "graph_closure" && !r.noWalk ? (r.declaredMissing ? ".declared" : "") + (r.bounded ? ".bounded" : "")
           : r.key === "interval_coverage" && (r.state === "passed" || r.state === "failed") ? "." + r.state : "";
         c.text = tw(T + "row." + r.key + variant);
         if (r.key === "interval_coverage" && r.state === "not_checked") { c.note = tw(T + "row.interval_coverage." + (r.selection ? "note" : "not_run")); c.stated = true; }

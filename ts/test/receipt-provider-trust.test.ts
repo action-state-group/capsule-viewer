@@ -11,7 +11,7 @@ import {
   createPresentationRegistry,
   renderEvidenceGraph,
 } from "../src/evidence-graph-view.js";
-import { receiptModules } from "../src/receipt.js";
+import { receiptModules, renderReceipt } from "../src/receipt.js";
 
 type Obj = Record<string, unknown>;
 const receipt = (name: string): Obj =>
@@ -129,6 +129,20 @@ describe("the provider receipt's trust section on the real page (#832)", () => {
     );
     expect(root.querySelector('[data-trust-fact="countersigned"]')).toBeNull();
     root.remove();
+  });
+
+  // The standalone export builds the same provider model as the page (providerReceiptContext): its row agrees.
+  it("the standalone receipt export reads the page's own countersignature check too", async () => {
+    const bundle = receipt("mesh-provider-selected.bundle.json");
+    bundle["countersignatures"] = [{}];
+    const host = document.createElement("div");
+    document.body.append(host);
+    expect((await renderReceipt(bundle, host)).kind).toBe("checked");
+    const row = host.querySelector(
+      '[data-surface="trust"] [data-trust-row="countersigned"]',
+    );
+    expect(row?.getAttribute("data-check-state")).toBe("failed");
+    host.remove();
   });
 
   // A record whose signature does not verify fails the page's own check before any receipt is drawn, so a "failed" signature

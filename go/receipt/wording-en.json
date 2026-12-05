@@ -974,6 +974,8 @@
     "provider.trust.row.graph_closure": "Nothing the records point to is missing from this file",
     "provider.trust.row.graph_closure.no_walk": "Not checked here: this file asks that no links between its records be followed.",
     "provider.trust.row.graph_closure.declared": "Nothing the records point to is missing from this file, apart from the records it says it left out",
+    "provider.trust.row.graph_closure.bounded": "Nothing the records point to is missing from this file, as far as it asks for links to be followed",
+    "provider.trust.row.graph_closure.declared.bounded": "Nothing the records point to is missing from this file, as far as it asks for links to be followed, apart from the records it says it left out",
     "provider.trust.row.interval_coverage": "Whether anything was left out",
     "provider.trust.row.interval_coverage.note": "Not checked here: this node chose which records to put in this file.",
     "provider.trust.row.interval_coverage.note.maker": "Not checked here: the node that made this file chose which records to put in it.",

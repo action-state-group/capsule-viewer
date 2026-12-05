@@ -12,6 +12,8 @@ import {
 import {
   copyStampTime,
   countersignedStamps,
+  PROVIDER_RECEIPT,
+  providerReceiptContext,
   verifierReportReading,
   withVerifierReport,
   bookWitnessOf,
@@ -5646,15 +5648,12 @@ async function renderVerifiedContext(
   if (resolution.kind === "module")
     selected = {
       module: resolution.module,
-      // The provider receipt's trust section (#832) reads the page's own classification of each countersignature, since
-      // AAC's own entries are always "unverified". Only its model gets that copy: the context the page resolved with
-      // stays the one every other module and section sees (a report module keys its built rows by it).
+      // The provider receipt's trust section (#832) reads the page's own classification of each countersignature
+      // (providerReceiptContext). Only its model gets that copy: the context the page resolved with stays the one
+      // every other module and section sees (a report module keys its built rows by it).
       model: await resolution.module.buildModel(
-        resolution.module.manifest.id === "capsuleviewer.receipt.provider/v0"
-          ? ({
-              ...moduleContext,
-              countersigned: countersignedStamps(stamps),
-            } as VerifiedBundleContext)
+        resolution.module.manifest.id === PROVIDER_RECEIPT
+          ? await providerReceiptContext(moduleContext)
           : moduleContext,
       ),
     };

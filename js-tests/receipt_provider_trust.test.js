@@ -72,6 +72,19 @@ describe("the provider receipt's trust section (#832)", () => {
     expect(p.section.querySelector("[data-trust-summary]").textContent).toBe("✓ 3 passed · 2 reported by this node · 2 not checked here");
   });
 
+  // A depth below the record count may stop before a chain ends: the pass speaks only of the links it followed (Codex on #832).
+  it("a closure walk shorter than the file's chains passes only for the links it followed", async () => {
+    const one = await draw({ edit: (b) => { b.completeness.closure_depth = 1; } });
+    expect(one.state("graph_closure")).toBe("passed");
+    expect(one.label("graph_closure")).toBe("Nothing the records point to is missing from this file, as far as it asks for links to be followed");
+    const two = await draw({ edit: DEPTH_2 });
+    expect(two.label("graph_closure")).toBe("Nothing the records point to is missing from this file, as far as it asks for links to be followed");
+    // Depth n-1 reaches the last record but not its own links (AAC checks a record's links only while its distance is
+    // below the depth), so 2 of 3 records stays hedged and 3 does not.
+    const all = await draw({ edit: (b) => { b.completeness.closure_depth = 3; } });
+    expect(all.label("graph_closure")).toBe("Nothing the records point to is missing from this file");
+  });
+
   // A plain claim may pass on values the page could not authenticate; the row follows the strict claim (Codex on #832).
   it("membership and closure follow the page's strict claims, not its plain ones", async () => {
     const p = await draw({ edit: DEPTH_2, claims: { ...STRICT, per_record_membership: "withheld", graph_closure: "fail" } });

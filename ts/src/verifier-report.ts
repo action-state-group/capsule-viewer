@@ -20,6 +20,7 @@
 
 import {
   bundleVerified,
+  classifyCountersignatures,
   declaredProducerKeys,
   jcs,
   sha256Hex,
@@ -158,6 +159,38 @@ export function countersignedStamps(
       ...(kind === "resolved" && typeof at === "string" ? { at } : {}),
     };
   });
+}
+
+/** The provider receipt module's id (#832): its trust section reads the context providerReceiptContext gives. */
+export const PROVIDER_RECEIPT = "capsuleviewer.receipt.provider/v0";
+
+/**
+ * The provider receipt's context (#832): the page's own classification of
+ * each countersignature, as `countersigned`, since AAC's own entries are
+ * always "unverified". Its producer keys are the declared one and every
+ * record's own key_id, so a countersignature made with the node's own key
+ * is never another signer's when the bundle declares no producer key (an
+ * extra key can only make a matching signer "not-independent"). Every
+ * entry point that builds a provider receipt's model uses this one copy;
+ * every other module keeps the context the page resolved with.
+ */
+export async function providerReceiptContext(
+  context: VerifiedBundleContext,
+): Promise<VerifiedBundleContext> {
+  const records = obj(context.bundle)["records"];
+  const recordKeys = (Array.isArray(records) ? records : [])
+    .map((r) => obj(r)["key_id"])
+    .filter((k): k is string => typeof k === "string");
+  const stamps = await classifyCountersignatures(
+    context.countersignatures.map((entry) => entry.value),
+    context.verification.bundleDigest,
+    [...new Set([...declaredProducerKeys(context.bundle), ...recordKeys])],
+    context.countersigners,
+  );
+  return {
+    ...context,
+    countersigned: countersignedStamps(stamps),
+  } as VerifiedBundleContext;
 }
 
 /** One of capsulectl's bundle checks, as its report states it. */
