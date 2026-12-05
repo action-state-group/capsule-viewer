@@ -7083,7 +7083,8 @@
         // and the coverage check's own result; never more than the check showed (Codex on the #832 plan).
         var variant = r.key === "exchange" ? "." + (r.effect === "confirmed" ? "confirmed" : r.effect === "failed" ? "failed" : "dispatched")
           : (r.key === "producer_signatures" || r.key === "checkpoint") && !r.oneKey ? ".keys"
-          : r.key === "graph_closure" ? (r.declaredMissing && !r.noWalk ? ".declared" : "") + ".bounded"
+          // A ○ closure row names the question, as the coverage row does; the hedged finding is a ✓ or ✗ title only (Sherlock2 on #1025).
+          : r.key === "graph_closure" ? (r.state === "not_checked" ? ".question" : (r.declaredMissing ? ".declared" : "") + ".bounded")
           : r.key === "interval_coverage" && (r.state === "passed" || r.state === "failed") ? "." + r.state : "";
         c.text = tw(T + "row." + r.key + variant);
         if (r.key === "interval_coverage" && r.state === "not_checked") { c.note = tw(T + "row.interval_coverage." + (r.selection ? "note" : "not_run")); c.stated = true; }

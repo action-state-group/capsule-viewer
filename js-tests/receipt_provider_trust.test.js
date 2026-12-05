@@ -69,6 +69,8 @@ describe("the provider receipt's trust section (#832)", () => {
     const p = await draw();
     expect(p.state("graph_closure")).toBe("not_checked");
     expect(p.note("graph_closure")).toContain("Not checked here: this file asks that no links between its records be followed.");
+    // A ○ row names the question; the hedged finding is only ever a ✓ or ✗ title (Sherlock2 on #1025).
+    expect(p.label("graph_closure")).toBe("Whether anything the records point to is missing from this file");
     expect(p.section.querySelector("[data-trust-summary]").textContent).toBe("✓ 3 passed · 2 reported by this node · 2 not checked here");
   });
 
