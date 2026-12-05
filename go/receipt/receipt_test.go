@@ -304,7 +304,7 @@ func TestProviderWordsNeverCallTheOtherPartyACountersigner(t *testing.T) {
 	}
 	assert.Positive(t, seen, "the pack has provider.* words")
 	assert.Equal(t, "No countersignature", pack.Entries["provider.trust.fact.no_countersignature"])
-	assert.Equal(t, "This file carries a countersignature, but this page did not check it.", pack.Entries["provider.trust.row.countersigned.carried"])
+	assert.Equal(t, "This file carries a countersignature this page could not check.", pack.Entries["provider.trust.row.countersigned.carried"])
 	assert.Equal(t,
 		"This is this node's own record of its half of the exchange. It is not a joint record: the other party keeps its own.",
 		pack.Entries["provider.own_half"])

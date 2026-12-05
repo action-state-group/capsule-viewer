@@ -5646,7 +5646,17 @@ async function renderVerifiedContext(
   if (resolution.kind === "module")
     selected = {
       module: resolution.module,
-      model: await resolution.module.buildModel(moduleContext),
+      // The provider receipt's trust section (#832) reads the page's own classification of each countersignature, since
+      // AAC's own entries are always "unverified". Only its model gets that copy: the context the page resolved with
+      // stays the one every other module and section sees (a report module keys its built rows by it).
+      model: await resolution.module.buildModel(
+        resolution.module.manifest.id === "capsuleviewer.receipt.provider/v0"
+          ? ({
+              ...moduleContext,
+              countersigned: countersignedStamps(stamps),
+            } as VerifiedBundleContext)
+          : moduleContext,
+      ),
     };
   // The section registry is resolved the same way, after the page and only
   // for a verified bundle whose page resolved: a section never stands in for

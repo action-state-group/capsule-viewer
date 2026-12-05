@@ -15,11 +15,16 @@ function strictOf(claims, witnesses) {
   return { verdict: "VALID", kindOk: true, claims: Object.entries(claims).map(([name, status]) => ({ name, status })), ...(witnesses ? { witnesses } : {}) };
 }
 
-async function draw({ edit, claims = { signatures: "pass", checkpoint: "pass" }, witnesses, countersignatures, carrier } = {}) {
+// AAC's strict claims for the fixture in the page's runtime (ts/test/receipt-provider-trust.test.ts holds them).
+const STRICT = { signatures: "pass", checkpoint: "pass", graph_closure: "pass", per_record_membership: "pass", interval_coverage: "withheld" };
+// The fixture follows no link (closure_depth 0); a copy that asks for its links followed, for the closure row's states.
+const DEPTH_2 = (b) => { b.completeness.closure_depth = 2; };
+
+async function draw({ edit, claims = STRICT, witnesses, countersignatures, countersigned, carrier } = {}) {
   const bundle = structuredClone(readBundle(FIXTURE));
   if (edit) edit(bundle);
   const base = standInContext(bundle, { verify: readVerify(FIXTURE) });
-  const context = { ...base, strict: strictOf(claims, witnesses), ...(countersignatures ? { countersignatures } : {}) };
+  const context = { ...base, strict: strictOf(claims, witnesses), ...(countersignatures ? { countersignatures } : {}), ...(countersigned ? { countersigned } : {}) };
   const lib = loadScript("provider");
   const module = lib.api.createModule("provider", { audience: "keep" });
   expect(await module.canRender(context)).toBe(true);
@@ -46,7 +51,7 @@ async function draw({ edit, claims = { signatures: "pass", checkpoint: "pass" },
 
 describe("the provider receipt's trust section (#832)", () => {
   it("a check this page ran and passed is passed, marked as the page's, inside the passed fold", async () => {
-    const p = await draw();
+    const p = await draw({ edit: DEPTH_2 });
     expect(p.state("producer_signatures")).toBe("passed");
     expect(p.by("producer_signatures")).toBe("page");
     expect(p.row("producer_signatures").hasAttribute("data-page-ran")).toBe(true);
@@ -59,8 +64,24 @@ describe("the provider receipt's trust section (#832)", () => {
     expect(p.section.querySelector("[data-trust-summary]").textContent).toBe("✓ 4 passed · 2 reported by this node · 1 not checked here");
   });
 
+  // The real fixture: closure_depth 0, so the closure check followed no link and its pass says nothing (Codex on #832).
+  it("a file that asks for no link followed: the closure row is not checked here, with the reason", async () => {
+    const p = await draw();
+    expect(p.state("graph_closure")).toBe("not_checked");
+    expect(p.note("graph_closure")).toContain("Not checked here: this file asks that no links between its records be followed.");
+    expect(p.section.querySelector("[data-trust-summary]").textContent).toBe("✓ 3 passed · 2 reported by this node · 2 not checked here");
+  });
+
+  // A plain claim may pass on values the page could not authenticate; the row follows the strict claim (Codex on #832).
+  it("membership and closure follow the page's strict claims, not its plain ones", async () => {
+    const p = await draw({ edit: DEPTH_2, claims: { ...STRICT, per_record_membership: "withheld", graph_closure: "fail" } });
+    expect(p.state("per_record_membership")).toBe("not_checked");
+    expect(p.note("per_record_membership")).toContain("this page's own check gave no answer");
+    expect(p.state("graph_closure")).toBe("failed");
+  });
+
   it("a check this page ran and failed is failed, first, and not folded", async () => {
-    const p = await draw({ claims: { signatures: "fail", checkpoint: "pass" } });
+    const p = await draw({ claims: { ...STRICT, signatures: "fail" } });
     expect(p.state("producer_signatures")).toBe("failed");
     expect(p.row("producer_signatures").closest("[data-trust-fold]")).toBeNull();
     expect(p.section.querySelector(".cv-rcpt-proof > li").getAttribute("data-trust-row")).toBe("producer_signatures");
@@ -108,6 +129,20 @@ describe("the provider receipt's trust section (#832)", () => {
     expect(p.note("witnesses")).not.toContain("No witness evidence");
   });
 
+  it("a failed witness is named only when the receipt that failed is one this page names", async () => {
+    const edit = (b) => { b.checkpoint.witnesses = [RECEIPT, { ...RECEIPT, ts_url: "https://other.example/ts" }]; };
+    const second = await draw({ edit, witnesses: { status: "fail", receipts: [{ status: "withheld" }, { status: "fail" }] } });
+    expect(second.note("witnesses")).toContain("The time stamp from https://other.example/ts did not verify.");
+    const unmatched = await draw({ edit, witnesses: { status: "fail", receipts: [] } });
+    expect(unmatched.note("witnesses")).toContain("A witness time stamp in this file did not verify.");
+  });
+
+  it("a witness list that is not a list is unreadable, not no evidence", async () => {
+    const p = await draw({ edit: (b) => { b.checkpoint.witnesses = { ts_url: "https://witness.example/ts" }; } });
+    expect(p.section.querySelector('[data-trust-fact="witnesses"]')).toBeNull();
+    expect(p.note("witnesses")).toContain("This file carries a witness entry this page cannot read.");
+  });
+
   it("a witness receipt the page's strict check passed is passed; one it failed is failed", async () => {
     const edit = (b) => { b.checkpoint.witnesses = [RECEIPT]; };
     const passed = await draw({ edit, witnesses: { status: "pass", receipts: [{ status: "pass" }] } });
@@ -142,10 +177,38 @@ describe("the provider receipt's trust section (#832)", () => {
     expect(p.note("payments")).toBe("Reported by the node that made this file, not checked here: this page checks no Lightning payment proof.");
   });
 
-  it("a carried countersignature is said as not checked here", async () => {
-    const p = await draw({ countersignatures: [{ status: "verified" }] });
-    expect(p.state("countersigned")).toBe("not_checked");
-    expect(p.note("countersigned")).toContain("This file carries a countersignature, but this page did not check it.");
+  // AAC's own entries are always "unverified"; the row reads the page's classification of each (its stamps' kinds).
+  it("a carried countersignature follows the page's own check of it", async () => {
+    const countersignatures = [{ value: {}, status: "unverified" }];
+    const unchecked = await draw({ countersignatures, countersigned: [{ kind: "unverified" }] });
+    expect(unchecked.state("countersigned")).toBe("not_checked");
+    expect(unchecked.note("countersigned")).toContain("This file carries a countersignature this page could not check.");
+    const invalid = await draw({ countersignatures, countersigned: [{ kind: "invalid" }] });
+    expect(invalid.state("countersigned")).toBe("failed");
+    expect(invalid.note("countersigned")).toContain("A countersignature in this file did not verify.");
+    // One that failed decides the row; else one from another signer decides the line (Sherlock2 on #832).
+    const mixed = await draw({ countersignatures: [...countersignatures, ...countersignatures], countersigned: [{ kind: "resolved" }, { kind: "invalid" }] });
+    expect(mixed.state("countersigned")).toBe("failed");
+    const both = await draw({ countersignatures: [...countersignatures, ...countersignatures], countersigned: [{ kind: "not-independent" }, { kind: "resolved" }] });
+    expect(both.note("countersigned")).toContain("from another signer");
+    const other = await draw({ countersignatures, countersigned: [{ kind: "resolved", name: "x" }] });
+    expect(other.state("countersigned")).toBe("passed");
+    expect(other.note("countersigned")).toContain("This file carries a countersignature from another signer, and this page checked it.");
+    const own = await draw({ countersignatures, countersigned: [{ kind: "not-independent" }] });
+    expect(own.note("countersigned")).toContain("This file carries a countersignature this page checked, but it was made with this node's own key, not anyone else's.");
+  });
+
+  it("records that name no key: said so, with no key and no claim of who made them", async () => {
+    const p = await draw({ edit: (b) => { for (const r of b.records) delete r.key_id; } });
+    const producer = p.section.querySelector("[data-trust-producer]");
+    expect(producer.getAttribute("data-trust-producer")).toBe("none");
+    expect(producer.textContent).toBe("No record in this file names the key that signed it.");
+    // No key agrees, so the section speaks of the node that made this file, and rows 1 and 2 are not checked here.
+    expect(p.section.textContent).not.toMatch(/this node/i);
+    for (const key of ["producer_signatures", "checkpoint"]) {
+      expect(p.state(key)).toBe("not_checked");
+      expect(p.note(key)).toContain("Not checked here: no record in this file names the key that signed it.");
+    }
   });
 
   it("a shared copy's section never says you", async () => {

@@ -223,10 +223,17 @@ export const RECHECK_LINE = '[data-surface="check"]';
  */
 export function withoutViewerFields(model) {
   const out = withoutSources(model);
-  for (const field of [...VIEWER_FIELDS, RECHECK_FIELD, TRUST_FIELD]) {
+  for (const field of [...VIEWER_FIELDS, RECHECK_FIELD]) {
     delete out[field];
     if (out.receipt && typeof out.receipt === "object") delete out.receipt[field];
   }
+  return out;
+}
+
+/** The provider model without its trust list too (#832): the twin's provider has none; other kinds keep the field compared. */
+export function withoutProviderTrust(model) {
+  const out = withoutViewerFields(model);
+  delete out[TRUST_FIELD];
   return out;
 }
 /**

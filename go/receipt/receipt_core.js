@@ -6971,18 +6971,23 @@
   // transparency-service address, with where the bundle holds it.
   function providerWitness(context) {
     var c = map(context);
-    var list = seq(map(map(c.bundle).checkpoint).witnesses);
+    var carried = map(map(c.bundle).checkpoint).witnesses;
+    var list = seq(carried);
     var strict = c.strict === undefined ? null : map(map(c.strict).witnesses);
     var results = strict !== null && Array.isArray(strict.receipts) && strict.receipts.length === list.length ? strict.receipts.map(map) : null;
     var entries = [];
     list.forEach(function (e, i) {
       var r = map(e);
       if (!isMap(e) || typeof r.ts_url !== "string" || !WITNESS_RECEIPT_FIELDS.every(function (k) { return own(r, k); }) || r.is_stub === true) return;
-      entries.push({ url: r.ts_url, at: { bundle: "/checkpoint/witnesses/" + i + "/ts_url" }, passed: results !== null && results[i].status === "pass" });
+      entries.push({ index: i, url: r.ts_url, at: { bundle: "/checkpoint/witnesses/" + i + "/ts_url" }, passed: results !== null && results[i].status === "pass" });
     });
-    if (strict !== null && strict.status === "fail") return { state: "failed", witness: entries.length ? entries[0] : null };
-    // Entries carried but none a readable receipt (a stub, or malformed): not "no witness evidence".
-    if (!entries.length) return { state: list.length ? "unreadable" : "absent", witness: null };
+    // A failure names a witness only when the receipt that failed is one this page can name (Codex on #832).
+    if (strict !== null && strict.status === "fail") {
+      var failed = results === null ? undefined : entries.find(function (e) { return results[e.index].status === "fail"; });
+      return { state: "failed", witness: failed === undefined ? null : failed };
+    }
+    // Entries carried but none a readable receipt (a stub, malformed, or not a list): not "no witness evidence".
+    if (!entries.length) return { state: list.length || (carried !== undefined && carried !== null) ? "unreadable" : "absent", witness: null };
     var passed = entries.find(function (e) { return e.passed; });
     return passed !== undefined ? { state: "passed", witness: passed } : { state: "named", witness: entries[0] };
   }
@@ -6997,20 +7002,29 @@
     });
     var declared = get(map(get(map(get(v.bundle, "extensions")), "producer-key/v1")), "public_key");
     var checkpoint = get(map(get(v.bundle, "checkpoint")), "key_id");
+    // get() gives null for a key the bundle does not carry: an absent declaration does not disagree.
     var one = keys.length === 1 && records.every(function (r) { return r.key_id === keys[0].value; }) &&
-      (declared === undefined || declared === keys[0].value) && (checkpoint === undefined || checkpoint === keys[0].value);
+      (declared == null || declared === keys[0].value) && (checkpoint == null || checkpoint === keys[0].value);
     return { one: one, keys: keys };
+  }
+
+  // The countersignature row from the page's own classification of each entry (evidence-graph-view.ts hands it to the
+  // module as `countersigned`, the stamps' kinds): any invalid one failed; else a signature this page checked, by whose
+  // key; else carried but not checked here. No entry is the "No countersignature" fact.
+  function providerCountersigned(context) {
+    var c = map(context);
+    var carried = seq(c.countersignatures).length > 0;
+    var kinds = seq(c.countersigned).map(function (x) { return get(map(x), "kind"); });
+    var kind = !carried ? null
+      : kinds.indexOf("invalid") >= 0 ? "failed"
+      : ["resolved", "unresolved-signer", "not-independent"].find(function (k) { return kinds.indexOf(k) >= 0; }) || null;
+    return { key: "countersigned", by: "page", state: kind === "failed" ? "failed" : kind !== null ? "passed" : "not_checked", carried: carried, kind: kind };
   }
 
   function providerTrust(v, model) {
     var context = v.context;
-    var page = pageVerification(context);
-    var ranHere = map(context).strict !== undefined;
-    var stateOfClaim = function (name) {
-      var c = page.checks.find(function (x) { return x.name === name; });
-      if (!ranHere || c === undefined) return "not_checked";
-      return c.outcome === "verified" ? "passed" : c.outcome === "failed" ? "failed" : "not_checked";
-    };
+    // Each page-run row is the page's strict claim (Codex on #832): a plain claim may pass on values the page could
+    // not authenticate.
     var strictState = function (name) {
       var s = strictClaim(context, name);
       return s === "pass" ? "passed" : s === "fail" ? "failed" : "not_checked";
@@ -7018,21 +7032,24 @@
     var coverage = claim(map(map(context).verification).intervalCoverage);
     var selection = coverage.status === "withheld" && coverage.findings.indexOf("selection_not_checkable") >= 0;
     var producer = providerProducer(v);
+    var completeness = map(get(v.bundle, "completeness"));
     // A record the file says it left out is not "missing" to the closure check, so the row says so when there is one.
-    var declaredMissing = seq(get(map(get(v.bundle, "completeness")), "missing")).length > 0;
+    var declaredMissing = seq(completeness.missing).length > 0;
+    // At a closure depth of 0 the check follows no link (AAC bundle.ts graph), so its pass says nothing about them.
+    var noWalk = completeness.closure_depth === 0;
     var rows = [
-      { key: "producer_signatures", by: "page", state: strictState("signatures"), oneKey: producer.one },
-      { key: "checkpoint", by: "page", state: strictState("checkpoint"), oneKey: producer.one },
-      { key: "per_record_membership", by: "page", state: stateOfClaim("per record membership") },
-      { key: "graph_closure", by: "page", state: stateOfClaim("graph closure"), declaredMissing: declaredMissing },
-      { key: "interval_coverage", by: "page", state: selection ? "not_checked" : stateOfClaim("interval coverage"), selection: selection },
+      // With no record naming its key there is no key to check against (Sherlock2 on #832): both rows are not checked here.
+      { key: "producer_signatures", by: "page", state: producer.keys.length ? strictState("signatures") : "not_checked", oneKey: producer.one, noKey: !producer.keys.length },
+      { key: "checkpoint", by: "page", state: producer.keys.length ? strictState("checkpoint") : "not_checked", oneKey: producer.one, noKey: !producer.keys.length },
+      { key: "per_record_membership", by: "page", state: strictState("per_record_membership") },
+      { key: "graph_closure", by: "page", state: noWalk ? "not_checked" : strictState("graph_closure"), declaredMissing: declaredMissing, noWalk: noWalk },
+      { key: "interval_coverage", by: "page", state: selection ? "not_checked" : strictState("interval_coverage"), selection: selection },
     ];
     if (model.payments.length) rows.push({ key: "payments", by: "producer", state: "reported" });
     rows.push({ key: "exchange", by: "producer", state: "reported", effect: model.effect });
     var witness = providerWitness(context);
     rows.push({ key: "witnesses", by: "page", state: witness.state === "passed" ? "passed" : witness.state === "failed" ? "failed" : "not_checked", witness: witness });
-    var countersigned = seq(map(context).countersignatures).length > 0;
-    rows.push({ key: "countersigned", by: "page", state: "not_checked", carried: countersigned });
+    rows.push(providerCountersigned(context));
     return { producer: producer, rows: rows };
   }
 
@@ -7064,12 +7081,12 @@
         // and the coverage check's own result; never more than the check showed (Codex on the #832 plan).
         var variant = r.key === "exchange" ? "." + (r.effect === "confirmed" ? "confirmed" : r.effect === "failed" ? "failed" : "dispatched")
           : (r.key === "producer_signatures" || r.key === "checkpoint") && !r.oneKey ? ".keys"
-          : r.key === "graph_closure" && r.declaredMissing ? ".declared"
+          : r.key === "graph_closure" && r.declaredMissing && !r.noWalk ? ".declared"
           : r.key === "interval_coverage" && (r.state === "passed" || r.state === "failed") ? "." + r.state : "";
         c.text = tw(T + "row." + r.key + variant);
         if (r.key === "interval_coverage" && r.state === "not_checked") { c.note = tw(T + "row.interval_coverage." + (r.selection ? "note" : "not_run")); c.stated = true; }
         // A check this page ran that gave no answer says so on its face, with the reason (Sherlock2 on #832).
-        if (["producer_signatures", "checkpoint", "per_record_membership", "graph_closure"].indexOf(r.key) >= 0 && r.state === "not_checked") { c.note = w(T + "row.not_run"); c.stated = true; }
+        if (["producer_signatures", "checkpoint", "per_record_membership", "graph_closure"].indexOf(r.key) >= 0 && r.state === "not_checked") { c.note = w(T + (r.noWalk ? "row.graph_closure.no_walk" : r.noKey ? "row.no_key" : "row.not_run")); c.stated = true; }
         if (r.key === "payments" || r.key === "exchange") c.note = tw(T + "row." + r.key + ".note");
         if (r.key === "witnesses") {
           var named = r.witness.witness;
@@ -7077,7 +7094,7 @@
           c.note = tw(T + "row.witnesses." + r.witness.state + (r.witness.state === "failed" && !who ? "_unnamed" : ""), who ? { witness: who } : {});
           c.stated = r.state === "not_checked";
         }
-        if (r.key === "countersigned") { c.note = w(T + "row.countersigned.carried"); c.stated = true; }
+        if (r.key === "countersigned") { c.note = tw(T + "row.countersigned." + (r.kind === null ? "carried" : r.kind)); c.stated = r.state === "not_checked"; }
         if (r.state === "passed" && r.by === "page") c.pageRan = true;
         return c;
       });
@@ -7089,12 +7106,13 @@
       var p = trust.producer;
       var producer = p.one
         ? w(T + "producer.one", { key: mono(p.keys[0].value, p.keys[0].at) })
+        : !p.keys.length ? w(T + "producer.none")
         : w(T + "producer.keys", { keys: dr.joined(p.keys.map(function (k) { return mono(k.value, k.at); }), "comma") });
       return d.el("section", { class: "cv-rcpt-panel", "data-surface": "trust", "data-section": "trust" }, [
         d.el("h3", { class: "cv-rcpt-h" }, [w(T + "title")]),
         dr.note(tw(T + "legend"), { "data-trust-legend": "" }),
         summaryLine,
-        d.el("p", { "data-trust-producer": p.one ? "one" : "keys" }, [producer]),
+        d.el("p", { "data-trust-producer": p.one ? "one" : p.keys.length ? "keys" : "none" }, [producer]),
       ].concat(facts, [
         d.el("ul", { class: "cv-rcpt-proof" }, dr.trustRows(rows, [T + "fold.passed.one", T + "fold.passed"])),
       ]));

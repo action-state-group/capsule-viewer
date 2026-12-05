@@ -82,16 +82,17 @@ describe("the provider receipt's trust section on the real page (#832)", () => {
         "producer_signatures",
         "checkpoint",
         "per_record_membership",
-        "graph_closure",
       ])
         expect(state(key), key).toBe("passed");
+      // The fixture's closure_depth is 0: the closure check followed no link.
+      expect(state("graph_closure")).toBe("not_checked");
       expect(state("interval_coverage")).toBe("not_checked");
       expect(state("payments")).toBe("reported");
       expect(state("exchange")).toBe("reported");
       expect(state("witnesses")).toBeNull();
       expect(state("countersigned")).toBeNull();
       expect(section?.querySelector("[data-trust-summary]")?.textContent).toBe(
-        "✓ 4 passed · 2 reported by this node · 1 not checked here",
+        "✓ 3 passed · 2 reported by this node · 2 not checked here",
       );
       expect(section?.querySelector("[data-trust-producer]")?.textContent).toBe(
         "Made by this node, signed with its key 3f11aa82ed86b6c08b34322dbdd2dffaf81f890bd243c9bf33c6e66a07b3557b.",
@@ -103,6 +104,31 @@ describe("the provider receipt's trust section on the real page (#832)", () => {
       ).toEqual(["No witness time stamp", "No countersignature"]);
       root.remove();
     }
+  });
+
+  // The page classifies each countersignature itself (AAC's entries are all "unverified"); the module reads that, so the
+  // row and the page's own check list agree (Codex on #832).
+  it("a countersignature the page finds invalid is a failed row", async () => {
+    const bundle = receipt("mesh-provider-selected.bundle.json");
+    bundle["countersignatures"] = [{}];
+    const registry = createPresentationRegistry();
+    for (const module of receiptModules()) registry.register(module);
+    const root = document.createElement("main");
+    document.body.append(root);
+    await renderEvidenceGraph(bundle, root, undefined, {
+      depth: "L2",
+      audience: "keep",
+      registry,
+    });
+    const row = root.querySelector(
+      '[data-surface="trust"] [data-trust-row="countersigned"]',
+    );
+    expect(row?.getAttribute("data-check-state")).toBe("failed");
+    expect(row?.textContent).toContain(
+      "A countersignature in this file did not verify.",
+    );
+    expect(root.querySelector('[data-trust-fact="countersigned"]')).toBeNull();
+    root.remove();
   });
 
   // A record whose signature does not verify fails the page's own check before any receipt is drawn, so a "failed" signature
