@@ -6079,7 +6079,12 @@ const root = {};
     var counterValues = {};
     if (counter.signer !== undefined) counterValues.signer = counter.signer;
     if (counter.k !== undefined) { counterValues.k = counter.k; counterValues.n = counter.n; }
-    out.push({ key: "countersigned", by: "page", stamp: "countersigned", detail: counter.state, badge: "countersigned", state: counterState, text: counter.at !== undefined ? this.timed(counterKey, counter.at, counterValues, counter.at_src) : w(counterKey, counterValues), note: null });
+    // On the holder's own copy, a copy that carries no countersignature at all is a fact, not a check (Steven's #790 ruling:
+    // "no countersignature is shown as a fact and is not counted"): the Checks section says it as a line outside its rows
+    // (#1027), as the provider's does. One it carries but could not check or use (a countersigned copy with no valid time
+    // included), or that failed, stays a row; a shared copy (an audience, a carrier, or the page's trust.copy "shared") keeps
+    // the row. The status circle reads the same entry and keeps its state.
+    out.push({ key: "countersigned", by: "page", stamp: "countersigned", detail: counter.state, badge: "countersigned", state: counterState, text: counter.at !== undefined ? this.timed(counterKey, counter.at, counterValues, counter.at_src) : w(counterKey, counterValues), note: null, fact: counter.state === "open" && !model.countersigned_copy && this.ownPage(model) && !drawShared });
     // The three checks this page runs itself in the browser (its verifier's graph closure, interval coverage and per-record
     // membership) are the same tests capsulectl reports: where both passed, the row is "passed" (checked here), not only reported.
     var PAGE_RAN = { graph_closure: "graph closure", interval_coverage: "interval coverage", per_record_membership: "per record membership" };
@@ -6271,7 +6276,9 @@ const root = {};
     var shown = list;
     // A failed copy's trust section holds only what failed (#557): no answer in another state, no gloss on Sealed.
     if (failedPage) shown = shown.filter(function (c) { return c.state === "failed"; });
-    var rowItems = this.trustRows(shown);
+    // A fact (an absence on the holder's own copy, checkList) is a line of its own outside the rows and their folds (#1027).
+    var facts = shown.filter(function (c) { return c.fact === true; });
+    var rowItems = this.trustRows(shown.filter(function (c) { return c.fact !== true; }));
     // The summary names the verifier whose answers the rows show, and says the page did not re-check them (V12).
     var checks = model.checks;
     var statuses = PROOF_ROWS.map(function (name) { return checks !== null && own(checks, name) ? checks[name].status : null; });
@@ -6301,6 +6308,8 @@ const root = {};
     // "Intact, not true" is said once, in the closing (Sherlock2, #713 step 6b). Only the closing that checked nothing does not carry it, so
     // that one case keeps the line under the Checks.
     if (!failedPage && this.closingKey(model, list, verdict) === "deal.closing.unchecked") parts.push(this.note(w("deal.seal.short"), { "data-trust-disclaimer": "" }));
+    // A fact keeps the stamp's hooks (its detailed state, "open", and its words), so what reads the stamp from the list still finds it.
+    facts.forEach(function (c) { parts.push(d.el("p", { "data-trust-fact": c.key, "data-stamp": c.stamp, "data-stamp-state": c.detail }, [d.el("span", { class: "cv-rcpt-stamp__text" }, [c.text])])); });
     parts.push(d.el("ul", { class: "cv-rcpt-proof" }, rowItems));
     // The rows after the list (about, challenge or problem, share, every record) are in the same card, as in v14 and v11.
     (after || []).forEach(function (n) { if (n) parts.push(n); });
@@ -7595,7 +7604,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "e31bfbc241591781ea08fdf03892d77c1ccb23fdd0f2ef22a914d87f7f5dba8e",
+      "script_sha256": "57a5c126171b640ebf28c085515d428301645dbcb41f9947a9c6a0b806ea043c",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -7642,7 +7651,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "3453d0d9386f9f57cd6ca0e2eea8e92d4730cbf5ce8648ff8271194df9dfce5f",
+      "script_sha256": "4d298231c8e9937e7bcb6543bb8cb74c53b1ba7abafb6c2fa991581dc0fe5c43",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -7688,7 +7697,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "d30dfb47b02589d0ca8744a5de1bfee3e0af3d64cbac2f703e3efc130a019ebe",
+      "script_sha256": "1f208f7145bae85b0ca610138edad452ae500aedfb8e787d3a8a469ecc7bf0ab",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -7736,7 +7745,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "98a3d4eac1668c59567dc1ca1eea4f5a7cada3d5edddf3e398354fd8ada705d9",
+      "script_sha256": "26ed96d9584b77882b5c490b40f312316a090bd2031e33d4a067bcc59449b387",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -7778,7 +7787,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "5ce847cede31542854a4106c3135fc54253fdc0757de583ad47a3fd708de7a3a",
+      "script_sha256": "2295f25d6b1cd34860964c55f27475b83f46917fd0c851195e0d4dbf501f70a5",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",

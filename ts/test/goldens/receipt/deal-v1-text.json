@@ -689,6 +689,10 @@
     "text": "Every test passed when this page was made. A ✓ is a test this page or your verifier checked; a ◐ is one someone else reported."
    },
    {
+    "at": ".cv-rcpt-stamp__text",
+    "text": "Not countersigned"
+   },
+   {
     "at": ".cv-rcpt-proof__label data-pill=passed",
     "text": "✓ 7 other checks passed"
    },
@@ -967,37 +971,6 @@
    {
     "at": ".cv-rcpt-proof__note",
     "text": "Both sides signed the agreement, not its outcome."
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Not countersigned"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
-   },
-   {
-    "at": "data-command=row",
-    "text": "capsulectl countersign verify --profile NAME --directory URL_OR_FILE bundle.json"
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -6709,6 +6682,10 @@
     "text": "Every test passed when this page was made. A ✓ is a test this page or your verifier checked; a ◐ is one someone else reported."
    },
    {
+    "at": ".cv-rcpt-stamp__text",
+    "text": "Not countersigned"
+   },
+   {
     "at": ".cv-rcpt-proof__label data-pill=passed",
     "text": "✓ 6 other checks passed"
    },
@@ -6987,37 +6964,6 @@
    {
     "at": ".cv-rcpt-proof__note",
     "text": "No History card of yours is attached to this copy, so no witness time stamp from one is shown."
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Not countersigned"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
-   },
-   {
-    "at": "data-command=row",
-    "text": "capsulectl countersign verify --profile NAME --directory URL_OR_FILE bundle.json"
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -16132,6 +16078,10 @@
     "text": "Every test passed when this page was made. A ✓ is a test this page or your verifier checked; a ◐ is one someone else reported."
    },
    {
+    "at": ".cv-rcpt-stamp__text",
+    "text": "Not countersigned"
+   },
+   {
     "at": ".cv-rcpt-proof__label data-pill=passed",
     "text": "✓ 6 other checks passed"
    },
@@ -16410,37 +16360,6 @@
    {
     "at": ".cv-rcpt-proof__note",
     "text": "No History card of yours is attached to this copy, so no witness time stamp from one is shown."
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Not countersigned"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
-   },
-   {
-    "at": "data-command=row",
-    "text": "capsulectl countersign verify --profile NAME --directory URL_OR_FILE bundle.json"
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -20530,6 +20449,10 @@
     "text": "Every test passed when this page was made. A ✓ is a test this page or your verifier checked; a ◐ is one someone else reported."
    },
    {
+    "at": ".cv-rcpt-stamp__text",
+    "text": "Not countersigned"
+   },
+   {
     "at": ".cv-rcpt-proof__label data-pill=passed",
     "text": "✓ 6 other checks passed"
    },
@@ -20808,37 +20731,6 @@
    {
     "at": ".cv-rcpt-proof__note",
     "text": "No History card of yours is attached to this copy, so no witness time stamp from one is shown."
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Not countersigned"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
-   },
-   {
-    "at": "data-command=row",
-    "text": "capsulectl countersign verify --profile NAME --directory URL_OR_FILE bundle.json"
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -24908,6 +24800,10 @@
     "text": "Every test passed when this page was made. A ✓ is a test this page or your verifier checked; a ◐ is one someone else reported."
    },
    {
+    "at": ".cv-rcpt-stamp__text",
+    "text": "Not countersigned"
+   },
+   {
     "at": ".cv-rcpt-proof__label data-pill=passed",
     "text": "✓ 6 other checks passed"
    },
@@ -25186,37 +25082,6 @@
    {
     "at": ".cv-rcpt-proof__note",
     "text": "No History card of yours is attached to this copy, so no witness time stamp from one is shown."
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Not countersigned"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
-   },
-   {
-    "at": "data-command=row",
-    "text": "capsulectl countersign verify --profile NAME --directory URL_OR_FILE bundle.json"
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -29336,6 +29201,10 @@
     "text": "Every test passed when this page was made. A ✓ is a test this page or your verifier checked; a ◐ is one someone else reported."
    },
    {
+    "at": ".cv-rcpt-stamp__text",
+    "text": "Not countersigned"
+   },
+   {
     "at": ".cv-rcpt-proof__label data-pill=passed",
     "text": "✓ 6 other checks passed"
    },
@@ -29614,37 +29483,6 @@
    {
     "at": ".cv-rcpt-proof__note",
     "text": "No History card of yours is attached to this copy, so no witness time stamp from one is shown."
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Not countersigned"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
-   },
-   {
-    "at": "data-command=row",
-    "text": "capsulectl countersign verify --profile NAME --directory URL_OR_FILE bundle.json"
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -34210,6 +34048,10 @@
     "text": "Every test passed when this page was made. A ✓ is a test this page or your verifier checked; a ◐ is one someone else reported."
    },
    {
+    "at": ".cv-rcpt-stamp__text",
+    "text": "Not countersigned"
+   },
+   {
     "at": ".cv-rcpt-proof__label data-pill=passed",
     "text": "✓ 6 other checks passed"
    },
@@ -34488,37 +34330,6 @@
    {
     "at": ".cv-rcpt-proof__note",
     "text": "No History card of yours is attached to this copy, so no witness time stamp from one is shown."
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Not countersigned"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
-   },
-   {
-    "at": "data-command=row",
-    "text": "capsulectl countersign verify --profile NAME --directory URL_OR_FILE bundle.json"
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -48160,6 +47971,10 @@
     "text": "Every test passed when this page was made. A ✓ is a test this page or your verifier checked; a ◐ is one someone else reported."
    },
    {
+    "at": ".cv-rcpt-stamp__text",
+    "text": "Not countersigned"
+   },
+   {
     "at": ".cv-rcpt-proof__label data-pill=passed",
     "text": "✓ 6 other checks passed"
    },
@@ -48438,37 +48253,6 @@
    {
     "at": ".cv-rcpt-proof__note",
     "text": "No History card of yours is attached to this copy, so no witness time stamp from one is shown."
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Not countersigned"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
-   },
-   {
-    "at": "data-command=row",
-    "text": "capsulectl countersign verify --profile NAME --directory URL_OR_FILE bundle.json"
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -53608,6 +53392,10 @@
     "text": "Every test passed when this page was made. A ✓ is a test this page or your verifier checked; a ◐ is one someone else reported."
    },
    {
+    "at": ".cv-rcpt-stamp__text",
+    "text": "Not countersigned"
+   },
+   {
     "at": ".cv-rcpt-proof__label data-pill=passed",
     "text": "✓ 6 other checks passed"
    },
@@ -53886,37 +53674,6 @@
    {
     "at": ".cv-rcpt-proof__note",
     "text": "No History card of yours is attached to this copy, so no witness time stamp from one is shown."
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Not countersigned"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
-   },
-   {
-    "at": "data-command=row",
-    "text": "capsulectl countersign verify --profile NAME --directory URL_OR_FILE bundle.json"
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -59056,6 +58813,10 @@
     "text": "Every test passed when this page was made. A ✓ is a test this page or your verifier checked; a ◐ is one someone else reported."
    },
    {
+    "at": ".cv-rcpt-stamp__text",
+    "text": "Not countersigned"
+   },
+   {
     "at": ".cv-rcpt-proof__label data-pill=passed",
     "text": "✓ 6 other checks passed"
    },
@@ -59334,37 +59095,6 @@
    {
     "at": ".cv-rcpt-proof__note",
     "text": "No History card of yours is attached to this copy, so no witness time stamp from one is shown."
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Not countersigned"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
-   },
-   {
-    "at": "data-command=row",
-    "text": "capsulectl countersign verify --profile NAME --directory URL_OR_FILE bundle.json"
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -64522,6 +64252,10 @@
     "text": "Every test passed when this page was made. A ✓ is a test this page or your verifier checked; a ◐ is one someone else reported."
    },
    {
+    "at": ".cv-rcpt-stamp__text",
+    "text": "Not countersigned"
+   },
+   {
     "at": ".cv-rcpt-proof__label data-pill=passed",
     "text": "✓ 6 other checks passed"
    },
@@ -64800,37 +64534,6 @@
    {
     "at": ".cv-rcpt-proof__note",
     "text": "No History card of yours is attached to this copy, so no witness time stamp from one is shown."
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Not countersigned"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
-   },
-   {
-    "at": "data-command=row",
-    "text": "capsulectl countersign verify --profile NAME --directory URL_OR_FILE bundle.json"
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -69994,6 +69697,10 @@
     "text": "Every test passed when this page was made. A ✓ is a test this page or your verifier checked; a ◐ is one someone else reported."
    },
    {
+    "at": ".cv-rcpt-stamp__text",
+    "text": "Not countersigned"
+   },
+   {
     "at": ".cv-rcpt-proof__label data-pill=passed",
     "text": "✓ 6 other checks passed"
    },
@@ -70272,37 +69979,6 @@
    {
     "at": ".cv-rcpt-proof__note",
     "text": "No History card of yours is attached to this copy, so no witness time stamp from one is shown."
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Not countersigned"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
-   },
-   {
-    "at": "data-command=row",
-    "text": "capsulectl countersign verify --profile NAME --directory URL_OR_FILE bundle.json"
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -75456,6 +75132,10 @@
     "text": "Every test passed when this page was made. A ✓ is a test this page or your verifier checked; a ◐ is one someone else reported."
    },
    {
+    "at": ".cv-rcpt-stamp__text",
+    "text": "Not countersigned"
+   },
+   {
     "at": ".cv-rcpt-proof__label data-pill=passed",
     "text": "✓ 6 other checks passed"
    },
@@ -75734,37 +75414,6 @@
    {
     "at": ".cv-rcpt-proof__note",
     "text": "No History card of yours is attached to this copy, so no witness time stamp from one is shown."
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Not countersigned"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
-   },
-   {
-    "at": "data-command=row",
-    "text": "capsulectl countersign verify --profile NAME --directory URL_OR_FILE bundle.json"
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",

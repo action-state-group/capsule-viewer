@@ -152,7 +152,9 @@ describe("one check list, drawn by the core, on a receipt page", () => {
       verifierReport: json("keep-copy.verify.json"),
       depth: "L2",
     });
-    expect(host.querySelectorAll("[data-trust-row]")).toHaveLength(11);
+    // Ten rows, and the holder's own copy's absent countersignature as a fact line (#1027).
+    expect(host.querySelectorAll("[data-trust-row]")).toHaveLength(10);
+    expect(host.querySelectorAll('[data-trust-fact="countersigned"]')).toHaveLength(1);
     expect(host.querySelector("[data-cites-core]")).toBeNull();
     expect(host.querySelector('[data-rung="witness"]')).not.toBeNull();
   });
