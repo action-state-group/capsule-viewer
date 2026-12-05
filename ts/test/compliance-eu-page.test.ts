@@ -788,6 +788,93 @@ describe("a card's calibration line says what the Result states, never none for 
   });
 });
 
+describe("each calibration state's line on a card, and a rated week's unpaired rows (#1011)", () => {
+  const TAIL = " Recomputed rows are not sampled: they recompute.";
+  const cal = (root: HTMLElement, key: string): [string, string] => {
+    const p = root.querySelector<HTMLElement>(
+      `article[data-obligation="${key}"] [data-calibration]`,
+    )!;
+    return [p.dataset.calibration!, text(p)];
+  };
+  const NONE =
+    "Calibration (judged rows): no blind re-grade of these rows is in the window this Result searched." +
+    TAIL;
+  const UNPAIRED =
+    "Calibration (judged rows): no paired blind re-grade of these rows is in this comparison." +
+    TAIL;
+
+  it("none: no re-grade in the window", async () => {
+    const { bundle } = await sealEvidenceBundle(withRegrades([], "none"));
+    expect(cal(await draw(bundle), "art5")).toEqual(["none", NONE]);
+  });
+
+  it("sampled_none_rated: the same line as none", async () => {
+    const { bundle } = await sealEvidenceBundle(
+      withRegrades([], "sampled_none_rated"),
+    );
+    expect(cal(await draw(bundle), "art5")).toEqual(["none", NONE]);
+  });
+
+  it("rated, a pair on this obligation: its pair", async () => {
+    const { bundle } = await sealEvidenceBundle(
+      withRegrades([
+        { alias: "r1", claim: ART5_S1, report: "s1.art5", label: "met" },
+      ]),
+    );
+    expect(cal(await draw(bundle), "art5")).toEqual([
+      "pairs",
+      "Calibration (judged rows): a blind check re-graded 1 of these; 1 agreed with the judge." +
+        TAIL,
+    ]);
+  });
+
+  it("rated, no pair on this obligation: unpaired, never the window's none", async () => {
+    const { bundle } = await sealEvidenceBundle(withRegrades([], "rated"));
+    expect(cal(await draw(bundle), "art5")).toEqual(["unpaired", UNPAIRED]);
+  });
+
+  it("rated_awaiting_summary: awaiting", async () => {
+    const { bundle } = await sealEvidenceBundle(
+      withRegrades([], "rated_awaiting_summary"),
+    );
+    expect(cal(await draw(bundle), "art5")).toEqual([
+      "awaiting",
+      "Calibration (judged rows): re-grades are in the window this Result searched, but no calibration summary carries them yet." +
+        TAIL,
+    ]);
+  });
+
+  it("a refused key: refused", async () => {
+    const { bundle } = await sealEvidenceBundle(
+      withRegrades([
+        { alias: "r2", claim: ART5_S2, report: "s1.art5", label: "met" },
+      ]),
+    );
+    expect(cal(await draw(bundle), "art5")).toEqual([
+      "refused",
+      "Calibration (judged rows): a re-grade stated for these rows does not check against the sealed records, so none is counted." +
+        TAIL,
+    ]);
+  });
+
+  for (const unpaired of [0, 2])
+    it(`a rated week (unpaired_ratings ${unpaired}): the paired obligation reads its pair, the other the unpaired line`, async () => {
+      const source = withRegrades([
+        { alias: "r1", claim: ART5_S1, report: "s1.art5", label: "not_met" },
+      ]);
+      (resultDoc(source)["x-human-regrades"] as Obj).unpaired_ratings =
+        unpaired;
+      const { bundle } = await sealEvidenceBundle(source);
+      const root = await draw(bundle);
+      expect(cal(root, "art5")).toEqual([
+        "pairs",
+        "Calibration (judged rows): a blind check re-graded 1 of these; 0 agreed with the judge." +
+          TAIL,
+      ]);
+      expect(cal(root, "art50")).toEqual(["unpaired", UNPAIRED]);
+    });
+});
+
 describe("the comparison when the members differ (#943)", () => {
   it("same_members with member counts that disagree is not said to be the same sessions; unlisted differences read not stated", async () => {
     const source = testdata("compliance-bundle.json");
