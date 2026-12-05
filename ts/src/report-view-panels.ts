@@ -436,16 +436,18 @@ export function buildDayView(
         afterBuild,
       ).node,
     );
-    body.append(
-      claimGroup(
-        "day",
-        "undated",
-        w.t("viewset.day.undated"),
-        undated,
-        source,
-        w,
-      ),
-    );
+    // Claims the calendars do not date, listed only when there are some.
+    if (undated.length > 0)
+      body.append(
+        claimGroup(
+          "day",
+          "undated",
+          w.t("viewset.day.undated"),
+          undated,
+          source,
+          w,
+        ),
+      );
   }
   const list = conversationList(source);
   if (list !== undefined) body.append(list);
