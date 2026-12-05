@@ -12,6 +12,7 @@ import {
 import {
   copyStampTime,
   countersignedStamps,
+  pageCountersignatureStamps,
   PROVIDER_RECEIPT,
   providerReceiptContext,
   verifierReportReading,
@@ -62,8 +63,6 @@ import {
   BUILTIN_MANIFEST_RESULT_OUTCOME_REPORT,
 } from "./builtin-manifests.js";
 import {
-  classifyCountersignatures,
-  declaredProducerKeys,
   type CountersignatureStamp,
   type CountersignerSource,
   type CountersignStatementView,
@@ -5558,12 +5557,7 @@ async function renderVerifiedContext(
   const context = checkedContext;
   // The countersignatures as this page classifies them, for its banner and,
   // on an x-deal-v1 copy capsulectl passed, the receipt's COUNTERSIGNED stamp.
-  const stamps = await classifyCountersignatures(
-    context.countersignatures.map((entry) => entry.value),
-    context.verification.bundleDigest,
-    declaredProducerKeys(context.bundle),
-    context.countersigners,
-  );
+  const stamps = await pageCountersignatureStamps(context);
   // The countersigned copy the page carries, checked by the page itself.
   const countersignedCopy =
     reading?.kind === "pass" && options.countersignedCopy !== undefined
@@ -5653,7 +5647,7 @@ async function renderVerifiedContext(
       // every other module and section sees (a report module keys its built rows by it).
       model: await resolution.module.buildModel(
         resolution.module.manifest.id === PROVIDER_RECEIPT
-          ? await providerReceiptContext(moduleContext)
+          ? await providerReceiptContext(moduleContext, stamps)
           : moduleContext,
       ),
     };

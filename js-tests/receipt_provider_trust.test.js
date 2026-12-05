@@ -72,17 +72,14 @@ describe("the provider receipt's trust section (#832)", () => {
     expect(p.section.querySelector("[data-trust-summary]").textContent).toBe("✓ 3 passed · 2 reported by this node · 2 not checked here");
   });
 
-  // A depth below the record count may stop before a chain ends: the pass speaks only of the links it followed (Codex on #832).
-  it("a closure walk shorter than the file's chains passes only for the links it followed", async () => {
-    const one = await draw({ edit: (b) => { b.completeness.closure_depth = 1; } });
-    expect(one.state("graph_closure")).toBe("passed");
-    expect(one.label("graph_closure")).toBe("Nothing the records point to is missing from this file, as far as it asks for links to be followed");
-    const two = await draw({ edit: DEPTH_2 });
-    expect(two.label("graph_closure")).toBe("Nothing the records point to is missing from this file, as far as it asks for links to be followed");
-    // Depth n-1 reaches the last record but not its own links (AAC checks a record's links only while its distance is
-    // below the depth), so 2 of 3 records stays hedged and 3 does not.
-    const all = await draw({ edit: (b) => { b.completeness.closure_depth = 3; } });
-    expect(all.label("graph_closure")).toBe("Nothing the records point to is missing from this file");
+  // The walk starts at the root record and goes only as deep as the file asks; a record it does not reach is never read.
+  // So a pass speaks only of the links it followed, at every depth (Codex on #832).
+  it("a closure pass speaks only of the links followed, at any depth", async () => {
+    for (const depth of [1, 2, 3, 10]) {
+      const p = await draw({ edit: (b) => { b.completeness.closure_depth = depth; } });
+      expect(p.state("graph_closure"), String(depth)).toBe("passed");
+      expect(p.label("graph_closure"), String(depth)).toBe("Nothing the records point to is missing from this file, as far as it asks for links to be followed");
+    }
   });
 
   // A plain claim may pass on values the page could not authenticate; the row follows the strict claim (Codex on #832).
@@ -222,6 +219,12 @@ describe("the provider receipt's trust section (#832)", () => {
       expect(p.state(key)).toBe("not_checked");
       expect(p.note(key)).toContain("Not checked here: no record in this file names the key that signed it.");
     }
+  });
+
+  // Every line is a pack entry: a key the pack lacks would draw as "[provider.trust...]".
+  it("draws no missing pack key, in any state these tests draw", async () => {
+    const cases = [{}, { edit: DEPTH_2 }, { claims: { ...STRICT, signatures: "fail" } }, { edit: (b) => { for (const r of b.records) delete r.key_id; } }];
+    for (const c of cases) expect((await draw(c)).section.textContent).not.toMatch(/\[provider\./u);
   });
 
   it("a shared copy's section never says you", async () => {

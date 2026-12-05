@@ -127,6 +127,12 @@ describe("the provider receipt's trust section on the real page (#832)", () => {
     expect(row?.textContent).toContain(
       "A countersignature in this file did not verify.",
     );
+    // The page's own check list says the same of it: one classification on the page (Codex on #832).
+    expect(
+      root.querySelector(
+        'ul[data-checks="failed"] > li[data-check="countersignatures"]',
+      ),
+    ).not.toBeNull();
     expect(root.querySelector('[data-trust-fact="countersigned"]')).toBeNull();
     root.remove();
   });

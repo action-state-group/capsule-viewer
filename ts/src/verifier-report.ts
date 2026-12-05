@@ -165,31 +165,38 @@ export function countersignedStamps(
 export const PROVIDER_RECEIPT = "capsuleviewer.receipt.provider/v0";
 
 /**
+ * Each countersignature as this page classifies it: the declared producer
+ * key and the context's countersigners, the classification the page's
+ * banner and its own check list use. The provider receipt reads the same
+ * one (#832), so the page never gives one countersignature two kinds.
+ */
+export function pageCountersignatureStamps(
+  context: VerifiedBundleContext,
+): ReturnType<typeof classifyCountersignatures> {
+  return classifyCountersignatures(
+    context.countersignatures.map((entry) => entry.value),
+    context.verification.bundleDigest,
+    declaredProducerKeys(context.bundle),
+    context.countersigners,
+  );
+}
+
+/**
  * The provider receipt's context (#832): the page's own classification of
- * each countersignature, as `countersigned`, since AAC's own entries are
- * always "unverified". Its producer keys are the declared one and every
- * record's own key_id, so a countersignature made with the node's own key
- * is never another signer's when the bundle declares no producer key (an
- * extra key can only make a matching signer "not-independent"). Every
- * entry point that builds a provider receipt's model uses this one copy;
- * every other module keeps the context the page resolved with.
+ * each countersignature (pageCountersignatureStamps), as `countersigned`,
+ * since AAC's own entries are always "unverified". Every entry point that
+ * builds a provider receipt's model uses this one copy; every other module
+ * keeps the context the page resolved with.
  */
 export async function providerReceiptContext(
   context: VerifiedBundleContext,
+  stamps?: Awaited<ReturnType<typeof classifyCountersignatures>>,
 ): Promise<VerifiedBundleContext> {
-  const records = obj(context.bundle)["records"];
-  const recordKeys = (Array.isArray(records) ? records : [])
-    .map((r) => obj(r)["key_id"])
-    .filter((k): k is string => typeof k === "string");
-  const stamps = await classifyCountersignatures(
-    context.countersignatures.map((entry) => entry.value),
-    context.verification.bundleDigest,
-    [...new Set([...declaredProducerKeys(context.bundle), ...recordKeys])],
-    context.countersigners,
-  );
   return {
     ...context,
-    countersigned: countersignedStamps(stamps),
+    countersigned: countersignedStamps(
+      stamps ?? (await pageCountersignatureStamps(context)),
+    ),
   } as VerifiedBundleContext;
 }
 
