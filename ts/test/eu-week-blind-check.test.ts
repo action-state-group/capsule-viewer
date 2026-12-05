@@ -16,6 +16,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { renderEvidenceGraph } from "../src/browser.js";
+import { sealEvidenceBundle } from "./helpers/sealed-bundle.js";
 
 type Obj = Record<string, unknown>;
 
@@ -177,6 +178,47 @@ describe("one word for a state no side could decide, on the quickstart case-set 
         '[data-section="human-checks"], td.cv-wk, [data-weekly-human-check]',
       ))
         expect(text(part)).not.toMatch(/\b(person|people|human)\b/iu);
+    },
+  );
+});
+
+describe("re-grades awaiting their summary on an Outcomes page with no calibration claim (#1004 review)", () => {
+  const outcome = async (state: string | undefined): Promise<unknown> => {
+    const source = testdata("outcome-report-bundle.json");
+    const result = (source.disclosures as Obj).result as Obj;
+    const doc = result.agent_input as Obj;
+    if (state !== undefined)
+      doc["x-human-regrades"] = {
+        state,
+        pairs: [],
+        summaries: [],
+        unpaired_ratings: 0,
+      };
+    return (await sealEvidenceBundle(source)).bundle;
+  };
+  const section = (root: HTMLElement): Element | null =>
+    root.querySelector('[data-section="human-checks"]');
+
+  it("states none: the empty calibration section says so", async () => {
+    const root = await draw(await outcome(undefined), {});
+    expect(text(section(root))).toContain("No blind check sealed");
+  });
+
+  it.each([
+    ["without charts", {}],
+    [
+      "with charts",
+      { charts: testdata("airline-case-set-week.options.json").charts },
+    ],
+  ])(
+    "awaiting, %s: no section says no blind check was sealed",
+    async (_name, options) => {
+      const root = await draw(
+        await outcome("rated_awaiting_summary"),
+        options as Obj,
+      );
+      expect(section(root)).toBeNull();
+      expect(text(root)).not.toContain("No blind check sealed");
     },
   );
 });

@@ -1079,7 +1079,7 @@ describe("the contract-facts note, once where its two places meet (#995)", () =>
 });
 
 describe("re-grades awaiting their summary are never said to be none (#1004 review)", () => {
-  it("the charts carry the awaiting mark, so no Week column and no empty calibration section is drawn", async () => {
+  it("no Week column and no empty calibration section is drawn", async () => {
     const source = withRegrades([], "rated_awaiting_summary", true);
     const { bundle } = await sealEvidenceBundle(source);
     if (document.querySelector("body > .aac-banner[data-case-set]") === null) {
@@ -1090,9 +1090,7 @@ describe("re-grades awaiting their summary are never said to be none (#1004 revi
     }
     const { charts } = testdata("eu-case-set-week.options.json");
     const root = await draw(bundle, { charts });
-    const node = root.querySelector<HTMLElement>('[data-section="charts"]');
-    expect(node).not.toBeNull();
-    expect(node!.dataset.regradesAwaiting).toBe("");
+    expect(root.querySelector('[data-section="charts"]')).not.toBeNull();
     expect(root.querySelector("th.cv-wk")).toBeNull();
     expect(text(root)).not.toContain("No blind check sealed in this bundle.");
   });
@@ -1141,5 +1139,35 @@ describe("counts the page cannot tell are not stated, never a final zero (#969 r
     const { bundle } = await sealEvidenceBundle(source);
     const root = await draw(bundle);
     expect(tiles(root).agreement).toBe("not stated");
+  });
+});
+
+describe("a calibration claim citing two summaries (#969 review)", () => {
+  it("its re-grades are not stated, and the calendar note is not drawn", async () => {
+    const source = withRegrades([
+      { alias: "r1", claim: ART5_S1, report: "s1.art5", label: "met" },
+    ]);
+    const disclosures = source.disclosures as Obj;
+    (source.records as Obj[]).push({ capsule_id: "cal-summary-2" });
+    disclosures["cal-summary-2"] = {
+      agent_input: {
+        ...((disclosures["cal-summary"] as Obj).agent_input as Obj),
+        record_id: "cal-summary-2",
+      },
+    };
+    const doc = resultDoc(source);
+    const calibration = (doc.claims as Obj[]).find(
+      (c) => c.type === "calibration",
+    )!;
+    const second = { digest_alg: "SHA-256", digest: "cal-summary-2" };
+    calibration.evidence = [...(calibration.evidence as Obj[]), second];
+    (calibration.presentation as Obj).evidence = calibration.evidence;
+    const { bundle } = await sealEvidenceBundle(source);
+    const root = await draw(bundle);
+    const ratings = root.querySelector(
+      '[data-section="human-checks"] [data-regrade-count="ratings"] dd',
+    );
+    expect(text(ratings)).toBe("not stated");
+    expect(root.querySelector(".eu-adj-note")).toBeNull();
   });
 });

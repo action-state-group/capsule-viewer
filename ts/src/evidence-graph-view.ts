@@ -4491,13 +4491,7 @@ async function drawCharts(
   // Re-grades the Result states as awaiting their summary are sealed but
   // not yet in a calibration claim: the column is not drawn rather than say
   // "none sealed" of their week (#1004 plan review).
-  const regrades = (
-    result === undefined ? undefined : resultDocument(context, result)
-  )?.["x-human-regrades"];
-  const awaiting =
-    typeof regrades === "object" &&
-    regrades !== null &&
-    (regrades as { state?: unknown }).state === "rated_awaiting_summary";
+  const awaiting = result !== undefined && regradesAwaiting(context, result);
   const raters =
     found === undefined || !caseSet
       ? undefined
@@ -4537,13 +4531,25 @@ async function drawCharts(
       return renderChartRefused(i, err.reason, words);
     }
   });
-  const node = renderCharts(parts);
-  // Re-grades awaiting their summary: the Week column is not drawn, and the
-  // page's calibration section must not then say no blind check was sealed
-  // (Codex review of #1004); the section reads this mark as it reads the
-  // Week column (`coreWeek`).
-  if (awaiting && caseSet) node.dataset.regradesAwaiting = "";
-  return node;
+  return renderCharts(parts);
+}
+
+/**
+ * Whether the Result states re-grades awaiting their calibration summary
+ * (evidencebook-skills' `x-human-regrades` state `rated_awaiting_summary`):
+ * sealed ratings no calibration claim cites yet, so the page never says no
+ * blind check was sealed (#1004).
+ */
+function regradesAwaiting(
+  context: VerifiedBundleContext,
+  result: ResultRoot,
+): boolean {
+  const regrades = resultDocument(context, result)?.["x-human-regrades"];
+  return (
+    typeof regrades === "object" &&
+    regrades !== null &&
+    (regrades as { state?: unknown }).state === "rated_awaiting_summary"
+  );
 }
 
 /**
@@ -5694,6 +5700,7 @@ async function renderVerifiedContext(
   let strip: CoreStripModel | undefined;
   let bandLabel: string | undefined;
   let chartsNode: HTMLElement | undefined;
+  let awaiting = false;
   const chartDigests = await chartDigestsOf(options.charts);
   const contract = await pageContract(options.contract);
   const charted = options.charts !== undefined && options.charts.length > 0;
@@ -5715,6 +5722,7 @@ async function renderVerifiedContext(
     const caseSet = root.ownerDocument.querySelector(CASE_SET_NOTICE) !== null;
     if (result !== undefined && caseSet)
       bandLabel = words!.t("page.band.label");
+    if (result !== undefined) awaiting = regradesAwaiting(context, result);
     if (result !== undefined)
       strip = await coreStripModel(
         result,
@@ -6230,11 +6238,12 @@ async function renderVerifiedContext(
       ...(chartsNode?.querySelector('figure[data-view="calendar"]') == null
         ? {}
         : { coreCalendar: true }),
-      // The calendar says each week's blind checks, or the page holds
-      // re-grades awaiting their summary: either way an empty calibration
-      // section would contradict it, so none is drawn (#987, #1004).
+      // The calendar says each week's blind checks, or the Result states
+      // re-grades awaiting their summary, with or without charts: either way
+      // an empty calibration section would contradict it, so none is drawn
+      // (#987, #1004).
       ...(chartsNode?.querySelector('figure[data-view="calendar"] th.cv-wk') ==
-        null && chartsNode?.dataset.regradesAwaiting === undefined
+        null && !awaiting
         ? {}
         : { coreWeek: true }),
       ...(coreDatingOf(chartsNode) === undefined

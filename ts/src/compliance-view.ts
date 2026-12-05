@@ -3128,7 +3128,8 @@ function decorateCalendar(
     if (
       adjudication !== undefined &&
       r !== undefined &&
-      r.calibrationClaims > 0
+      r.sealedRatings !== undefined &&
+      r.sealedRatings > 0
     ) {
       const note = el(
         "p",
