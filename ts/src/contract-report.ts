@@ -323,6 +323,16 @@ export function citesOneContract(
  * card is drawn with the default pack and says so (contract-report/v1
  * section 3). The presentation builder refuses to write such a page.
  */
+/**
+ * How a report page draws its views (capsule-viewer#801,
+ * docs/design/report-views.md section 6): as native toggles on a page that
+ * runs no script, and the copy as the caller stated it (none: unstated).
+ */
+export interface PageViews {
+  readonly noScript: boolean;
+  readonly statedCopy?: "private" | "shared";
+}
+
 export async function renderContractReport(
   sealed: ResultRoot,
   input: ContractReportInput,
@@ -342,6 +352,8 @@ export async function renderContractReport(
   resultDoc?: unknown,
   /** That calendar drew its Week column (#963); an empty calibration section is not drawn beside it (#987). */
   coreWeek = false,
+  /** How the page's views are drawn (capsule-viewer#801). */
+  views: PageViews = { noScript: false },
 ): Promise<void> {
   // This render's own Result root: the page's case days belong to this
   // render, never to the root a context caches for every render of it.

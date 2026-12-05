@@ -230,7 +230,8 @@ export function fillPendingBodies(
  * stays pending, for the caller to report.
  */
 export function fillForNoScript(root: ParentNode): number {
-  let built = 0;
+  // Every view's panel first, in view order, then the bodies they bring.
+  let built = fillPanels(root);
   for (;;) {
     linkConversations(root);
     const more = fillPendingBodies(root, '[data-body="pending"]');
@@ -247,19 +248,25 @@ export function fillForNoScript(root: ParentNode): number {
  * toggle inside anything but a level-1 toggle (another level 2, say). A
  * level-3 record page (`data-level="3"`) keeps to the same rule from the
  * other side: it sits in no level-1 or level-2 toggle and holds no toggle.
+ * The static page's view toggles (`details[name="cv-views"]`, the views of
+ * capsule-viewer#801, and the choices inside a view, all marked
+ * `data-view-choice`) are page chrome, not report levels: the rule counts
+ * the toggles inside a view, and a view toggle is never counted as an
+ * ancestor (docs/design/report-views.md section 6, No script).
  * Empty when the page keeps the rule. Run it over a page with every toggle
  * opened, so lazily built bodies are counted.
  */
 export function nestingProblems(root: ParentNode): string[] {
   const problems: string[] = [];
   for (const details of root.querySelectorAll("details")) {
+    if (details.dataset.viewChoice !== undefined) continue;
     const outer: HTMLDetailsElement[] = [];
     for (
       let at = details.parentElement?.closest("details");
       at !== null && at !== undefined;
       at = at.parentElement?.closest("details")
     )
-      outer.push(at);
+      if (at.dataset.viewChoice === undefined) outer.push(at);
     const name = JSON.stringify(
       details.querySelector(":scope > summary")?.textContent ?? "",
     );
@@ -1097,8 +1104,18 @@ export function revealCase(from: Node, caseId: string): void {
     target = doc.getElementById(caseAddress(caseId));
     if (target === null) return;
   }
-  // Every toggle that shows the card: each <details> around it, and the
-  // toggle of each expandable row whose detail row holds it.
+  revealAround(target);
+}
+
+/**
+ * Shows an element where it is: the view that holds it, when that view is
+ * not the one shown (capsule-viewer#801), then every toggle that shows it,
+ * each <details> around it and the toggle of each expandable row whose
+ * detail row holds it; then scrolls to it.
+ */
+export function revealAround(target: Element): void {
+  const panel = target.closest<HTMLElement>("[data-view-panel]");
+  if (panel !== null) panelShowers.get(panel)?.();
   const shows: HTMLDetailsElement[] = [];
   for (let at = target.parentElement; at !== null; at = at.parentElement) {
     if (at.localName === "details") shows.push(at as HTMLDetailsElement);
@@ -1107,6 +1124,82 @@ export function revealCase(from: Node, caseId: string): void {
   }
   for (const toggle of shows.reverse()) if (!toggle.open) openToggle(toggle);
   target.scrollIntoView?.();
+}
+
+/** The `name` of the static page's view toggles (capsule-viewer#801). */
+export const VIEW_TOGGLES = "cv-views";
+
+/** Each view panel's pending build, keyed weakly by the panel. */
+const pendingPanels = new WeakMap<HTMLElement, () => void>();
+
+/** What shows each view panel (checks its view), keyed weakly by the panel. */
+const panelShowers = new WeakMap<HTMLElement, () => void>();
+
+/**
+ * A view's panel (`section[data-view-panel]`, capsule-viewer#801) whose
+ * body is built the first time its view is shown, and never again: `build`
+ * gives what goes after the panel's chart slots. A built panel runs what a
+ * built toggle body runs (`expandMarksIn`, `anchorCases`, `openBuiltToDepth`)
+ * and then `afterBuild`, the host's depth policy. `show` checks the panel's
+ * view, for `revealAround`. Panels are not toggles: `fillPendingBodies`
+ * never builds one; `fillPanels` and `fillForNoScript` do.
+ */
+export function deferPanel(
+  panel: HTMLElement,
+  build: () => Node,
+  show: () => void,
+  afterBuild: (panel: HTMLElement) => void = () => {},
+): void {
+  panelShowers.set(panel, show);
+  panel.dataset.panel = "pending";
+  pendingPanels.set(panel, () => {
+    if (panel.dataset.panel !== "pending") return;
+    pendingPanels.delete(panel);
+    panel.dataset.panel = "built";
+    panel.append(expandMarksIn(build()));
+    anchorCases(panel);
+    openBuiltToDepth(panel);
+    afterBuild(panel);
+  });
+}
+
+/** Builds a view's panel now if it is still pending; says whether it built it. */
+export function fillPanel(panel: HTMLElement): boolean {
+  const fill = pendingPanels.get(panel);
+  if (fill === undefined) return false;
+  fill();
+  return true;
+}
+
+/** Builds every pending view panel under `root`, in page order. Returns how many. */
+export function fillPanels(root: ParentNode): number {
+  let built = 0;
+  for (const panel of root.querySelectorAll<HTMLElement>(
+    '[data-view-panel][data-panel="pending"]',
+  ))
+    if (fillPanel(panel)) built++;
+  return built;
+}
+
+/**
+ * Where script runs: shows whatever a page address names (capsule-viewer#801).
+ * An id the page holds is shown where it is (`revealAround`); an id with a
+ * view's prefix (`cv-<view>-`) builds that view's panel first; any other
+ * id is looked for once more after every pending panel of the All
+ * obligations view is built. Says whether it found the target.
+ */
+export function revealTarget(doc: Document, id: string): boolean {
+  let target = doc.getElementById(id);
+  if (target === null) {
+    const view = /^cv-(day|contact|obligation)-/u.exec(id)?.[1];
+    const panel = doc.querySelector<HTMLElement>(
+      `[data-view-panel="${view ?? "all"}"]`,
+    );
+    if (panel !== null && fillPanel(panel)) target = doc.getElementById(id);
+  }
+  if (target === null) return false;
+  revealAround(target);
+  return true;
 }
 
 /**
@@ -1139,7 +1232,14 @@ export function anchorCases(root: ParentNode): number {
   }
   let anchored = 0;
   for (const card of cards) {
-    const address = caseAddress(card.dataset.case!);
+    // A card in a view other than All obligations takes that view's own
+    // address, so `#case-` always names All's card (capsule-viewer#801).
+    const view = card.closest<HTMLElement>("[data-view-panel]")?.dataset
+      .viewPanel;
+    const address =
+      view === undefined || view === "all"
+        ? caseAddress(card.dataset.case!)
+        : `cv-${view}-${caseAddress(card.dataset.case!)}`;
     // A case's card holds its address in its body's slot (`foldCase`), so
     // a link lands inside the card and the browser opens it.
     const holder =
@@ -1179,7 +1279,17 @@ export function revealRecordsByHash(doc: Document): void {
       : hash.startsWith("#case-")
         ? "#case-"
         : undefined;
-    if (prefix === undefined) return;
+    if (prefix === undefined) {
+      // Any other address: a view's own ids and the numbers it cites
+      // (capsule-viewer#801) are shown in their view.
+      if (hash.length < 2) return;
+      try {
+        revealTarget(doc, decodeURIComponent(hash.slice(1)));
+      } catch {
+        // A fragment that does not decode names nothing.
+      }
+      return;
+    }
     let id: string;
     try {
       id = decodeURIComponent(hash.slice(prefix.length));

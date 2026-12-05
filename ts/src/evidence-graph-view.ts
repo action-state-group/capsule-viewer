@@ -103,6 +103,7 @@ import {
   pairedCalibration,
   renderContractReport,
   type ContractReportInput,
+  type PageViews,
 } from "./contract-report.js";
 import type { TrustOptions } from "./report-trust.js";
 import {
@@ -3750,6 +3751,8 @@ type WordedHost = PresentationHost & {
    * blind checks; `coreCalendar` alone does not say so (#987).
    */
   readonly coreWeek?: boolean;
+  /** How the report's views are drawn (capsule-viewer#801). */
+  readonly views?: PageViews;
 };
 
 /**
@@ -3810,6 +3813,7 @@ const resultOutcomeReportModule: PresentationModule<
       (host as WordedHost).coreDating,
       undefined,
       (host as WordedHost).coreWeek === true,
+      (host as WordedHost).views,
     );
   },
 };
@@ -3853,8 +3857,9 @@ const resultComplianceModule: PresentationModule<
       (host as WordedHost).caseDays,
       (host as WordedHost).coreCalendar === true,
       (host as WordedHost).coreDating,
-
       model.document,
+      false,
+      (host as WordedHost).views,
     );
   },
 };
@@ -4032,6 +4037,7 @@ const contractReportModule: PresentationModule<ContractReportModel> = {
       (host as WordedHost).coreDating,
       model.document,
       (host as WordedHost).coreWeek === true,
+      (host as WordedHost).views,
     );
   },
 };
@@ -4351,6 +4357,12 @@ export interface RenderEvidenceGraphOptions {
    * spec that fails is replaced by the core's notice, never drawn.
    */
   readonly charts?: readonly unknown[];
+  /**
+   * The page is serialized to run no script (the `static` packaging,
+   * presentation-builder.ts): a report draws its views as native toggles,
+   * not radios (capsule-viewer#801, docs/design/report-views.md section 6).
+   */
+  readonly noScript?: boolean;
   /**
    * The deal receipts the page carries, for a report whose claims are deals
    * (capsule-viewer#228): each deal's receipt bundle as the JSON text the node
@@ -6326,6 +6338,15 @@ async function renderVerifiedContext(
       ...(coreDatingOf(chartsNode) === undefined
         ? {}
         : { coreDating: coreDatingOf(chartsNode)! }),
+      views: {
+        noScript: options.noScript === true,
+        // The copy as the caller stated it, not `copyOf`'s default: the
+        // contact view groups a holder-only handle only on a page stated
+        // to be the holder's own (docs/design/report-views.md, Contacts).
+        ...(options.trust?.copy === undefined
+          ? {}
+          : { statedCopy: options.trust.copy }),
+      },
       ...(options.receipts === undefined
         ? {}
         : {
