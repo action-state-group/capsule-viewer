@@ -2655,8 +2655,17 @@ function renderObligationCards(
         "cal",
         (calState !== "pairs"
           ? w.t(`groups.eu.cal.${calState}`)
-          : w.t("groups.eu.cal.pairs", {
+          : // Three figures, each its own count (#1020): every re-grade of
+            // these rows (a row may carry more than one rating, so never a
+            // count of rows), those both sides decided, and those that agree.
+            w.p("groups.eu.cal.pairs", pairs.length, {
               n: modelDerived(
+                w,
+                `pairsregraded:${o.key}`,
+                [[regrades!, "pairs"]],
+                fmt(pairs.length),
+              ),
+              c: modelDerived(
                 w,
                 `pairscompared:${o.key}`,
                 [[regrades!, "pairs"]],
