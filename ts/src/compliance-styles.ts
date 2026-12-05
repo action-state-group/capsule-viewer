@@ -207,11 +207,14 @@ ${L1} > .eu-judge .matrix{border-collapse:separate;border-spacing:6px;max-width:
  * a block too. A row's detail keeps its open and closed rules
  * (report-front-styles.ts): only an open one, or a static page's targeted
  * one, is drawn, now as a block. A case card's claim heading wraps, so the
- * card keeps the panel's width (#977). `prefix` is "" for every EU page, and the
+ * card keeps the panel's width (#977), in the table and in a view's list of
+ * cards (capsule-viewer#801). `prefix` is "" for every EU page, and the
  * case-set root for the case-set look, whose cell rules it must outrank.
  */
 function coreTableReflowCss(prefix: string): string {
   const t = `${prefix}.cc table.grid.sum`;
+  // The cards' own list in each view (capsule-viewer#801), outside the table.
+  const c = `${prefix}.cc [data-view-conversations]`;
   return `@media screen and (max-width:600px){
 ${t}{display:block;max-width:none;overflow:visible}
 ${t} > thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -223,6 +226,8 @@ ${t} > tbody > tr.test > td.n{text-align:left}
 ${t} > tbody > tr > td[data-head]::before{content:attr(data-head);display:block;margin:0 0 2px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--slate)}
 ${t} summary{white-space:normal}
 ${t} .ck .h{flex-wrap:wrap}
+${c} summary{white-space:normal}
+${c} .ck .h{flex-wrap:wrap}
 }
 `;
 }

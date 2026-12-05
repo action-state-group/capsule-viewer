@@ -120,7 +120,10 @@ describe.skipIf(executablePath === undefined)(
               await page.goto(`${pathToFileURL(path).href}${hash}`);
             return await page
               .locator(`[id="${id}"]`)
-              .evaluate((el) => el.getBoundingClientRect().height > 0);
+              // checkVisibility, not a box's height: a closed <details> hides
+              // its content by content-visibility, where a forced layout
+              // can still report a height.
+              .evaluate((el) => el.checkVisibility());
           } finally {
             await context.close();
           }
@@ -156,7 +159,7 @@ describe.skipIf(executablePath === undefined)(
           const target = page.locator(`[id="${card.id}"]`);
           await target.waitFor({ state: "attached" });
           const visible = (): Promise<boolean> =>
-            target.evaluate((el) => el.getBoundingClientRect().height > 0);
+            target.evaluate((el) => el.checkVisibility());
           expect(await visible(), "scripted, on open").toBe(false);
           await page
             .locator('[data-viewset] > .vs-pick input[value="obligation"]')
@@ -166,9 +169,7 @@ describe.skipIf(executablePath === undefined)(
             location.hash = id;
           }, card.id);
           await page.waitForFunction(
-            (id) =>
-              (document.getElementById(id)?.getBoundingClientRect().height ??
-                0) > 0,
+            (id) => document.getElementById(id)?.checkVisibility() === true,
             card.id,
           );
           expect(await visible()).toBe(true);
