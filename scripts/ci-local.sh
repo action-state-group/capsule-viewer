@@ -39,17 +39,24 @@ done
 tmp="$(mktemp -d)"
 light_pid=
 # On exit or interrupt, stop the background sections first, then remove the
-# directory they write to.
-killtree() {
-  local child
-  for child in $(pgrep -P "$1"); do killtree "$child"; done
-  kill -TERM "$1" 2>/dev/null || true
+# directory they write to. They run in a process group of their own (started
+# under `set -m` below), so one signal reaches every process they started,
+# including one forked while the signal is sent; the wait gives them 10 s to
+# exit before the group is killed outright.
+stop_light() {
+  local _
+  kill -TERM -- "-$light_pid" 2>/dev/null || true
+  wait "$light_pid" 2>/dev/null || true
+  for _ in $(seq 50); do
+    kill -0 -- "-$light_pid" 2>/dev/null || return 0
+    sleep 0.2
+  done
+  kill -KILL -- "-$light_pid" 2>/dev/null || true
 }
 cleanup() {
   local status=$?
   if [ -n "$light_pid" ]; then
-    killtree "$light_pid"
-    wait "$light_pid" 2>/dev/null || true
+    stop_light
     # A failed or interrupted run still shows what the light sections said,
     # a failure of theirs included.
     if [ "$status" -ne 0 ] && [ -s "$tmp/light.log" ]; then
@@ -103,8 +110,9 @@ phase "pageruntime.sh --pr"
 scripts/pageruntime.sh --pr
 # AGENTS.md "Changing shipped wording": a removed or changed wording string
 # that a downstream repository uses needs that repository's pull request named.
-phase "downstream wording check"
+phase "downstream-wording-check-test.sh"
 scripts/tests/downstream-wording-check-test.sh
+phase "downstream-wording-check.sh"
 scripts/downstream-wording-check.sh "${acks[@]+"${acks[@]}"}"
 phase "pageruntime-squash-test.sh"
 scripts/pageruntime-squash-test.sh
@@ -179,8 +187,10 @@ light() {
   (cd go && go vet ./... && go test -race ./...)
   phase "light: done"
 }
+set -m
 light > "$tmp/light.log" 2>&1 &
 light_pid=$!
+set +m
 
 # ci.yml: ts, as pull requests and ts-full.yml run it: the whole `npm run
 # check` on Node 22 and 24, one after the other, since both use ts/node_modules
@@ -205,8 +215,9 @@ done
 # Playwright image (capsule-viewer#879, docs/visual-goldens.md). It needs
 # Docker on an arm64 machine (Apple silicon: Docker Desktop or Colima) and
 # fails without it; it never falls back to this machine's Chrome.
-phase "ci/visual/run.sh (pixel goldens)"
+phase "visual-run-memory-test.sh"
 scripts/tests/visual-run-memory-test.sh
+phase "ci/visual/run.sh (pixel goldens)"
 ci/visual/run.sh
 
 # The light sections' result, and their log either way.
