@@ -2097,7 +2097,8 @@ async function renderVerificationPage(
   // A count-free receipt whose section is a toggle of its own (the provider's, which leaves no slot in Technical
   // details) keeps the count off the closed toggle, which a reader sees beside the Checks section's own count (#1027):
   // the count opens with the section, as its first line.
-  const countInside = receipt?.countFreeBanner === true && !inline;
+  const countInside =
+    receipt?.countFreeBanner === true && receipt.checksDrawn === true && !inline;
   heading.append(element("strong", CHECKED_SECTION_TITLE));
   // The verifier's own details line, its finding tokens included, which the count-free banner says in words: kept here,
   // where checkers read the page's checks.
@@ -5224,6 +5225,11 @@ interface ReceiptCore {
    * words, and the checked section keeps this sentence for checkers (#1027).
    */
   readonly bannerDetail?: string;
+  /**
+   * The receipt module drew its Checks section (`data-surface="trust"`), the page's one count; a receipt that drew only
+   * its can't-check line has none, so the checked section keeps its count in view (#1027).
+   */
+  readonly checksDrawn?: boolean;
 }
 
 /** The receipt page's core, or undefined when `module` is no receipt module. */
@@ -6520,6 +6526,7 @@ async function renderVerifiedContext(
           ...(coreSlot !== null ? { inline: true } : {}),
           countFreeBanner: receiptCountFree,
           bannerDetail: bannerModel.detail,
+          checksDrawn: root.querySelector('[data-surface="trust"]') !== null,
         },
     copyOf(options) === "shared",
     explain,
