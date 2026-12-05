@@ -1129,18 +1129,16 @@ function readRegrades(
  * many.
  */
 function sealedRatings(result: ResultRoot): number | undefined {
-  const readings = calibrationOf(result);
-  // A claim citing more than one summary reads "ambiguous" and names only
-  // the first: which records are re-grades is then not known.
-  if (readings.some((r) => r.state === "ambiguous")) return undefined;
-  const summaryOf = new Map(
-    readings.map((r) => [r.claim, r.summaryDigest] as const),
-  );
+  const readingOf = new Map(calibrationOf(result).map((r) => [r.claim, r]));
   const ratings = new Set<string>();
   for (const claim of result.claims) {
     if (claim.type !== CALIBRATION_CLAIM || claim.later) continue;
-    const summary = summaryOf.get(claim);
-    if (summary === undefined) return undefined;
+    const reading = readingOf.get(claim);
+    // A claim citing more than one summary reads "ambiguous" and names only
+    // the first: which of its records are re-grades is then not known.
+    if (reading === undefined || reading.state === "ambiguous")
+      return undefined;
+    const summary = reading.summaryDigest;
     for (const { digest } of claim.evidence)
       if (digest !== summary) ratings.add(digest);
   }

@@ -1171,3 +1171,42 @@ describe("a calibration claim citing two summaries (#969 review)", () => {
     expect(root.querySelector(".eu-adj-note")).toBeNull();
   });
 });
+
+describe("a later calibration claim citing two summaries (#969 review)", () => {
+  it("leaves the in-force count as it is", async () => {
+    const source = withRegrades([
+      { alias: "r1", claim: ART5_S1, report: "s1.art5", label: "met" },
+    ]);
+    const disclosures = source.disclosures as Obj;
+    (source.records as Obj[]).push({ capsule_id: "cal-summary-2" });
+    disclosures["cal-summary-2"] = {
+      agent_input: {
+        ...((disclosures["cal-summary"] as Obj).agent_input as Obj),
+        record_id: "cal-summary-2",
+      },
+    };
+    const doc = resultDoc(source);
+    const calibration = (doc.claims as Obj[]).find(
+      (c) => c.type === "calibration",
+    )!;
+    const evidence = [
+      ...(calibration.evidence as Obj[]),
+      { digest_alg: "SHA-256", digest: "cal-summary-2" },
+    ];
+    // Not in force until long after the Result was generated.
+    (doc.claims as Obj[]).push({
+      ...calibration,
+      id: `${String(calibration.id)}-later`,
+      requirement_ref: "human-spot-check-later",
+      applies_from: "2099-01-01",
+      evidence,
+      presentation: { ...(calibration.presentation as Obj), evidence },
+    });
+    const { bundle } = await sealEvidenceBundle(source);
+    const root = await draw(bundle);
+    const ratings = root.querySelector(
+      '[data-section="human-checks"] [data-regrade-count="ratings"] dd',
+    );
+    expect(text(ratings)).toBe("1");
+  });
+});

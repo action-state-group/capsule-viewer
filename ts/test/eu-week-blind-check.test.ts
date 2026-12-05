@@ -222,3 +222,25 @@ describe("re-grades awaiting their summary on an Outcomes page with no calibrati
     },
   );
 });
+
+describe("the calendar note needs a count the section above can give (#969 review)", () => {
+  it("summary withheld: the calendar's adjudication lane is drawn, and no note points to a count the section cannot give", async () => {
+    const bundle = testdata("eu-case-set-week-rated.bundle.json");
+    // The round 3 calibration summary, withheld from this copy.
+    delete (bundle.disclosures as Obj)[
+      "25af0ed43e8ffc43aacb8efdc4cadf01f0161d6194ab5fa962a83877f25893e6"
+    ];
+    const root = await draw(bundle, {
+      ...testdata("eu-case-set-week-rated.options.json"),
+      depth: "L2",
+    });
+    const calendar = root.querySelector('figure[data-view="calendar"]');
+    expect(calendar).not.toBeNull();
+    expect(
+      root.querySelector(
+        '[data-section="human-checks"] [data-regrade-count="ratings"] dd',
+      )?.textContent,
+    ).toBe("not stated");
+    expect(root.querySelector(".eu-adj-note")).toBeNull();
+  });
+});
