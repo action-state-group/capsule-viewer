@@ -14,6 +14,11 @@
 #                                # lists each hit as repo:path:line, for hits
 #                                # that do not consume the viewer's string
 #
+# Under the machine gate (asg-gate) ASG_GATE_CPUS holds this run's CPU share,
+# and each ts/ vitest run gets that many workers; unset, vitest keeps its
+# default (the CPU count less one). Each phase starts with a "== <UTC time>"
+# line, so a log breaks the wall time down (#604).
+#
 # Needs python3, Node and npm, Go, Docker on arm64 (ci/visual/run.sh), Google Chrome (the ts/ browser tests skip
 # without one; CI fails instead, and so does this), network access to
 # github.com (the agent-action-capsule comparisons fetch the revisions the
@@ -64,21 +69,51 @@ cleanup() {
 trap cleanup EXIT
 trap 'exit 130' INT TERM
 aac=https://github.com/action-state-group/agent-action-capsule.git
+phase() { printf '== %s %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$*"; }
+
+# ts/'s `npm run check` is a chain of npm scripts (ts/package.json), so a
+# --maxWorkers flag on it would reach its last script, not vitest. vitest reads
+# VITEST_MAX_WORKERS into its maxWorkers instead, wherever it runs in the chain
+# (vitest 4: resolveConfig). It is set on the two ts/ legs only: the root js
+# suite in the background keeps its own --maxWorkers=2, which the variable
+# would override. Without ASG_GATE_CPUS the legs run with the variable
+# removed, so one exported by the caller does not stand in for vitest's default.
+vitest_env=(-u VITEST_MAX_WORKERS)
+vitest_workers="vitest default"
+if [ -n "${ASG_GATE_CPUS+set}" ]; then
+  cores="$(getconf _NPROCESSORS_ONLN)"
+  case "$ASG_GATE_CPUS" in
+    '' | *[!0-9]* | 0*) bad=true ;;
+    *) [ "${#ASG_GATE_CPUS}" -le "${#cores}" ] && [ "$ASG_GATE_CPUS" -le "$cores" ] && bad=false || bad=true ;;
+  esac
+  if $bad; then
+    echo "error: ASG_GATE_CPUS must be a whole number from 1 to this machine's $cores CPUs, not '$ASG_GATE_CPUS'" >&2
+    exit 2
+  fi
+  vitest_env=(VITEST_MAX_WORKERS="$ASG_GATE_CPUS")
+  vitest_workers="$ASG_GATE_CPUS (ASG_GATE_CPUS)"
+fi
 
 # ci.yml: pageruntime. It checks the committed runtime, so it runs before the
 # next step replaces that file; as on a pull request, the check applies only
 # when the diff against origin/main changes the runtime.
+phase "git fetch origin main"
 git fetch -q origin main
+phase "pageruntime.sh --pr"
 scripts/pageruntime.sh --pr
 # AGENTS.md "Changing shipped wording": a removed or changed wording string
 # that a downstream repository uses needs that repository's pull request named.
+phase "downstream wording check"
 scripts/tests/downstream-wording-check-test.sh
 scripts/downstream-wording-check.sh "${acks[@]+"${acks[@]}"}"
+phase "pageruntime-squash-test.sh"
 scripts/pageruntime-squash-test.sh
+phase "pageruntime-refresh-test.sh"
 scripts/pageruntime-refresh-test.sh
 
 # ci.yml: go's formatting and module-file check, before the staging below
 # changes go/pageruntime.
+phase "go fmt and go mod tidy"
 (cd go && test -z "$(gofmt -l .)" && go mod tidy && test -z "$(git status --porcelain -- .)")
 
 # Page-code pull requests do not commit go/pageruntime's runtime (#623): the
@@ -87,6 +122,7 @@ scripts/pageruntime-refresh-test.sh
 cp go/pageruntime/evidence-graph.iife.js "$tmp/runtime.js"
 cp go/pageruntime/evidence-graph.iife.js.sha256 "$tmp/runtime.sha256"
 cp go/pageruntime/pageruntime.go "$tmp/pageruntime.go"
+phase "pageruntime.sh --stage"
 scripts/pageruntime.sh --stage
 
 # The light sections (ci.yml's python, js and go jobs) run one
@@ -98,6 +134,7 @@ scripts/pageruntime.sh --stage
 light() {
   set -euo pipefail
   # ci.yml: python
+  phase "light: python"
   python3 -m venv .venv >/dev/null 2>&1 || true
   .venv/bin/pip install -q -e ".[dev]"
   .venv/bin/ruff check src tests
@@ -124,6 +161,7 @@ light() {
 
   # ci.yml: js, with AAC's source at the tag of the version ts/package.json
   # depends on, for the vendored AAC shape comparisons
+  phase "light: js"
   npm install --no-audit --no-fund
   version="$(node -p 'require("./ts/package.json").dependencies["@action-state-group/agent-action-capsule"]')"
   git init -q "$tmp/aac-ts"
@@ -132,8 +170,9 @@ light() {
   AAC_TS_SRC="$tmp/aac-ts/ts/src" npm test -- --minWorkers=1 --maxWorkers=2
 
   # ci.yml: go
+  phase "light: go"
   (cd go && go vet ./... && go test -race ./...)
-
+  phase "light: done"
 }
 light > "$tmp/light.log" 2>&1 &
 light_pid=$!
@@ -151,20 +190,22 @@ for c in "${AAC_CHROMIUM_PATH:-}" /usr/bin/google-chrome /usr/bin/google-chrome-
 done
 $chrome || { echo "error: no Chrome or Chromium; the ts/ browser tests would skip" >&2; exit 1; }
 for v in 22 24; do
-  echo "== ts/ npm run check on Node $v"
-  (cd ts && npx -y -p "node@$v" -- npm ci --no-audit --no-fund \
-    && npx -y -p "node@$v" -- npm run check)
+  phase "ts/ npm ci on Node $v"
+  (cd ts && npx -y -p "node@$v" -- npm ci --no-audit --no-fund)
+  phase "ts/ npm run check on Node $v, vitest maxWorkers: $vitest_workers"
+  (cd ts && env "${vitest_env[@]}" npx -y -p "node@$v" -- npm run check)
 done
 
 # ci.yml: visual, the pixel goldens of the nine page kinds in the pinned
 # Playwright image (capsule-viewer#879, docs/visual-goldens.md). It needs
 # Docker on an arm64 machine (Apple silicon: Docker Desktop or Colima) and
 # fails without it; it never falls back to this machine's Chrome.
-echo "== ci/visual/run.sh (pixel goldens)"
+phase "ci/visual/run.sh (pixel goldens)"
 scripts/tests/visual-run-memory-test.sh
 ci/visual/run.sh
 
 # The light sections' result, and their log either way.
+phase "waiting for the light sections"
 light_status=0
 wait "$light_pid" || light_status=$?
 light_pid=
@@ -173,4 +214,5 @@ if [ "$light_status" -ne 0 ]; then
   echo "error: a light section (python, js or go) failed; its output is above" >&2
   exit "$light_status"
 fi
+phase "done"
 echo "ci-local: every check passed"
