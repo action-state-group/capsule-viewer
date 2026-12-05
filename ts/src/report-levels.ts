@@ -1306,10 +1306,15 @@ export function revealRecordsByHash(doc: Document): void {
         : undefined;
     if (prefix === undefined) {
       // Any other address: a view's own ids and the numbers it cites
-      // (capsule-viewer#801) are shown in their view.
+      // (capsule-viewer#801) are shown in their view. A target already on
+      // screen is left where the browser or its link put it: a link that
+      // lands somewhere of its own (a not-met link on its first claim) has
+      // run before this handler, and scrolling to the target would undo it.
       if (hash.length < 2) return;
       try {
-        revealTarget(doc, decodeURIComponent(hash.slice(1)));
+        const id = decodeURIComponent(hash.slice(1));
+        if (doc.getElementById(id)?.checkVisibility?.() === true) return;
+        revealTarget(doc, id);
       } catch {
         // A fragment that does not decode names nothing.
       }
