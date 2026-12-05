@@ -205,8 +205,8 @@ values of each chart's key channel besides `x`, sorted as the checker sorts a do
    ("2 days not run") when some of the week's days in the window did not run,
    and reads `chart.not_run` instead of a number when none of them ran, or
    `chart.no_cases` when, on a page over a case set, none of them ran and
-   none was a case day (`period.no_case_days` notes the days that were not).
-   A requirement with no group in a week that ran reads `0` with the `none`
+   none was a case day; a summed cell notes its days that were no case day
+   (`period.no_case_days`). A requirement with no group in a week that ran reads `0` with the `none`
    label;
 3. one column per `columns` entry, headed by its id as code, holding the
    window total for that requirement from that chart (sum over run days). It
@@ -504,8 +504,8 @@ listed; a view the Result cannot fill says why inside it (below), so the
 tabs are the same on every page.
 
 **State** is the checked radio and nothing else: no URL member, no storage.
-Every open starts on All obligations, except when the page's address names
-a target inside another panel (Addresses, below).
+Every open starts on All obligations, except, where script runs, when the
+page's address names a target inside another panel (Addresses, below).
 
 **Panels.** Each view is a `<section data-view-panel="all|day|contact|obligation">`.
 On the page that runs script only the checked panel is shown; the others are
@@ -517,8 +517,11 @@ view is checked, and never again. Panels are not `<details>`, so
 open a Not met row, never builds a panel, and `fillForNoScript` builds every
 panel in view order, then every toggle body, before the `static` packaging
 serializes the page. A built panel runs what a built toggle body runs today
-(`expandMarksIn`, `anchorCases`, `openBuiltToDepth`), so the host's depth
-applies to it.
+(`expandMarksIn`, `anchorCases`, `openBuiltToDepth`) and then the host's depth
+policy, `applyDepth`'s, over the panel: at L1 its level-1 toggles (the
+requirement drawers and rows that sit in L1 today) open, at L2 every toggle
+and Show evidence list does. The policy is one function both call, so a panel
+built late opens exactly as one built at draw would.
 
 **No script.** A stylesheet rule shows the panel of the checked radio and
 hides the rest (`.cv-views:has(#cv-view-day:checked) [data-view-panel="day"]`).
@@ -576,7 +579,8 @@ view draws once and links to; no card is added to it.
   each other claim under one last row, "Not dated in this calendar"
   (`viewset.day.undated`). With no accepted calendar, the view says why and
   lists every claim under that one row: `viewset.day.none` when no calendar
-  was passed (days are not recorded for this Result), the refusal notice
+  was passed (the page states only that it was given no day calendar, not
+  what the Result carries), the refusal notice
   (`chart.refused`) when one was refused. It never dates conversations by
   their claims' or records' times. This retires the Outcomes page's own Day
   by day fallback (`renderCalendar` in outcome-report-view.ts,
@@ -621,12 +625,15 @@ on selection. Pages with no switcher keep the charts at the head of L1.
 
 The unit every view counts is the Result's claim (on the Outcomes and EU AI
 Act pages a claim of a case, `<case id>::<criterion>`; on the generic page a
-claim by its own id). Each view **partitions** the Result's claims: every
-claim falls in exactly one group of each view, a catch-all group included
-("Not dated in this calendar", "No contact recorded"), so each view's claim
-totals by verdict equal the sealed aggregate's, on every page, including a
-view that cannot sort its claims (all of them then sit in the catch-all).
-The tier rules the module already applies stay: informational rows, not yet
+claim by its own id). Each view **partitions** the claims the module's
+requirement table counts today: every such claim falls in exactly one group
+of each view, a catch-all group included ("Not dated in this calendar", "No
+contact recorded"), so each view's totals by verdict equal that table's, on
+every page, including a view that cannot sort its claims (all of them then
+sit in the catch-all). The views add no population of their own: how that
+table's counts meet the sealed aggregate (calibration claims, a sealed figure
+the claims do not bear out and its count-mismatch marker, core-strip.ts) is
+unchanged and said where it is said today. The tier rules the module already applies stay: informational rows, not yet
 in force and failed claims keep their own columns and notes in every view,
 and the must-have totals note (contract-report.ts) is drawn once, above the
 switcher. The calendar's lanes count records, not claims, by their own
@@ -652,11 +659,12 @@ never mixes two sources):
    and no bundle carries it;
 2. the producer's `x-<pack>.subject_history` handle, under the rules
    `readSubjectHistory` already applies (grouped only on the operator tier,
-   or on a shared member salted per share), plus the page's own audience: on
-   a page stated as a copy for someone else (`trust.copy` is `shared`) an
-   operator-tier member is not grouped, whatever the document says. A
-   packaging that states no copy reads as the holder's own, as the trust
-   section already does.
+   or on a shared member salted per share), plus the page's own audience: an
+   operator-tier member is grouped only on a page whose render states it is
+   the holder's own copy (`trust.copy` is `private`, given, not defaulted).
+   The `static`, `embedded` and offline packagings pass no copy today, so on
+   them only a shared member salted per share is grouped; a shared copy
+   exported by any packaging never groups operator-tier data.
 
 **Labels.** A contact is drawn by the short form of its key (`shortHandle`,
 today's Same customer label: a commitment's or a salted handle's short
@@ -666,15 +674,17 @@ bundle carries one and no producer passes one to a page; no openings input
 is added here, so a person's name is drawn on no copy. The full key is not
 written into the page as an attribute (the Same customer section's
 `data-handle` goes; the group carries the short form). Disclosure does not
-widen; on a shared page given an operator-tier member it narrows.
+widen; where the page does not state the holder's copy, it narrows (today the
+Same customer section groups operator-tier members on such a page).
 
 ### Addresses
 
 `#case-<id>` (section 3, Case address) stays the public address of a case's
 card on the page and names the card in **All obligations**, whose
-conversation list holds every case. Cards in the other panels carry
-`data-case` and the panel id `cv-<view>-case-<id>`; a compact row links to
-the card in its own panel. Expandable-row ids (`cr-x-*`) and Show evidence
+conversation list holds every case: `anchorCases` gives `case-<id>` only to a
+card in that panel, whichever panel is built first. Cards in the other panels
+carry `data-case` and the panel id `cv-<view>-case-<id>`; a compact row links
+to the card in its own panel. Expandable-row ids (`cr-x-*`) and Show evidence
 ids take the panel's view as a prefix outside All obligations, so no id is
 drawn twice.
 
@@ -682,17 +692,22 @@ Where script runs, one reveal path serves every target, `revealTarget`
 (report-levels.ts, extending `revealCase`): a target inside a panel that is
 not shown checks that panel's radio, builds the panel if it is not built,
 then opens every toggle around the target. The hash handler
-(`revealRecordsByHash`) sends `#case-`, `#cv-<view>-case-` and `#record-`
-addresses to it, on open and on every hash change, and so do the core's Not
-met links (their rows are in All obligations) and the "Cited by" links. The
-page with no script opens on All obligations whatever its address, so a
-`#case-` address lands on a visible card; a panel id followed from inside its
-own panel is visible because that panel is the one checked.
+(`revealRecordsByHash`) sends every fragment to it, on open and on every hash
+change: an id the page holds is revealed where it is; an id with a panel
+prefix (`cv-<view>-`) builds that panel first; any other id not yet on the
+page (a `#case-` card or a Show evidence number of All obligations not built
+yet) builds All obligations first. The core's Not met links (their rows are
+in All obligations) and the "Cited by" links go through it too. The page with
+no script opens on All obligations whatever its address, so a `#case-`
+address, a `#record-` address and a "Cited by" link land on a visible target;
+a panel id is reached there only from inside its own panel, which is then the
+one checked.
 
 **"Cited by"** (evidence-graph-view.ts, `linkCitedBy`) runs once at draw
-today and appends a line per record. It becomes incremental: it runs again
-over each panel when the panel is built, and adds the new citing links to
-the record's one existing line instead of appending a second.
+and appends a line per record. It links only to numbers in All obligations,
+which holds every claim, so its links land on a visible target in every
+packaging; it is not run over the other panels, and no record gets a second
+line.
 
 ### Words
 
@@ -707,7 +722,7 @@ text for Sherlock2's wording review:
 | `viewset.contact` | `By contact` |
 | `viewset.obligation` | `By obligation` |
 | `viewset.day.day` / `viewset.day.week` | `Day` / `Week` |
-| `viewset.day.none` | `Days are not recorded for this Result: it carries no daily run records, so this view has no days to show.` |
+| `viewset.day.none` | `Days are not shown: this page was not given a day calendar for this Result, so it does not date its conversations.` |
 | `viewset.day.undated` | `Not dated in this calendar` |
 | `viewset.contact.unknown` | `No contact recorded` |
 | `viewset.contact.none` | `This Result records no contact for its conversations.` |
@@ -725,12 +740,13 @@ rules`, `By rule`), as its other words do; that is part of the same review.
   builds nothing; opening a Not met row (`fillPendingBodies`) builds no
   panel. The `result` fixture keeps the core's one list and no switcher.
 - **Counts:** per fixture and view, the set of claim ids the view's groups
-  hold equals the Result's claims, each once, and the totals by verdict
-  equal the sealed aggregate's; every non-zero claim count links to its
+  hold equals the claims the requirement table counts, each once, and the
+  totals by verdict equal that table's; every non-zero claim count links to its
   claims. Cases: a record in two lanes, a record on a day that did not run, a
   case outside the window, no calendar, a refused calendar beside a valid
   timeline, two overlapping calendars, no contact key, generic claims with
-  no case.
+  no case, a sealed count the claims do not bear out, a calibration claim,
+  and daily run records with no calendar passed.
 - **Once per view:** with every drawer of a panel opened, each case has at
   most one card in it; the opened card's conversation, tool and spot check
   text is the same in every view (compared on text, since ids are per
@@ -740,17 +756,23 @@ rules`, `By rule`), as its other words do; that is part of the same review.
   drawer opened, each name occurrence counted by the case it belongs to
   (`data-case` of the row or card that draws it); the PR body gives before
   and after, and the airline spot check counted once in the selected view.
-- **Contacts:** a shared page given an operator-tier handle, a handle not
+- **Contacts:** a page with no copy stated and one stated as the holder's,
+  each given an operator-tier handle (direct render and every packaging), a
+  shared page given an operator-tier handle, a handle not
   salted per share, a `counterparty_ref` root that binds, one with the same
   subject id that does not bind, mixed sources and a single contact: grouped
   only as the rules above say; the drawn page (the DOM the module writes,
   apart from the embedded bundle) holds no full handle or commitment; the
   serialized page holds no opening.
-- **Addresses** (browser): opening at `#case-<id>` and at a panel id, a
-  compact-row link after a switch, a Not met link while another view is
-  checked, a "Cited by" link into an unbuilt panel, and the static page with
-  no script: the target is visible each time, and a record cited from two
-  views has one "Cited by" line holding both.
+- **Addresses** (browser, script on): opening at `#case-<id>`, at a panel
+  id and at a Show evidence number of All obligations, then at `#case-<id>`
+  again (All's card holds the address after a panel-id open), a compact-row
+  link after a switch, a Not met link and a "Cited by" link while another
+  view is checked: the target is visible each time. Script off, static page:
+  a `#case-` and a `#record-` address, a "Cited by" link, and a compact-row
+  link followed inside its checked panel are visible.
+- **Depth:** at host depth L1 and L2, a panel built by a later switch opens
+  the same toggles as the same panel built at draw.
 - **Browser** (headless Chrome, existing harness), script on and off, and a
   Go-emitted offline page under its CSP: every view, Day / Week and the
   requirement pick operated by click, one Show evidence opened; print of a
