@@ -460,7 +460,7 @@ describe("the judge blind-checked, from the Result's x-human-regrades (#943)", (
         ),
       ),
     ).toContain(
-      "2 blind re-grades of these rows, of which 2 can be compared with the judge's met or not met; 1 of those agreed with the judge",
+      "this Result states 2 blind re-grades of these rows, of which 2 can be compared with the judge's met or not met; 1 of those agreed with the judge",
     );
     // Counts only: no rate in any block that draws them.
     for (const block of ["human-checks", "tiles", "obligation-cards"])
@@ -739,7 +739,7 @@ describe("each calibration state's line on a card, and a rated week's unpaired r
     );
     expect(cal(await draw(bundle), "art5")).toEqual([
       "pairs",
-      "Calibration (judged rows): 1 blind re-grade of these rows, of which 1 can be compared with the judge's met or not met; 1 of those agreed with the judge." +
+      "Calibration (judged rows): this Result states 1 blind re-grade of these rows, of which 1 can be compared with the judge's met or not met; 1 of those agreed with the judge." +
         TAIL,
     ]);
   });
@@ -784,7 +784,7 @@ describe("each calibration state's line on a card, and a rated week's unpaired r
       const root = await draw(bundle);
       expect(cal(root, "art5")).toEqual([
         "pairs",
-        "Calibration (judged rows): 1 blind re-grade of these rows, of which 1 can be compared with the judge's met or not met; 0 of those agreed with the judge." +
+        "Calibration (judged rows): this Result states 1 blind re-grade of these rows, of which 1 can be compared with the judge's met or not met; 0 of those agreed with the judge." +
           TAIL,
       ]);
       expect(cal(root, "art50")).toEqual(["unpaired", UNPAIRED]);
@@ -1272,16 +1272,18 @@ describe("the calibration line states re-grades, comparable pairs and agreed pai
     const { bundle } = await sealEvidenceBundle(source);
     const root = await draw(bundle);
     const art5 = cal(root, "art5");
-    expect(art5).toContain("6 blind re-grades of these rows");
+    expect(art5).toContain(
+      "this Result states 6 blind re-grades of these rows",
+    );
     expect(art5).toContain(
       "of which 1 can be compared with the judge's met or not met",
     );
     expect(art5).toContain("0 of those agreed with the judge");
     expect(art5).toBe(
-      "Calibration (judged rows): 6 blind re-grades of these rows, of which 1 can be compared with the judge's met or not met; 0 of those agreed with the judge. Recomputed rows are not sampled: they recompute.",
+      "Calibration (judged rows): this Result states 6 blind re-grades of these rows, of which 1 can be compared with the judge's met or not met; 0 of those agreed with the judge. Recomputed rows are not sampled: they recompute.",
     );
     expect(cal(root, "art50")).toBe(
-      "Calibration (judged rows): 1 blind re-grade of these rows, of which 1 can be compared with the judge's met or not met; 1 of those agreed with the judge. Recomputed rows are not sampled: they recompute.",
+      "Calibration (judged rows): this Result states 1 blind re-grade of these rows, of which 1 can be compared with the judge's met or not met; 1 of those agreed with the judge. Recomputed rows are not sampled: they recompute.",
     );
   });
 });
