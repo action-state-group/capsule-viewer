@@ -858,11 +858,9 @@ describe.skipIf(executablePath === undefined)(
         () => "2025-07-01T10:18:07.23796Z",
       );
       const seen = await openDeep(bundle, options);
-      // Header, date note and each day row: the day, never "unknown".
-      // The day each case was judged and sealed under is said per day
-      // ("judged ..."); "Report sealed" is the Result's own seal (#834).
+      // Each case's proofs say the day, never "unknown"; the Day by day
+      // tiles that said it per day were retired (capsule-viewer#801).
       expect(has(seen.text, "judged unknown")).toBe(false);
-      expect(has(seen.text, "judged 2025-07-01")).toBe(true);
       for (const c of cases.slice(0, 3)) {
         expect(
           has(
@@ -952,7 +950,6 @@ describe.skipIf(executablePath === undefined)(
       });
       const seen = await openDeep(bundle, options);
       expect(has(seen.text, "the day the case record was sealed")).toBe(false);
-      expect(has(seen.text, "judged unknown")).toBe(true);
       expect(
         has(seen.proofs[cases[0]!], "(its contents are withheld in this copy)"),
       ).toBe(true);

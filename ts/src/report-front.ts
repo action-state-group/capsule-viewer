@@ -279,7 +279,9 @@ export function choiceGroup(
   group.dataset[kind === "view" ? "viewset" : "choiceGroup"] = name;
   const panes = new Map<string, HTMLElement>();
   const pane = (choice: Choice): HTMLElement => {
-    const node = el("section", "vs-pane");
+    // A <div>, not a <section>: a page's own section rule (the EU page's
+    // padded, bordered `.cc section`) is not a view's.
+    const node = el("div", "vs-pane");
     if (kind === "view") node.dataset.viewPanel = choice.key;
     else node.dataset.choicePane = choice.key;
     panes.set(choice.key, node);

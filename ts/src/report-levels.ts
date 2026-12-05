@@ -379,6 +379,8 @@ function shownOpen(node: Element): boolean {
   for (let at = node.parentElement; at !== null; at = at.parentElement) {
     if (at.localName === "details" && !(at as HTMLDetailsElement).open)
       return false;
+    // A view or choice not shown (capsule-viewer#801) is not printed.
+    if ((at as HTMLElement).hidden) return false;
     const owner = bodyOwners.get(at);
     if (owner !== undefined && !owner.open) return false;
   }
@@ -1148,7 +1150,7 @@ export function showsPanel(panel: HTMLElement, show: () => void): void {
 }
 
 /**
- * A view's panel (`section[data-view-panel]`, capsule-viewer#801) whose
+ * A view's panel (`[data-view-panel]`, capsule-viewer#801) whose
  * body is built the first time its view is shown, and never again: `build`
  * gives what goes after the panel's chart slots. A built panel runs what a
  * built toggle body runs (`expandMarksIn`, `anchorCases`, `openBuiltToDepth`)

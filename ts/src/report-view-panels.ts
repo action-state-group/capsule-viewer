@@ -192,7 +192,7 @@ export function claimGroup(
   w: Words,
   status?: string,
 ): HTMLElement {
-  const group = el("section", "vs-group");
+  const group = el("div", "vs-group");
   group.id = `cv-${view}-${id}`;
   group.dataset.group = id;
   group.dataset.groupClaims = String(claims.length);
