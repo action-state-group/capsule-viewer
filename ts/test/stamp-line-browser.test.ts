@@ -60,7 +60,7 @@ const READ = `(() => {
     const bg = ds.backgroundColor.match(/[\\d.]+/gu).map(Number);
     out.stamps.push({
       state, joined: li.classList.contains("cv-rcpt-circle--joined"), expectJoined: i > 0 && prefix,
-      disc: [Math.round(dr.width), Math.round(dr.height)], opaque: bg.length < 4 || bg[3] === 1, ring: ds.borderTopStyle,
+      disc: [Math.round(dr.width), Math.round(dr.height)], opaque: bg.length < 4 || bg[3] === 1, ring: ds.borderTopStyle, nameWeight: name ? getComputedStyle(name).fontWeight : null,
       line: line && { y: lineY, centreY, style: line.borderTopStyle, width: parseFloat(line.width), left: parseFloat(line.left), li: li.getBoundingClientRect().width, dist },
       wordShown: !!wr && wr.width > 10 && wr.height > 6 && seen(word), tipHidden: !!tr && tr.width <= 2 && tr.height <= 2,
     });
@@ -118,6 +118,7 @@ describe.skipIf(executablePath === undefined)(
                 disc: number[];
                 opaque: boolean;
                 ring: string;
+                nameWeight: string | null;
                 line: {
                   y: number;
                   centreY: number;
@@ -137,6 +138,8 @@ describe.skipIf(executablePath === undefined)(
               if (s.state === "cv-rcpt-circle--fact") {
                 facts += 1;
                 expect(s.ring, `${file} fact ring`).toBe("solid");
+                // Its label is as muted as a not-checked one: an absence never reads as the strongest status (Sherlock2).
+                expect(s.nameWeight, `${file} fact label weight`).toBe("500");
               }
               if (s.state === "cv-rcpt-circle--not_checked")
                 expect(s.ring, `${file} not-checked ring`).toBe("dashed");
