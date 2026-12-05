@@ -593,19 +593,29 @@ view draws once and links to; no card is added to it.
   the checker accepted, in the order the producer passed them (a second
   calendar is drawn with its own evidence and places no claim): each claim
   of a case the calendar dates on a day goes under that day and its week,
-  each other claim under one last row, "Not dated in this calendar"
+  each other claim under one last row, "Not in the day calendar"
   (`viewset.day.undated`). With no accepted calendar, the view says why and
-  lists every claim under that one row: `viewset.day.none` when no calendar
-  was passed (the page states only that it was given no day calendar, not
-  what the Result carries), the refusal notice
+  lists every claim under one row, "Not dated" (`viewset.day.undated.none`):
+  `viewset.day.none` when no calendar was passed (the page states only that
+  it came with no day calendar, not what the Result carries), the refusal
+  notice
   (`chart.refused`) when one was refused. It never dates conversations by
   their claims' or records' times. This retires the Outcomes page's own Day
   by day fallback (`renderCalendar` in outcome-report-view.ts,
   capsule-viewer#942), which dated conversations by their records when no
-  calendar was passed; Sherlock2 confirms that "what" before it is built.
-- **By contact.** Today's Same customer section (`subject-history.ts`, the
+  calendar was passed (Sherlock2 confirmed, below). A week row whose week
+  runs past the end of the calendar's window is partial and says so,
+  "through {date}, period open" (`viewset.week.partial`, the PM ruling u328
+  on named periods); the days after the window are outside it, never not
+  run. The pages Steven reads are built with their calendar: evidencebook-skills'
+  `report.sh` and `run_case_set.py` pass it (`--charts`) whenever their build
+  has one, and the quickstart week pages in this repository's tests carry it.
+- **By contact** (Steven's 12-05 word; it replaces "By user" in u1635 and
+  #801's Requirement 2). Today's Same customer section (`subject-history.ts`, the
   Terms Pack canvas's Outcomes frame 5) becomes this view, extended: one
-  group per contact with its label, its conversations, the existing timeline
+  group per contact, headed "Conversations whose source names contact
+  {contact}" (`viewset.contact.group`; the person-field wording, evidencebook#1209
+  comment 7330029499: never "{contact}'s conversations"), its conversations, the existing timeline
   and follow-up link, and its counts across the requirements (met, not met,
   could not decide; a requirement none of its conversations reached reads
   "not run", never 0), each non-zero count linking to its claims.
@@ -745,17 +755,25 @@ text for Sherlock2's wording review:
 | `viewset.contact` | `By contact` |
 | `viewset.obligation` | `By obligation` |
 | `viewset.day.day` / `viewset.day.week` | `Day` / `Week` |
-| `viewset.day.none` | `Days are not shown: this page was not given a day calendar for this Result, so it does not date its conversations.` |
-| `viewset.day.undated` | `Not dated in this calendar` |
+| `viewset.day.none` | `Days not recorded: this report came with no day calendar, so its conversations are not dated.` |
+| `viewset.day.undated.none` | `Not dated` |
+| `viewset.day.undated` | `Not in the day calendar` |
+| `viewset.week.partial` | `through {date}, period open` |
+| `viewset.contact.group` | `Conversations whose source names contact {contact}` |
 | `viewset.contact.unknown` | `No contact recorded` |
-| `viewset.contact.none` | `This Result records no contact for its conversations.` |
+| `viewset.contact.none` | `No contact is recorded for these conversations.` |
 | `viewset.obligation.pick` | `Obligation` |
 
-The Outcomes pack may say "rule" where the core says "obligation" (`All
-rules`, `By rule`), as its other words do; that is part of the same review.
+The Outcomes pack says "rule" where the others say "obligation": `All
+rules`, `By rule`, `Rule` (the rule noun of capsule-viewer#1044); the EU AI
+Act and generic packs keep `All obligations`, `By obligation`, `Obligation`.
+Sherlock2 reviewed these words (below).
 
 ### Tests
 
+- **Days on Steven's pages:** the quickstart airline and EU week pages
+  (`ts/test/testdata/*-case-set-week.*`) draw days and weeks in By day /
+  week, never the "Days not recorded" line.
 - **Switcher** (jsdom, every fixture in `contract-report-cases.ts` but
   `result`, and the four quickstart week pages): four views in order, All
   obligations checked on open; only All's rows are built before a switch;
@@ -779,7 +797,10 @@ rules`, `By rule`), as its other words do; that is part of the same review.
   drawer opened, each name occurrence counted by the case it belongs to
   (`data-case` of the row or card that draws it); the PR body gives before
   and after, and the airline spot check counted once in the selected view.
-- **Contacts:** a page with no copy stated and one stated as the holder's,
+- **Contacts:** a test-only fixture whose conversations carry contact keys
+  (a subject history on the operator tier, and case roots with
+  `counterparty_ref`), so By contact is built and checked non-empty; a page
+  with no copy stated and one stated as the holder's,
   each given an operator-tier handle, by direct render and through the
   `static`, `embedded` and offline packagings (which state no copy), a
   shared page given an operator-tier handle, a handle not
@@ -829,3 +850,12 @@ link to a number inside a calendar day section landing on the hidden
 section, is on `main` today and is capsule-viewer#1046; its two P2 findings
 and Kimi's one (how the static packager signals no script, and the view
 toggles against the nesting rule) are answered above (No script, Tests).
+
+Sherlock2 reviewed the note at 61766758
+(buzz://message?channel=0d760ea3-529d-4dec-b309-24184967f8e0&id=3d64cc2f008a69883f9debe6d40381e2c76a030be1a146a37cb38e2d83f7e317&thread=427cb170db0295fcf4e939504384b3b4f40709052a1889d77aaae805fdbe7ef7):
+yes to retiring the Day by day fallback, to what moves where, to the
+disclosure (the narrowing named in the PR and changelog) and to the drawing;
+it asked for the acceptance line on Steven's pages and a test fixture with
+contact keys, and set the words above; "build after 1, 3 and the words are
+in; no second round needed". The Sherlock2 twin, asked first, also cited the
+person-field wording and u328, adopted above as rulings it cites.
