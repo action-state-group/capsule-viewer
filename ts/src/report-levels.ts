@@ -1139,6 +1139,15 @@ const pendingPanels = new WeakMap<HTMLElement, () => void>();
 const panelShowers = new WeakMap<HTMLElement, () => void>();
 
 /**
+ * Registers what shows a view's or choice's pane (checks its choice), so
+ * `revealAround` can show a target's pane; `deferPanel` registers it for a
+ * pane built on first show, and a pane built at draw registers it here.
+ */
+export function showsPanel(panel: HTMLElement, show: () => void): void {
+  panelShowers.set(panel, show);
+}
+
+/**
  * A view's panel (`section[data-view-panel]`, capsule-viewer#801) whose
  * body is built the first time its view is shown, and never again: `build`
  * gives what goes after the panel's chart slots. A built panel runs what a
@@ -1153,7 +1162,7 @@ export function deferPanel(
   show: () => void,
   afterBuild: (panel: HTMLElement) => void = () => {},
 ): void {
-  panelShowers.set(panel, show);
+  showsPanel(panel, show);
   panel.dataset.panel = "pending";
   pendingPanels.set(panel, () => {
     if (panel.dataset.panel !== "pending") return;
@@ -1248,8 +1257,8 @@ export function anchorCases(root: ParentNode): number {
   for (const card of cards) {
     // A card in a view other than All obligations takes that view's own
     // address, so `#case-` always names All's card (capsule-viewer#801).
-    const view = card.closest<HTMLElement>("[data-view-panel]")?.dataset
-      .viewPanel;
+    const view =
+      card.closest<HTMLElement>("[data-view-panel]")?.dataset.viewPanel;
     const address =
       view === undefined || view === "all"
         ? caseAddress(card.dataset.case!)

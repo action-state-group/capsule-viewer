@@ -356,9 +356,7 @@ describe.skipIf(executablePath === undefined)(
             violations.push(m.text());
         });
         await page.goto(pathToFileURL(file).href);
-        await page.waitForSelector('[data-section="calendar"]', {
-          state: "attached",
-        });
+        await page.waitForSelector("[data-viewset]", { state: "attached" });
         // Every case's body is built, the cases a test looks at among them.
         await openEverything(page);
         const seen = await page.evaluate(() => {

@@ -18,6 +18,7 @@ import {
   VIEW_TOGGLES,
   deferBody,
   deferPanel,
+  showsPanel,
   fillPanel,
   openToggle,
   toggleGlyph,
@@ -295,10 +296,12 @@ export function choiceGroup(
       const body = pane(choice);
       toggle.append(summary, body);
       group.append(toggle);
+      const open = (): void => {
+        toggle.open = true;
+      };
       if (choice.build !== undefined)
-        deferPanel(body, choice.build, () => {
-          toggle.open = true;
-        }, afterBuild);
+        deferPanel(body, choice.build, open, afterBuild);
+      else showsPanel(body, open);
     });
     if (kind === "choice") {
       const first = panes.get(choices[0]?.key ?? "");
@@ -337,6 +340,7 @@ export function choiceGroup(
     group.append(body);
     if (choice.build !== undefined)
       deferPanel(body, choice.build, () => show(choice.key), afterBuild);
+    else showsPanel(body, () => show(choice.key));
   });
   // A choice inside a view is drawn with its view: its first pane is built
   // now. The views' own first, All obligations, is the caller's to fill.
