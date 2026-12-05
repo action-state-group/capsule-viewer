@@ -11,7 +11,7 @@ here. The format follows
 
 ## ts 0.31.0 and go 0.31.0 (2026-12-05)
 
-Both state viewer 0.31.0: `ts/v0.31.0`, then `go/v0.31.0` on the commit that ships its page runtime. Everything merged to main after ts 0.30.1 that changes either package. No `go/v0.30.1` was tagged, so the Go module also carries the changes in [ts 0.30.1](#ts-0301-2026-12-03) (#859, #860, #867, #875, #876), which are new to Go users of `go/v0.30.0`. #1013 and #1014 change only the Go module. The pull requests in this release:
+Both state viewer 0.31.0: `ts/v0.31.0`, then `go/v0.31.0` on the commit that ships its page runtime. Everything merged to main after ts 0.30.1 that changes either package. No `go/v0.30.1` was tagged, so the Go module also carries the changes in [ts 0.30.1](#ts-0301-2026-12-03) (#859, #867, #875, #876; #860 only reverted #856, which `go/v0.30.0` never had), which are new to Go users of `go/v0.30.0`. #1013 and #1014 change only the Go module. The pull requests in this release:
 
 - #886 test(core-counts): a row link whose claims span several case cards shows every claim (#880)
 - #914 fix(shell): reduced motion starts no transition, so the frame check reads the settled look (#894)
@@ -38,6 +38,12 @@ Both state viewer 0.31.0: `ts/v0.31.0`, then `go/v0.31.0` on the commit that shi
 - #1010 fix(report): blind-check words, kept-apart re-grade counts and dated seals on the EU week page
 - #1013 feat(chartspec): Fill completes a chart's statement from the dataset (#850)
 - #1014 feat(receipt): export the report line's receipt module set (#848)
+- #1024 fix(report): a rated week's unpaired rows say no paired re-grade, not none in the window (#1011)
+- #1029 fix(report): an empty calendar day says "No cases" on a phone (#969)
+- #1031 test(case-set-browser): wait on the page's state, not fixed sleeps (#972)
+- #1025 feat(receipt): a trust section on the provider receipt (#832)
+- #1021 test(ts): empty the jsdom body after every test (#971, #973)
+- #1033 fix(report): the EU intro names every result a requirement opens to; the calibration line states its three counts apart (#990, #1020)
 
 ## ts 0.30.1 (2026-12-03)
 
