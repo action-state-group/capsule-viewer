@@ -78,18 +78,23 @@ type Unit struct {
 func (c *Chart) Values() []map[string]interface{} {
 	out := make([]map[string]interface{}, 0, len(c.Groups))
 	for _, g := range c.Groups {
-		v := make(map[string]interface{}, len(g.Key)+1)
-		for k, x := range g.Key {
-			v[k] = x
-		}
-		if g.NotRun {
-			v["not_run"] = true
-		} else {
-			v[c.Aggregate] = g.Value
-		}
-		out = append(out, v)
+		out = append(out, valueOf(g, c.Aggregate))
 	}
 	return out
+}
+
+// valueOf is one group in the statement's values form.
+func valueOf(g Group, aggregate string) map[string]interface{} {
+	v := make(map[string]interface{}, len(g.Key)+1)
+	for k, x := range g.Key {
+		v[k] = x
+	}
+	if g.NotRun {
+		v["not_run"] = true
+	} else {
+		v[aggregate] = g.Value
+	}
+	return v
 }
 
 // sealedWindows reads the plan's traditional.window nodes' params: the
@@ -303,7 +308,7 @@ type plotted struct {
 	timeUnits []string
 	runRowsOf map[string][]*Row
 	drawsRuns bool
-	domains   [][]interface{}
+	domains   [][]interface{} // set by domain
 }
 
 // plot runs the checks that need no stated value, in the design note's
@@ -465,12 +470,24 @@ func plot(spec *chartSpec, dataset *Dataset) *plotted {
 		}
 	}
 
-	// Domains: the window's units on the time axis; each other key's
-	// values among the selected rows, in key order.
+	return &plotted{
+		spec: spec, selected: selected, keyOf: keyOf, amountOf: amountOf, window: window,
+		timeUnits: timeUnits, runRowsOf: runRowsOf, drawsRuns: drawsRuns,
+	}
+}
+
+// domain is each key channel's values: the window's units on the time
+// axis; each other key's values among the selected rows, sorted. Check
+// computes it only once the population matches.
+func (p *plotted) domain() [][]interface{} {
+	if p.domains != nil {
+		return p.domains
+	}
+	keys, temporal, selected, keyOf := p.spec.keys, p.spec.temporal, p.selected, p.keyOf
 	domains := make([][]interface{}, len(keys))
 	for i, name := range keys {
 		if name == temporal {
-			for _, u := range timeUnits {
+			for _, u := range p.timeUnits {
 				domains[i] = append(domains[i], u)
 			}
 			continue
@@ -486,16 +503,14 @@ func plot(spec *chartSpec, dataset *Dataset) *plotted {
 		d := domains[i]
 		sort.SliceStable(d, func(a, b int) bool { return compareScalar(d[a], d[b]) })
 	}
-	return &plotted{
-		spec: spec, selected: selected, keyOf: keyOf, amountOf: amountOf, window: window,
-		timeUnits: timeUnits, runRowsOf: runRowsOf, drawsRuns: drawsRuns, domains: domains,
-	}
+	p.domains = domains
+	return domains
 }
 
 // size is the number of groups in the domain.
 func (p *plotted) size() int {
 	size := 1
-	for _, d := range p.domains {
+	for _, d := range p.domain() {
 		size *= len(d)
 	}
 	return size
@@ -511,9 +526,7 @@ func (p *plotted) groups() []Group {
 		text := keyText(keys, p.keyOf[row])
 		rowsOf[text] = append(rowsOf[text], row)
 	}
-	// Never nil: an empty domain gives an empty values list, not null
-	// (evidencebook#1226).
-	groups := []Group{}
+	var groups []Group
 	var product func(i int, key map[string]interface{})
 	product = func(i int, key map[string]interface{}) {
 		if i == len(keys) {
@@ -535,7 +548,7 @@ func (p *plotted) groups() []Group {
 			groups = append(groups, g)
 			return
 		}
-		for _, v := range p.domains[i] {
+		for _, v := range p.domain()[i] {
 			next := make(map[string]interface{}, len(key)+1)
 			for k, x := range key {
 				next[k] = x

@@ -50,6 +50,9 @@ func fill(value interface{}, dataset *Dataset, window Window) map[string]interfa
 		// readChartSpec would name /transform/0 as /transform/1.
 		list, ok := in["transform"].([]interface{})
 		need(ok, "/transform", "a list of filters")
+		if inexact := inexactNumber(list, "/transform"); inexact != "" {
+			refuse(ReasonUnsupportedMember, inexact+" is a fraction or an integer beyond 2^53; a spec holds integers only", inexact)
+		}
 		for i, t := range list {
 			at := indexOf("/transform", i)
 			tm, ok := isObj(t)
@@ -86,16 +89,17 @@ func fill(value interface{}, dataset *Dataset, window Window) map[string]interfa
 	}
 
 	p := plot(spec, dataset)
-	chart := p.chart(p.groups())
-	for _, v := range chart.Values() {
-		values = append(values, v)
+	groups := p.groups()
+	values = make([]interface{}, 0, len(groups))
+	for _, g := range groups {
+		values = append(values, valueOf(g, spec.aggregate))
 	}
 	// A key value Check would refuse in the statement (a fraction, an
 	// integer beyond 2^53) refuses here, so Fill returns only what Check reads.
 	if inexact := inexactNumber(values, "/usermeta/capsule/values"); inexact != "" {
 		refuse(ReasonUnsupportedMember, inexact+" is a fraction or an integer beyond 2^53; a spec holds integers only", inexact)
 	}
-	capsule["population"] = map[string]interface{}{"count": float64(chart.Population)}
+	capsule["population"] = map[string]interface{}{"count": float64(len(p.selected))}
 	capsule["values"] = values
 	return out
 }

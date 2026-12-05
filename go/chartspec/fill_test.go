@@ -229,6 +229,7 @@ func TestFillRefuses(t *testing.T) {
 			spec["transform"] = map[string]interface{}{"filter": map[string]interface{}{"field": "record_type", "equal": "case"}}
 			return spec
 		}(), datasets["book"], window, ReasonUnsupportedMember, "/transform"},
+		{"a fraction in a filter at its own index", withFilter(map[string]interface{}{"field": "statement.score", "equal": 1.5}), datasets["book"], window, ReasonUnsupportedMember, "/transform/0/filter/equal"},
 		{"a bad filter at its own index", withFilter(map[string]interface{}{"field": "record_type"}), datasets["book"], window, ReasonUnsupportedMember, "/transform/0/filter"},
 		{"not an object", []interface{}{}, datasets["book"], window, ReasonUnsupportedMember, ""},
 	} {
