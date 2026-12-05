@@ -1380,14 +1380,26 @@ describe.skipIf(executablePath === undefined)(
               const units = [
                 ...document.querySelectorAll(".cv-cal .cv-act .cv-u"),
               ].map((e) => e.getBoundingClientRect().width);
+              // The label wraps inside its column and does not widen it: an
+              // empty day's row keeps its day tiles equal (the case-set
+              // week sets each column to 12.5% on a phone; its Week tile
+              // differs at 1280 px by design, so only day tiles count).
+              const rowSpread = empty.map((td) => {
+                const w = [
+                  ...td.parentElement!.querySelectorAll(":scope > td.cv-day"),
+                ].map((c) => c.getBoundingClientRect().width);
+                return Math.max(...w) - Math.min(...w);
+              });
               return {
                 empty: empty.length,
                 labels,
+                rowSpread: Math.max(0, ...rowSpread),
                 units: units.length,
                 widestUnit: Math.max(0, ...units),
               };
             });
             expect(seen.empty).toBeGreaterThan(0);
+            expect(seen.rowSpread).toBeLessThanOrEqual(0.5);
             expect(
               seen.labels.every((l) => l === "ok"),
               seen.labels.join("; "),
