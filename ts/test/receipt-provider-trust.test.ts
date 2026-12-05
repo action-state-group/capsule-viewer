@@ -198,9 +198,7 @@ describe("the provider receipt's trust section on the real page (#832)", () => {
 // carries none, never in the refused "N of M checks passed" form (PM ruling 2026-11-30, u672 item 1), and its details line
 // says its finding in words, never as a verifier token. The full count stays in "How this page was checked", inside it.
 describe("the provider receipt's banner carries no second count and no token (#1027)", () => {
-  const draw = async (
-    modules = receiptModules(),
-  ): Promise<HTMLElement> => {
+  const draw = async (modules = receiptModules()): Promise<HTMLElement> => {
     const registry = createPresentationRegistry();
     for (const module of modules) registry.register(module);
     const root = document.createElement("main");
@@ -222,7 +220,9 @@ describe("the provider receipt's banner carries no second count and no token (#1
   it("draws no count in the banner and its details line in words", async () => {
     const root = await draw();
     expect(
-      root.querySelector('[data-receipt-module="capsuleviewer.receipt.provider/v0"]'),
+      root.querySelector(
+        '[data-receipt-module="capsuleviewer.receipt.provider/v0"]',
+      ),
     ).not.toBeNull();
     const bar = root.querySelector<HTMLElement>(".cv-shell-bar")!;
     expect(bar.querySelector("[data-verify-summary]")?.textContent).toBe("");
@@ -235,7 +235,9 @@ describe("the provider receipt's banner carries no second count and no token (#1
       "✓ 3 passed · 2 reported by this node · 2 not checked here",
     );
     // "How this page was checked" says no count while closed; the count opens with it, as its first line.
-    const checked = root.querySelector<HTMLDetailsElement>("details[data-checked]")!;
+    const checked = root.querySelector<HTMLDetailsElement>(
+      "details[data-checked]",
+    )!;
     expect(checked.open).toBe(false);
     expect(checked.querySelector(":scope > summary")?.textContent).toBe(
       "How this page was checked",
@@ -265,10 +267,12 @@ describe("the provider receipt's banner carries no second count and no token (#1
         : module,
     );
     const root = await draw(modules);
-    expect(root.querySelector('[data-refusal="presentation-failed"]')).not.toBeNull();
     expect(
-      root.querySelector("[data-verify-summary]")?.textContent,
-    ).toMatch(/^9 of 10 checks passed, 1 not run/u);
+      root.querySelector('[data-refusal="presentation-failed"]'),
+    ).not.toBeNull();
+    expect(root.querySelector("[data-verify-summary]")?.textContent).toMatch(
+      /^9 of 10 checks passed, 1 not run/u,
+    );
     expect(root.querySelector("[data-banner-detail]")?.textContent).toBe(
       "This page did not check interval coverage (selection_not_checkable).",
     );
