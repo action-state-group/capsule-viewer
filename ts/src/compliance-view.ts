@@ -2770,6 +2770,23 @@ function renderJudgeChecked(
     counts.append(row);
   }
   section.append(counts);
+  // A count the page cannot make says why on the same page, each cause in
+  // its own words (R13, withheld shown as withheld; twin-4a and Sherlock2 on
+  // #1010): a cited summary this page cannot read, or a claim citing more
+  // than one. A refused pair has its own line below.
+  if (r.sealedUnknown !== undefined) {
+    const why = el(
+      "p",
+      "na",
+      w.t(
+        r.sealedUnknown === "ambiguous"
+          ? "front.cal.ambiguous"
+          : "front.cal.unread",
+      ),
+    );
+    why.dataset.summaryUnknown = r.sealedUnknown;
+    section.append(why);
+  }
   if (r.compared > 0) {
     const cell = (judge: string, person: string): number =>
       r.pairs.filter((p) => p.judge === judge && p.person === person).length;

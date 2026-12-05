@@ -242,5 +242,15 @@ describe("the calendar note needs a count the section above can give (#969 revie
       )?.textContent,
     ).toBe("not stated");
     expect(root.querySelector(".eu-adj-note")).toBeNull();
+    // The page says why on the same page (R13: withheld shown as withheld).
+    expect(
+      text(
+        root.querySelector(
+          '[data-section="human-checks"] [data-summary-unknown="unread"]',
+        ),
+      ),
+    ).toContain(
+      "A blind check is cited, but this page cannot read its summary: it is withheld",
+    );
   });
 });

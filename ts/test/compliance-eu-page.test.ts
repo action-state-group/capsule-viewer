@@ -1169,6 +1169,13 @@ describe("a calibration claim citing two summaries (#969 review)", () => {
     );
     expect(text(ratings)).toBe("not stated");
     expect(root.querySelector(".eu-adj-note")).toBeNull();
+    // Its own cause, not the unread summary's (Sherlock2 on #1010).
+    const why = root.querySelector(
+      '[data-section="human-checks"] [data-summary-unknown]',
+    );
+    expect(text(why)).toBe(
+      "A calibration claim cites more than one summary, so none of them is read.",
+    );
   });
 });
 

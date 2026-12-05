@@ -340,6 +340,12 @@ export interface ComplianceRegrades {
    * when a claim's summary could not be told from its ratings.
    */
   readonly sealedRatings: number | undefined;
+  /**
+   * Why `sealedRatings` is undefined, each with its own line on the page
+   * (Sherlock2 on #1010): a summary this page cannot read ("unread"), or a
+   * claim citing more than one ("ambiguous").
+   */
+  readonly sealedUnknown?: "unread" | "ambiguous";
 }
 
 export interface ComplianceModel {
@@ -1116,7 +1122,7 @@ function readRegrades(
     calibrationClaims: result.claims.filter(
       (c) => c.type === CALIBRATION_CLAIM && !c.later,
     ).length,
-    sealedRatings: sealedRatings(result),
+    ...sealedRatings(result),
   };
 }
 
@@ -1128,21 +1134,25 @@ function readRegrades(
  * known here, so the count is undefined (drawn "not stated"), never one too
  * many.
  */
-function sealedRatings(result: ResultRoot): number | undefined {
+function sealedRatings(
+  result: ResultRoot,
+): Pick<ComplianceRegrades, "sealedRatings" | "sealedUnknown"> {
   const readingOf = new Map(calibrationOf(result).map((r) => [r.claim, r]));
   const ratings = new Set<string>();
   for (const claim of result.claims) {
     if (claim.type !== CALIBRATION_CLAIM || claim.later) continue;
     const reading = readingOf.get(claim);
+    if (reading === undefined)
+      return { sealedRatings: undefined, sealedUnknown: "unread" };
     // A claim citing more than one summary reads "ambiguous" and names only
     // the first: which of its records are re-grades is then not known.
-    if (reading === undefined || reading.state === "ambiguous")
-      return undefined;
+    if (reading.state === "ambiguous")
+      return { sealedRatings: undefined, sealedUnknown: "ambiguous" };
     const summary = reading.summaryDigest;
     for (const { digest } of claim.evidence)
       if (digest !== summary) ratings.add(digest);
   }
-  return ratings.size;
+  return { sealedRatings: ratings.size };
 }
 
 function buildStatements(
