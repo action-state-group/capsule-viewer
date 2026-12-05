@@ -44,6 +44,7 @@ Both state viewer 0.31.0: `ts/v0.31.0`, then `go/v0.31.0` on the commit that shi
 - #1025 feat(receipt): a trust section on the provider receipt (#832)
 - #1021 test(ts): empty the jsdom body after every test (#971, #973)
 - #1033 fix(report): the EU intro names every result a requirement opens to; the calibration line states its three counts apart (#990, #1020)
+- #1035 fix(receipt): one count of checks on the provider and deal receipts; no countersignature as a fact line (#1027)
 
 ## ts 0.30.1 (2026-12-03)
 
