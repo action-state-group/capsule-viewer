@@ -80,7 +80,7 @@ describe("one check list, drawn by the core, on a receipt page", () => {
     expect(section.querySelector("[data-page-ladder]")).not.toBeNull();
     expect(
       section
-        .querySelector('tr[data-rung="3"]')
+        .querySelector('li[data-rung="3"]')
         ?.getAttribute("data-rung-status"),
     ).toBe("PASS");
     // The module's own checklist is the reader's, in plain words with its counts (the v14/v11 mocks, #682); the core's
@@ -111,7 +111,7 @@ describe("one check list, drawn by the core, on a receipt page", () => {
     expect(core(root).querySelector('[data-checks="capsulectl"]')).toBeNull();
     expect(
       core(root)
-        .querySelector('tr[data-rung="3"]')
+        .querySelector('li[data-rung="3"]')
         ?.getAttribute("data-rung-status"),
     ).toBe("PASS");
   });
