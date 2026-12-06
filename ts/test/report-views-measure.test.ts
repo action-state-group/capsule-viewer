@@ -218,4 +218,4 @@ for (const fixture of [
       testdata(`${fixture}.bundle.json`),
       testdata(`${fixture}.options.json`),
     );
-  }, 60_000);
+  });
