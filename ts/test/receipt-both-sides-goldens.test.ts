@@ -277,9 +277,8 @@ describe.skipIf(executablePath === undefined)(
               const seps = record
                 ? // The separator inside the "full words" pill is hidden: the pill is its own box (#826), so no "·" ever starts a line before it.
                   [...record.querySelectorAll('[data-key="deal.sep.dot"]')]
-                  .filter((s) => s.getClientRects().length > 0)
-                  .map(
-                    (s) => {
+                    .filter((s) => s.getClientRects().length > 0)
+                    .map((s) => {
                       const t = textNodes(s)[0]!;
                       const i = t.data.indexOf("\u00b7");
                       const dot = rects(t, i, i + 1)[0]!;
@@ -291,8 +290,7 @@ describe.skipIf(executablePath === undefined)(
                         left: others.some((f) => f.right <= dot.left + 0.5),
                         right: others.some((f) => f.left >= dot.right - 0.5),
                       };
-                    },
-                  )
+                    })
                 : [];
               // The summary row: its time's right edge, and its last grid track's, where the chevron sits (column 4 at a
               // desktop width, 3 at a phone's), from the resolved track sizes.
@@ -313,19 +311,26 @@ describe.skipIf(executablePath === undefined)(
               const field = drawer.querySelector(".cv-rcpt-field");
               const dt = field?.querySelector("dt")?.getBoundingClientRect();
               const dd = field?.querySelector("dd")?.getBoundingClientRect();
-              const pill = record?.querySelector<HTMLElement>(".cv-rcpt-record__pill");
+              const pill = record?.querySelector<HTMLElement>(
+                ".cv-rcpt-record__pill",
+              );
               return {
                 fieldColumns:
                   dt === undefined || dd === undefined
                     ? null
-                    : { beside: dd.left >= dt.right - 0.5, top: Math.abs(dd.top - dt.top) < 12 },
+                    : {
+                        beside: dd.left >= dt.right - 0.5,
+                        top: Math.abs(dd.top - dt.top) < 12,
+                      },
                 pill:
                   pill === null || pill === undefined
                     ? null
                     : {
                         display: getComputedStyle(pill).display,
                         words: pill.getAttribute("data-record-words"),
-                        dotShown: [...pill.querySelectorAll('[data-key="deal.sep.dot"]')].some((e) => e.getClientRects().length > 0),
+                        dotShown: [
+                          ...pill.querySelectorAll('[data-key="deal.sep.dot"]'),
+                        ].some((e) => e.getClientRects().length > 0),
                       },
                 chevron: getComputedStyle(summary, "::after").content,
                 summary: {
@@ -386,8 +391,18 @@ describe.skipIf(executablePath === undefined)(
                 Math.abs(gap - inset),
                 `${name}: a box ends ${gap}px before the step's right edge`,
               ).toBeLessThanOrEqual(1);
-            expect(got.fieldColumns, `${name}: a sealed-words field has its name beside its value`).toEqual({ beside: true, top: true });
-            expect(got.pill, `${name}: the record line ends in its own pill`).toEqual({ display: "inline-block", words: "here", dotShown: false });
+            expect(
+              got.fieldColumns,
+              `${name}: a sealed-words field has its name beside its value`,
+            ).toEqual({ beside: true, top: true });
+            expect(
+              got.pill,
+              `${name}: the record line ends in its own pill`,
+            ).toEqual({
+              display: "inline-block",
+              words: "here",
+              dotShown: false,
+            });
             expect(
               got.overflow,
               `${name}: the record line overflows its box`,

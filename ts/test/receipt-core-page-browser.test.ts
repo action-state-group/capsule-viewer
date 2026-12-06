@@ -235,7 +235,9 @@ describe.skipIf(executablePath === undefined)(
               // The deal receipt is one card (#814 item 1): the header, the as-of line and the closing line are inside it, and its own text
               // (a section heading) starts where theirs does.
               const card = module.querySelector(".cv-rcpt")!;
-              const cardHeading = module.querySelector('[data-surface="trust"] .cv-rcpt-h')!;
+              const cardHeading = module.querySelector(
+                '[data-surface="trust"] .cv-rcpt-h',
+              )!;
               const bars = [...document.querySelectorAll(".cv-shell-bar")];
               return {
                 pageBackground: effective(document.body),
@@ -283,9 +285,7 @@ describe.skipIf(executablePath === undefined)(
             expect(contrast(got.headerInk, got.cardSurface)).toBeGreaterThan(
               4.5,
             );
-            expect(contrast(got.asofInk, got.cardSurface)).toBeGreaterThan(
-              4.5,
-            );
+            expect(contrast(got.asofInk, got.cardSurface)).toBeGreaterThan(4.5);
             // The label and the as-of line start where the card's own text starts (its padding and border).
             expect(Math.abs(got.headerText - got.cardText)).toBeLessThan(0.5);
             expect(Math.abs(got.asofText - got.cardText)).toBeLessThan(0.5);
