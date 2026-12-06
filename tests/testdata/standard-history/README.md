@@ -14,7 +14,9 @@ also carries `deals` (SH §5.2's deal entries) is the holder's own copy, named
 `*-own`; no other file carries deal entries.
 
 `cases.json` is what `examples/standard-history/cases.py` wrote with
-agent-action-capsule's Python reference at `1037a1cf7f16bc48de3ed28efe6dfb7ef7908bb4`:
+agent-action-capsule's Python reference at `1037a1cf7f16bc48de3ed28efe6dfb7ef7908bb4`
+(for the cases up to `neg-window-not-in-policy`; the `/5` cases below need AAC go/v0.26.0, whose `check_card`
+takes the token, and cases.py run with that revision writes the same earlier cases):
 each case's card, block, and the properties and standard verdict the reference
 `check_card` reports for them. The cards are AAC's vectors, except
 `two-currencies-own` (USD and EUR in one decade) and `all-undecided-own`,

@@ -123,7 +123,7 @@ describe("a /5 card in the page", () => {
     const c = first.card;
     expect(host.L0.querySelector("[data-sh-not-counted-line]").textContent).toBe(`All ${c.in_window.of} deals in the window are counted.`);
     expect(host.L1.querySelector("[data-sh-counted]").textContent).toBe(`Every deal in the window is counted: ${c.in_window.of} of ${c.in_window.of}.`);
-    expect(host.L1.querySelector("[data-sh-shop-preauth]").textContent).toBe(
+    expect(host.L0.querySelector("[data-sh-shop-preauth]").textContent).toBe(
       `${c.shop_preauth.count} of ${c.shop_preauth.of} counted deals were shop purchases paid up front. That is how the holder's records say each deal was paid; nobody else checked it.`,
     );
     expect(c.shop_preauth.count).toBeGreaterThan(0);
@@ -144,7 +144,7 @@ describe("a /5 card in the page", () => {
     const shared = modelOf(contextOf(first, { withDeals: false }));
     expect(shared.state).toBe("card");
     const host = renderAll(l, shared);
-    expect(host.L1.querySelector("[data-sh-shop-preauth]").textContent).toContain("counted deals were shop purchases paid up front");
+    expect(host.L0.querySelector("[data-sh-shop-preauth]").textContent).toContain("counted deals were shop purchases paid up front");
     expect(host.L1.querySelector("[data-sh-counted]")).not.toBeNull();
   });
   it("a card whose in_window.not_counted is above 0 is refused: none of its counts is drawn", () => {

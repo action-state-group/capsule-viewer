@@ -997,6 +997,8 @@
       el(doc, "p", { class: "cv-muted", "data-sh-window": "true" }, [m.dates || words("window.no_dates", { window: m.window })]),
     ].concat(total, [
       el(doc, "p", { class: "cv-muted", "data-sh-not-counted-line": "true" }, [c.derivation === DERIVATION_5 ? words("card.counted.v5", { of: c.in_window.of }) : words("card.not_counted", { n: c.in_window.not_counted, of: c.in_window.of })]),
+      // SH 14: the shop purchases count is shown beside the outcomes, as the recording party's statement.
+      c.derivation === DERIVATION_5 ? el(doc, "p", { class: "cv-muted", "data-sh-shop-preauth": "true" }, [words("counts.shop_preauth.v5", { n: c.shop_preauth.count, of: c.shop_preauth.of })]) : null,
       statement,
     ], v3 ? drawV3Lines(doc, m, v) : [], [
       drawWitness(doc, m),
@@ -1145,7 +1147,6 @@
       c.derivation === DERIVATION_5
         ? el(doc, "p", { "data-sh-counted": "true" }, [words("counts.counted.v5", { of: c.in_window.of })])
         : el(doc, "p", { "data-sh-not-counted": "true" }, [words(c.derivation === DERIVATION_3 ? "counts.not_counted.v3" : "counts.not_counted." + v, { n: c.in_window.not_counted, of: c.in_window.of })]),
-      c.derivation === DERIVATION_5 ? el(doc, "p", { "data-sh-shop-preauth": "true" }, [words("counts.shop_preauth.v5", { n: c.shop_preauth.count, of: c.shop_preauth.of })]) : null,
       c.derivation === DERIVATION_3 ? el(doc, "p", { "data-sh-not-counted-reasons": "true" }, [words("counts.not_counted.reasons", { of: c.not_counted.of, shop: c.not_counted.shop_preauth, left_out: c.not_counted.no_witness_time })]) : null,
       c.class_missing.count ? el(doc, "p", { "data-sh-class-missing": "true" }, [words("counts.class_missing", { n: c.class_missing.count, of: c.class_missing.of })]) : null,
       el(doc, "p", {}, [words("counts.not_on." + v)]),
