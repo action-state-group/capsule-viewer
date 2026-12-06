@@ -1100,15 +1100,17 @@ describe("an EU session card for a session whose only applicable tests are infor
     ).toBe(true);
   });
 
-  it("reads so also when the contract holds a must-have requirement that no test of the session applied to", async () => {
-    // art99 is a must-have of the contract that the bundle has no test for.
+  it("reads so also when the contract holds a must-have requirement that did not apply to the session", async () => {
+    // art26.allowed_action_rules is a must-have: it applies to task-0 (met)
+    // and has no test in task-1, whose other tests are all informational.
     const text = JSON.stringify({
       id: "eu-ai-act-obligations",
       version: "0.1.0",
-      requirements: [
-        ...ids.map((id) => ({ id, tier: "informational" })),
-        { id: "art99.not_in_this_bundle", tier: "must_have" },
-      ],
+      requirements: ids.map((id) => ({
+        id,
+        tier:
+          id === "art26.allowed_action_rules" ? "must_have" : "informational",
+      })),
     });
     const { bundle } = await sealedComplianceBundle();
     const root = document.createElement("main");
@@ -1121,11 +1123,14 @@ describe("an EU session card for a session whose only applicable tests are infor
     });
     expect(
       root.querySelector('[data-headline="groups"]')!.textContent,
-    ).toContain("2 had only informational requirements that applied.");
-    const sessionPills = [
-      ...root.querySelectorAll<HTMLElement>("[data-session] .conv-h .pill"),
-    ].map((p) => p.dataset.pill);
-    expect(sessionPills).toEqual(["informational", "informational"]);
+    ).toContain("1 had only informational requirements that applied.");
+    const pillOf = (task: string) =>
+      root.querySelector<HTMLElement>(
+        `[data-session="tau2:airline:${task}:trial-0"] .conv-h .pill`,
+      )!.dataset.pill;
+    expect(pillOf("task-1")).toBe("informational");
+    // task-0's must-have applied: its card keeps the raw pill.
+    expect(pillOf("task-0")).not.toBe("informational");
   });
 
   it("agrees with the headline's none-counted reading", async () => {
