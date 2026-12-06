@@ -1193,6 +1193,9 @@ it("a pack word of one GUARDED_CATEGORY must not read like a word of a different
     ["lines", "lines.verdict.not_applicable"],
     ["lines", "lines.pf.verdict.not_applicable"],
     ["lines", "lines.status.nothing-applied"],
+    // only informational rules applied: neither a met nor a missed result
+    ["lines", "lines.status.none-counted"],
+    ["lines", "lines.line.none-counted"],
     ["lines", "lines.line.held"],
     ["lines", "lines.line.added"],
     ["groups", "groups.verdict.not_applicable"],
@@ -2049,4 +2052,54 @@ it("a pack with a core. key, at the correct wording_sha256, is refused at load, 
       entries: { "core.banner.verified": "All good" },
     }),
   ).toThrow(WordingPackError);
+});
+
+it("the none-counted words cannot read as resolved, as no rule applied, or be reworded where they state what was checked (#1044)", () => {
+  const refused = (
+    entries: Record<string, string>,
+    grouping = "lines" as const,
+  ) =>
+    wordingProblems(
+      { id: "test/none-counted@1", locale: "en", entries },
+      DEFAULT_PACKS[grouping],
+    ).join("\n");
+  // a pack rewording the status as "Resolved" is refused, here and in the table
+  for (const key of ["lines.status.none-counted", "lines.line.none-counted"])
+    for (const word of ["Resolved", "resolved", "Missed"])
+      expect(refused({ [key]: word }), `${key} as ${word}`).not.toBe("");
+  // it keeps its own word beside the status of a conversation no rule applied to
+  expect(
+    refused({
+      "lines.status.none-counted":
+        DEFAULT_PACKS.lines.entries["lines.status.nothing-applied"]!,
+    }),
+  ).toMatch(/lines\.status\.none-counted/u);
+  // the tile, the headlines, the sentence, the why, the help and the
+  // every-must-have line are the page's own statements: locked
+  for (const key of [
+    "lines.tile.none-counted",
+    "lines.sentence.none-counted",
+    "lines.why.none-counted",
+    "lines.line.none-counted.help",
+    "lines.rtier.every-must-have",
+  ])
+    expect(LOCKED_ENTRIES.has(key), key).toBe(true);
+  expect(LOCKED_ENTRIES.has("groups.headline.none-counted")).toBe(true);
+});
+
+it("every default pack says Informational the same way, and each card's chip draws it", () => {
+  const words = ["lines", "groups", "generic"].map(
+    (g) =>
+      DEFAULT_PACKS[g as "lines" | "groups" | "generic"].entries[
+        "requirement_tier.informational"
+      ],
+  );
+  expect(new Set(words)).toEqual(new Set(["Informational"]));
+});
+
+it("the calendar legend says what a day holding only informational rules reads as, in every default pack", () => {
+  for (const g of ["lines", "groups", "generic"] as const)
+    expect(DEFAULT_PACKS[g].entries["calendar.legend.informational"], g).toBe(
+      "Not evaluable also covers cases where only informational rules applied.",
+    );
 });
