@@ -669,7 +669,19 @@ describe("Codex round 1 (#478): the signature claim, accepted entries, sources a
     expect(page.L0.querySelectorAll('[data-history="row"]')).toHaveLength(
       input.deals.length,
     );
-    expect(page.L0.textContent).toContain(words["card.term.yours.label"]!);
+    // Every row that has a holder's term says so, a shop purchase's among them: dropping /5 from the by-rows read loses them.
+    const label = words["card.term.yours.label"]!;
+    const withTerm = (d: Json) =>
+      d.rows.some((r: Json) => r.owed_by === "holder");
+    const drawn = [...page.L0.querySelectorAll('[data-history="row"]')].filter(
+      (r) => r.textContent!.includes(label),
+    ).length;
+    expect(drawn).toBe(input.deals.filter(withTerm).length);
+    expect(
+      input.deals.filter(
+        (d: Json) => d.counterparty_class === "shop_preauth" && withTerm(d),
+      ).length,
+    ).toBeGreaterThan(0);
     expect(page.text).not.toContain("undefined");
   });
 

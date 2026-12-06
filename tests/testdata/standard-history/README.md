@@ -1,6 +1,8 @@
 # History card (standard_history/1) fixtures
 
-Every `*.bundle.json` here was written by a real capsulectl, built from
+The `v5-*`, `neg-v5-*` and `deal-store-v5-own` fixtures are the `standard_history/5` ones, cut as the last section says; the rest of this part is about the `/1` fixtures.
+
+Every `*.bundle.json` here (the `/1` ones) was written by a real capsulectl, built from
 capsule-cli `f19729c15c88e8eba5e11cf62954c99cdc0f25d2` (main), by
 `examples/standard-history/cut_fixtures.sh` on a scratch profile, and
 `verify/<name>.json` is what `capsulectl verify --bundle` printed for it:
