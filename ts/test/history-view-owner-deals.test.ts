@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
   buildHistoryView,
+  historyElementToDom,
   historyViewHtml,
   renderHistoryView,
 } from "../src/history-view.js";
@@ -808,6 +809,28 @@ describe("sample deals on the owner page (capsule-viewer#871)", () => {
     expect(
       page.querySelector('[data-history="stamp-legend"]')?.textContent,
     ).toBe("○ not checked here");
+  });
+
+  it("a tree drawn with buildHistoryView and historyElementToDom opens its tiles as renderHistoryView does (#918)", () => {
+    const built = buildHistoryView(run());
+    expect(built.ok).toBe(true);
+    if (!built.ok) return;
+    const host = document.createElement("div");
+    document.body.append(host);
+    host.append(historyElementToDom(built.tree, document));
+    const tile = host.querySelector('[data-badge="witnessed"]') as HTMLElement;
+    const line = host.querySelector(
+      '[data-tile-line="witnessed"]',
+    ) as HTMLElement;
+    expect(line.hidden).toBe(true);
+    tile.querySelector<HTMLElement>(".cvh-stamp-state")!.click();
+    expect(line.hidden).toBe(false);
+    expect(tile.querySelector("button")?.getAttribute("aria-expanded")).toBe(
+      "true",
+    );
+    tile.click();
+    expect(line.hidden).toBe(true);
+    host.remove();
   });
 
   it("a static page keeps its Backed-by names as links to the check rows; only a scripted page has buttons (#918)", () => {

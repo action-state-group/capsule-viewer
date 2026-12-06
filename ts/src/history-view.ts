@@ -471,7 +471,33 @@ export function historyElementToDom(
   for (const [n, v] of node.attrs) out.setAttribute(n, v);
   for (const child of node.children)
     out.appendChild(historyElementToDom(child, doc));
+  if (node.tag === "li") wireTile(out, node);
   return out;
+}
+
+/**
+ * A Backed-by tile of a scripted owner page opens its line in place (#918): the whole tile (ring, name and state) toggles the
+ * button's `aria-expanded` and the `hidden` of the line the button controls. It is wired here, where every caller's tree becomes
+ * DOM, so a page drawn with `buildHistoryView` and this function opens its tiles as `renderHistoryView` does.
+ */
+function wireTile(li: Element, node: HistoryElement): void {
+  const button = node.children.find(
+    (c): c is HistoryElement =>
+      typeof c !== "string" &&
+      c.tag === "button" &&
+      c.attrs.some(([n]) => n === "data-tile-button"),
+  );
+  if (button === undefined) return;
+  const id = button.attrs.find(([n]) => n === "aria-controls")?.[1];
+  if (id === undefined) return;
+  li.addEventListener("click", () => {
+    const control = li.querySelector("button[data-tile-button]");
+    const line = li.ownerDocument.getElementById(id);
+    if (control === null || line === null) return;
+    const open = control.getAttribute("aria-expanded") !== "true";
+    control.setAttribute("aria-expanded", open ? "true" : "false");
+    line.hidden = !open;
+  });
 }
 
 // --- reading the input -----------------------------------------------------
@@ -6943,26 +6969,7 @@ export function renderHistoryView(
       );
   container.replaceChildren(node);
   if (built.ok && options.localTime !== false) localTimes(container, overlay);
-  if (built.ok) wireTiles(container);
   return built.ok;
-}
-
-/**
- * The Backed-by tiles of a scripted owner page open their line in place (#918): each button toggles `aria-expanded` and the
- * `hidden` of the line it controls.
- */
-function wireTiles(container: Element): void {
-  for (const button of container.querySelectorAll("button[data-tile-button]")) {
-    const id = button.getAttribute("aria-controls");
-    const line =
-      id === null ? null : container.querySelector<HTMLElement>(`[id="${id}"]`);
-    if (line === null) continue;
-    button.addEventListener("click", () => {
-      const open = button.getAttribute("aria-expanded") !== "true";
-      button.setAttribute("aria-expanded", open ? "true" : "false");
-      line.hidden = !open;
-    });
-  }
 }
 
 /**
@@ -7153,6 +7160,7 @@ export const historyViewStyles = `${HISTORY_TOKENS_CSS}.cv-history{--cvh-ink:var
 .cvh-check-row[data-state=failed]>details>summary>.cvh-trust-sub{color:var(--cvh-bad)}
 .cvh-check-line{margin:0;padding:0 0 12px calc(1.25rem + 10px);font-size:12px;line-height:1.5;color:var(--cvh-slate)}
 @media (max-width:480px){.cvh-check-row>details>summary>.cvh-trust-sub{grid-column:2;grid-row:2;text-align:left;max-width:none}}
+.cvh-badge-item:has(>.cvh-tile-button){cursor:pointer}
 .cvh-tile-button{width:100%;padding:0;background:none;border:0;font:inherit;color:inherit;cursor:pointer;text-align:inherit}
 .cvh-tile-line{margin:0;font-size:13px;line-height:1.5;color:var(--cvh-slate);text-align:center}
 .cvh-tile-lines{display:contents}

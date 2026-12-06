@@ -470,6 +470,17 @@ describe.skipIf(executablePath === undefined)(
           await context.close();
         });
       }
+      it("the whole tile opens its line: the ring and the state word as well as the name (#918)", async () => {
+        const { page, context } = await ownerPage("owner-deals-v5", 393);
+        const button = page.locator('button[data-tile-button="witnessed"]');
+        await page.locator('[data-badge="witnessed"] .cvh-stamp-state').click();
+        expect(await button.getAttribute("aria-expanded")).toBe("true");
+        await page.locator('[data-badge="witnessed"]').click({
+          position: { x: 40, y: 20 },
+        });
+        expect(await button.getAttribute("aria-expanded")).toBe("false");
+        await context.close();
+      });
       it("the opened lines say the words the issue and the rulings give", async () => {
         const { page, context } = await ownerPage("owner-deals-v5", 393);
         const text = async (k: string): Promise<string> => {
