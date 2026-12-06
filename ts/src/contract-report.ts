@@ -643,7 +643,13 @@ export async function renderContractReport(
   // subject history, gated by the stated copy). One view never mixes two.
   const committed = caseContactsOf(sealed);
   if (committed !== undefined) {
-    const { contactExtra: _extra, ...rest } = source;
+    // The roots are the only source then: neither the history's grouping
+    // nor its "not grouped in this copy" applies to any case.
+    const {
+      contactExtra: _extra,
+      contactWithheld: _withheld,
+      ...rest
+    } = source;
     source = {
       ...rest,
       contactOf: (caseId) => committed.get(caseId),

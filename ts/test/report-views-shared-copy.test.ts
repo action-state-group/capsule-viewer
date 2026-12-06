@@ -141,15 +141,35 @@ describe("contacts on a shared copy", () => {
 // case's subject id gives none, and the shared copy names each by its short
 // label only.
 describe("committed contacts", () => {
+  const MEMBER = "x-airline-support-outcomes";
   const A = `abcdef${"1".repeat(54)}0000`;
   const C = `123456${"3".repeat(54)}9999`;
 
   async function sealed(
     contact: NonNullable<NestedOptions["contact"]>,
     fault?: NestedOptions["fault"],
+    /** Also carry an operator-tier subject history for the first four cases. */
+    history = false,
   ): Promise<{ bundle: Obj; cases: string[] }> {
     const source = testdata("outcome-report-bundle.json");
     const cases = conversationsOf(source);
+    if (history) {
+      const doc = testdata("subject-history", "result-v0-operator.json");
+      const block = JSON.parse(
+        JSON.stringify((doc[MEMBER] as Obj).subject_history),
+      ) as Obj;
+      const renamed: Obj = {};
+      Object.values(block.conversations as Obj)
+        .slice(0, 4)
+        .forEach((v, i) => {
+          const entry = { ...(v as Obj) };
+          delete entry.follow_up_of;
+          renamed[cases[i]!] = entry;
+        });
+      block.conversations = renamed;
+      (((source.disclosures as Obj).result as Obj).agent_input as Obj)[MEMBER] =
+        { subject_history: block };
+    }
     makeCaseSet(source, { from: "2025-06-01", to: "2025-06-30" });
     await statePins(source, () => "mock");
     await nestCases(source, {
@@ -207,5 +227,31 @@ describe("committed contacts", () => {
     expect(heads).toEqual(["Contact abcdef…0000", "Contact 123456…9999"]);
     const drawn = page.documentElement.outerHTML;
     for (const key of [A, C]) expect(drawn.includes(key), key).toBe(false);
+  }, 240_000);
+
+  it("the roots alone decide: a case with no committed contact reads No contact recorded, though the copy holds back a history handle for it", async () => {
+    const { bundle, cases } = await sealed(
+      (i) => [A, A, C][i],
+      undefined,
+      true,
+    );
+    const built = await buildPresentation(bundle, {
+      presentation: "auto",
+      audience: "*",
+      runtime: { code: runtime },
+      format: "static",
+    });
+    if (built.format !== "static") throw new Error("static expected");
+    const panel = openDom(built.html).window.document.querySelector(
+      '[data-view-panel="contact"]',
+    )!;
+    expect(panel.querySelector('[data-group="withheld"]')).toBeNull();
+    expect(panel.textContent).not.toContain("not grouped in this copy");
+    const unknown = [
+      ...panel.querySelectorAll<HTMLElement>(
+        '.vs-group[data-group="unknown"] .vs-row',
+      ),
+    ].map((r) => r.dataset.rowCase);
+    expect(unknown).toContain(cases[3]);
   }, 240_000);
 });

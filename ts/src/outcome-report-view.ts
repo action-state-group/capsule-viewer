@@ -3624,7 +3624,8 @@ function linesViewSource(
     // Recorded in the Result's subject history, but not grouped on this
     // copy (a tier it may not group, or one the copy's scope holds back).
     contactWithheld: (caseId) =>
-      recorded?.entries.has(caseId) === true && slice?.grouped !== true,
+      recorded?.entries.get(caseId)?.recordsHandle === true &&
+      slice?.grouped !== true,
     contactExtra: subject,
     verdictWord: (verdict) => w.t(`lines.verdict.${verdict}`),
   };

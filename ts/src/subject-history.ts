@@ -55,6 +55,12 @@ export interface SubjectEntry {
   readonly handle?: string;
   /** Read only when `grouped`, as `handle`: the id of the conversation this one follows up. */
   readonly followUpOf?: string;
+  /**
+   * Whether the entry records a customer handle (64 hex), on any tier: a
+   * copy that may not group it still knows a contact is recorded, and says
+   * so without the handle (capsule-viewer#801, Sherlock2's wording ruling).
+   */
+  readonly recordsHandle: boolean;
 }
 
 export interface SubjectHistory {
@@ -138,6 +144,9 @@ function readEntry(value: unknown, grouped: boolean): SubjectEntry | undefined {
   }
   return {
     requestLabels: labels as string[],
+    recordsHandle:
+      typeof value.customer_handle === "string" &&
+      HEX64.test(value.customer_handle),
     ...(bandExponent === undefined ? {} : { bandExponent }),
     ...(halves === undefined ? {} : { halves }),
     ...(handle === undefined ? {} : { handle }),

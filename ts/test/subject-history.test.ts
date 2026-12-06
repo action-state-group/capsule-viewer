@@ -277,6 +277,34 @@ describe("subject-history page", () => {
       ).toEqual(["withheld"]);
     });
 
+  it("an ungrouped copy puts only a conversation whose entry records a handle under Contact not grouped in this copy", async () => {
+    let bare = "";
+    const root = await page(
+      bundleWith(operator, (block) => {
+        const conversations = block.conversations as Obj;
+        bare = Object.keys(conversations)[0]!;
+        delete (conversations[bare] as Obj).customer_handle;
+      }),
+      undefined,
+      "unstated",
+    );
+    const panel = root.querySelector<HTMLElement>(
+      '[data-view-panel="contact"]',
+    )!;
+    const casesIn = (group: string): string[] => [
+      ...new Set(
+        [
+          ...panel.querySelectorAll<HTMLElement>(
+            `.vs-group[data-group="${group}"] .vs-row`,
+          ),
+        ].map((r) => r.dataset.rowCase!),
+      ),
+    ];
+    expect(casesIn("unknown")).toEqual([bare]);
+    expect(casesIn("withheld")).not.toContain(bare);
+    expect(casesIn("withheld").length).toBeGreaterThan(0);
+  });
+
   it("operator tier on the holder's own copy: By contact groups the customer's conversations under its short handle", async () => {
     const root = await page(bundleWith(operator));
     const panel = root.querySelector<HTMLElement>(
