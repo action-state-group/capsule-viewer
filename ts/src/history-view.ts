@@ -28,6 +28,7 @@ import { DEALING_WORDING } from "./dealing-wording.js";
 import { HISTORY_TOKENS_CSS } from "./history-view-tokens.generated.js";
 import { sealShapes } from "./seal-shapes.js";
 import {
+  checkCard,
   dealCounted,
   StandardHistoryInputError,
 } from "./standard-history-card.js";
@@ -1488,6 +1489,8 @@ interface CardObject {
     readonly undecided: number;
   };
   readonly waiting: number;
+  /** Under /5 (SH 14): how many counted deals were shop purchases paid up front, of how many counted. */
+  readonly shopPreauth?: { readonly of: number; readonly count: number };
   readonly asOf: Instant | undefined;
   readonly deals: readonly CardDeal[] | undefined;
   /** The card's own `disputes.received` tally (AAC SH §5.4), when the card carries `disputes`. */
@@ -1618,9 +1621,28 @@ function readCardDoc(r: Reader, doc: Json): CardObject | undefined {
   const derivation = card["derivation"];
   if (
     typeof derivation !== "string" ||
-    !/^standard_history\/[1-4]$/u.test(derivation)
+    !/^standard_history\/[1-5]$/u.test(derivation)
   )
     return bad("its card is not a standard_history card");
+  // Under /5 the card's own check (standard-history-card.ts, SH 14) holds what `verify` does not read: every deal in
+  // the window is counted (`in_window.not_counted` is 0) and `shop_preauth` is a tally of them. A card that fails it
+  // is refused here, never drawn as a passing card.
+  let shopPreauth: CardObject["shopPreauth"];
+  if (derivation === "standard_history/5") {
+    const props = checkCard(card, null, null, null, derivation);
+    if (
+      props.card_form !== "PASS" ||
+      props.counts_integral !== "PASS" ||
+      props.denominator !== "PASS"
+    )
+      return bad("its standard_history/5 card does not hold SH 14");
+    const sp = card["shop_preauth"];
+    const spOf = isObj(sp) ? count(sp["of"]) : undefined;
+    const spCount = isObj(sp) ? count(sp["count"]) : undefined;
+    if (spOf === undefined || spCount === undefined || spCount > spOf)
+      return bad("its card's shop_preauth is not a tally");
+    shopPreauth = { of: spOf, count: spCount };
+  }
   const oc = card["outcomes"];
   if (
     isObj(oc) &&
@@ -1780,6 +1802,8 @@ function readCardDoc(r: Reader, doc: Json): CardObject | undefined {
       didNotHold: `card:${cardP}/outcomes/did_not_hold`,
       undecided: `card:${cardP}/outcomes/undecided`,
       waiting: `card:${cardP}/not_counted/no_witness_time`,
+      shopCount: `card:${cardP}/shop_preauth/count`,
+      shopOf: `card:${cardP}/shop_preauth/of`,
       ...Object.fromEntries(
         DISPUTE_OUTCOMES.map((k) => [
           `dr:${k}`,
@@ -1793,6 +1817,7 @@ function readCardDoc(r: Reader, doc: Json): CardObject | undefined {
     signedAt,
     outcomes: { of, held, didNotHold, undecided },
     waiting,
+    ...(shopPreauth === undefined ? {} : { shopPreauth }),
     ...dr,
     asOf,
     deals,
@@ -2383,6 +2408,12 @@ function drawCardParts(f: CardFrame): CardParts {
         : `input:/sample_outcomes/${k === "didNotHold" ? "did_not_hold" : k}`;
     return markedDerived("grouped_minus", [ref, sub], text);
   };
+  const shopV = (k: "shopCount" | "shopOf", n: number): string => {
+    const ref = obj.refs?.[k];
+    return ref === undefined
+      ? grouped(String(n))
+      : markedDerived("grouped", [ref], grouped(String(n)));
+  };
   const slotNum = (s: Slot, which: "k" | "n"): string =>
     s.src === undefined || s.through === undefined
       ? String(s.through?.[which])
@@ -2571,7 +2602,12 @@ function drawCardParts(f: CardFrame): CardParts {
     ? say("card.counts.sample_unsplit")
     : oc.of === 0
       ? say("card.counts.none")
-      : plural("card.counts", oc.of, {}, cnt("of", oc.of)) +
+      : plural(
+          obj.shopPreauth === undefined ? "card.counts" : "card.counts.v5",
+          oc.of,
+          {},
+          cnt("of", oc.of),
+        ) +
         (oc.didNotHold === 0 && oc.undecided === 0
           ? say(
               oc.of === 1
@@ -2645,6 +2681,18 @@ function drawCardParts(f: CardFrame): CardParts {
               : say("card.reported", { name: nameV }),
         ),
         disputesLine(),
+        // Under /5 (SH 14, Sherlock2 ops ed8b6bbf): the card's count of shop purchases beside the outcomes, shown at 0 too.
+        // Hidden where the outcomes are (sample deals the caller did not split out): the figure is the whole card's.
+        obj.shopPreauth === undefined || unsplit
+          ? null
+          : el(
+              "p",
+              { class: "cvh-hero-note", "data-history": "shop-preauth" },
+              say("card.shop_preauth.v5", {
+                n: shopV("shopCount", obj.shopPreauth.count),
+                of: shopV("shopOf", obj.shopPreauth.of),
+              }),
+            ),
         obj.waiting > 0
           ? el(
               "p",
@@ -3326,7 +3374,11 @@ function drawCardParts(f: CardFrame): CardParts {
           : el(
               "p",
               { class: "cvh-row-detail", "data-history": "not-counted" },
-              say("card.row.not_counted"),
+              say(
+                obj.shopPreauth === undefined
+                  ? "card.row.not_counted"
+                  : "card.row.not_counted.v5",
+              ),
             ),
         el(
           "div",
@@ -4126,6 +4178,16 @@ function moduleCardObject(mc: ModuleCard): CardObject {
       undecided: num(oc["undecided"]),
     },
     waiting: num(nc["no_witness_time"]),
+    // The card's check (SH 14) already held `shop_preauth` a tally of the counted deals under /5.
+    ...(card["derivation"] === "standard_history/5" &&
+    isObj(card["shop_preauth"])
+      ? {
+          shopPreauth: {
+            of: num(card["shop_preauth"]["of"]),
+            count: num(card["shop_preauth"]["count"]),
+          },
+        }
+      : {}),
     asOf: typeof asOf === "string" ? parseInstant(asOf) : undefined,
     deals,
     // A module card is drawn only after the card's own check accepted it, and that check refuses a `disputes` that
