@@ -76,13 +76,15 @@ rules bind it:
   contract marks informational; a row whose tier is not stated stays in them. A conversation or
   session with no must-have or not-stated rule that applied, and an informational rule with a
   result (a verdict other than not applicable, out of scope or no claim), is not read as one to
-  which nothing applied: it has a status of its own, shown with its own words, counted on its own
-  line and tile and in the headline, neither resolved nor missed, and its informational rules stay
-  drawn under their tier. An informational rule with no result leaves it as one to which nothing
-  applied. When every rule the page draws is must-have under the contract, the page draws no tier
-  chips and no tier sections, uses the untiered footnote, and states in L0 that every rule is
-  must-have in place of the split totals; any other mix, a contract whose drawn rules are all
-  informational included, draws chips, sections and the split totals. The sealed aggregate
+  which nothing applied: it has a status of its own, shown with its own words and neither
+  resolved nor missed. The Outcomes (`lines`) grouping counts it on its own line, tile and
+  headline part and keeps its informational rules drawn under their tier; the EU AI Act
+  (`groups`) grouping counts it on its own headline part. An informational rule with no result
+  leaves it as one to which nothing applied. In the Outcomes grouping, when every rule the page
+  draws is must-have under the contract, the page draws no tier chips and no tier sections, uses
+  the untiered footnote, and states in L0 that every rule is must-have in place of the split
+  totals below; any other mix, a contract whose drawn rules are all informational included,
+  draws chips, sections and the split totals. The EU AI Act grouping always draws them. The sealed aggregate
   the core strip shows is the producer's and counts every claim, so when the Result has an
   informational row the module says, in L0, that the sealed result counts informational rows and
   its derived lines do not. With a contract, the module also states the must-have totals in L0: the

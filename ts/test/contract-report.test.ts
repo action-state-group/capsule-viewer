@@ -2078,6 +2078,7 @@ it("the none-counted words cannot read as resolved, as no rule applied, or be re
   // every-must-have line are the page's own statements: locked
   for (const key of [
     "lines.tile.none-counted",
+    "lines.headline.none-counted",
     "lines.sentence.none-counted",
     "lines.why.none-counted",
     "lines.line.none-counted.help",

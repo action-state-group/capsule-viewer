@@ -854,7 +854,8 @@ const convWith =
     return (
       c !== undefined &&
       conversationStatus(c, gatingOf(c, tierOf)) === status &&
-      extra(counts(c))
+      // The page counts the rules in the conversation's answer (`gating`), not every rule it holds.
+      extra(counts(gatingOf(c, tierOf)?.counted.get(c) ?? c))
     );
   };
 

@@ -1170,6 +1170,7 @@ export const LOCKED_ENTRIES: ReadonlySet<string> = new Set([
   "lines.why.undecided.none",
   "lines.sentence.nothing-applied",
   "lines.sentence.none-counted",
+  "lines.headline.none-counted",
   "lines.note.not-applicable",
   // The EU AI Act Results.
   "groups.producer.title",
