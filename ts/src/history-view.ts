@@ -2603,7 +2603,11 @@ function drawCardParts(f: CardFrame): CardParts {
   const counts = unsplit
     ? say("card.counts.sample_unsplit")
     : oc.of === 0
-      ? say("card.counts.none")
+      ? say(
+          obj.shopPreauth === undefined
+            ? "card.counts.none"
+            : "card.counts.none.v5",
+        )
       : plural(
           obj.shopPreauth === undefined ? "card.counts" : "card.counts.v5",
           oc.of,
@@ -2691,7 +2695,7 @@ function drawCardParts(f: CardFrame): CardParts {
           : el(
               "p",
               { class: "cvh-hero-note", "data-history": "shop-preauth" },
-              say("card.shop_preauth.v5", {
+              say(owner ? "card.shop_preauth.v5.own" : "card.shop_preauth.v5", {
                 n: shopV("shopCount", obj.shopPreauth.count),
                 of: shopV("shopOf", obj.shopPreauth.of),
               }),

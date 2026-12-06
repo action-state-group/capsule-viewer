@@ -165,6 +165,8 @@
     "card.counts.other": "{n} deals",
     "card.counts.v5.one": "1 deal in the window",
     "card.counts.v5.other": "{n} deals in the window",
+    "card.counts.none.v5": "No deals in the window.",
+    "card.shop_preauth.v5.own": "{n} of {of} counted deals were shop purchases paid up front. That is how your records say each deal was paid; nobody else checked it.",
     "card.shop_preauth.v5": "{n} of {of} counted deals were shop purchases paid up front. That is how the holder's records say each deal was paid; nobody else checked it.",
     "card.counts.all.one": ", and it was met.",
     "card.counts.all": ", every one was met.",

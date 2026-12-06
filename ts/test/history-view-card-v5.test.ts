@@ -36,8 +36,8 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const DATA = join(ROOT, "tests", "testdata", "standard-history");
 const readJson = (path: string): Json => JSON.parse(readFileSync(path, "utf8"));
 const words = HISTORY_VIEW_WORDING.entries as Record<string, string>;
-const V5 = (n: number, of: number): string =>
-  `${n} of ${of} counted deals were shop purchases paid up front. That is how the holder's records say each deal was paid; nobody else checked it.`;
+const V5 = (n: number, of: number, own = false): string =>
+  `${n} of ${of} counted deals were shop purchases paid up front. That is how ${own ? "your" : "the holder's"} records say each deal was paid; nobody else checked it.`;
 
 const g = globalThis as Record<string, any>;
 let saved: unknown;
@@ -100,6 +100,10 @@ describe("the /5 words are the ruled ones", () => {
     );
     expect(words["card.counts.v5.one"]).toBe("1 deal in the window");
     expect(words["card.counts.v5.other"]).toBe("{n} deals in the window");
+    expect(words["card.counts.none.v5"]).toBe("No deals in the window.");
+    expect(words["card.shop_preauth.v5.own"]).toBe(
+      "{n} of {of} counted deals were shop purchases paid up front. That is how your records say each deal was paid; nobody else checked it.",
+    );
     expect(words["card.row.not_counted.v5"]).toBe(
       "Not counted: outside the window.",
     );
@@ -115,7 +119,11 @@ describe("a /5 card on the shaped-input page", () => {
       const p = shapedPage(name);
       const line = p.querySelector('[data-history="shop-preauth"]');
       expect(squash(line?.textContent)).toBe(
-        V5(card.shop_preauth.count, card.shop_preauth.of),
+        V5(
+          card.shop_preauth.count,
+          card.shop_preauth.of,
+          name.endsWith("-own"),
+        ),
       );
       expect(
         squash(p.querySelector('[data-history="top-line"]')?.textContent),
@@ -175,6 +183,49 @@ describe("a /5 card on the shaped-input page", () => {
     ).toContain("Outcome counts not shown");
   });
 
+  it("an empty /5 window reads 'No deals in the window.', not 'No deals yet.', with the figure at 0", () => {
+    const input: Json = standardPage("v5-shop-counted-shared");
+    const doc = JSON.parse(input["machine"]["text"]);
+    const card = doc.disclosures[doc.root].agent_input;
+    const zero = (v: any): any =>
+      typeof v === "number"
+        ? 0
+        : Array.isArray(v)
+          ? v.map(zero)
+          : v !== null && typeof v === "object"
+            ? Object.fromEntries(
+                Object.entries(v).map(([k, x]) => [k, zero(x)]),
+              )
+            : v;
+    for (const k of [
+      "outcomes",
+      "in_window",
+      "class_missing",
+      "roles",
+      "happened",
+      "local_times",
+      "not_honoured",
+      "remedied",
+      "shop_preauth",
+      "unpriced",
+      "disputes",
+    ])
+      card[k] = zero(card[k]);
+    card.bands = [];
+    input["machine"]["text"] = new TextDecoder().decode(jcs(doc));
+    input["machine"]["verify"]["bundle_digest"] = sha256Hex(
+      input["machine"]["text"],
+    );
+    const div = document.createElement("div");
+    expect(renderHistoryView(input, div)).toBe(true);
+    expect(
+      squash(div.querySelector('[data-history="top-line"]')?.textContent),
+    ).toBe("No deals in the window.");
+    expect(
+      squash(div.querySelector('[data-history="shop-preauth"]')?.textContent),
+    ).toBe(V5(0, 0));
+  });
+
   it("a /1 to /4 card draws no shop figure and keeps its words", () => {
     const p = shapedPage("person-shared");
     expect(p.querySelector('[data-history="shop-preauth"]')).toBeNull();
@@ -206,7 +257,7 @@ describe("a /5 card on the TS presentation module", () => {
 
   it("deal-store-v5-own: shows its 1 of 1", async () => {
     const text = await modulePage("deal-store-v5-own");
-    expect(squash(text)).toContain(V5(1, 1));
+    expect(squash(text)).toContain(V5(1, 1, true));
   });
 
   it("refuses the /5 card whose in_window.not_counted is not 0, drawing no outcomes", async () => {
