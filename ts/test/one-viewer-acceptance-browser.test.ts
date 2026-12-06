@@ -441,7 +441,15 @@ export async function violations(
       const want = checks[claim.id] ?? "absent";
       // The page re-checks none of the verifier's checks, so a pass is drawn "reported", never "passed" (#631).
       const drawn = want === "pass" ? "reported" : want;
-      if (claim.status !== drawn)
+      // The verifier has no `badge_signed` check: the page draws it "reported" from the three signature checks
+      // passing and every deal entry stamped by both, so it may read "reported" only when all three passed.
+      const badgeSigned =
+        claim.id === "badge_signed" &&
+        claim.status === "reported" &&
+        ["producer_signatures", "graph_closure", "per_record_membership"].every(
+          (k) => checks[k] === "pass",
+        );
+      if (claim.status !== drawn && !badgeSigned)
         add(
           `1:card row ${claim.id}:${claim.status} is not capsulectl's (${String(want)})`,
         );
@@ -1086,6 +1094,18 @@ describe.skipIf(executablePath === undefined)(
             expectLine: { ...s.expectLine!, text: "Expect: INVALID." },
           })),
         ).toMatch(/Expect line is not capsulectl's verdict/u);
+      });
+      it("a signed badge read 'reported' while one of the three signature checks is not a pass", async () => {
+        // graph_closure is not answered on this page, so "reported" has no ground (capsulectl-verify has no badge check).
+        const p = await clean(
+          "History card / person-shared, graph_closure not answered",
+        );
+        expect(
+          await after(p, (s) => ({
+            ...s,
+            claims: [...s.claims, { id: "badge_signed", status: "reported" }],
+          })),
+        ).toMatch(/card row badge_signed:reported is not capsulectl's/u);
       });
       it("a row whose status is not the input's", async () => {
         const p = await clean("historyViewDocument / muse-owner");
