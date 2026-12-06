@@ -275,7 +275,10 @@ describe.skipIf(executablePath === undefined)(
                 ? textNodes(record).flatMap((n) => rects(n))
                 : [];
               const seps = record
-                ? [...record.querySelectorAll('[data-key="deal.sep.dot"]')].map(
+                ? // The separator inside the "full words" pill is hidden: the pill is its own box (#826), so no "·" ever starts a line before it.
+                  [...record.querySelectorAll('[data-key="deal.sep.dot"]')]
+                  .filter((s) => s.getClientRects().length > 0)
+                  .map(
                     (s) => {
                       const t = textNodes(s)[0]!;
                       const i = t.data.indexOf("\u00b7");
@@ -379,14 +382,15 @@ describe.skipIf(executablePath === undefined)(
                 s,
                 `${name}: a "·" with no words beside it on its line`,
               ).toEqual({ left: true, right: true });
-            if (width === 1440)
-              expect(
-                got.lines,
-                `${name}: the record line at a desktop width`,
-              ).toBe(1);
+            // The deal receipt is one narrow card at every width (#814), so a record line wraps on a desktop too: it is one wrapping row
+            // (#826): two lines of text in the card at a desktop width, three at a phone's.
+            expect(
+              got.lines,
+              `${name}: the record line stays within its wrapped lines`,
+            ).toBeLessThanOrEqual(width === 393 ? 3 : 2);
           }
-          // At a phone's width the ruling's record line is too long for one line, so the wrap above is really exercised.
-          if (width === 393) expect(seen.ruling.lines).toBeGreaterThan(1);
+          // The ruling's record line is too long for one line in the card, so the wrap above is really exercised.
+          expect(seen.ruling.lines).toBeGreaterThan(1);
         } finally {
           await tab.close();
         }

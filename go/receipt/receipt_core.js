@@ -5607,7 +5607,10 @@
       if (step.seq !== null && vof(step.seq) !== null) place.push(w("deal.drawer.entry", { n: this.val(vof(step.seq), step.seq.src) }));
       parts.push(w("deal.sep.dot"), this.joined(place, "comma"));
     }
-    parts.push(w("deal.sep.dot"), w(step.shown ? "deal.drawer.words.here" : "deal.drawer.words.absent"));
+    // Whether the full words are in this copy is the line's pill (v14/v11); the separator before it stays with the text it follows.
+    // The separator stays in the text (a reader of the text hears "· full words in this copy") and is hidden in the pill, so a wrapped line never
+    // starts or ends with a "·".
+    parts.push(d.el("span", { class: "cv-rcpt-record__pill", "data-record-words": step.shown ? "here" : "absent" }, [w("deal.sep.dot"), w(step.shown ? "deal.drawer.words.here" : "deal.drawer.words.absent")]));
     return d.el("p", { class: "cv-rcpt-record", "data-step-record-line": "" }, parts);
   };
   // The agreement's own terms for its Sealed words box, where the copy states them: what was agreed, the price, when each term
@@ -5835,7 +5838,7 @@
   P.problemsRow = function (model) {
     var d = this.d;
     return d.el("li", { class: "cv-rcpt-proof__row cv-rcpt-proof__row--problems", "data-problems-row": "" }, [d.el("details", { class: "cv-rcpt-proof__details" }, [
-      d.el("summary", { class: "cv-rcpt-proof__summary" }, [d.el("span", { class: "cv-rcpt-proof__text" }, [d.el("span", { class: "cv-rcpt-proof__label" }, [w("deal.else.problems")])])]),
+      d.el("summary", { class: "cv-rcpt-proof__summary" }, [d.el("span", { class: "cv-rcpt-mark", "aria-hidden": "true" }, []), d.el("span", { class: "cv-rcpt-proof__text" }, [d.el("span", { class: "cv-rcpt-proof__label" }, [w("deal.else.problems")])])]),
       d.el("div", { class: "cv-rcpt-proof__more", "data-else": "problems" }, [this.note(this.problemText(model))]),
     ])]);
   };
