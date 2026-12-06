@@ -627,10 +627,10 @@ view draws once and links to; no card is added to it.
   no contact key for any conversation says so (`viewset.contact.none`) and
   lists every claim under "No contact recorded". A conversation whose
   contact is recorded but that this copy does not group (a subject history
-  the copy may not group, Contacts below) goes under "Contact not grouped in
+  the copy may not group, Contacts below) goes under "Contact withheld in
   this copy" (`viewset.contact.withheld`) instead, and a view with no
-  grouped contact then says "Contacts are not grouped in this copy."
-  (`viewset.contact.ungrouped`) in place of `viewset.contact.none`: the page
+  grouped contact then says "This copy withholds contacts, so its
+  conversations are not grouped by contact." (`viewset.contact.ungrouped`) in place of `viewset.contact.none`: the page
   states only what it knows (Sherlock2, PR review). No fixture in this
   repository, and neither of Steven's 12-04 week pages, carries a contact
   key, so on today's pages this view says that.
@@ -665,7 +665,7 @@ Act pages a claim of a case, `<case id>::<criterion>`; on the generic page a
 claim by its own id). Each view **partitions** the claims the module's
 requirement table counts today: every such claim falls in exactly one group
 of each view, a catch-all group included ("Not dated" when the page has no day
-calendar, "Not in the day calendar" when it has one; "Contact not grouped in
+calendar, "Not in the day calendar" when it has one; "Contact withheld in
 this copy" and "No contact recorded" in By contact), so each view's totals by verdict equal that table's, on
 every page, including a view that cannot sort its claims (all of them then
 sit in the catch-all). The views add no population of their own: how that
@@ -773,8 +773,8 @@ text for Sherlock2's wording review:
 | `viewset.contact.group` | `Contact {contact}` |
 | `viewset.contact.unknown` | `No contact recorded` |
 | `viewset.contact.none` | `No contact is recorded for these conversations.` |
-| `viewset.contact.withheld` | `Contact not grouped in this copy` |
-| `viewset.contact.ungrouped` | `Contacts are not grouped in this copy.` |
+| `viewset.contact.withheld` | `Contact withheld in this copy` |
+| `viewset.contact.ungrouped` | `This copy withholds contacts, so its conversations are not grouped by contact.` |
 | `viewset.obligation.pick` | `Obligation` |
 
 The Outcomes pack says "rule" where the others say "obligation": `All

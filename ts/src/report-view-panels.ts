@@ -91,7 +91,7 @@ export interface ViewSource {
   /**
    * Whether the case's contact is recorded but this copy does not group it
    * (a subject history the copy may not group): such a case reads "Contact
-   * not grouped in this copy", never "No contact recorded" (Sherlock2,
+   * withheld in this copy", never "No contact recorded" (Sherlock2,
    * capsule-viewer#801 wording review).
    */
   readonly contactWithheld?: (caseId: string) => boolean;

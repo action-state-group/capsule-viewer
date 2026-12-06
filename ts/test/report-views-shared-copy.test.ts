@@ -110,7 +110,7 @@ describe("contacts on a shared copy", () => {
       for (const body of records) body.remove();
       // A copy that does not group them says so, never that none is
       // recorded (Sherlock2, PR review): its conversations go under
-      // "Contact not grouped in this copy".
+      // "Contact withheld in this copy".
       const contact = page.querySelector('[data-view-panel="contact"]')!;
       const heads = [...contact.querySelectorAll(".vs-group > h3")].map(
         (h) => h.textContent,
@@ -119,9 +119,9 @@ describe("contacts on a shared copy", () => {
       if (groups) expect(note).toBeNull();
       else {
         expect(note?.textContent).toBe(
-          "Contacts are not grouped in this copy.",
+          "This copy withholds contacts, so its conversations are not grouped by contact.",
         );
-        expect(heads).toContain("Contact not grouped in this copy");
+        expect(heads).toContain("Contact withheld in this copy");
         expect(contact.textContent).not.toContain(
           "No contact is recorded for these conversations.",
         );
@@ -246,7 +246,7 @@ describe("committed contacts", () => {
       '[data-view-panel="contact"]',
     )!;
     expect(panel.querySelector('[data-group="withheld"]')).toBeNull();
-    expect(panel.textContent).not.toContain("not grouped in this copy");
+    expect(panel.textContent).not.toContain("withheld in this copy");
     const unknown = [
       ...panel.querySelectorAll<HTMLElement>(
         '.vs-group[data-group="unknown"] .vs-row',

@@ -144,7 +144,7 @@ describe("By contact", () => {
 });
 
 describe("a copy that does not group its contacts (Sherlock2, PR review)", () => {
-  it("puts a case with a recorded contact under Contact not grouped in this copy, one with none under No contact recorded, and says so", () => {
+  it("puts a case with a recorded contact under Contact withheld in this copy, one with none under No contact recorded, and says so", () => {
     const body = document.body.appendChild(
       buildContactView(
         {
@@ -156,7 +156,7 @@ describe("a copy that does not group its contacts (Sherlock2, PR review)", () =>
       ),
     );
     expect(body.querySelector('[data-view-none="contact"]')?.textContent).toBe(
-      "Contacts are not grouped in this copy.",
+      "This copy withholds contacts, so its conversations are not grouped by contact.",
     );
     expect(body.textContent).not.toContain("No contact is recorded");
     const groups = [...body.querySelectorAll<HTMLElement>(".vs-group")];
@@ -166,7 +166,7 @@ describe("a copy that does not group its contacts (Sherlock2, PR review)", () =>
         casesOf(g),
       ]),
     ).toEqual([
-      ["Contact not grouped in this copy", ["c1", "c2", "c3", "c4"]],
+      ["Contact withheld in this copy", ["c1", "c2", "c3", "c4"]],
       ["No contact recorded", ["c5"]],
     ]);
     // One partition: the two catch-alls hold every claim once.

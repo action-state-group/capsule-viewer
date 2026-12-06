@@ -267,7 +267,7 @@ describe("subject-history page", () => {
       )!;
       expect(
         panel.querySelector('[data-view-none="contact"]')!.textContent,
-      ).toBe("Contacts are not grouped in this copy.");
+      ).toBe("This copy withholds contacts, so its conversations are not grouped by contact.");
       expect(
         [
           ...panel.querySelectorAll<HTMLElement>(
@@ -277,7 +277,7 @@ describe("subject-history page", () => {
       ).toEqual(["withheld"]);
     });
 
-  it("an ungrouped copy puts only a conversation whose entry records a handle under Contact not grouped in this copy", async () => {
+  it("an ungrouped copy puts only a conversation whose entry records a handle under Contact withheld in this copy", async () => {
     let bare = "";
     const root = await page(
       bundleWith(operator, (block) => {

@@ -644,7 +644,7 @@ export async function renderContractReport(
   const committed = caseContactsOf(sealed);
   if (committed !== undefined) {
     // The roots are the only source then: neither the history's grouping
-    // nor its "not grouped in this copy" applies to any case.
+    // nor its "withheld in this copy" applies to any case.
     const {
       contactExtra: _extra,
       contactWithheld: _withheld,
