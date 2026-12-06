@@ -28881,7 +28881,7 @@ ${S} .oi table.rules tr.grp td{font-family: var(--rpt-font-head);}
   }
   function builtCommit() {
     if (false) return void 0;
-    return commitPrefix("03b99571da71ba88011d112cea37274007247159");
+    return commitPrefix("1d43bd0726977ecc72577ae2f81367650a62e0d3");
   }
   var commit = builtCommit();
   var unreleased = true;
@@ -45627,6 +45627,7 @@ table.cv-rows tr[data-row-detail] > td { background: var(--aac-page-bg, #eef0f3)
       "card.row.outcome.undecided": "Not final, and this card does not say why",
       "card.row.amount.band": "{amount} or more (value band)",
       "row.amount.floor": "{amount} or more",
+      "row.amount.none": "No amount recorded",
       "card.row.agreed": "Agreed",
       "card.row.not_counted": "Not counted.",
       "card.row.both_halves": "Their signed agreement is in your records.",
@@ -47263,7 +47264,24 @@ table.cv-rows tr[data-row-detail] > td { background: var(--aac-page-bg, #eef0f3)
     for (const [n, v] of node2.attrs) out.setAttribute(n, v);
     for (const child of node2.children)
       out.appendChild(historyElementToDom(child, doc));
+    if (node2.tag === "li") wireTile(out, node2);
     return out;
+  }
+  function wireTile(li, node2) {
+    const button = node2.children.find(
+      (c) => typeof c !== "string" && c.tag === "button" && c.attrs.some(([n]) => n === "data-tile-button")
+    );
+    if (button === void 0) return;
+    const id = button.attrs.find(([n]) => n === "aria-controls")?.[1];
+    if (id === void 0) return;
+    li.addEventListener("click", () => {
+      const control = li.querySelector("button[data-tile-button]");
+      const line = li.closest(".cv-history")?.querySelector(`[id="${id}"]`);
+      if (control === null || line === null || line === void 0) return;
+      const open = control.getAttribute("aria-expanded") !== "true";
+      control.setAttribute("aria-expanded", open ? "true" : "false");
+      line.hidden = !open;
+    });
   }
   var Reader2 = class {
     reasons = [];
@@ -47901,6 +47919,17 @@ table.cv-rows tr[data-row-detail] > td { background: var(--aac-page-bg, #eef0f3)
     const padded = a.value.padStart(a.scale + 1, "0");
     const whole = padded.slice(0, padded.length - a.scale);
     return `${grouped(whole)}.${padded.slice(padded.length - a.scale)} ${a.code}`;
+  }
+  function rowAmountText(a) {
+    if (a.code !== "BTC") return amountText(a);
+    const finer = a.scale - 11;
+    if (finer > 0 && !(a.value === "0" || a.value.endsWith("0".repeat(finer))))
+      return amountText(a);
+    const msat = a.value === "0" ? "0" : finer > 0 ? a.value.slice(0, -finer) : a.value + "0".repeat(-finer);
+    const whole = msat.length > 3 ? msat.slice(0, -3) : "0";
+    const thousandths = msat.slice(-3).padStart(3, "0").replace(/0+$/u, "");
+    const sat = thousandths === "" ? grouped(whole) : `${grouped(whole)}.${thousandths}`;
+    return `${grouped(msat)} msat \xB7 ${sat} sat`;
   }
   function tierFloorText(currency, decade2) {
     if (currency === "BTC")
@@ -50192,8 +50221,8 @@ table.cv-rows tr[data-row-detail] > td { background: var(--aac-page-bg, #eef0f3)
       const a = x.amount;
       if (a === void 0) return void 0;
       const ptr = `input:${x.at}/amount`;
+      if (!x.floor) return markedDerived("amount_pair", [ptr], rowAmountText(a));
       const text3 = markedDerived("amount", [ptr], amountText(a));
-      if (!x.floor) return text3;
       return say2(
         "row.amount.floor",
         { amount: text3 },
@@ -50505,7 +50534,7 @@ table.cv-rows tr[data-row-detail] > td { background: var(--aac-page-bg, #eef0f3)
       const items = rows.map((x) => {
         const detail = [
           inputText(`${x.at}/outcome`, x.outcome),
-          ...x.amount !== void 0 ? [rowAmount(x)] : x.money !== void 0 ? [inputText(`${x.at}/money`, x.money)] : [],
+          ...x.amount !== void 0 ? [rowAmount(x)] : x.money !== void 0 ? [inputText(`${x.at}/money`, x.money)] : [say2("row.amount.none")],
           say2("row.opened", { at: minuteOf(x.opened) }),
           say2("row.last", { at: minuteOf(x.last) })
         ].join(" \xB7 ");
@@ -50771,7 +50800,12 @@ table.cv-rows tr[data-row-detail] > td { background: var(--aac-page-bg, #eef0f3)
         state: badgeStates[id],
         by: id === "signed" && statusOf2("both_sides_signed") === void 0 ? "none" : checks.find((c) => c.id === CHECK_OF_BADGE_EARLY[id])?.ranBy ?? ranBy,
         // The state is shown beside the explanation, as it is on the badge (one list, V6).
-        text: `${rowLead(badgeStates[id])}${text3}`
+        text: `${rowLead(badgeStates[id])}${text3}`,
+        // "None" is a fact: its opened line is the row's own words, "No countersignature" (u332).
+        line: id === "countersigned" && countersignNone ? say2("deals.trust.sub.none") : (
+          // A failed stamp says so on its opened line, as its row did before it opened.
+          badgeStates[id] === "failed" ? `${rowLead("failed")}${text3}` : text3
+        )
       })) : [],
       ...checks.map((c) => ({
         id: c.id,
@@ -50779,6 +50813,12 @@ table.cv-rows tr[data-row-detail] > td { background: var(--aac-page-bg, #eef0f3)
         state: stateWord(c.status, c.id),
         by: c.ranBy ?? ranBy,
         text: stateWord(c.status, c.id) === "not-checked" ? `${rowLead("not-checked")}${say2(`check.${c.id}`)}` : say2("check.line", {
+          status: say2(`trust.state.${stateWord(c.status, c.id)}`),
+          name: say2(`check.${c.id}`)
+        }),
+        // A check not run here says what "not checked here" means (u331); one that passed says what it covers; any other
+        // state keeps the row's own words, so an opened row never claims what its mark does not.
+        line: stateWord(c.status, c.id) === "not-checked" ? say2("unchecked.note") : stateWord(c.status, c.id) === "passed" ? say2(`check.${c.id}`) : say2("check.line", {
           status: say2(`trust.state.${stateWord(c.status, c.id)}`),
           name: say2(`check.${c.id}`)
         })
@@ -50833,6 +50873,8 @@ table.cv-rows tr[data-row-detail] > td { background: var(--aac-page-bg, #eef0f3)
       );
     const anchorKey = `${(rows[0]?.record ?? "page").replace(/[^A-Za-z0-9_-]/gu, "_")}`;
     const checkAnchor = (k) => `cvh-check-${anchorKey}-${k}`;
+    const tileOpens = dealsMode && options.static !== true;
+    const tileLineId = (k) => `cvh-tile-line-${anchorKey}-${k}`;
     let reached = true;
     const badges = drawRows && !noTotals ? el16(
       "ul",
@@ -50849,7 +50891,9 @@ table.cv-rows tr[data-row-detail] > td { background: var(--aac-page-bg, #eef0f3)
           // The v3 stamp: its state, then how many deals it covers ("Unchecked · 11 of 11" in the target; #713 step 8b).
           markedList(
             [
-              say2(`trust.state.${badgeStates[k]}`),
+              // A stamp not checked here leads with its mark alone; the legend beside the stamps names it (#815 item 2,
+              // Sherlock2).
+              badgeStates[k] === "not-checked" ? say2("trust.lead.not-checked") : say2(`trust.state.${badgeStates[k]}`),
               say2(
                 "tile.fraction",
                 {
@@ -50859,7 +50903,8 @@ table.cv-rows tr[data-row-detail] > td { background: var(--aac-page-bg, #eef0f3)
                 }[k]
               )
             ],
-            " \xB7 "
+            // The bare mark and its fraction read "○ 0 of 2" (Sherlock2); a state word keeps its dot.
+            badgeStates[k] === "not-checked" ? " " : " \xB7 "
           )
         );
         return el16(
@@ -50871,7 +50916,19 @@ table.cv-rows tr[data-row-detail] > td { background: var(--aac-page-bg, #eef0f3)
           },
           // The name goes to its check in "How you can trust this history" (an arrow: it goes elsewhere, #713 tap grammar), the state is
           // its own line beneath.
-          el16(
+          // On a scripted owner page the name is a button that opens its line in place, as the v3 targets do (#918); a static
+          // page keeps the jump to the check row.
+          tileOpens ? el16(
+            "button",
+            {
+              type: "button",
+              class: "cvh-stamp-name cvh-tile-button",
+              "aria-expanded": "false",
+              "aria-controls": tileLineId(k),
+              "data-tile-button": k
+            },
+            say2(`card.badge.${k}`)
+          ) : el16(
             "a",
             { class: "cvh-stamp-name", href: `#${checkAnchor(k)}` },
             say2(`card.badge.${k}`)
@@ -50880,6 +50937,16 @@ table.cv-rows tr[data-row-detail] > td { background: var(--aac-page-bg, #eef0f3)
           el16("span", { class: "cvh-stamp-state" }, state)
         );
       })
+    ) : null;
+    const badgeLegend = badges !== null && ["signed", "witnessed", "countersigned"].some(
+      (k) => badgeStates[k] === "not-checked" && !(k === "countersigned" && countersignNone)
+    ) ? el16(
+      "p",
+      {
+        class: "cvh-legend cvh-stamp-legend",
+        "data-history": "stamp-legend"
+      },
+      say2("card.legend.not_checked")
     ) : null;
     const CHECK_OF_BADGE = {
       signed: "both_sides_signed",
@@ -51137,7 +51204,7 @@ table.cv-rows tr[data-row-detail] > td { background: var(--aac-page-bg, #eef0f3)
             {
               // `cvh-check` rows are the input's checks, one each, carrying its status; the badge rows are
               // read from the rows' slots and are not checks of the input.
-              class: r2.status === void 0 ? "cvh-badge-row" : "cvh-check",
+              class: (r2.status === void 0 ? "cvh-badge-row" : "cvh-check") + (dealsMode && r2.line !== void 0 && !r2.none ? " cvh-check-row" : ""),
               ...r2.status !== void 0 ? { "data-status": r2.status } : {},
               "data-trust-row": r2.id,
               ...r2.id === "signed" || r2.id === "witnessed" || r2.id === "countersigned" ? { id: checkAnchor(r2.id) } : {},
@@ -51145,7 +51212,18 @@ table.cv-rows tr[data-row-detail] > td { background: var(--aac-page-bg, #eef0f3)
               "data-by": r2.by,
               ...r2.none ? { "data-fact": "none" } : {}
             },
-            ...dealsMode ? dealsTrustLine(r2) : [
+            ...dealsMode ? r2.line !== void 0 && !r2.none ? (
+              // A check row opens to one line saying what it covers and what it does not (#825), a native disclosure so a
+              // static page opens it too.
+              [
+                el16(
+                  "details",
+                  null,
+                  el16("summary", null, ...dealsTrustLine(r2)),
+                  el16("p", { class: "cvh-check-line" }, r2.line)
+                )
+              ]
+            ) : dealsTrustLine(r2) : [
               ...typeof r2.text === "string" ? [r2.text] : r2.text,
               // A failed owner page still says who ran each passed check (#793).
               ...ownerNamed ? (() => {
@@ -51373,14 +51451,13 @@ table.cv-rows tr[data-row-detail] > td { background: var(--aac-page-bg, #eef0f3)
               " "
             ] : []
           ),
-          ...x.amount !== void 0 || x.money !== void 0 || x.band !== void 0 ? [
-            el16(
-              "span",
-              { class: "cvh-deal-amount" },
-              el16("span", { class: "cvh-sep" }, " \xB7 "),
-              x.amount !== void 0 ? rowAmount(x) : x.money !== void 0 ? inputText(`${x.at}/money`, x.money) : tierOf(x)
-            )
-          ] : []
+          // A row with no amount, money or band says so (#815 item 3), a fact about the record, not that nothing was paid.
+          el16(
+            "span",
+            { class: "cvh-deal-amount" },
+            el16("span", { class: "cvh-sep" }, " \xB7 "),
+            x.amount !== void 0 ? rowAmount(x) : x.money !== void 0 ? inputText(`${x.at}/money`, x.money) : x.band !== void 0 ? tierOf(x) : say2("row.amount.none")
+          )
         ),
         // A ruled deal leads with the caller's own words, its result small beneath; any other deal leads with its result and keeps
         // the caller's words beneath (#713 step 8, the target's order).
@@ -51489,7 +51566,24 @@ table.cv-rows tr[data-row-detail] > td { background: var(--aac-page-bg, #eef0f3)
           ),
           dealTiles,
           badges === null ? null : el16("p", { class: "cvh-backed" }, say2("deals.backed")),
-          badges
+          badges,
+          badgeLegend,
+          badges !== null && tileOpens ? el16(
+            "div",
+            { class: "cvh-tile-lines", "data-history": "tile-lines" },
+            ...["signed", "witnessed", "countersigned"].map(
+              (k) => el16(
+                "p",
+                {
+                  class: "cvh-tile-line",
+                  id: tileLineId(k),
+                  "data-tile-line": k,
+                  hidden: ""
+                },
+                trustRows.find((r2) => r2.id === k)?.line ?? ""
+              )
+            )
+          ) : null
         ),
         el16(
           "section",
@@ -51552,6 +51646,7 @@ table.cv-rows tr[data-row-detail] > td { background: var(--aac-page-bg, #eef0f3)
           tiles,
           callout,
           badges,
+          badgeLegend,
           rowList,
           periodBlock,
           shares
@@ -51717,7 +51812,7 @@ table.cv-rows tr[data-row-detail] > td { background: var(--aac-page-bg, #eef0f3)
 .cvh-outcome .cvh-badge-item::before{content:"";display:grid;place-items:center;width:56px;height:56px;border-radius:50%;box-sizing:border-box;border:2.5px dashed var(--cvh-line);background:var(--cv-color-surface);position:relative;z-index:1;font-size:20px;font-weight:700;line-height:1;margin-bottom:6px}
 .cvh-outcome .cvh-badge-item::after{content:"";position:absolute;top:27px;right:50%;width:100%;border-top:2px dashed var(--cvh-line);z-index:0}.cvh-outcome .cvh-badge-item:first-child::after{display:none}.cvh-outcome .cvh-badge-joined::after{border-top-style:solid;border-top-color:var(--cv-color-text)}
 .cvh-outcome .cvh-badge-item[data-state=passed]::before{content:"\\2713";border:2.5px solid var(--cv-color-positive-fg);background:var(--cv-color-positive-bg);color:var(--cv-color-positive-fg)}.cvh-outcome .cvh-badge-item[data-state=reported]::before{content:"\\25D0";border:2.5px solid var(--cv-color-text);color:var(--cv-color-text-muted)}.cvh-outcome .cvh-badge-item[data-state=failed]::before{content:"\\2717";border:2.5px solid var(--cv-color-negative-fg);background:var(--cv-color-negative-bg);color:var(--cv-color-negative-fg)}
-.cvh-stamp-name{display:block;color:inherit;text-decoration:none;font-weight:600}.cvh-stamp-name::after{content:"\\00a0\\203A";content:"\\00a0\\203A" / ""}.cvh-badge-item .cvh-stamp-name::before{content:"";position:absolute;left:50%;top:9px;width:38px;height:38px;margin-left:-19px;border-radius:50%;z-index:1;pointer-events:none;background:repeating-conic-gradient(var(--cvh-line) 0 8deg,transparent 8deg 16deg);-webkit-mask:radial-gradient(circle,transparent 0 17px,var(--cv-color-text) 17.5px 19px,transparent 19.5px);mask:radial-gradient(circle,transparent 0 17px,var(--cv-color-text) 17.5px 19px,transparent 19.5px)}.cvh-badge-item[data-state=passed] .cvh-stamp-name::before{background:repeating-conic-gradient(var(--cv-color-positive-fg) 0 8deg,transparent 8deg 16deg)}.cvh-badge-item[data-state=failed] .cvh-stamp-name::before{background:repeating-conic-gradient(var(--cv-color-negative-fg) 0 8deg,transparent 8deg 16deg)}.cvh-badge-item[data-state=reported] .cvh-stamp-name::before{background:repeating-conic-gradient(var(--cv-color-text) 0 8deg,transparent 8deg 16deg)}.cvh-stamp-state{display:block;color:var(--cvh-slate);font-size:12px}
+.cvh-stamp-name{display:block;color:inherit;text-decoration:none;font-weight:600}.cvh-stamp-name::after{content:"\\00a0\\203A";content:"\\00a0\\203A" / ""}.cvh-outcome .cvh-badge-item .cvh-stamp-name::before{content:"";position:absolute;left:50%;top:9px;width:38px;height:38px;margin-left:-19px;border-radius:50%;z-index:1;pointer-events:none;background:repeating-conic-gradient(var(--cvh-line) 0 8deg,transparent 8deg 16deg);-webkit-mask:radial-gradient(circle,transparent 0 17px,var(--cv-color-text) 17.5px 19px,transparent 19.5px);mask:radial-gradient(circle,transparent 0 17px,var(--cv-color-text) 17.5px 19px,transparent 19.5px)}.cvh-badge-item[data-state=passed] .cvh-stamp-name::before{background:repeating-conic-gradient(var(--cv-color-positive-fg) 0 8deg,transparent 8deg 16deg)}.cvh-badge-item[data-state=failed] .cvh-stamp-name::before{background:repeating-conic-gradient(var(--cv-color-negative-fg) 0 8deg,transparent 8deg 16deg)}.cvh-badge-item[data-state=reported] .cvh-stamp-name::before{background:repeating-conic-gradient(var(--cv-color-text) 0 8deg,transparent 8deg 16deg)}.cvh-stamp-state{display:block;color:var(--cvh-slate);font-size:12px}
 /* A deal row's three stamps in the v3 form (#713 step 8b): a small circle mark with the name beside it and what its check found under the name, the three on one line and wrapping where they do not fit, not the 104 px discs the Backed by row keeps. */
 .cvh-row .cvh-stamps{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:8px 0 0}
 .cvh-row .cvh-stamp{display:contents}
@@ -51743,6 +51838,28 @@ table.cv-rows tr[data-row-detail] > td { background: var(--aac-page-bg, #eef0f3)
 .cvh-samples>summary.cvh-samples-head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;align-items:baseline}.cvh-samples-title{grid-column:1;font-weight:600;color:var(--cv-color-text)}.cvh-samples-sub{grid-column:1;font-size:12px;color:var(--cvh-slate)}.cvh-samples>summary::after{grid-column:2;grid-row:1/span 2;align-self:center}
 /* The card page built on the v3 target's structure (targets-v3/kestrel-history.html; #713 step 8b): a 600 px column, the mono face for headings, numbers and labels, the header on one row, label-over-value tiles on hairlines, the Backed by row, and one Checks card. */
 .cv-history[data-layout=card]{grid-template-columns:minmax(0,600px);padding:20px 16px 64px;row-gap:12px;--cvh-mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,monospace;color:var(--cv-color-text)}[data-layout=card] :is(h1,h2,h3,h4){font-family:var(--cvh-mono);font-weight:600;color:var(--cv-color-text)}[data-layout=card] .cvh-top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px;padding:4px 4px 0}[data-layout=card] .cvh-top .cvh-header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:0;padding:0;border:0}[data-layout=card] .cvh-top .cvh-title{font-size:20px;margin:0;overflow-wrap:anywhere}.cv-history [data-ptr^="input:/holder/"]{unicode-bidi:isolate}[data-layout=card] .cvh-top .cvh-tags{margin:0;gap:4px 8px;font-size:12px}[data-layout=card] .cvh-top .cvh-tag{background:none;border:0;padding:0;font-size:12px;color:var(--cvh-slate)}[data-layout=card] .cvh-top .cvh-asof{margin:0;font-size:12px;color:var(--cvh-slate)}[data-layout=card] .cvh-outcome{padding:28px 24px 24px;gap:22px;border-radius:var(--cv-radius-card);box-shadow:var(--cv-shadow-card)}[data-layout=card] .cvh-outcome .cvh-mood-words{margin:0;font-size:15px;font-weight:600;text-align:center;color:var(--cv-color-text)}[data-layout=card] .cvh-outcome .cvh-hero-line{font-family:var(--cvh-mono);font-size:23px;line-height:1.25;font-weight:600;text-wrap:balance;text-align:center;color:var(--cv-color-text)}[data-layout=card] .cvh-outcome .cvh-hero-line[data-outcome="not met"]{color:var(--cv-color-negative-fg)}[data-layout=card] .cvh-outcome .cvh-tiles{grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--cvh-line);border-radius:8px}[data-layout=card] .cvh-outcome .cvh-tile{display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:2px;padding:12px 14px;min-height:0}[data-layout=card] .cvh-outcome .cvh-tile-n{font-family:var(--cvh-mono);font-size:17px;font-weight:600;color:var(--cv-color-text)}[data-layout=card] .cvh-outcome .cvh-tile-label{font-size:12px;color:var(--cvh-slate)}[data-layout=card] .cvh-backed{font:600 11px var(--cvh-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--cvh-slate);text-align:center;margin:0}[data-layout=card] .cvh-outcome .cvh-badge-item{font-size:13.5px}[data-layout=card] .cvh-outcome .cvh-stamp-name{font-weight:500}[data-layout=card] .cvh-outcome .cvh-stamp-state{font-size:12px}[data-layout=card] .cvh-checks{padding:0;overflow:hidden;border-radius:var(--cv-radius-card);box-shadow:var(--cv-shadow-card)}[data-layout=card] .cvh-checks>h2{font-size:17px;margin:0;padding:20px 24px 10px}[data-layout=card] .cvh-checks>.cvh-ran{margin:0 24px 10px;border:2.5px solid var(--cv-color-accent);padding:10px 14px;font-size:13.5px;font-weight:500}[data-layout=card] .cvh-checks>.cvh-ran::before{content:"\\25CB\\00a0\\00a0";content:"\\25CB\\00a0\\00a0" / "";font-family:var(--cvh-mono);color:var(--cvh-slate)}[data-layout=card] .cvh-checks>.cvh-technical>.cvh-trust-block{border:0;padding:0 24px 12px}[data-layout=card] .cvh-checks>.cvh-legend{margin:0;padding:0 24px 14px;font:12px var(--cvh-mono);color:var(--cvh-slate)}[data-layout=card] .cvh-checks>.cvh-unchecked{margin:0;padding:0 24px 14px;font-size:12px;line-height:1.5;color:var(--cvh-slate)}[data-layout=card] .cvh-checks>.cvh-trust-rows>li{grid-template-columns:16px minmax(0,1fr) auto;column-gap:12px;padding:12px 24px;border-top:1px solid var(--cv-color-neutral-bg)}[data-layout=card] .cvh-checks>.cvh-trust-rows>li::before{font-family:var(--cvh-mono);font-weight:600}[data-layout=card] .cvh-checks>.cvh-trust-rows>li>.cvh-trust-title{font-size:13.5px;font-weight:500}[data-layout=card] .cvh-checks>.cvh-trust-rows>li>.cvh-trust-sub{grid-column:3;font:12px var(--cvh-mono);color:var(--cvh-slate);text-align:right}@media (max-width:480px){[data-layout=card] .cvh-checks>.cvh-trust-rows>li>.cvh-trust-sub{grid-column:2;text-align:left}}[data-layout=card] .cvh-checks>.cvh-trust-rows>li>.cvh-trust-title{overflow-wrap:normal;word-break:normal}[data-layout=card] .cvh-checks>.cvh-trust-block,[data-layout=card] .cvh-checks>.cvh-callout{margin:0;padding:0 24px;border:0;font-size:12px;line-height:1.5;color:var(--cvh-slate);display:inline}[data-layout=card] .cvh-checks>.cvh-trust-block{display:block;border-top:1px solid var(--cvh-line);padding-top:14px}[data-layout=card] .cvh-checks>.cvh-trust-block>*,[data-layout=card] .cvh-checks>.cvh-callout>*,[data-layout=card] .cvh-checks>.cvh-callout li{display:inline;margin:0;padding:0;font-size:12px;color:var(--cvh-slate);font-weight:400}[data-layout=card] .cvh-checks>.cvh-trust-block>h2,[data-layout=card] .cvh-checks>.cvh-callout>h2{display:none}[data-layout=card] .cvh-checks>.cvh-callout{display:block;padding:14px 24px;border-top:1px solid var(--cvh-line)}[data-layout=card] .cvh-checks>.cvh-callout li::after{content:" "}[data-layout=card] .cvh-checks>.cvh-trust-block>p+p::before{content:" "}[data-layout=card] .cvh-checks>.cvh-technical{margin:0;border-top:1px solid var(--cvh-line);padding:0}[data-layout=card] .cvh-checks>.cvh-technical>summary{display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 24px;font-size:13.5px;font-weight:600;font-family:inherit;cursor:pointer;list-style:none}[data-layout=card] .cvh-checks>.cvh-technical>summary::before{content:"\\2699";content:"\\2699" / "";width:16px;font-family:var(--cvh-mono);color:var(--cvh-slate)}[data-layout=card] .cvh-checks>.cvh-technical>summary::after{content:"\\203A";content:"\\203A" / "";margin-left:auto;font:20px var(--cvh-mono);color:var(--cv-color-text-muted)}[data-layout=card] .cvh-checks>.cvh-technical[open]>summary::after{transform:rotate(90deg)}[data-layout=card] .cvh-checks>.cvh-technical>:not(summary){padding:0 24px}[data-layout=card] .cvh-footer,[data-layout=card] [data-history=footer]{text-align:center;font-size:12px;color:var(--cvh-slate)}
+/* An owner-page check row is a disclosure (#825): the row's grid moves from the li to its summary, one chevron says it opens (#713 step 2), and the opened line sits under the title. A Backed-by tile is a button that opens its line in place (#918). */
+.cv-history .cvh-trust-rows>li.cvh-check-row{display:block;padding:0}
+.cv-history .cvh-trust-rows>li.cvh-check-row[data-state]::before{content:none}
+.cvh-check-row>details>summary{display:grid;grid-template-columns:1.25rem minmax(0,1fr) auto 1rem;column-gap:10px;align-items:baseline;padding:12px 0;list-style:none;cursor:pointer}
+.cvh-check-row>details>summary::-webkit-details-marker{display:none}
+.cvh-check-row>details>summary::before{grid-column:1;grid-row:1/span 3;font-size:14px;color:var(--cvh-slate);content:"\\25CB";content:"\\25CB" / ""}
+.cvh-check-row[data-state=passed]>details>summary::before{content:"\\2713";content:"\\2713" / "";color:var(--cv-color-positive-fg)}
+.cvh-check-row[data-state=reported]>details>summary::before{content:"\\25D0";content:"\\25D0" / "";color:var(--cv-color-text)}
+.cvh-check-row[data-state=failed]>details>summary::before{content:"\\2717";content:"\\2717" / "";color:var(--cv-color-negative-fg)}
+.cvh-check-row>details>summary::after{content:"\\203A";content:"\\203A" / "";grid-column:4;grid-row:1;color:var(--cv-color-text-muted);font-size:20px;line-height:1}
+.cvh-check-row>details[open]>summary::after{transform:rotate(90deg)}
+.cvh-check-row>details>summary>.cvh-trust-title{grid-column:2;font-weight:600}
+.cvh-check-row>details>summary>.cvh-trust-sub{grid-column:3;text-align:right;font:12px ui-monospace,SFMono-Regular,Menlo,monospace;max-width:16rem}
+.cvh-check-row[data-state=passed]>details>summary>.cvh-trust-sub{color:var(--cvh-ok)}
+.cvh-check-row[data-state=failed]>details>summary>.cvh-trust-sub{color:var(--cvh-bad)}
+.cvh-check-line{margin:0;padding:0 0 12px calc(1.25rem + 10px);font-size:12px;line-height:1.5;color:var(--cvh-slate)}
+@media (max-width:480px){.cvh-check-row>details>summary>.cvh-trust-sub{grid-column:2;grid-row:2;text-align:left;max-width:none}}
+.cvh-badge-item:has(>.cvh-tile-button){cursor:pointer}
+.cvh-tile-button{width:100%;padding:0;background:none;border:0;font:inherit;color:inherit;cursor:pointer;text-align:inherit}
+.cvh-tile-line{margin:0;font-size:13px;line-height:1.5;color:var(--cvh-slate);text-align:center}
+.cvh-tile-lines{display:contents}
+.cvh-stamp-legend{margin:0;font-size:12px;color:var(--cvh-slate);text-align:center}
 @media print{.cv-history{max-width:none;grid-template-columns:1fr}.cvh-proof code{display:block}}
 `;
 
@@ -51778,7 +51895,7 @@ table.cv-rows tr[data-row-detail] > td { background: var(--aac-page-bg, #eef0f3)
     executable: {
       carrier: "core-runtime",
       style_sha256: [
-        "8f2904254bc5232707b8fd5e0baa8330cdf82537e8a5fad68eb3370dea94a7b8"
+        "21291e1e9d42301690e43cfe27fad4357b1f1af7358ea093342a286554f27805"
       ]
     }
   });
