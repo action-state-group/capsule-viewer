@@ -255,7 +255,8 @@ describe("subject-history page", () => {
   // capsule-viewer#801, Contacts: an operator-tier slice is the holder's
   // own; a page that does not state it is the holder's copy (the static,
   // embedded and offline packagings state none) or states a shared copy
-  // groups nothing from it, and By contact says no contact is recorded.
+  // groups nothing from it, and By contact says its contacts are not
+  // grouped in this copy, never that none is recorded (Sherlock2, PR review).
   for (const copy of ["unstated", "shared"] as const)
     it(`operator tier on a page whose copy is ${copy}: no customer is grouped`, async () => {
       const root = await page(bundleWith(operator), undefined, copy);
@@ -266,10 +267,14 @@ describe("subject-history page", () => {
       )!;
       expect(
         panel.querySelector('[data-view-none="contact"]')!.textContent,
-      ).toBe("No contact is recorded for these conversations.");
+      ).toBe("Contacts are not grouped in this copy.");
       expect(
-        panel.querySelectorAll('.vs-group:not([data-group="unknown"])'),
-      ).toHaveLength(0);
+        [
+          ...panel.querySelectorAll<HTMLElement>(
+            '.vs-group:not([data-group="unknown"])',
+          ),
+        ].map((g) => g.dataset.group),
+      ).toEqual(["withheld"]);
     });
 
   it("operator tier on the holder's own copy: By contact groups the customer's conversations under its short handle", async () => {

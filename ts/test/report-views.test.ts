@@ -17,6 +17,7 @@ import {
   fillForNoScript,
   fillPanels,
   nestingProblems,
+  revealTarget,
 } from "../src/report-levels.js";
 import {
   FIXED_TRUST,
@@ -295,6 +296,24 @@ describe("By day / week, Week", () => {
 });
 
 describe("addresses and words in the views", () => {
+  it("a Week cell's evidence address, opened fresh, builds By day / week and reaches it", async () => {
+    const built = await pages[1]!.root();
+    fillPanels(built);
+    const id = built.querySelector<HTMLElement>(
+      '[data-view-panel="day"] [id^="n-week-"]',
+    )?.id;
+    built.remove();
+    expect(id).toBeDefined();
+    const root = await pages[1]!.root();
+    expect(panel(root, "day").dataset.panel).toBe("pending");
+    expect(revealTarget(document, id!)).toBe(true);
+    expect(panel(root, "day").contains(document.getElementById(id!))).toBe(
+      true,
+    );
+    expect(panel(root, "day").hidden).toBe(false);
+    root.remove();
+  }, 240_000);
+
   it("a view's case address is on the card, never on a calendar link; a verdict reads in the page's words", async () => {
     const root = await pages[1]!.root();
     fillPanels(root);

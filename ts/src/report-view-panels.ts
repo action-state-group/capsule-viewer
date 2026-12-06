@@ -88,6 +88,13 @@ export interface ViewSource {
   readonly contactOf?: (caseId: string) => string | undefined;
   /** The pseudonymous label a contact's key prints as (its short form). */
   readonly contactLabel?: (key: string) => string;
+  /**
+   * Whether the case's contact is recorded but this copy does not group it
+   * (a subject history the copy may not group): such a case reads "Contact
+   * not grouped in this copy", never "No contact recorded" (Sherlock2,
+   * capsule-viewer#801 wording review).
+   */
+  readonly contactWithheld?: (caseId: string) => boolean;
   /** What the By contact view shows above its groups (the Same customer timeline), if anything. */
   readonly contactExtra?: () => HTMLElement | undefined;
   /** What the By obligation view shows above its pick (the EU cards' heading and the obligations no session decided), if anything. */
@@ -569,15 +576,32 @@ export function buildContactView(source: ViewSource, w: Words): HTMLElement {
   const extra = source.contactExtra?.();
   if (extra !== undefined) body.append(extra);
   const groups = new Map<string, ViewClaim[]>();
+  const withheld: ViewClaim[] = [];
   const unknown: ViewClaim[] = [];
   for (const claim of source.claims) {
     const contact =
       claim.caseId === undefined ? undefined : source.contactOf?.(claim.caseId);
-    if (contact === undefined) unknown.push(claim);
-    else groups.set(contact, [...(groups.get(contact) ?? []), claim]);
+    if (contact !== undefined)
+      groups.set(contact, [...(groups.get(contact) ?? []), claim]);
+    else if (
+      claim.caseId !== undefined &&
+      source.contactWithheld?.(claim.caseId) === true
+    )
+      withheld.push(claim);
+    else unknown.push(claim);
   }
   if (groups.size === 0) {
-    const none = el("p", "vs-none", w.t("viewset.contact.none"));
+    // The page says only what it knows: a copy that holds contacts back
+    // says so, never that none is recorded.
+    const none = el(
+      "p",
+      "vs-none",
+      w.t(
+        withheld.length > 0
+          ? "viewset.contact.ungrouped"
+          : "viewset.contact.none",
+      ),
+    );
     none.dataset.viewNone = "contact";
     body.append(none);
   }
@@ -605,6 +629,17 @@ export function buildContactView(source: ViewSource, w: Words): HTMLElement {
       ?.after(requirementCounts(group, id, claims, source, w));
     body.append(group);
   }
+  if (withheld.length > 0)
+    body.append(
+      claimGroup(
+        "contact",
+        "withheld",
+        w.t("viewset.contact.withheld"),
+        withheld,
+        source,
+        w,
+      ),
+    );
   body.append(
     claimGroup(
       "contact",

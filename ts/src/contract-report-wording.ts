@@ -968,6 +968,8 @@ export const LOCKED_ENTRIES: ReadonlySet<string> = new Set([
   "viewset.contact.group",
   "viewset.contact.unknown",
   "viewset.contact.none",
+  "viewset.contact.ungrouped",
+  "viewset.contact.withheld",
   // Charts (chart-view.ts): every word a chart draws states what the
   // checked data is (its count, window, units and labels), so none is a
   // pack's to reword.
@@ -1583,9 +1585,9 @@ export interface WordingSource {
 export const DEFAULT_PACK_SHA256: Readonly<
   Record<ContractReportGrouping, string>
 > = Object.freeze({
-  lines: "8bb04b60262c1f462c46c6137039255a4e0af759fa8c58dc63642b947aaa2812",
-  groups: "6549e270b67d10c7449c3127b094c8fdeb0483d5bcc239d80862da1642eb6b01",
-  generic: "7238c1c6352ac3311395c4a1160ce70d9317f2440b0b93e1ba88ff30797fe514",
+  lines: "c5385f127a1a17bf80447a51c117ccb175b6bebeb1f855f15c9e2c0d95db7dcf",
+  groups: "c9fd1b7886727bb9063333e120a02b64fafc2f8ee9bd39d38b2d85b556f84cec",
+  generic: "77f8b644bfa1c7051e99299ce09fee1210d1228b9941d5fad2392ef7f41436f2",
 });
 
 export interface Words {

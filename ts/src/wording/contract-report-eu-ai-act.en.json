@@ -745,6 +745,8 @@
     "viewset.contact.group": "Contact {contact}",
     "viewset.contact.unknown": "No contact recorded",
     "viewset.contact.none": "No contact is recorded for these conversations.",
+    "viewset.contact.ungrouped": "Contacts are not grouped in this copy.",
+    "viewset.contact.withheld": "Contact not grouped in this copy",
     "viewset.obligation.pick": "Obligation"
   }
 }

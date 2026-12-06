@@ -277,6 +277,20 @@ export function noteContact(
   } else found.set(caseId, contact);
 }
 
+/**
+ * The committed contacts a Result's case roots give: undefined when no root
+ * commits one, else the cases whose roots agree (possibly none). A case
+ * whose roots disagree is in neither, so it reads "No contact recorded" and
+ * never falls back to the subject history's grouping (one view never mixes
+ * two sources, docs/design/report-views.md, Contacts).
+ */
+export function committedContacts(
+  found: ReadonlyMap<string, string>,
+  conflicted: ReadonlySet<string>,
+): ReadonlyMap<string, string> | undefined {
+  return found.size > 0 || conflicted.size > 0 ? found : undefined;
+}
+
 /** Each case's committed contact (`counterparty_ref`), by case id, for a Result root `withNestedCases` read. */
 const contacts = new WeakMap<ResultRoot, ReadonlyMap<string, string>>();
 
@@ -460,6 +474,7 @@ export async function withNestedCases(
     changed = true;
   }
   const out = changed ? { ...root, claims, records } : root;
-  if (found.size > 0) contacts.set(out, found);
+  const committed = committedContacts(found, conflicted);
+  if (committed !== undefined) contacts.set(out, committed);
   return out;
 }

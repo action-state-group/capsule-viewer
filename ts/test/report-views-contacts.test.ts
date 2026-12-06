@@ -13,7 +13,7 @@
 // case bundles, in Node).
 
 import { describe, expect, it } from "vitest";
-import { noteContact } from "../src/case-nested.js";
+import { committedContacts, noteContact } from "../src/case-nested.js";
 import { DEFAULT_WORDS } from "../src/contract-report-wording.js";
 import {
   buildContactView,
@@ -143,6 +143,40 @@ describe("By contact", () => {
   });
 });
 
+describe("a copy that does not group its contacts (Sherlock2, PR review)", () => {
+  it("puts a case with a recorded contact under Contact not grouped in this copy, one with none under No contact recorded, and says so", () => {
+    const body = document.body.appendChild(
+      buildContactView(
+        {
+          ...source,
+          contactOf: () => undefined,
+          contactWithheld: (caseId) => caseId !== "c5",
+        },
+        DEFAULT_WORDS.lines,
+      ),
+    );
+    expect(body.querySelector('[data-view-none="contact"]')?.textContent).toBe(
+      "Contacts are not grouped in this copy.",
+    );
+    expect(body.textContent).not.toContain("No contact is recorded");
+    const groups = [...body.querySelectorAll<HTMLElement>(".vs-group")];
+    expect(
+      groups.map((g) => [
+        g.querySelector(":scope > h3")!.textContent,
+        casesOf(g),
+      ]),
+    ).toEqual([
+      ["Contact not grouped in this copy", ["c1", "c2", "c3", "c4"]],
+      ["No contact recorded", ["c5"]],
+    ]);
+    // One partition: the two catch-alls hold every claim once.
+    expect(groups.reduce((n, g) => n + Number(g.dataset.groupClaims), 0)).toBe(
+      claims.length,
+    );
+    body.remove();
+  });
+});
+
 describe("noteContact: two roots of one case that disagree", () => {
   for (const order of [
     [A, B],
@@ -155,6 +189,17 @@ describe("noteContact: two roots of one case that disagree", () => {
       for (const c of order) noteContact(found, conflicted, "case-1", c);
       expect(found.has("case-1")).toBe(false);
     });
+
+  it("a Result whose only committed contact conflicted still takes its contacts from the roots, none for that case", () => {
+    const found = new Map<string, string>();
+    const conflicted = new Set<string>();
+    noteContact(found, conflicted, "case-1", A);
+    noteContact(found, conflicted, "case-1", B);
+    const committed = committedContacts(found, conflicted);
+    expect(committed).toBeDefined();
+    expect(committed!.size).toBe(0);
+    expect(committedContacts(new Map(), new Set())).toBeUndefined();
+  });
 
   it("two roots that agree keep the contact", () => {
     const found = new Map<string, string>();

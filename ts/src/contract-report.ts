@@ -642,7 +642,7 @@ export async function renderContractReport(
   // the Result carries one for any case; else the grouping's (the producer's
   // subject history, gated by the stated copy). One view never mixes two.
   const committed = caseContactsOf(sealed);
-  if (committed !== undefined && committed.size > 0) {
+  if (committed !== undefined) {
     const { contactExtra: _extra, ...rest } = source;
     source = {
       ...rest,

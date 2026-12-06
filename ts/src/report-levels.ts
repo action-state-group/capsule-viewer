@@ -1211,7 +1211,11 @@ export function fillPanels(root: ParentNode): number {
 export function revealTarget(doc: Document, id: string): boolean {
   let target = doc.getElementById(id);
   if (target === null) {
-    const view = /^cv-(day|contact|obligation)-/u.exec(id)?.[1];
+    // A view's own addresses, and a Week cell's evidence (`n-week-…`,
+    // report-view-render.ts renderCalendarWeeks), which By day / week holds.
+    const view =
+      /^cv-(day|contact|obligation)-/u.exec(id)?.[1] ??
+      (id.startsWith("n-week-") ? "day" : undefined);
     const panel = doc.querySelector<HTMLElement>(
       `[data-view-panel="${view ?? "all"}"]`,
     );

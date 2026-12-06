@@ -108,6 +108,24 @@ describe("contacts on a shared copy", () => {
       const records = [...page.querySelectorAll(".cv-record-body")];
       expect(records.length).toBeGreaterThan(0);
       for (const body of records) body.remove();
+      // A copy that does not group them says so, never that none is
+      // recorded (Sherlock2, PR review): its conversations go under
+      // "Contact not grouped in this copy".
+      const contact = page.querySelector('[data-view-panel="contact"]')!;
+      const heads = [...contact.querySelectorAll(".vs-group > h3")].map(
+        (h) => h.textContent,
+      );
+      const note = contact.querySelector('[data-view-none="contact"]');
+      if (groups) expect(note).toBeNull();
+      else {
+        expect(note?.textContent).toBe(
+          "Contacts are not grouped in this copy.",
+        );
+        expect(heads).toContain("Contact not grouped in this copy");
+        expect(contact.textContent).not.toContain(
+          "No contact is recorded for these conversations.",
+        );
+      }
       const drawn = page.documentElement.outerHTML;
       for (const handle of handles) {
         expect(drawn.includes(handle), handle).toBe(false);

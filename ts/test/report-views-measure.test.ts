@@ -174,6 +174,7 @@ async function measureShown(name: string, root: HTMLElement): Promise<void> {
     openNamesAboveTrust: Object.values(namedOpen).reduce((a, b) => a + b, 0),
     openMaxNamesOfOne: Math.max(0, ...Object.values(namedOpen)),
     openMaxCardsOfOne: Math.max(0, ...cards.values()),
+    perConversationOpen: namedOpen,
     words: words(page),
     wordsAboveTrust: words(above),
     conversationsNamed: Object.keys(named).length,

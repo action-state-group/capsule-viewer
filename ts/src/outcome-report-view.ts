@@ -3532,10 +3532,8 @@ export async function drawLines(
   // Same customer in this report (Outcomes frame 5), when the Result carries
   // the producer's slice; every count in it is of this report's
   // conversations. It is the By contact view's (capsule-viewer#801).
-  const slice = gateSubjectHistory(
-    readSubjectHistory(await resultDocument(result, bundle)),
-    views.statedCopy,
-  );
+  const recorded = readSubjectHistory(await resultDocument(result, bundle));
+  const slice = gateSubjectHistory(recorded, views.statedCopy);
   const subject = (): HTMLElement | undefined =>
     slice === undefined
       ? undefined
@@ -3571,20 +3569,23 @@ export async function drawLines(
   if (caseSet) levels.L2.append(renderLegend(w));
   // The page's last text (#593): after the core's section and the detail.
   levels.L2.append(renderClosingLine(checks, w, trust));
-  return linesViewSource(model, runInfo, w, slice, subject);
+  return linesViewSource(model, runInfo, w, slice, recorded, subject);
 }
 
 /**
  * What the Outcomes page hands its views (capsule-viewer#801): each judged
  * rule's claims, the rules in the order they are first judged, each
  * conversation with its card, and its contact from the producer's
- * subject history where the slice groups it.
+ * subject history where the slice groups it (else whether one is recorded
+ * but not grouped on this copy).
  */
 function linesViewSource(
   model: LinesModel,
   runInfo: OutcomeReportRunInfo,
   w: Words,
   slice: SubjectHistory | undefined,
+  /** The Result's subject history as recorded, before this copy's gate. */
+  recorded: SubjectHistory | undefined,
   subject: () => HTMLElement | undefined,
 ): ViewSource {
   const requirements = new Map<string, ViewRequirement>();
@@ -3620,6 +3621,10 @@ function linesViewSource(
     contactOf: (caseId) =>
       slice?.grouped === true ? slice.entries.get(caseId)?.handle : undefined,
     contactLabel: shortHandle,
+    // Recorded in the Result's subject history, but not grouped on this
+    // copy (a tier it may not group, or one the copy's scope holds back).
+    contactWithheld: (caseId) =>
+      recorded?.entries.has(caseId) === true && slice?.grouped !== true,
     contactExtra: subject,
     verdictWord: (verdict) => w.t(`lines.verdict.${verdict}`),
   };

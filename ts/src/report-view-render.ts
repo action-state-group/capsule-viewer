@@ -1032,9 +1032,13 @@ export function renderCalendarWeeks(
     tbody.append(tr);
   });
   table.append(thead, tbody);
+  // In the chart frame, whose table scrolls inside it: a long window never
+  // pushes a phone's page sideways.
+  const frame = el("div", "cv-view");
   const scroll = el("div", "cv-view-table");
   scroll.append(table);
-  return scroll;
+  frame.append(scroll);
+  return frame;
 }
 
 export function renderByPeriod(
