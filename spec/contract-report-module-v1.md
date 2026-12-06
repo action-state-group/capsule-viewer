@@ -77,8 +77,7 @@ rules bind it:
   session with no must-have or not-stated rule that applied, and an informational rule with a
   result (a verdict other than not applicable, out of scope or no claim), is not read as one to
   which nothing applied: it has a status of its own, shown with its own words and neither
-  resolved nor missed. The Outcomes (`lines`) grouping counts it on its own line, tile and
-  headline part and keeps its informational rules drawn under their tier; the EU AI Act
+  resolved nor missed. The Outcomes (`lines`) grouping counts it on its own line, headline part and, on a case-set page, tile and keeps its informational rules drawn under their tier; the EU AI Act
   (`groups`) grouping counts it on its own headline part. An informational rule with no result
   leaves it as one to which nothing applied. In the Outcomes grouping, when every rule the page
   draws is must-have under the contract, the page draws no tier chips and no tier sections, uses

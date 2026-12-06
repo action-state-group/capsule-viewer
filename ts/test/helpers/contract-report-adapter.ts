@@ -487,7 +487,12 @@ export function deriveReport(
       el?.closest("[data-conversation]")?.getAttribute("data-conversation")
     )
       return null;
-    const verdicts = conv.criteria.map((c) => c.verdict);
+    // The page counts the rules in the conversation's answer: with a contract, informational rules are left out (`gating`).
+    const tierOf = inputs?.tierOf as TierOf | undefined;
+    const whole = v as unknown as Conversation;
+    const counted =
+      gatingOf(whole, tierOf)?.counted.get(whole)?.criteria ?? conv.criteria;
+    const verdicts = counted.map((c) => c.verdict);
     const notApplying = (x: string): boolean =>
       x === "not_applicable" || x === "out_of_scope";
     const n =
