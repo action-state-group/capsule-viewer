@@ -1635,13 +1635,15 @@ function readCardDoc(r: Reader, doc: Json): CardObject | undefined {
       props.counts_integral !== "PASS" ||
       props.denominator !== "PASS"
     )
-      return bad("its standard_history/5 card does not hold SH 14");
+      return bad(
+        "its standard_history/5 card does not pass the card's own check",
+      );
+    // The card's check holds `shop_preauth` a tally of the counted deals (form, integers, count <= of, of = counted).
     const sp = card["shop_preauth"];
-    const spOf = isObj(sp) ? count(sp["of"]) : undefined;
-    const spCount = isObj(sp) ? count(sp["count"]) : undefined;
-    if (spOf === undefined || spCount === undefined || spCount > spOf)
-      return bad("its card's shop_preauth is not a tally");
-    shopPreauth = { of: spOf, count: spCount };
+    shopPreauth = {
+      of: (isObj(sp) ? count(sp["of"]) : undefined) ?? 0,
+      count: (isObj(sp) ? count(sp["count"]) : undefined) ?? 0,
+    };
   }
   const oc = card["outcomes"];
   if (
@@ -2682,8 +2684,9 @@ function drawCardParts(f: CardFrame): CardParts {
         ),
         disputesLine(),
         // Under /5 (SH 14, Sherlock2 ops ed8b6bbf): the card's count of shop purchases beside the outcomes, shown at 0 too.
-        // Hidden where the outcomes are (sample deals the caller did not split out): the figure is the whole card's.
-        obj.shopPreauth === undefined || unsplit
+        // Hidden whenever the page sets sample deals apart: the figure is the whole card's, and says nothing of how many
+        // of the samples were shop purchases, so it would sit beside a headline count of other deals.
+        obj.shopPreauth === undefined || sampleN > 0
           ? null
           : el(
               "p",

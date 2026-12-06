@@ -2,8 +2,8 @@
 // @vitest-environment jsdom
 // The History view reads a standard_history/5 card (capsule-viewer#1063): the shaped-input page and the TS presentation
 // module both show the card's `shop_preauth` count of its counted deals beside the outcomes, in the words Sherlock2
-// ruled for /5 (ops ed8b6bbf), and refuse a /5 card that does not hold SH 14 (`in_window.not_counted` is 0) through the
-// card's own check, which `verify` does not read.
+// ruled for /5 (ops ed8b6bbf), and refuse a /5 card that fails the card's own check (SH 14: `in_window.not_counted` is
+// 0), which `verify` does not read.
 import { readFileSync, readdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -142,6 +142,34 @@ describe("a /5 card on the shaped-input page", () => {
     ).toBe(V5(0, 16));
   });
 
+  it("marks only the deal outside the window, in the /5 words", () => {
+    // v5-shop-counted-own lists 17 deals, one agreed before its 3-month window opens; the shop purchases inside count.
+    const p = shapedPage("v5-shop-counted-own");
+    const marks = [...p.querySelectorAll('[data-history="not-counted"]')];
+    expect(marks.map((m) => squash(m.textContent))).toEqual([
+      "Not counted: outside the window.",
+    ]);
+    expect(p.querySelectorAll('[data-history="row"]')).toHaveLength(17);
+  });
+
+  it("hides the figure beside sample deals, split out or not", () => {
+    const split: Json = standardPage("v5-shop-counted-shared");
+    split["sample"] = 2;
+    split["sample_outcomes"] = { held: 2, did_not_hold: 0, undecided: 0 };
+    const d2 = document.createElement("div");
+    expect(renderHistoryView(split, d2)).toBe(true);
+    expect(d2.querySelector('[data-history="shop-preauth"]')).toBeNull();
+
+    const input: Json = standardPage("v5-shop-counted-shared");
+    input["sample"] = 3;
+    const div = document.createElement("div");
+    expect(renderHistoryView(input, div)).toBe(true);
+    expect(div.querySelector('[data-history="shop-preauth"]')).toBeNull();
+    expect(
+      squash(div.querySelector('[data-history="top-line"]')?.textContent),
+    ).toContain("Outcome counts not shown");
+  });
+
   it("a /1 to /4 card draws no shop figure and keeps its words", () => {
     const p = shapedPage("person-shared");
     expect(p.querySelector('[data-history="shop-preauth"]')).toBeNull();
@@ -154,7 +182,7 @@ describe("a /5 card on the shaped-input page", () => {
     const built = buildHistoryView(pageInput("neg-v5-shop-not-counted-own"));
     expect(built.ok).toBe(false);
     expect(built.ok ? [] : built.reasons).toEqual([
-      "input.machine.text: its standard_history/5 card does not hold SH 14",
+      "input.machine.text: its standard_history/5 card does not pass the card's own check",
     ]);
     const div = document.createElement("div");
     expect(
