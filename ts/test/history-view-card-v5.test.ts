@@ -149,6 +149,11 @@ describe("a /5 card on the shaped-input page", () => {
     expect(marks.map((m) => squash(m.textContent))).toEqual([
       "Not counted: outside the window.",
     ]);
+    // It sits in the row of the deal agreed 2026-06-01, before the window opens, not in a shop purchase's row.
+    const row = marks[0]!.closest('[data-history="row"]')!;
+    expect(
+      [...row.querySelectorAll("time")].map((t) => t.getAttribute("datetime")),
+    ).toContain("2026-06-01T10:00:00.000Z");
     expect(p.querySelectorAll('[data-history="row"]')).toHaveLength(17);
   });
 
@@ -168,6 +173,22 @@ describe("a /5 card on the shaped-input page", () => {
     expect(
       squash(div.querySelector('[data-history="top-line"]')?.textContent),
     ).toContain("Outcome counts not shown");
+  });
+
+  it("refuses a /5 card with a very deeply nested member, through the card's own check", () => {
+    const input: Json = standardPage("v5-shop-counted-shared");
+    const doc = JSON.parse(input["machine"]["text"]);
+    let deep: unknown = 1;
+    for (let i = 0; i < 6000; i++) deep = { a: deep };
+    doc.disclosures[doc.root].agent_input["x_deep"] = deep;
+    input["machine"]["text"] = JSON.stringify(doc);
+    input["machine"]["verify"]["bundle_digest"] = sha256Hex(
+      input["machine"]["text"],
+    );
+    const built = buildHistoryView(input);
+    expect(built.ok ? [] : built.reasons).toEqual([
+      "input.machine.text: its standard_history/5 card does not pass the card's own check",
+    ]);
   });
 
   it("a /1 to /4 card draws no shop figure and keeps its words", () => {
