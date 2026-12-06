@@ -4052,7 +4052,7 @@ export interface ModuleCard {
  * this projects them and adds no rule of the shaped-input page (whose limits
  * on ids and amount members are a caller's, not the card's). It reads only
  * the members the card's entry rule checks under the card's token (SH 5.2;
- * 11.2 for /3 and /4): `rows` under /3 and /4, `outcome` under /1 and /2,
+ * 11.2 for /3 to /5): `rows` under /3 to /5, `outcome` under /1 and /2,
  * never the other. A card that is not drawn still names its key in "Who
  * signed this card".
  */

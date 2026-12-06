@@ -1107,7 +1107,7 @@ export type CardReading =
       readonly covered: boolean;
       /** The card as its holder signed it (SH 4): every member checked by card_form. */
       readonly card: Json;
-      /** Under /3 and /4: the entries add up to the card (SH 11.7); counts_recompute is then NOT_CHECKED. */
+      /** Under /3 to /5: the entries add up to the card (SH 11.7); counts_recompute is then NOT_CHECKED. */
       readonly entriesMatch: boolean;
       /** The block's as_of, when held (the anchor's and coverage start's times). */
       readonly asOf: Json;
