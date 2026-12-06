@@ -267,7 +267,9 @@ describe("subject-history page", () => {
       )!;
       expect(
         panel.querySelector('[data-view-none="contact"]')!.textContent,
-      ).toBe("This copy withholds contacts, so its conversations are not grouped by contact.");
+      ).toBe(
+        "This copy withholds contacts, so its conversations are not grouped by contact.",
+      );
       expect(
         [
           ...panel.querySelectorAll<HTMLElement>(
