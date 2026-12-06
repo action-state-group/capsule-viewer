@@ -560,6 +560,11 @@ describe("what happened, step by step", () => {
     expect(kinds).toEqual(["agree", "settle", "withheld", "statement", "statement"]);
     expect(host.L0.textContent).not.toContain("forged");
     expect(host.L0.textContent).toContain("A sealed step whose contents are not in this copy");
+    // The record line's own pill says so too (#826), as its own box.
+    const pill = host.L0.querySelector('[data-record-words="absent"]');
+    expect(pill).not.toBeNull();
+    expect(pill.classList.contains("cv-rcpt-record__pill")).toBe(true);
+    expect(pill.textContent).toBe(" · not in this copy");
   });
 
   it("a shared copy, or the holder's copy shown to others, shows no record time (Sherlock2, u239)", async () => {
@@ -812,10 +817,9 @@ describe("review round 1: payments, the summary, countersignatures and withheld 
     const { host } = await draw(bundleOf(SELLER, ruled), { assurance: { checks: { ...ALL_PASS, graph_closure: { status: "fail", findings: ["x"] } } } });
     expect(q(host.L0, "[data-top-line]").getAttribute("data-top-line")).toBe("failed");
     expect(host.L0.querySelector("[data-problems-row]")).toBeNull();
-    const tile = host.L2.querySelector('[data-else="problems"]');
+    const tile = host.L2.querySelector('[data-else="problems"] > div:last-child');
     expect(tile).not.toBeNull();
-    expect(tile.textContent).not.toBe("None reported.");
-    expect(tile.textContent.length).toBeGreaterThan(0);
+    expect(tile.textContent).toBe("Delivery: ruled not met, against the seller");
   });
 });
 
