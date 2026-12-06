@@ -1100,6 +1100,34 @@ describe("an EU session card for a session whose only applicable tests are infor
     ).toBe(true);
   });
 
+  it("reads so also when the contract holds a must-have requirement that no test of the session applied to", async () => {
+    // art99 is a must-have of the contract that the bundle has no test for.
+    const text = JSON.stringify({
+      id: "eu-ai-act-obligations",
+      version: "0.1.0",
+      requirements: [
+        ...ids.map((id) => ({ id, tier: "informational" })),
+        { id: "art99.not_in_this_bundle", tier: "must_have" },
+      ],
+    });
+    const { bundle } = await sealedComplianceBundle();
+    const root = document.createElement("main");
+    await renderEvidenceGraph(bundle, root, undefined, {
+      depth: "L2",
+      contract: {
+        text,
+        sha256: createHash("sha256").update(text).digest("hex"),
+      },
+    });
+    expect(
+      root.querySelector('[data-headline="groups"]')!.textContent,
+    ).toContain("2 had only informational requirements that applied.");
+    const sessionPills = [
+      ...root.querySelectorAll<HTMLElement>("[data-session] .conv-h .pill"),
+    ].map((p) => p.dataset.pill);
+    expect(sessionPills).toEqual(["informational", "informational"]);
+  });
+
   it("agrees with the headline's none-counted reading", async () => {
     const { bundle } = await sealedComplianceBundle();
     const root = document.createElement("main");
