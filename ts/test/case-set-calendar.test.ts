@@ -139,10 +139,10 @@ describe("the calendar over a case set (#905)", () => {
     expect(cell(figure, "2026-09-10").textContent).toContain("Not run");
   });
 
-  it("the legend says a case with only informational rules reads Not evaluable, only on a page whose contract marks a rule informational (#1044)", async () => {
+  it("the legend says a case with only informational rules is drawn as could not decide, only on a page whose contract marks a rule informational (#1044)", async () => {
     const headers = viewHeaders();
     const sentence =
-      "Not evaluable also covers cases where only informational rules applied.";
+      "A case where only informational rules applied is drawn as could not decide.";
     const plain = await draw(
       cellsCalendar(headers),
       headers,

@@ -194,6 +194,8 @@ it("the two default packs are aac.wording-pack/v0, one per grouping, and share e
     "viewset.all",
     "viewset.obligation",
     "viewset.obligation.pick",
+    // The legend names each grouping's own unit (Sherlock2, #1044 PR review).
+    "calendar.legend.informational",
   ]);
   for (const [k, v] of Object.entries(DEFAULT_PACKS.lines.entries))
     if (
@@ -270,7 +272,9 @@ it("every locked line is a default entry, and every default line that states wha
   // "could not decide" is the #996 ruling's verdict word, so the lines that
   // count by it are verdict words too; "The report was sealed {date}." is
   // the date of the Result's own seal (#834), not an account of a check.
+  // The calendar legend's informational sentence names the "could not decide" cell a case is drawn in (#1044).
   expect(unlocked.sort()).toEqual([
+    "calendar.legend.informational",
     "card.dating.sealed",
     "generic.tier.recomputed",
     "generic.verdict.failed",
@@ -2101,6 +2105,8 @@ it("every default pack says Informational the same way, and each card's chip dra
 it("the calendar legend says what a day holding only informational rules reads as, in every default pack", () => {
   for (const g of ["lines", "groups", "generic"] as const)
     expect(DEFAULT_PACKS[g].entries["calendar.legend.informational"], g).toBe(
-      "Not evaluable also covers cases where only informational rules applied.",
+      g === "lines"
+        ? "A case where only informational rules applied is drawn as could not decide."
+        : "A case where only informational requirements applied is drawn as could not decide.",
     );
 });

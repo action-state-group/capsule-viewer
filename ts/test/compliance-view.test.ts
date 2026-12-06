@@ -997,7 +997,9 @@ it("the groups headline counts a none-counted session on its own, in Sherlock2's
     ],
   } as never;
   const sentence = headlineSentence(model, DEFAULT_WORDS.groups, tierOf);
-  expect(sentence).toContain("1 had only informational requirements.");
+  expect(sentence).toContain(
+    "1 had only informational requirements that applied.",
+  );
   expect(sentence).toContain("1 had no requirement that applied.");
   expect(sentence).toMatch(/^1 of 3 sessions met every requirement/u);
 });

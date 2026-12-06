@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // capsule-viewer#1044: a conversation whose only rules that applied are
-// informational reads `none-counted` ("Only informational rules applied"),
+// informational reads `none-counted` ("only informational rules applied"),
 // never "no rule applied" and never resolved or missed; an informational rule
 // not met changes no deciding count; a contract whose drawn rules are all
 // must-have draws no tier; a rule with no claim reads the given contract's
@@ -140,9 +140,9 @@ describe("a conversation with only informational rules that applied", () => {
         `details.conv[data-conversation="${CASE1}"]`,
       )!;
       expect(card.querySelector(".cwhy")?.textContent).toBe(
-        "Informational rules are shown but do not decide the result.",
+        "only informational rules applied; they never decide the result",
       );
-      expect(card.textContent).toContain("Only informational rules applied");
+      expect(card.textContent).toContain("only informational rules applied");
       expect(card.textContent).not.toContain("no rule applied");
       expect(card.querySelector('[data-why="none-counted"]')?.textContent).toBe(
         "Only informational rules applied to this conversation, so it counts as neither resolved nor missed.",
@@ -156,7 +156,9 @@ describe("a conversation with only informational rules that applied", () => {
       expect(line.querySelector("small")?.textContent).toBe(
         "Only informational rules applied; they are shown but never decide the result.",
       );
-      expect(headline(root)).toContain("1 had only informational rules.");
+      expect(headline(root)).toContain(
+        "1 had only informational rules that applied.",
+      );
       // The table lines sum to the total: neither resolved nor missed.
       const all = counts(root);
       const total = Object.entries(all)
