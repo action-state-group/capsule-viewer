@@ -4060,7 +4060,8 @@ function moduleCardObject(mc: ModuleCard): CardObject {
   const card = mc.card ?? {};
   const byRows =
     card["derivation"] === "standard_history/3" ||
-    card["derivation"] === "standard_history/4";
+    card["derivation"] === "standard_history/4" ||
+    card["derivation"] === "standard_history/5";
   const num = (v: unknown): number => (typeof v === "number" ? v : 0);
   const oc = isObj(card["outcomes"]) ? card["outcomes"] : {};
   const nc = isObj(card["not_counted"]) ? card["not_counted"] : {};

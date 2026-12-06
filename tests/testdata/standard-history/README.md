@@ -28,3 +28,26 @@ float, so that card is tested only as a vector.
 `4126c66efaa5f5c94fa473432752f1eb596439a190476bd3799204afe3cb43c5`, as AAC's
 `manifest.json` names it). js-tests run every vector through the module's
 check. Every digest in it is a label digest, for those vectors only.
+
+## standard_history/5 (capsule-viewer#372)
+
+A `/5` card (agent-action-capsule `spec/standard-history-v0.md` §14, go/v0.26.0) counts every deal in its window, a
+shop purchase paid up front included, and says how many counted deals were one in the top-level `shop_preauth`
+`{of, count}`; `in_window.not_counted` is 0 on every `/5` card.
+
+- `aac/vectors-5.json` is a byte copy of agent-action-capsule's `vectors/standard-history-v0/vectors-5.json` at
+  go/v0.26.0 (sha256 `1046f4b2deb3a91baa0f76bf378b537e5b2e56aeece66c0843bf669c5db60e79`). `cases.py` reads it, and
+  `js-tests/standard_history_5_card.test.js` and `ts/test/history-view-module-parity.test.ts` run every vector.
+- `v5-shop-counted-shared`, `v5-shop-counted-own` and `neg-v5-shop-not-counted-own` are cases of `cases.py` built from
+  those vectors. They were sealed by `cut_fixtures.sh` on a scratch profile, in a copy of this directory, with
+  capsule-cli `034dc8fb77895b970dc91e3ef63a0c023ba6db59` and AAC go/v0.26.0 (`cut-v5.json` names the holder's keys and
+  the commits); the older bundles above were not re-cut, so their keys are `cut.json`'s. `cases.json` is
+  `cases.py`'s output at AAC go/v0.26.0, and the cases before these are unchanged.
+- `deal-store-v5-own.bundle.json` is the file a real capsulectl deal store wrote for
+  `deal standard-history card --derivation standard_history/5` (evidencebook `f85485fd`, PR 1348), unedited: a
+  node's own copy with one deal counted and marked `shop_preauth` (`shop_preauth` 1 of 1). At that commit no real
+  v1 record carries SH §7's class (`counterparty_kind` is null in every real status value,
+  `deal_standard_history3.go:176-181`), so the cut sets it with the test hook evidencebook's own `/5` test uses;
+  `examples/standard-history/cut_deal_store_v5.go.txt` is that cut. Once evidencebook#1349 (a real v1 `counterparty_kind`) lands, recut it from a real store, with no hook. `verify/deal-store-v5-own.json` is
+  `capsulectl verify --bundle` on it (VALID). It is not a case of `cases.json`: `js-tests/standard_history_card.test.js`
+  draws it through the script as `module_slot` bundles it and keeps its goldens at 390 and 1280 px.
