@@ -257,6 +257,26 @@ async function openCase(
   };
 }
 
+/**
+ * Records a case's committed contact as one more verified root states it.
+ * Two roots of one case that name different contacts leave the case with
+ * none, whatever order the claims cite them in: claim order never picks the
+ * person (capsule-viewer#801).
+ */
+export function noteContact(
+  found: Map<string, string>,
+  conflicted: Set<string>,
+  caseId: string,
+  contact: string,
+): void {
+  if (conflicted.has(caseId)) return;
+  const prior = found.get(caseId);
+  if (prior !== undefined && prior !== contact) {
+    found.delete(caseId);
+    conflicted.add(caseId);
+  } else found.set(caseId, contact);
+}
+
 /** Each case's committed contact (`counterparty_ref`), by case id, for a Result root `withNestedCases` read. */
 const contacts = new WeakMap<ResultRoot, ReadonlyMap<string, string>>();
 
@@ -349,6 +369,7 @@ export async function withNestedCases(
   if (outer === undefined) return root;
   const opened = new Map<string, NestedCase | undefined>();
   const found = new Map<string, string>();
+  const conflicted = new Set<string>();
   const records = new Map(root.records);
   let changed = false;
   const claims: ResultClaim[] = [];
@@ -373,9 +394,14 @@ export async function withNestedCases(
       opened.set(only.capsuleId, await openCase(outer, header));
     const nested = opened.get(only.capsuleId);
     const caseId = caseOf(claim);
-    // The contact is the claim's case's only when the bundle's root is.
-    if (nested?.counterparty !== undefined && header.statement.case === caseId)
-      found.set(caseId, nested.counterparty);
+    // The contact is the claim's case's only when the bundle's root is
+    // (`statement.case` is the case id, bare or `urn:`, as case-day.ts reads it).
+    const said = header.statement.case;
+    if (
+      nested?.counterparty !== undefined &&
+      (said === caseId || said === `urn:${caseId}`)
+    )
+      noteContact(found, conflicted, caseId, nested.counterparty);
     const matches =
       nested === undefined
         ? []

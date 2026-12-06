@@ -16,6 +16,18 @@ import {
   runtime,
   usePresentationHarness,
 } from "./helpers/presentation-harness.js";
+import {
+  buildResultRoot,
+  buildVerifiedBundleContext,
+} from "@action-state-group/agent-action-capsule";
+import { caseContactsOf, withNestedCases } from "../src/case-nested.js";
+import {
+  conversationsOf,
+  makeCaseSet,
+  nestCases,
+  statePins,
+  type NestedOptions,
+} from "./helpers/case-set.js";
 import { sealEvidenceBundle } from "./helpers/sealed-bundle.js";
 
 type Obj = Record<string, unknown>;
@@ -103,4 +115,79 @@ describe("contacts on a shared copy", () => {
         expect(drawn.includes(short), short).toBe(groups);
       }
     }, 240_000);
+});
+
+// Committed contacts (Contacts: a case's verified subject root's
+// `counterparty_ref`), read in Node, where the nested bundles' checkpoints
+// verify: a root that binds gives its case a contact, one with another
+// case's subject id gives none, and the shared copy names each by its short
+// label only.
+describe("committed contacts", () => {
+  const A = `abcdef${"1".repeat(54)}0000`;
+  const C = `123456${"3".repeat(54)}9999`;
+
+  async function sealed(
+    contact: NonNullable<NestedOptions["contact"]>,
+    fault?: NestedOptions["fault"],
+  ): Promise<{ bundle: Obj; cases: string[] }> {
+    const source = testdata("outcome-report-bundle.json");
+    const cases = conversationsOf(source);
+    makeCaseSet(source, { from: "2025-06-01", to: "2025-06-30" });
+    await statePins(source, () => "mock");
+    await nestCases(source, {
+      cases: 3,
+      contact,
+      ...(fault === undefined ? {} : { fault }),
+    });
+    const out = await sealEvidenceBundle(source);
+    return { bundle: out.bundle as Obj, cases };
+  }
+
+  const contactsOf = async (bundle: Obj): Promise<Map<string, string>> => {
+    const context = await buildVerifiedBundleContext(bundle);
+    const root = await withNestedCases(await buildResultRoot(context), bundle);
+    return new Map(caseContactsOf(root) ?? []);
+  };
+
+  it("a root that binds gives its case the committed contact", async () => {
+    const { bundle, cases } = await sealed((i) => [A, A, C][i]);
+    expect(await contactsOf(bundle)).toEqual(
+      new Map([
+        [cases[0], A],
+        [cases[1], A],
+        [cases[2], C],
+      ]),
+    );
+  }, 240_000);
+
+  it("a root with another case's subject id gives no contact", async () => {
+    const { bundle, cases } = await sealed(
+      () => A,
+      (i) => (i === 0 ? "case" : undefined),
+    );
+    const contacts = await contactsOf(bundle);
+    expect(contacts.has(cases[0]!)).toBe(false);
+    expect([...contacts.keys()]).toEqual([cases[1], cases[2]]);
+  }, 240_000);
+
+  it("the static page groups By contact by them, and draws no whole commitment", async () => {
+    const { bundle } = await sealed((i) => [A, A, C][i]);
+    const built = await buildPresentation(bundle, {
+      presentation: "auto",
+      audience: "*",
+      runtime: { code: runtime },
+      format: "static",
+    });
+    if (built.format !== "static") throw new Error("static expected");
+    const page = openDom(built.html).window.document;
+    for (const body of page.querySelectorAll(".cv-record-body")) body.remove();
+    const heads = [
+      ...page.querySelectorAll(
+        '[data-view-panel="contact"] .vs-group:not([data-group="unknown"]) > h3',
+      ),
+    ].map((h) => h.textContent);
+    expect(heads).toEqual(["Contact abcdef…0000", "Contact 123456…9999"]);
+    const drawn = page.documentElement.outerHTML;
+    for (const key of [A, C]) expect(drawn.includes(key), key).toBe(false);
+  }, 240_000);
 });

@@ -543,19 +543,19 @@
     "front.trust.close.shared-tail": "This copy leaves out names, payees and contact.",
     "front.trust.close.partial": "This page could not finish its check of the records, so it does not show them as unchanged or signed. Check it yourself shows how to run the checks and see which one did not finish. Even a full pass would not show that the judgement was right, that items outside its scope were met, or who owns each key.",
     "viewset.legend": "View",
-    "viewset.all": "All obligations",
+    "viewset.all": "All requirements",
     "viewset.day": "By day / week",
     "viewset.contact": "By contact",
-    "viewset.obligation": "By obligation",
+    "viewset.obligation": "By requirement",
     "viewset.day.day": "Day",
     "viewset.day.week": "Week",
     "viewset.day.none": "Days not recorded: this report came with no day calendar, so its conversations are not dated.",
     "viewset.day.undated.none": "Not dated",
     "viewset.day.undated": "Not in the day calendar",
     "viewset.week.partial": "through {date}, period open",
-    "viewset.contact.group": "Conversations whose source names contact {contact}",
+    "viewset.contact.group": "Contact {contact}",
     "viewset.contact.unknown": "No contact recorded",
     "viewset.contact.none": "No contact is recorded for these conversations.",
-    "viewset.obligation.pick": "Obligation"
+    "viewset.obligation.pick": "Requirement"
   }
 }

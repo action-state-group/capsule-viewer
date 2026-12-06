@@ -14,6 +14,11 @@
 import type { Words } from "./contract-report-wording.js";
 import { choiceGroup, type ViewName } from "./report-front.js";
 import { caseAddress } from "./report-levels.js";
+import {
+  calendarOf,
+  mondayOf,
+  renderCalendarWeeks,
+} from "./report-view-render.js";
 import type { SubjectHistory } from "./subject-history.js";
 
 /**
@@ -75,15 +80,27 @@ export interface ViewSource {
   readonly cases: readonly ViewCase[];
   /** The generic page's row for a claim, which each view draws once; undefined on a page with cases. */
   readonly claimRow?: (claim: ViewClaim) => HTMLElement;
-  /** Each case's contact label (Contacts, below), or undefined: the case records no contact. */
+  /**
+   * Each case's contact (Contacts, below) as its full key, which groups the
+   * view and never reaches the page, or undefined: the case records no
+   * contact. `contactLabel` gives what the page prints for it.
+   */
   readonly contactOf?: (caseId: string) => string | undefined;
+  /** The pseudonymous label a contact's key prints as (its short form). */
+  readonly contactLabel?: (key: string) => string;
   /** What the By contact view shows above its groups (the Same customer timeline), if anything. */
   readonly contactExtra?: () => HTMLElement | undefined;
   /** What the By obligation view shows above its pick (the EU cards' heading and the obligations no session decided), if anything. */
   readonly obligationHead?: () => HTMLElement | undefined;
+  /**
+   * The module's word for a verdict its requirement table draws beyond the
+   * four the views name (failed verification, evidence missing, not yet in
+   * force), so each view says what that table says of the same claim.
+   */
+  readonly verdictWord?: (verdict: string) => string | undefined;
 }
 
-/** The verdicts in the order every view counts them; any other verdict follows, by its own name. */
+/** The verdicts in the order every view counts them; any other verdict follows, by the module's word for it (`ViewSource.verdictWord`). */
 const VERDICTS = ["met", "not_met", "not_evaluable", "out_of_scope"];
 
 function el(tag: string, className = "", text?: string): HTMLElement {
@@ -93,8 +110,14 @@ function el(tag: string, className = "", text?: string): HTMLElement {
   return node;
 }
 
-const verdictWord = (verdict: string, w: Words): string =>
-  VERDICTS.includes(verdict) ? w.t(`front.agg.bucket.${verdict}`) : verdict;
+const verdictWord = (verdict: string, w: Words, source: ViewSource): string =>
+  VERDICTS.includes(verdict)
+    ? w.t(`front.agg.bucket.${verdict}`)
+    : capitalized(source.verdictWord?.(verdict) ?? verdict);
+
+/** A module's verdict word at the head of a count, as the views' own words are ("Met 3"). */
+const capitalized = (word: string): string =>
+  word.charAt(0).toLocaleUpperCase("en-US") + word.slice(1);
 
 /** Each verdict and how many of `claims` carry it, in the views' order. */
 export function tally(
@@ -134,6 +157,7 @@ export function compactRows(
     for (const claim of claims) {
       const item = el("li", "vs-row");
       item.dataset.rowClaim = claim.id;
+      item.dataset.rowVerdicts = claim.verdict;
       item.append(source.claimRow(claim));
       list.append(item);
     }
@@ -154,6 +178,9 @@ export function compactRows(
     const item = el("li", "vs-row");
     item.dataset.rowCase = caseId;
     item.dataset.rowClaims = own.map((c) => c.id).join(" ");
+    item.dataset.rowVerdicts = [...new Set(own.map((c) => c.verdict))].join(
+      " ",
+    );
     if (names.has(caseId)) {
       const link = el("a", "", names.get(caseId));
       link.setAttribute(
@@ -168,7 +195,9 @@ export function compactRows(
         "vs-verdicts",
         tally(own)
           .map(([v, n]) =>
-            own.length === 1 ? verdictWord(v, w) : `${verdictWord(v, w)} ${n}`,
+            own.length === 1
+              ? verdictWord(v, w, source)
+              : `${verdictWord(v, w, source)} ${n}`,
           )
           .join(" · "),
       ),
@@ -200,17 +229,23 @@ export function claimGroup(
   if (status !== undefined) group.append(el("p", "vs-status", status));
   if (claims.length > 0) {
     const counts = el("p", "vs-counts");
+    const rows = compactRows(view, claims, source, w);
+    rows.id = `cv-${view}-${id}-rows`;
     tally(claims).forEach(([verdict, n], i) => {
       if (i > 0) counts.append(" · ");
-      const link = el("a", "", `${verdictWord(verdict, w)} ${n}`);
-      link.setAttribute("href", `#cv-${view}-${id}-rows`);
+      // Each count lands on the first row that holds a claim it counts.
+      const first = [...rows.children].find((row) =>
+        (row as HTMLElement).dataset.rowVerdicts?.split(" ").includes(verdict),
+      );
+      const at = el("span", "vs-at");
+      at.id = `cv-${view}-${id}-${verdict}`;
+      first?.prepend(at);
+      const link = el("a", "", `${verdictWord(verdict, w, source)} ${n}`);
+      link.setAttribute("href", `#${first === undefined ? rows.id : at.id}`);
       link.dataset.verdict = verdict;
       counts.append(link);
     });
-    group.append(counts);
-    const rows = compactRows(view, claims, source, w);
-    rows.id = `cv-${view}-${id}-rows`;
-    group.append(rows);
+    group.append(counts, rows);
   }
   return group;
 }
@@ -225,13 +260,6 @@ export function conversationList(source: ViewSource): HTMLElement | undefined {
 }
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/u;
-
-/** The Monday (UTC) of a day's week, YYYY-MM-DD. */
-function mondayOf(day: string): string {
-  const d = new Date(`${day}T00:00:00Z`);
-  d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
-  return d.toISOString().slice(0, 10);
-}
 
 function sundayOf(day: string): string {
   const d = new Date(`${mondayOf(day)}T00:00:00Z`);
@@ -377,15 +405,33 @@ export function buildDayView(
             dated.get(day) ?? [],
             source,
             w,
+            // Only what the calendar marks: a day that ran and dates no
+            // claim here says nothing (its cases may be counted elsewhere).
             (dated.get(day) ?? []).length > 0
               ? undefined
-              : (status(notRun, noCases) ?? w.t("chart.no_cases")),
+              : status(notRun, noCases),
           ),
         );
       return out;
     };
     const byWeek = (): Node => {
       const out = el("div");
+      // Each checked calendar by week, its own lanes and evidence (a second
+      // calendar included); then the claims, placed by the first.
+      panel
+        .querySelectorAll<HTMLElement>('figure[data-view="calendar"]')
+        .forEach((drawn, i) => {
+          const checked = calendarOf(drawn);
+          if (checked === undefined) return;
+          const noCases = new Set(
+            [
+              ...drawn.querySelectorAll<HTMLElement>(
+                "td[data-day][data-no-cases]",
+              ),
+            ].map((cell) => cell.dataset.day!),
+          );
+          out.append(renderCalendarWeeks(checked, i, w, noCases));
+        });
       const weeks = new Map<string, (typeof calendar.days)[number][]>();
       for (const d of calendar.days) {
         const monday = mondayOf(d.day);
@@ -403,8 +449,12 @@ export function buildDayView(
         const notRun = days.filter((d) => d.notRun && !d.noCases).length;
         const noCases = days.filter((d) => d.noCases).length;
         const notes: string[] = [];
-        if (notRun === days.length) notes.push(w.t("chart.not_run"));
-        else if (noCases === days.length) notes.push(w.t("chart.no_cases"));
+        // As a by-period week cell reads (renderCalendarWeeks): a week none
+        // of whose days ran is "No cases" when every day had none, else
+        // "Not run".
+        if (noCases === days.length) notes.push(w.t("chart.no_cases"));
+        else if (notRun + noCases === days.length)
+          notes.push(w.t("chart.not_run"));
         else {
           if (notRun > 0) notes.push(w.p("period.not_run_days", notRun));
           if (noCases > 0) notes.push(w.p("period.no_case_days", noCases));
@@ -455,8 +505,62 @@ export function buildDayView(
 }
 
 /**
+ * A contact's counts across the requirements, in the table's order: each
+ * verdict's count links to the first of the group's rows holding such a
+ * claim; a requirement none of the contact's conversations reached reads
+ * "Not run", never 0 (docs/design/report-views.md, By contact).
+ */
+function requirementCounts(
+  group: HTMLElement,
+  id: string,
+  claims: readonly ViewClaim[],
+  source: ViewSource,
+  w: Words,
+): HTMLElement {
+  const list = el("ul", "vs-reqs");
+  const byId = new Map(claims.map((c) => [c.id, c] as const));
+  const rows = [...group.querySelectorAll<HTMLElement>(".vs-row")];
+  const holds = (row: HTMLElement, test: (c: ViewClaim) => boolean): boolean =>
+    (row.dataset.rowClaims ?? row.dataset.rowClaim ?? "")
+      .split(" ")
+      .some((claimId) => {
+        const claim = byId.get(claimId);
+        return claim !== undefined && test(claim);
+      });
+  source.requirements.forEach((r, i) => {
+    const item = el("li");
+    item.dataset.requirement = r.key;
+    item.append(el("span", "vs-req", r.label), " ");
+    const own = claims.filter((c) => c.requirement === r.key);
+    if (own.length === 0) {
+      const status = el("span", "vs-status", w.t("chart.not_run"));
+      item.append(status);
+    } else
+      tally(own).forEach(([verdict, count], k) => {
+        if (k > 0) item.append(" · ");
+        const first = rows.find((row) =>
+          holds(row, (c) => c.requirement === r.key && c.verdict === verdict),
+        );
+        const at = el("span", "vs-at");
+        at.id = `cv-contact-${id}-r${String(i + 1)}-${verdict}`;
+        first?.prepend(at);
+        const link = el(
+          "a",
+          "",
+          `${verdictWord(verdict, w, source)} ${String(count)}`,
+        );
+        link.setAttribute("href", `#${at.id}`);
+        link.dataset.verdict = verdict;
+        item.append(link);
+      });
+    list.append(item);
+  });
+  return list;
+}
+
+/**
  * By contact: one group per contact, by its label, headed with the
- * person-field wording ("Conversations whose source names contact ..."),
+ * person-field wording ("Contact ...", never possessive),
  * then "No contact recorded" for every claim whose case records none. A
  * Result with no contact for any case says so.
  */
@@ -477,18 +581,30 @@ export function buildContactView(source: ViewSource, w: Words): HTMLElement {
     none.dataset.viewNone = "contact";
     body.append(none);
   }
+  // Two keys whose short forms agree are still two contacts: the later
+  // ones' labels take a number, so the page never merges two people.
+  const labels = new Map<string, number>();
   let n = 0;
-  for (const [contact, claims] of groups)
-    body.append(
-      claimGroup(
-        "contact",
-        `c-${++n}`,
-        w.t("viewset.contact.group", { contact }),
-        claims,
-        source,
-        w,
-      ),
+  for (const [key, claims] of groups) {
+    const short = source.contactLabel?.(key) ?? key;
+    const seen = (labels.get(short) ?? 0) + 1;
+    labels.set(short, seen);
+    const id = `c-${++n}`;
+    const group = claimGroup(
+      "contact",
+      id,
+      w.t("viewset.contact.group", {
+        contact: seen === 1 ? short : `${short} (${String(seen)})`,
+      }),
+      claims,
+      source,
+      w,
     );
+    group
+      .querySelector(":scope > .vs-counts")
+      ?.after(requirementCounts(group, id, claims, source, w));
+    body.append(group);
+  }
   body.append(
     claimGroup(
       "contact",

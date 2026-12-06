@@ -489,8 +489,10 @@ judge's blind checks and the calendar.
 One component, `viewSwitcher` in `ts/src/report-front.ts`, which
 `ts/src/contract-report.ts` draws once for every grouping (`lines`, `groups`,
 `generic`), so the three pages keep one template (C in capsule-viewer#556).
-It sits in L0 after the module's header and counts (the core strip and the
-Result line stay above it, as u1629 orders) and before the view's body; the
+It sits at the head of L1, after the module's header and counts in L0 (the
+core strip and the Result line stay above it, as u1629 orders; producer text
+never opens in L0, presentation contract section 6) and before the view's
+body; the
 trust section and Technical details stay below every view, outside the
 switcher (capsule-viewer#693 owns them). The bare Result page the core draws
 when no report module applies (`renderResultPage` in evidence-graph-view.ts:
@@ -613,9 +615,9 @@ view draws once and links to; no card is added to it.
 - **By contact** (Steven's 12-05 word; it replaces "By user" in u1635 and
   #801's Requirement 2). Today's Same customer section (`subject-history.ts`, the
   Terms Pack canvas's Outcomes frame 5) becomes this view, extended: one
-  group per contact, headed "Conversations whose source names contact
-  {contact}" (`viewset.contact.group`; the person-field wording, evidencebook#1209
-  comment 7330029499: never "{contact}'s conversations"), its conversations, the existing timeline
+  group per contact, headed "Contact {contact}" (`viewset.contact.group`; the person-field
+  wording, evidencebook#1209 comment 7330029499: never "{contact}'s
+  conversations"; Sherlock2 shortened it in the PR review), its conversations, the existing timeline
   and follow-up link, and its counts across the requirements (met, not met,
   could not decide; a requirement none of its conversations reached reads
   "not run", never 0), each non-zero count linking to its claims.
@@ -631,10 +633,12 @@ view draws once and links to; no card is added to it.
   All obligations order is checked on open). The picked requirement shows its
   decided obligation card where the grouping has one (the EU obligation
   card), its counts, and its claims as compact rows; the panel's conversation
-  list holds each card once. Requirements are keyed by
-  `(contract_ref, requirement_ref)`, as the generic rows key them
+  list holds each card once. Requirements are keyed as the module's
+  requirement table keys its rows, so each view partitions that table's
+  rows: by `(contract_ref, requirement_ref)` on the generic page
   (generic-report-view.ts), so two contracts' requirements with one name
-  stay apart.
+  stay apart; by the criterion on the Outcomes and EU AI Act pages, whose
+  tables draw one row per criterion.
 
 **Where the core's charts go.** Today the core draws the producer's charts
 before the module and puts them at the head of L1, or, on the EU page, into
@@ -654,8 +658,8 @@ The unit every view counts is the Result's claim (on the Outcomes and EU AI
 Act pages a claim of a case, `<case id>::<criterion>`; on the generic page a
 claim by its own id). Each view **partitions** the claims the module's
 requirement table counts today: every such claim falls in exactly one group
-of each view, a catch-all group included ("Not dated in this calendar", "No
-contact recorded"), so each view's totals by verdict equal that table's, on
+of each view, a catch-all group included ("Not dated" when the page has no day
+calendar, "Not in the day calendar" when it has one, "No contact recorded"), so each view's totals by verdict equal that table's, on
 every page, including a view that cannot sort its claims (all of them then
 sit in the catch-all). The views add no population of their own: how that
 table's counts meet the sealed aggregate (calibration claims, a sealed figure
@@ -759,14 +763,16 @@ text for Sherlock2's wording review:
 | `viewset.day.undated.none` | `Not dated` |
 | `viewset.day.undated` | `Not in the day calendar` |
 | `viewset.week.partial` | `through {date}, period open` |
-| `viewset.contact.group` | `Conversations whose source names contact {contact}` |
+| `viewset.contact.group` | `Contact {contact}` |
 | `viewset.contact.unknown` | `No contact recorded` |
 | `viewset.contact.none` | `No contact is recorded for these conversations.` |
 | `viewset.obligation.pick` | `Obligation` |
 
 The Outcomes pack says "rule" where the others say "obligation": `All
-rules`, `By rule`, `Rule` (the rule noun of capsule-viewer#1044); the EU AI
-Act and generic packs keep `All obligations`, `By obligation`, `Obligation`.
+rules`, `By rule`, `Rule` (the rule noun of capsule-viewer#1044); the
+generic pack says "requirement", its noun everywhere else: `All
+requirements`, `By requirement`, `Requirement`; the EU AI Act pack keeps
+`All obligations`, `By obligation`, `Obligation`.
 Sherlock2 reviewed these words (below).
 
 ### Tests
@@ -793,9 +799,10 @@ Sherlock2 reviewed these words (below).
   text is the same in every view (compared on text, since ids are per
   panel).
 - **Measure:** `report-views-measure.test.ts` selects each view and reports,
-  per fixture and view, words with every drawer closed and names with every
-  drawer opened, each name occurrence counted by the case it belongs to
-  (`data-case` of the row or card that draws it); the PR body gives before
+  per fixture and view, words and names with every drawer closed and again
+  with every drawer opened, each name occurrence counted by the name the
+  page prints ("task N, trial M", one case each in the measured fixtures,
+  whose cases are one model's); the PR body gives before
   and after, and the airline spot check counted once in the selected view.
 - **Contacts:** a test-only fixture whose conversations carry contact keys
   (a subject history on the operator tier, and case roots with

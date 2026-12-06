@@ -282,7 +282,7 @@ describe("subject-history page", () => {
     );
     expect(groups).toHaveLength(1);
     expect(groups[0]!.querySelector("h3")!.textContent).toMatch(
-      /^Conversations whose source names contact [0-9a-f]{6}…[0-9a-f]{4}$/u,
+      /^Contact [0-9a-f]{6}…[0-9a-f]{4}$/u,
     );
     expect(panel.querySelector('[data-view-none="contact"]')).toBeNull();
   });

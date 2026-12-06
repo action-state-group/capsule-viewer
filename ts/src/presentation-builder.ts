@@ -1038,11 +1038,17 @@ async function packageStatic(
   // becomes a link to it.
   fillForNoScript(root);
   const unbuilt = [
-    ...root.querySelectorAll<HTMLElement>('[data-body="pending"]'),
+    ...root.querySelectorAll<HTMLElement>(
+      '[data-body="pending"], [data-panel="pending"]',
+    ),
   ].map((body) =>
-    body.localName === "details"
-      ? (body.querySelector(":scope > summary")?.textContent ?? "").trim()
-      : `<${body.localName}${body.className === "" ? "" : ` class="${body.className}"`}>`,
+    body.dataset.viewPanel !== undefined
+      ? `view ${body.dataset.viewPanel}`
+      : body.dataset.choicePane !== undefined
+        ? `choice ${body.dataset.choicePane}`
+        : body.localName === "details"
+          ? (body.querySelector(":scope > summary")?.textContent ?? "").trim()
+          : `<${body.localName}${body.className === "" ? "" : ` class="${body.className}"`}>`,
   );
   if (unbuilt.length > 0)
     throw new PackagingUnavailableError({

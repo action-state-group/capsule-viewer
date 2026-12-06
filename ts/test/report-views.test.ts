@@ -258,6 +258,93 @@ describe("days", () => {
   }, 120_000);
 });
 
+describe("By day / week, Week", () => {
+  it("draws each calendar's lanes by week: a sum with its evidence, or Not run / No cases, never a bare 0 for a week that did not run", async () => {
+    const root = await pages[1]!.root();
+    fillPanels(root);
+    const day = panel(root, "day");
+    const tables = [
+      ...day.querySelectorAll<HTMLElement>("table[data-calendar-weeks]"),
+    ];
+    expect(tables.length).toBeGreaterThan(0);
+    for (const table of tables) {
+      const weeks = table.querySelectorAll("thead th[data-week]").length;
+      expect(weeks).toBeGreaterThan(0);
+      const lanes = [...table.querySelectorAll<HTMLElement>("tbody tr")];
+      expect(lanes.length).toBeGreaterThan(0);
+      for (const lane of lanes) {
+        const cells = [...lane.querySelectorAll<HTMLElement>("td")];
+        expect(cells).toHaveLength(weeks);
+        for (const cell of cells)
+          if (
+            cell.dataset.notRun !== undefined ||
+            cell.dataset.noCases !== undefined
+          )
+            expect(cell.textContent).toMatch(/^(Not run|No cases)$/u);
+          else {
+            expect(cell.querySelector("[data-chart-value]")).not.toBeNull();
+            expect(
+              cell.querySelector("[data-evidence-for]"),
+              cell.dataset.week,
+            ).not.toBeNull();
+          }
+      }
+    }
+    root.remove();
+  }, 120_000);
+});
+
+describe("addresses and words in the views", () => {
+  it("a view's case address is on the card, never on a calendar link; a verdict reads in the page's words", async () => {
+    const root = await pages[1]!.root();
+    fillPanels(root);
+    for (const view of VIEWS.slice(1)) {
+      const held = [
+        ...panel(root, view).querySelectorAll<HTMLElement>(
+          `[id^="cv-${view}-case-"]`,
+        ),
+      ];
+      expect(held.length, view).toBeGreaterThan(0);
+      for (const at of held) expect(at.localName, at.id).not.toBe("a");
+      const words = [
+        ...panel(root, view).querySelectorAll(".vs-counts, .vs-verdicts"),
+      ].map((e) => e.textContent ?? "");
+      for (const text of words)
+        expect(text, view).not.toMatch(
+          /not_met|not_evaluable|\bfailed\b|\bunsupported\b|(^|· )met\b/u,
+        );
+    }
+    root.remove();
+  }, 120_000);
+
+  it("two reports on one page keep their switchers apart", async () => {
+    const one = await pages[1]!.root();
+    const two = await pages[1]!.root();
+    const names = (root: HTMLElement): string[] => [
+      ...new Set(
+        [
+          ...root.querySelectorAll<HTMLInputElement>(
+            "[data-viewset] > .vs-pick input",
+          ),
+        ].map((i) => i.name),
+      ),
+    ];
+    expect(names(one)).toEqual(["cv-views"]);
+    expect(names(two)).toEqual(["cv-views-2"]);
+    const pick = two.querySelector<HTMLInputElement>(
+      '[data-viewset] > .vs-pick input[value="day"]',
+    )!;
+    pick.click();
+    expect(
+      one.querySelector<HTMLInputElement>(
+        '[data-viewset] > .vs-pick input[value="all"]',
+      )!.checked,
+    ).toBe(true);
+    one.remove();
+    two.remove();
+  }, 240_000);
+});
+
 describe("a page that runs no script", () => {
   it("draws the views as one exclusive group of toggles, All open, every view built, and no toggle nests too deep", async () => {
     const root = await draw(testdata("eu-case-set-week.bundle.json"), {

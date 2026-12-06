@@ -646,10 +646,8 @@ export async function renderContractReport(
     const { contactExtra: _extra, ...rest } = source;
     source = {
       ...rest,
-      contactOf: (caseId) => {
-        const commitment = committed.get(caseId);
-        return commitment === undefined ? undefined : shortHandle(commitment);
-      },
+      contactOf: (caseId) => committed.get(caseId),
+      contactLabel: shortHandle,
     };
   }
   const list = conversationList(source);

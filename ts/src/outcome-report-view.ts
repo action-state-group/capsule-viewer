@@ -695,8 +695,6 @@ function renderConversation(
   model: LinesModel,
   runInfo: OutcomeReportRunInfo,
   w: Words,
-  /** The rule (`check.criterion`) whose list this card is in, if any. */
-  rule?: string,
 ): HTMLElement {
   const status = conversationStatus(conversation, model.gating);
   const item = caseCard("conv");
@@ -763,25 +761,6 @@ function renderConversation(
     ),
   );
   head.append(el("span", "cmodel", parts.model ?? ""));
-  // In a rule's list, the card says that rule's own result, in the words and
-  // pill of its rule-by-rule table: a case is listed under a rule it was not
-  // met or could not be decided on, and with the card folded the header is
-  // all a reader sees of why (#963, the hand look of #976).
-  const own =
-    rule === undefined
-      ? undefined
-      : conversation.criteria.find(
-          (c) => `${c.checkId}.${c.criterionId}` === rule,
-        );
-  if (own !== undefined) {
-    const ruled = el("span", "crule");
-    ruled.dataset.ruleResult = rule;
-    ruled.append(
-      `${criterionLabel(model, own.checkId, own.criterionId, w).label} `,
-      wordPill(criterionWord(own, w), own.verdict),
-    );
-    head.append(ruled);
-  }
   // One note for the conversation's judged rules, in the header: seen with
   // the block folded, and with the block however a rule is reached.
   const withheldNote = caseTextNote(
@@ -3625,7 +3604,9 @@ function linesViewSource(
         id: cr.claim.id,
         caseId: c.conversationId,
         requirement: key,
-        verdict: cr.claim.verdict,
+        // The verdict the lines table draws (failed verification and
+        // missing evidence are not the stated verdict).
+        verdict: cr.verdict,
       });
     }
   return {
@@ -3636,12 +3617,11 @@ function linesViewSource(
       name: stripMarks(caseParts(c.conversationId, w).label),
       card: () => renderConversation(c, model, runInfo, w),
     })),
-    contactOf: (caseId) => {
-      const handle =
-        slice?.grouped === true ? slice.entries.get(caseId)?.handle : undefined;
-      return handle === undefined ? undefined : shortHandle(handle);
-    },
+    contactOf: (caseId) =>
+      slice?.grouped === true ? slice.entries.get(caseId)?.handle : undefined,
+    contactLabel: shortHandle,
     contactExtra: subject,
+    verdictWord: (verdict) => w.t(`lines.verdict.${verdict}`),
   };
 }
 

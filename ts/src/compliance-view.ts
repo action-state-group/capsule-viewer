@@ -957,8 +957,8 @@ function renderSummary(
     ),
   );
   // The sessions each requirement failed in, found without opening a
-  // requirement: each session's card is drawn once, under the first
-  // requirement opened, and every other mention links to it (#541).
+  // requirement: each a link to its card in the conversation list
+  // (capsule-viewer#801, one card per view; #541).
   const failing = model.obligations.flatMap((o) =>
     o.rows.filter((r) => (r.sessionsByVerdict.get("not_met") ?? []).length > 0),
   );
@@ -986,7 +986,6 @@ function renderSummary(
     box.append(list);
     section.append(box);
   }
-  const drawn = new Set<string>();
   const table = document.createElement("table");
   table.className = "grid sum";
   table.dataset.rows = "summary";
@@ -1241,7 +1240,6 @@ function renderSummary(
                 model,
                 presentation,
                 w,
-                drawn,
                 test.criterionId,
               ),
             `test-${obligation.key}-${test.criterionId}${later ? "-later" : ""}`,
@@ -1437,7 +1435,6 @@ function renderSessionList(
   model: ComplianceModel,
   presentation: CompliancePresentation,
   w: Words,
-  drawn: Set<string>,
   /** The requirement whose list this is, if any. */
   criterionId?: string,
 ): HTMLElement {
@@ -1450,7 +1447,6 @@ function renderSessionList(
   for (const id of conversationIds) {
     const session = byId.get(id);
     if (session === undefined) continue;
-    drawn.add(id);
     list.append(sessionRow(session, model, w, criterionId));
   }
   return list;
@@ -1534,8 +1530,6 @@ function renderSession(
   model: ComplianceModel,
   presentation: CompliancePresentation,
   w: Words,
-  /** The requirement whose list this card is in, if any. */
-  criterionId?: string,
 ): HTMLElement {
   const names = testNames(model, w);
   const exceptions = session.tests.filter(isException);
@@ -1606,27 +1600,6 @@ function renderSession(
       parts.model ?? modelText(w, session, "day", session.day),
     ),
   );
-  // In a requirement's list, the card says that requirement's own result, in
-  // the words and pill of its test-by-test block: a session is listed under
-  // one it was not met, not verified or not decided on, and with the card
-  // folded the header is all a reader sees of why (the hand look of #976).
-  const own =
-    criterionId === undefined
-      ? undefined
-      : session.tests.find((t) => t.criterionId === criterionId);
-  if (own !== undefined) {
-    const ruled = el("span", "crule");
-    ruled.dataset.ruleResult = own.criterionId;
-    ruled.append(
-      names(own.criterionId, "span", ""),
-      " ",
-      wordPill(
-        ruleWord(own.verdict, judgedOf(own.reportState, own.judgePinDigest), w),
-        own.verdict,
-      ),
-    );
-    head.append(ruled);
-  }
   // One note for the session's judged tests, in the header: seen with the
   // block folded, and with the block however a test is reached.
   const withheldNote = caseTextNote(
@@ -3429,12 +3402,15 @@ function groupsViewSource(
         id: test.claim.id,
         caseId: session.conversationId,
         requirement: test.criterionId,
-        verdict: test.claim.verdict,
+        // The verdict the table draws: failed verification, missing
+        // evidence and not yet in force are not the stated verdict.
+        verdict: test.verdict,
       });
     }
   return {
     requirements: [...requirements.values()],
     obligationHead: () => obligationCardsHead(model, w),
+    verdictWord: (verdict) => w.t(`groups.verdict.${verdict}`),
     claims,
     cases: model.sessions.map((session) => ({
       id: session.conversationId,

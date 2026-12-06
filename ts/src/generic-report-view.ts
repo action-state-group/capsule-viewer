@@ -832,14 +832,19 @@ function genericViewSource(
             ? `${claim.contractRef} · ${claim.requirementRef}`
             : claim.requirementRef,
       });
-  const verdictOf = new Map(claims.map((c) => [c.id, c.verdict] as const));
+  // The verdict the rows draw: a claim that failed verification or cites
+  // nothing disclosed is not counted under the verdict it states.
+  const verdictOf = new Map(
+    claims.map((c) => [c.id, shownVerdict(c)] as const),
+  );
   return {
     requirements: [...requirements.values()],
     claims: claims.map((claim) => ({
       id: claim.id,
       requirement: keyOf(claim),
-      verdict: claim.verdict,
+      verdict: shownVerdict(claim),
     })),
+    verdictWord: (verdict) => w.t(`generic.verdict.${verdict}`),
     cases: [],
     claimRow: (claim) => {
       const row = el("span", "vs-claim");

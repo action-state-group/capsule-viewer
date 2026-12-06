@@ -254,6 +254,16 @@ export interface ChoiceGroup {
   readonly panes: ReadonlyMap<string, HTMLElement>;
 }
 
+/** `name`, or `name-2`, `name-3`, ... : the first no element on the page holds yet. */
+function pageName(name: string): string {
+  const taken = (n: string): boolean =>
+    document.getElementsByName(n).length > 0;
+  if (!taken(name)) return name;
+  let k = 2;
+  while (taken(`${name}-${String(k)}`)) k++;
+  return `${name}-${String(k)}`;
+}
+
 /**
  * One exclusive choice, drawn once for a page that runs script and once for
  * a page that runs none (capsule-viewer#801, The switcher and No script):
@@ -277,6 +287,10 @@ export function choiceGroup(
 ): ChoiceGroup {
   const group = el("div", kind === "view" ? "vs" : "vs-choice");
   group.dataset[kind === "view" ? "viewset" : "choiceGroup"] = name;
+  // The group's name on the page: `name`, unless another report already on
+  // this page holds a group of that name, so two reports mounted side by side
+  // keep their choices apart.
+  const unique = pageName(name);
   const panes = new Map<string, HTMLElement>();
   const pane = (choice: Choice): HTMLElement => {
     // A <div>, not a <section>: a page's own section rule (the EU page's
@@ -291,7 +305,7 @@ export function choiceGroup(
     choices.forEach((choice, i) => {
       const toggle = document.createElement("details");
       toggle.className = "vs-view";
-      toggle.setAttribute("name", name);
+      toggle.setAttribute("name", unique);
       toggle.dataset.viewChoice = choice.key;
       if (i === 0) toggle.open = true;
       const summary = el("summary", "", choice.label);
@@ -327,8 +341,7 @@ export function choiceGroup(
     const label = document.createElement("label");
     const input = document.createElement("input");
     input.type = "radio";
-    // One group of each name on a page, so every render draws the same name.
-    input.name = name;
+    input.name = unique;
     input.value = choice.key;
     inputs.set(choice.key, input);
     if (i === 0) input.checked = true;

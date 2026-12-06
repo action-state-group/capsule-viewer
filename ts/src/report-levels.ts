@@ -230,13 +230,15 @@ export function fillPendingBodies(
  * stays pending, for the caller to report.
  */
 export function fillForNoScript(root: ParentNode): number {
-  // Every view's panel first, in view order, then the bodies they bring.
-  let built = fillPanels(root);
+  // Every view's panel, in view order, then the bodies they bring, and again
+  // while a built body brings another panel.
+  let built = 0;
   for (;;) {
+    const panels = fillPanels(root);
     linkConversations(root);
     const more = fillPendingBodies(root, '[data-body="pending"]');
-    if (more === 0) return built;
-    built += more;
+    if (panels + more === 0) return built;
+    built += panels + more;
   }
 }
 
@@ -1236,7 +1238,9 @@ export function revealTarget(doc: Document, id: string): boolean {
  * the first one built. Returns how many it anchored.
  */
 export function anchorCases(root: ParentNode): number {
-  const cards = root.querySelectorAll<HTMLElement>("[data-case]");
+  // Cards only: a calendar's case link carries `data-case` too, and comes
+  // before the cards in By day / week (capsule-viewer#801).
+  const cards = root.querySelectorAll<HTMLElement>("[data-case]:not(a)");
   if (cards.length === 0) return 0;
   const top = (root as Node).getRootNode();
   // A page not yet placed in a document has no id index: its addresses are
@@ -1248,7 +1252,7 @@ export function anchorCases(root: ParentNode): number {
       held = new Set(
         [
           ...(top as ParentNode).querySelectorAll<HTMLElement>(
-            "[data-case][id], [data-case] > [data-case-slot][id]",
+            "[data-case]:not(a)[id], [data-case]:not(a) > [data-case-slot][id]",
           ),
         ].map((e) => e.id),
       );
