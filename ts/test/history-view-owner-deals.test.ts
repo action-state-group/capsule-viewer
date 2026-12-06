@@ -749,4 +749,41 @@ describe("sample deals on the owner page (capsule-viewer#871)", () => {
     expect(page.textContent).not.toMatch(/\b0 of 0\b/u);
     expect(page.textContent).not.toMatch(/\b11 of 11\b/u);
   });
+
+  it("an opened Checks row never says more than its mark: a failed check keeps the row's own words (#825)", () => {
+    const input = run();
+    for (const r of rowsOf(input)) r["sample"] = true;
+    const witness = (input["checks"] as Json[]).find(
+      (c) => c["id"] === "witness",
+    )!;
+    witness["status"] = "fail";
+    const row = pageOf(input).querySelector('[data-trust-row="witness"]')!;
+    expect(row.querySelector(".cvh-check-line")?.textContent).toContain(
+      "failed",
+    );
+  });
+
+  it("a stamp not checked here reads the mark and the fraction, with one legend naming the mark (#815)", () => {
+    const input = run();
+    for (const r of rowsOf(input)) r["witness"] = { state: "not_checked" };
+    const page = pageOf(input);
+    const chip = page.querySelector(
+      '[data-badge="witnessed"] .cvh-stamp-state',
+    );
+    expect(chip?.textContent).toMatch(/^○ \d+ of \d+$/u);
+    expect(
+      page.querySelector('[data-history="stamp-legend"]')?.textContent,
+    ).toBe("○ not checked here");
+  });
+
+  it("a static page keeps its Backed-by names as links to the check rows; only a scripted page has buttons (#918)", () => {
+    const html = historyViewHtml(run());
+    expect(html).not.toContain("data-tile-button");
+    expect(html).toContain('<a class="cvh-stamp-name" href="#cvh-check-');
+    const scripted = document.createElement("div");
+    renderHistoryView(run(), scripted);
+    expect(scripted.querySelectorAll("button[data-tile-button]")).toHaveLength(
+      3,
+    );
+  });
 });

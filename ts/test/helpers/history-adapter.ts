@@ -92,8 +92,16 @@ function amountPairWords(v: unknown): string | null {
     typeof a.assetScale !== "number"
   )
     return null;
-  if (a.assetCode !== "BTC" || a.assetScale > 11) return amountWords(v);
-  const msat = a.value === "0" ? "0" : a.value + "0".repeat(11 - a.assetScale);
+  if (a.assetCode !== "BTC") return amountWords(v);
+  const finer = a.assetScale - 11;
+  if (finer > 0 && !(a.value === "0" || a.value.endsWith("0".repeat(finer))))
+    return amountWords(v);
+  const msat =
+    a.value === "0"
+      ? "0"
+      : finer > 0
+        ? a.value.slice(0, -finer)
+        : a.value + "0".repeat(-finer);
   const whole = msat.length > 3 ? msat.slice(0, -3) : "0";
   const frac = msat.slice(-3).padStart(3, "0").replace(/0+$/u, "");
   return `${grouped(msat)} msat · ${grouped(whole)}${frac === "" ? "" : "." + frac} sat`;

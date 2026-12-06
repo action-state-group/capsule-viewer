@@ -95,6 +95,10 @@ describe("a row's raw amount is drawn with amountText (#841)", () => {
           "1,234,567 msat · 1,234.567 sat",
         );
       });
+      it("says a scale finer than msat in msat when no digit is lost, else as the decimal", () => {
+        expect(say("20000", "BTC", 12)).toContain("2,000 msat · 2 sat");
+        expect(say("20001", "BTC", 12)).toContain("0.000000020001 BTC");
+      });
       it("says zero in both units", () => {
         expect(say("0", "BTC", 11)).toContain("0 msat · 0 sat");
       });

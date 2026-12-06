@@ -1399,8 +1399,17 @@ export function rowAmountText(a: {
   readonly code: string;
   readonly scale: number;
 }): string {
-  if (a.code !== "BTC" || a.scale > 11) return amountText(a);
-  const msat = a.value === "0" ? "0" : a.value + "0".repeat(11 - a.scale);
+  if (a.code !== "BTC") return amountText(a);
+  // A scale finer than msat is said in msat only when no digit is lost, else as the decimal it is.
+  const finer = a.scale - 11;
+  if (finer > 0 && !(a.value === "0" || a.value.endsWith("0".repeat(finer))))
+    return amountText(a);
+  const msat =
+    a.value === "0"
+      ? "0"
+      : finer > 0
+        ? a.value.slice(0, -finer)
+        : a.value + "0".repeat(-finer);
   const whole = msat.length > 3 ? msat.slice(0, -3) : "0";
   const thousandths = msat.slice(-3).padStart(3, "0").replace(/0+$/u, "");
   const sat =
@@ -5749,11 +5758,17 @@ export function buildHistoryView(
               status: say(`trust.state.${stateWord(c.status, c.id)}`),
               name: say(`check.${c.id}`),
             }),
-      // A check not run here says what "not checked here" means (u331); one that ran says what it covers.
+      // A check not run here says what "not checked here" means (u331); one that passed says what it covers; any other
+      // state keeps the row's own words, so an opened row never claims what its mark does not.
       line:
         stateWord(c.status, c.id) === "not-checked"
           ? say("unchecked.note")
-          : say(`check.${c.id}`),
+          : stateWord(c.status, c.id) === "passed"
+            ? say(`check.${c.id}`)
+            : say("check.line", {
+                status: say(`trust.state.${stateWord(c.status, c.id)}`),
+                name: say(`check.${c.id}`),
+              }),
     })),
   ];
   // The checkpoint chain: one row here, never rows above (#657). Its state is the checks that say what the chain's
@@ -5820,10 +5835,9 @@ export function buildHistoryView(
   // Anchors from a stamp to its check row are unique to this page: two Histories in one document never share an id.
   const anchorKey = `${(rows[0]?.record ?? "page").replace(/[^A-Za-z0-9_-]/gu, "_")}`;
   const checkAnchor = (k: string): string => `cvh-check-${anchorKey}-${k}`;
-  // The Backed-by tiles of an owner page open their check's line under the row of tiles (#918); the lines are the rows' own. The page
-  // is the same static or scripted: a static page has no script to close them, so it shows each line and the buttons do nothing;
-  // `renderHistoryView` closes the lines and wires the buttons.
-  const tileOpens = dealsMode;
+  // The Backed-by tiles of a scripted owner page open their check's line under the row of tiles (#918); the lines are the rows' own.
+  // A static page has no script to open them, so its tiles stay links to the check rows.
+  const tileOpens = dealsMode && options.static !== true;
   const tileLineId = (k: string): string => `cvh-tile-line-${anchorKey}-${k}`;
   let reached = true;
   const badges =
@@ -5863,7 +5877,8 @@ export function buildHistoryView(
                           }[k],
                         ),
                       ],
-                      " · ",
+                      // The bare mark and its fraction read "○ 0 of 2" (Sherlock2); a state word keeps its dot.
+                      badgeStates[k] === "not-checked" ? " " : " · ",
                     );
             return el(
               "li",
@@ -5876,14 +5891,15 @@ export function buildHistoryView(
               },
               // The name goes to its check in "How you can trust this history" (an arrow: it goes elsewhere, #713 tap grammar), the state is
               // its own line beneath.
-              // On an owner page the name is a button that opens its line in place, as the v3 targets do (#918), not a link that
-              // jumps to the check row.
+              // On a scripted owner page the name is a button that opens its line in place, as the v3 targets do (#918); a static
+              // page keeps the jump to the check row.
               tileOpens
                 ? el(
                     "button",
                     {
                       type: "button",
                       class: "cvh-stamp-name cvh-tile-button",
+                      "aria-expanded": "false",
                       "aria-controls": tileLineId(k),
                       "data-tile-button": k,
                     },
@@ -6799,6 +6815,7 @@ export function buildHistoryView(
                     class: "cvh-tile-line",
                     id: tileLineId(k),
                     "data-tile-line": k,
+                    hidden: "",
                   },
                   trustRows.find((r) => r.id === k)?.line ?? "",
                 ),
@@ -6931,8 +6948,8 @@ export function renderHistoryView(
 }
 
 /**
- * The Backed-by tiles of an owner page open their line in place (#918): the lines start closed, and each button toggles
- * `aria-expanded` and the `hidden` of the line it controls.
+ * The Backed-by tiles of a scripted owner page open their line in place (#918): each button toggles `aria-expanded` and the
+ * `hidden` of the line it controls.
  */
 function wireTiles(container: Element): void {
   for (const button of container.querySelectorAll("button[data-tile-button]")) {
@@ -6940,8 +6957,6 @@ function wireTiles(container: Element): void {
     const line =
       id === null ? null : container.querySelector<HTMLElement>(`[id="${id}"]`);
     if (line === null) continue;
-    button.setAttribute("aria-expanded", "false");
-    line.hidden = true;
     button.addEventListener("click", () => {
       const open = button.getAttribute("aria-expanded") !== "true";
       button.setAttribute("aria-expanded", open ? "true" : "false");
