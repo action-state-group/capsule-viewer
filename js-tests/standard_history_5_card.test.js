@@ -121,6 +121,10 @@ describe("a /5 card in the page", () => {
     expect(m.entriesMatch).toBe(true);
     const host = renderAll(l, m);
     const c = first.card;
+    expect(host.L0.textContent).toContain("deals in the window went as agreed.");
+    expect(host.L0.textContent).not.toContain("had to come through");
+    expect(host.L1.textContent).toContain("What counts: every deal in the window, shop purchases paid up front included.");
+    expect(host.L1.textContent).not.toContain("pay afterwards");
     expect(host.L0.querySelector("[data-sh-not-counted-line]").textContent).toBe(`All ${c.in_window.of} deals in the window are counted.`);
     expect(host.L1.querySelector("[data-sh-counted]").textContent).toBe(`Every deal in the window is counted: ${c.in_window.of} of ${c.in_window.of}.`);
     expect(host.L0.querySelector("[data-sh-shop-preauth]").textContent).toBe(
