@@ -117,6 +117,9 @@ describe("the History view's vectors", () => {
           .replace(/data-shape="(?:filled|reported)"/gu, 'data-shape="ran"')
           .replace(/data-filled="(?:yes|no)"/gu, 'data-filled="ran"')
           .replace(/<span class="cvh-sr">[^<]*<\/span>/gu, "")
+          // The scripted page closes the Backed-by tiles' lines and gives each button its state (#918); a static page shows them.
+          .replace(/ aria-expanded="false"/gu, "")
+          .replace(/(<p class="cvh-tile-line"[^>]*?) hidden=""/gu, "$1")
           .replace(/data-by="[^"]*"/gu, 'data-by="who"')
           .replace(/✓ passed|◐ reported, not checked here/gu, "ran")
           .replace(/<li class="cvh-pill"[^>]*>[^<]*<\/li>/gu, "")
