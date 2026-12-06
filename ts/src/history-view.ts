@@ -5905,7 +5905,9 @@ export function buildHistoryView(
   const badgeLegend =
     badges !== null &&
     (["signed", "witnessed", "countersigned"] as const).some(
-      (k) => badgeStates[k] === "not-checked",
+      (k) =>
+        badgeStates[k] === "not-checked" &&
+        !(k === "countersigned" && countersignNone),
     )
       ? el(
           "p",
