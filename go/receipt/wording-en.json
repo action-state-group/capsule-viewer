@@ -732,7 +732,7 @@
     "deal.not_proven.outside": "Anything outside this deal.",
     "deal.section.else": "What else is in this receipt",
     "deal.else.problems": "Problems spotted",
-    "deal.else.problems.none": "None",
+    "deal.else.problems.none": "None reported.",
     "deal.else.whose": "Whose records these are",
     "deal.else.whose.text": "Only your side's records are here. The seller keeps its own copy, signed by them.",
     "deal.else.whose.text.report": "Only the holder's side's records are here.",
