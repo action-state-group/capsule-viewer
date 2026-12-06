@@ -1081,8 +1081,6 @@
     "deal.party.line.keep.buyer": "Seller: not named in this copy",
     "deal.party.line.keep.buyer.key": "Seller: not named in this copy, only by their key, {key}",
     "deal.party.line.keep.buyer.key.more": "To learn who holds this key, ask where you made the deal. A History card signed with this key shows how their past deals went, not who they are.",
-    "deal.party.line.keep.buyer.named": "Seller: {name} (as you recorded it)",
-    "deal.party.line.keep.buyer.named_domain": "Seller: {name} ({domain}), as you recorded them",
     "deal.party.line.keep.seller": "Buyer: not named in this copy",
     "deal.party.line.keep.other": "The other side: not named in this copy",
     "deal.party.line.shared": "Names are left out of this copy.",

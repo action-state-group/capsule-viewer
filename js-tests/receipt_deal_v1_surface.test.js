@@ -806,6 +806,17 @@ describe("review round 1: payments, the summary, countersignatures and withheld 
     expect(text).not.toBe("None reported.");
     expect(text.length).toBeGreaterThan(0);
   });
+
+  it("R7: a failed copy has no problems row in Checks, and its Technical details keep the summary, ruling included", async () => {
+    const ruled = (c) => ({ ...asKeep(c), settled: false, rows: [c.rows[0], { ...c.rows[1], status: "ruled", remedy: "none", ruling: { final: true, value: "not_met", against: "seller" } }] });
+    const { host } = await draw(bundleOf(SELLER, ruled), { assurance: { checks: { ...ALL_PASS, graph_closure: { status: "fail", findings: ["x"] } } } });
+    expect(q(host.L0, "[data-top-line]").getAttribute("data-top-line")).toBe("failed");
+    expect(host.L0.querySelector("[data-problems-row]")).toBeNull();
+    const tile = host.L2.querySelector('[data-else="problems"]');
+    expect(tile).not.toBeNull();
+    expect(tile.textContent).not.toBe("None reported.");
+    expect(tile.textContent.length).toBeGreaterThan(0);
+  });
 });
 
 describe("the technical layer stays, under For checkers and Technical details", () => {

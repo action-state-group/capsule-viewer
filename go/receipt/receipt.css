@@ -134,8 +134,6 @@
  */
 [data-receipt-module] .cv-rcpt-card-top { display: grid; gap: 0.875rem; }
 [data-receipt-module] .cv-rcpt-seller { display: flex; gap: 0.625rem; align-items: center; }
-[data-receipt-module] .cv-rcpt-seller__mark::before { content: "\1F3EA"; font-size: 1.5rem; line-height: 1; }
-[data-receipt-module] .cv-rcpt-seller__text { display: grid; gap: 0; min-width: 0; }
 [data-receipt-module] .cv-rcpt-seller__name { font-size: var(--cv-font-size-lg); overflow-wrap: anywhere; }
 [data-receipt-module] .cv-rcpt-circles { display: grid; gap: 0.5rem; }
 [data-receipt-module] .cv-rcpt-circles .cv-rcpt-badges { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
@@ -327,7 +325,7 @@
 [data-receipt-module="capsuleviewer.receipt.deal/v1"] [data-receipt-surface="v1"] > .cv-rcpt-header .cv-rcpt-tag { flex: none; }
 [data-receipt-module="capsuleviewer.receipt.deal/v1"] [data-receipt-surface="v1"] > .cv-rcpt-asof { padding: 0.5rem 1.25rem 0; }
 [data-receipt-module="capsuleviewer.receipt.deal/v1"] [data-receipt-surface="v1"] > .cv-rcpt-closing { padding: 0.75rem 1.25rem; border-top: 1px solid var(--cv-color-border); }
-[data-receipt-module="capsuleviewer.receipt.deal/v1"] [data-receipt-surface="v1"] .cv-rcpt-seller { font-size: var(--cv-font-size-sm); font-weight: 400; color: var(--cv-color-text-muted); overflow-wrap: anywhere; }
+[data-receipt-module="capsuleviewer.receipt.deal/v1"] [data-receipt-surface="v1"] .cv-rcpt-seller { display: block; font-size: var(--cv-font-size-sm); font-weight: 400; color: var(--cv-color-text-muted); overflow-wrap: anywhere; }
 [data-receipt-module="capsuleviewer.receipt.deal/v1"] [data-receipt-surface="v1"] .cv-rcpt-seller__name { font-size: inherit; font-weight: 400; color: var(--cv-color-text); }
 /* The seal is large and centred above a centred headline, then the one line under it. */
 [data-receipt-module="capsuleviewer.receipt.deal/v1"] .cv-rcpt-hero { display: block; }
@@ -354,3 +352,5 @@
 [data-receipt-module="capsuleviewer.receipt.deal/v1"] .cv-rcpt-step__drawer .cv-rcpt-field dt { font-size: var(--cv-font-size-sm); }
 [data-receipt-module="capsuleviewer.receipt.deal/v1"] .cv-rcpt-record__pill { display: inline-block; white-space: nowrap; border-radius: var(--cv-radius-pill); padding: 0 0.5rem; margin-inline-start: 0.25rem; background: var(--cv-color-neutral-bg); color: var(--cv-color-neutral-fg); font-size: 0.75rem; }
 [data-receipt-module="capsuleviewer.receipt.deal/v1"] .cv-rcpt-record__pill [data-key="deal.sep.dot"] { display: none; }
+/* The card's lower corners are square: Technical details, drawn right under it, is the card's own last row and rounds the whole card's foot. */
+[data-receipt-module="capsuleviewer.receipt.deal/v1"] .cv-rcpt[data-receipt-surface="v1"] { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }

@@ -490,7 +490,7 @@ function renderVerificationBanner(
   });
   bar.append(link);
   // The deal receipt is one narrow centred card (#814); the bar and its details line above it are the card's width, as the targets
-  // draw them. Set on the element itself: a module's style may not restyle the bars (the frame check).
+  // draw them (the width of --cv-rcpt-card-width in go/receipt/receipt.css; keep the two equal). Set on the element itself: a module's style may not restyle the bars (the frame check).
   const cardWidth = (node: HTMLElement): void => {
     if (!receiptPage) return;
     node.style.maxWidth = "37.5rem";

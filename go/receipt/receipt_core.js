@@ -5608,8 +5608,8 @@
       parts.push(w("deal.sep.dot"), this.joined(place, "comma"));
     }
     // Whether the full words are in this copy is the line's pill (v14/v11); the separator before it stays with the text it follows.
-    // The separator stays in the text (a reader of the text hears "· full words in this copy") and is hidden in the pill, so a wrapped line never
-    // starts or ends with a "·".
+    // The separator is in the pill's text (so the line's text still reads "· full words in this copy") and hidden by the CSS, so a
+    // wrapped line never starts or ends with a "·".
     parts.push(d.el("span", { class: "cv-rcpt-record__pill", "data-record-words": step.shown ? "here" : "absent" }, [w("deal.sep.dot"), w(step.shown ? "deal.drawer.words.here" : "deal.drawer.words.absent")]));
     return d.el("p", { class: "cv-rcpt-record", "data-step-record-line": "" }, parts);
   };
@@ -5814,8 +5814,8 @@
   };
 
   // Problems spotted (R7): the rows in dispute or in disagreement and the not-met rulings, said once; "None reported." when nothing is
-  // listed, and the withheld words when the copy withholds its rows. One chevron row in Checks (problemsRow); it is not repeated in
-  // Technical details.
+  // listed, and the withheld words when the copy withholds its rows. One chevron row in Checks (problemsRow); Technical details repeats it
+  // only on a failed copy, whose Checks has no such row (elseHere).
   P.problemText = function (model) {
     var rows = model.rows_state === "listed" ? model.rows : [];
     var problems = rows.filter(function (r) { return r.status === "in_dispute" || r.status === "in_disagreement" || (r.ruling !== null && r.ruling.value === "not_met"); });
@@ -5842,11 +5842,13 @@
       d.el("div", { class: "cv-rcpt-proof__more", "data-else": "problems" }, [this.note(this.problemText(model))]),
     ])]);
   };
-  P.elseHere = function (model) {
+  // On a failed copy Checks lists only the failures and has no problems row (#557), so the summary stays here, where it was.
+  P.elseHere = function (model, failedPage) {
     var d = this.d;
     var tiles = [
       { key: "whose", label: w("deal.else.whose"), text: this.say(model, "deal.else.whose.text") },
     ];
+    if (failedPage) tiles.unshift({ key: "problems", label: w("deal.else.problems"), text: this.problemText(model) });
     if (model.counterparty_half === "verified") tiles.push({ key: "half", label: w("deal.else.half"), text: this.sideSay(model, "deal.else.half.checked") });
     var half = this.halfPage(model);
     return d.el("section", { class: "cv-rcpt-panel", "data-surface": "else" }, [
@@ -6016,11 +6018,6 @@
       });
       return d.el("div", { class: "cv-rcpt-party", "data-surface": "party" }, [d.el("p", {}, [this.joined(items, "dot")]), d.el("p", {}, [w("deal.party.line.shared")])]);
     }
-    if (mode === "keep" && model.role === "buyer" && model.seller !== null) {
-      var name = this.val(model.seller.name.value, model.seller.name.src, "text");
-      if (model.seller.domain === null) return d.el("p", { class: "cv-rcpt-party", "data-surface": "party" }, [w("deal.party.line.keep.buyer.named", { name: name })]);
-      return d.el("p", { class: "cv-rcpt-party", "data-surface": "party" }, [w("deal.party.line.keep.buyer.named_domain", { name: name, domain: this.val(model.seller.domain.value, model.seller.domain.src, "text") })]);
-    }
     // A buyer's keep copy with no name the buyer sealed (x-deal-v1 PROFILE: the name exists only as the opening of a
     // commitment in the buyer's own intent) names the seller by the one thing its agreement holds, their key (#741).
     var other = mode === "keep" && model.role === "buyer" && model.parties !== null ? model.parties.find(function (p) { return !p.holder; }) : null;
@@ -6033,9 +6030,7 @@
     return d.el("p", { class: "cv-rcpt-party", "data-surface": "party" }, [w(key)]);
   };
 
-  // The seller as a card (v14/v11 mocks): the name, the site they gave, and what the page can and cannot say of them. A copy
-  // that cannot name the seller keeps the one-line party statement. The name and site are the sealed opening's, shown only
-  // where partyLine shows them (a buyer's keep copy).
+  // A named seller is the sealed opening's name and site, shown only on a buyer's keep copy.
   P.namedSeller = function (model) { return this.mode(model) === "keep" && model.role === "buyer" && model.seller !== null; };
   // The named seller on the header line: the name, then the site they gave (#814 item 2: no seller block above the seal).
   P.sellerInline = function (model) {
@@ -6650,7 +6645,7 @@
       dr.closing(model, checks, verdict),
     ]))];
     var bookChips = dr.bookChips(model);
-    var technical = [dr.elseHere(model),
+    var technical = [dr.elseHere(model, verdict.line === "failed"),
       dr.kit.section(w("deal.depth.l1.checkers"), [dr.note(w("deal.check.tool")), dr.checkYourself(model)].concat(dr.recordTable(model).slice(1), dr.paymentTechnical(model), [dr.dealHeadline(model)], dr.dealL1(model)), 3),
       // Whose books the steps are in, moved here from the steps panel (#713 step 4).
       bookChips,

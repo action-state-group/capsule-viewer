@@ -309,7 +309,24 @@ describe.skipIf(executablePath === undefined)(
                 tracks.reduce((a, b) => a + b, 0) +
                 parseFloat(cs.columnGap) * (tracks.length - 1);
               const time = summary.querySelector(".cv-rcpt-step__time");
+              // #826: a sealed-words field is two columns (its name beside its value), and the "full words" label is its own pill.
+              const field = drawer.querySelector(".cv-rcpt-field");
+              const dt = field?.querySelector("dt")?.getBoundingClientRect();
+              const dd = field?.querySelector("dd")?.getBoundingClientRect();
+              const pill = record?.querySelector<HTMLElement>(".cv-rcpt-record__pill");
               return {
+                fieldColumns:
+                  dt === undefined || dd === undefined
+                    ? null
+                    : { beside: dd.left >= dt.right - 0.5, top: Math.abs(dd.top - dt.top) < 12 },
+                pill:
+                  pill === null || pill === undefined
+                    ? null
+                    : {
+                        display: getComputedStyle(pill).display,
+                        words: pill.getAttribute("data-record-words"),
+                        dotShown: [...pill.querySelectorAll('[data-key="deal.sep.dot"]')].some((e) => e.getClientRects().length > 0),
+                      },
                 chevron: getComputedStyle(summary, "::after").content,
                 summary: {
                   chevron: right - chevronRight,
@@ -369,6 +386,8 @@ describe.skipIf(executablePath === undefined)(
                 Math.abs(gap - inset),
                 `${name}: a box ends ${gap}px before the step's right edge`,
               ).toBeLessThanOrEqual(1);
+            expect(got.fieldColumns, `${name}: a sealed-words field has its name beside its value`).toEqual({ beside: true, top: true });
+            expect(got.pill, `${name}: the record line ends in its own pill`).toEqual({ display: "inline-block", words: "here", dotShown: false });
             expect(
               got.overflow,
               `${name}: the record line overflows its box`,
