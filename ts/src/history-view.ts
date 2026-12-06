@@ -492,8 +492,11 @@ function wireTile(li: Element, node: HistoryElement): void {
   if (id === undefined) return;
   li.addEventListener("click", () => {
     const control = li.querySelector("button[data-tile-button]");
-    const line = li.ownerDocument.getElementById(id);
-    if (control === null || line === null) return;
+    // Looked up inside this History's own root, never the document: two Histories (or a shadow tree) never reach each other's lines.
+    const line = li
+      .closest(".cv-history")
+      ?.querySelector<HTMLElement>(`[id="${id}"]`);
+    if (control === null || line === null || line === undefined) return;
     const open = control.getAttribute("aria-expanded") !== "true";
     control.setAttribute("aria-expanded", open ? "true" : "false");
     line.hidden = !open;

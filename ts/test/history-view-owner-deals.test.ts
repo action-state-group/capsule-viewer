@@ -833,6 +833,23 @@ describe("sample deals on the owner page (capsule-viewer#871)", () => {
     host.remove();
   });
 
+  it("two identical Histories in one document, or one not yet attached, each open only their own tile line (#918)", () => {
+    const first = document.createElement("div");
+    const second = document.createElement("div");
+    renderHistoryView(run(), first);
+    renderHistoryView(run(), second);
+    // `first` is never attached; `second` is attached beside a clone-free copy of the same page
+    document.body.append(second);
+    const line = (root: Element): HTMLElement =>
+      root.querySelector<HTMLElement>('[data-tile-line="witnessed"]')!;
+    second.querySelector<HTMLElement>('[data-badge="witnessed"]')!.click();
+    expect(line(second).hidden).toBe(false);
+    expect(line(first).hidden).toBe(true);
+    first.querySelector<HTMLElement>('[data-badge="witnessed"]')!.click();
+    expect(line(first).hidden).toBe(false);
+    second.remove();
+  });
+
   it("a static page keeps its Backed-by names as links to the check rows; only a scripted page has buttons (#918)", () => {
     const html = historyViewHtml(run());
     expect(html).not.toContain("data-tile-button");
