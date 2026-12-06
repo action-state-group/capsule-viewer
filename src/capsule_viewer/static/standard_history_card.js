@@ -224,7 +224,7 @@
     if (!isObj(deal)) throw new InputError("a deal entry is not an object");
     if (typeof deal.deal !== "string" || !deal.deal) throw new InputError("deal entry without a deal reference");
     var v3 = shelf(derivation);
-    if (v3 && !subset(keys(deal), derivation === DERIVATION_3 ? ENTRY_MEMBERS_3 : ENTRY_MEMBERS_4)) throw new InputError("deal " + deal.deal + ": a member a /3, /4 or /5 entry does not have");
+    if (v3 && !subset(keys(deal), derivation === DERIVATION_3 ? ENTRY_MEMBERS_3 : ENTRY_MEMBERS_4)) throw new InputError("deal " + deal.deal + ": a member a /3 or /4 entry does not have");
     time(deal.agreed_at);
     if (own(deal, "counterparty_class") && !has(COUNTERPARTY_CLASSES, deal.counterparty_class)) {
       throw new InputError("unknown counterparty_class: " + JSON.stringify(deal.counterparty_class));

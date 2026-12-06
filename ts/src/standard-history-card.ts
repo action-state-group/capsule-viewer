@@ -383,7 +383,7 @@ function checkEntry(deal: Json, derivation: string): void {
     )
   )
     throw new InputError(
-      `deal ${deal.deal}: a member a /3, /4 or /5 entry does not have`,
+      `deal ${deal.deal}: a member a /3 or /4 entry does not have`,
     );
   time(deal.agreed_at);
   if (
