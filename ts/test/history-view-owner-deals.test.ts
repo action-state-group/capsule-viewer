@@ -763,6 +763,40 @@ describe("sample deals on the owner page (capsule-viewer#871)", () => {
     );
   });
 
+  it("a failed stamp says so on its opened tile line and its row line (#918, #825)", () => {
+    const input = run();
+    (input["checks"] as Json[]).find((c) => c["id"] === "witness")!["status"] =
+      "fail";
+    const html = historyViewHtml(input);
+    const page = document.createElement("div");
+    renderHistoryView(input, page);
+    const staticPage = document.createElement("div");
+    staticPage.innerHTML = html;
+    expect(
+      staticPage.querySelector('[data-trust-row="witnessed"] .cvh-check-line')
+        ?.textContent,
+    ).toMatch(/^✗ failed: Witnessed:/u);
+    expect(
+      page.querySelector('[data-tile-line="witnessed"]')?.textContent,
+    ).toMatch(/^✗ failed: Witnessed:/u);
+    expect(
+      page.querySelector('[data-trust-row="witnessed"] .cvh-check-line')
+        ?.textContent,
+    ).toMatch(/^✗ failed: Witnessed:/u);
+  });
+
+  it("an owner row with no amount, money or band says so, and says nothing about payment (#815 item 3)", () => {
+    const input = run();
+    const row = rowsOf(input)[0]!;
+    delete row["amount"];
+    delete row["amount_is_floor"];
+    delete row["money"];
+    delete row["band"];
+    const text = pageOf(input).querySelector(".cvh-deal-amount")?.textContent;
+    expect(text).toBe(" · No amount recorded");
+    expect(text).not.toMatch(/paid/iu);
+  });
+
   it("a stamp not checked here reads the mark and the fraction, with one legend naming the mark (#815)", () => {
     const input = run();
     for (const r of rowsOf(input)) r["witness"] = { state: "not_checked" };

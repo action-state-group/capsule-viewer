@@ -5743,7 +5743,10 @@ export function buildHistoryView(
           line:
             id === "countersigned" && countersignNone
               ? say("deals.trust.sub.none")
-              : text,
+              : // A failed stamp says so on its opened line, as its row did before it opened.
+                badgeStates[id] === "failed"
+                ? `${rowLead("failed")}${text}`
+                : text,
         }))
       : []),
     ...checks.map((c) => ({
@@ -6635,22 +6638,19 @@ export function buildHistoryView(
                 ]
               : []),
           ),
-          ...(x.amount !== undefined ||
-          x.money !== undefined ||
-          x.band !== undefined
-            ? [
-                el(
-                  "span",
-                  { class: "cvh-deal-amount" },
-                  el("span", { class: "cvh-sep" }, " · "),
-                  x.amount !== undefined
-                    ? rowAmount(x)!
-                    : x.money !== undefined
-                      ? inputText(`${x.at}/money`, x.money)
-                      : tierOf(x),
-                ),
-              ]
-            : []),
+          // A row with no amount, money or band says so (#815 item 3), a fact about the record, not that nothing was paid.
+          el(
+            "span",
+            { class: "cvh-deal-amount" },
+            el("span", { class: "cvh-sep" }, " · "),
+            x.amount !== undefined
+              ? rowAmount(x)!
+              : x.money !== undefined
+                ? inputText(`${x.at}/money`, x.money)
+                : x.band !== undefined
+                  ? tierOf(x)
+                  : say("row.amount.none"),
+          ),
         ),
         // A ruled deal leads with the caller's own words, its result small beneath; any other deal leads with its result and keeps
         // the caller's words beneath (#713 step 8, the target's order).
@@ -7142,7 +7142,6 @@ export const historyViewStyles = `${HISTORY_TOKENS_CSS}.cv-history{--cvh-ink:var
 .cvh-check-row>details>summary{display:grid;grid-template-columns:1.25rem minmax(0,1fr) auto 1rem;column-gap:10px;align-items:baseline;padding:12px 0;list-style:none;cursor:pointer}
 .cvh-check-row>details>summary::-webkit-details-marker{display:none}
 .cvh-check-row>details>summary::before{grid-column:1;grid-row:1/span 3;font-size:14px;color:var(--cvh-slate);content:"\\25CB";content:"\\25CB" / ""}
-.cvh-check-row[data-fact=none]>details>summary::before{content:"";content:"" / ""}
 .cvh-check-row[data-state=passed]>details>summary::before{content:"\\2713";content:"\\2713" / "";color:var(--cv-color-positive-fg)}
 .cvh-check-row[data-state=reported]>details>summary::before{content:"\\25D0";content:"\\25D0" / "";color:var(--cv-color-text)}
 .cvh-check-row[data-state=failed]>details>summary::before{content:"\\2717";content:"\\2717" / "";color:var(--cv-color-negative-fg)}
@@ -7154,9 +7153,6 @@ export const historyViewStyles = `${HISTORY_TOKENS_CSS}.cv-history{--cvh-ink:var
 .cvh-check-row[data-state=failed]>details>summary>.cvh-trust-sub{color:var(--cvh-bad)}
 .cvh-check-line{margin:0;padding:0 0 12px calc(1.25rem + 10px);font-size:12px;line-height:1.5;color:var(--cvh-slate)}
 @media (max-width:480px){.cvh-check-row>details>summary>.cvh-trust-sub{grid-column:2;grid-row:2;text-align:left;max-width:none}}
-[data-layout=card] .cvh-checks>.cvh-trust-rows>li.cvh-check-row>details>summary{padding:12px 24px;column-gap:12px;grid-template-columns:16px minmax(0,1fr) auto 1rem}
-[data-layout=card] .cvh-checks>.cvh-trust-rows>li.cvh-check-row>details>summary>.cvh-trust-title{font-size:13.5px;font-weight:500}
-[data-layout=card] .cvh-checks .cvh-check-line{padding:0 24px 12px calc(24px + 16px + 12px)}
 .cvh-tile-button{width:100%;padding:0;background:none;border:0;font:inherit;color:inherit;cursor:pointer;text-align:inherit}
 .cvh-tile-line{margin:0;font-size:13px;line-height:1.5;color:var(--cvh-slate);text-align:center}
 .cvh-tile-lines{display:contents}
