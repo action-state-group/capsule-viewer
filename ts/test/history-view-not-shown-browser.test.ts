@@ -121,7 +121,13 @@ describe.skipIf(executablePath === undefined)(
           const h = h2.getBoundingClientRect();
           return {
             heading: h2.textContent,
-            visible: h2.checkVisibility() && h.width > 0 && h.height > 0,
+            visible:
+              h2.checkVisibility({
+                visibilityProperty: true,
+                opacityProperty: true,
+              }) &&
+              h.width > 0 &&
+              h.height > 0,
             first: li.textContent,
             inChecks: box.closest(".cvh-checks") !== null,
             headingBottom: h.bottom,
