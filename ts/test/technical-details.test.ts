@@ -519,9 +519,10 @@ describe.each(ENTRIES)(
         ).map((r) => r.timestamp);
         for (const time of times)
           expect(section(host).textContent).not.toContain(time);
+        expect(host.querySelector("[data-times=withheld]")).not.toBeNull();
         expect(
-          section(host).querySelector("[data-times=withheld]"),
-        ).toBeDefined();
+          section(host).querySelectorAll("[data-record-page]").length,
+        ).toBeGreaterThan(0);
       },
     );
 

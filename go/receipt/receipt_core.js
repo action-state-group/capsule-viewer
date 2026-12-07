@@ -4868,6 +4868,9 @@
     each(parts, function (p) {
       each(p.childNodes, function (child) { if (!/cv-section__title/.test(child.getAttribute ? child.getAttribute("class") || "" : "")) mark(child); });
     });
+    // The records table and the file's facts are taken apart: their cells and values are what moves.
+    each(records[0].querySelectorAll("[data-td-cell], .td-head > *"), mark);
+    each(about[0].querySelectorAll('[data-inventory="facts"] dd > *'), mark);
     return parts.concat(half === null ? [] : [half.page]);
   };
   // One line per sealed record: what it is, whose book and which entry, and what only this module reads of it (its
@@ -4933,18 +4936,22 @@
           d.el("span", { "data-named-witness": e.named_witness ? "yes" : "no" }, [w(e.named_witness ? "deal.named_witness.report.own" : "deal.named_witness.no")]));
         return d.el("li", { "data-basis": e.record }, [self.joined(cells, "dot")]);
       });
-      // The payment record the shown status rests on, where the report's own list does not name it.
+      // The term's payment record: among what the status rests on where the page shows "payment recorded" from it,
+      // else a line of its own, so a status the report worked out is not said to rest on it.
+      var paid = [];
       settledByTerm(model).forEach(function (t) {
         if (t.id !== row.id) return;
         t.steps.forEach(function (s) {
           if (row.relied_on.some(function (e) { return e.record === s.record; })) return;
-          basis.push(d.el("li", { "data-basis": s.record, "data-basis-payment": "" }, [self.joined([self.stepTitle(model, s), d.el("span", { class: "cv-mono" }, [self.val(s.record, idSrc(s.record), "short")])], "dot")]));
+          var line = [self.joined([self.stepTitle(model, s), d.el("span", { class: "cv-mono" }, [self.val(s.record, idSrc(s.record), "short")])], "dot")];
+          if (shownStatus(model, row) === "payment_recorded") basis.push(d.el("li", { "data-basis": s.record, "data-basis-payment": "" }, line));
+          else paid.push(d.el("p", { "data-term-payment": s.record }, line));
         });
       });
       out.push(d.el("details", { class: "td-term", "data-td-term": row.id }, [
         d.el("summary", {}, [d.el("span", { class: "td-t" }, [self.termName(row.id, at(row.src, "/id"))]), d.el("span", {}, [self.sideWord(row.owed_by, at(row.src, "/owed_by"))]),
           d.el("span", { "data-row-status": row.status, "data-row-shown": shownStatus(model, row), "data-row-term": row.id }, [self.statusLabel(model, row)])]),
-        d.el("div", { class: "td-rb" }, [self.fields(facts), d.el("p", { class: "cv-rcpt-sub" }, [w("deal.section.basis")]), basis.length ? d.el("ul", { class: "cv-rcpt-list" }, basis) : self.note(w("deal.basis.none"))]),
+        d.el("div", { class: "td-rb" }, [self.fields(facts)].concat(paid, [d.el("p", { class: "cv-rcpt-sub" }, [w("deal.section.basis")]), basis.length ? d.el("ul", { class: "cv-rcpt-list" }, basis) : self.note(w("deal.basis.none"))])),
       ]));
     });
     out.push(this.note(w("deal.rows.note.shown")));
