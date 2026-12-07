@@ -4338,6 +4338,8 @@ type WordedHost = PresentationHost & {
    * blind checks; `coreCalendar` alone does not say so (#987).
    */
   readonly coreWeek?: boolean;
+  /** A guest run, which takes no dispute (`RenderEvidenceGraphOptions.guestRun`). */
+  readonly guestRun?: boolean;
   /** How the report's views are drawn (capsule-viewer#801). */
   readonly views?: PageViews;
 };
@@ -5007,6 +5009,14 @@ export interface RenderEvidenceGraphOptions {
    */
   readonly verifyCommand?: string;
   /**
+   * A guest run, which takes no dispute (#1110): the x-deal-v1 deal receipt
+   * then announces no window and offers no dispute or challenge, and
+   * says so in their place. What the records carry is still shown, and the
+   * records themselves are unchanged. Any value that is not a boolean or
+   * undefined is refused: `renderEvidenceGraph` rejects and draws nothing.
+   */
+  readonly guestRun?: boolean;
+  /**
    * The host's own text for running a full verifier (for example its
    * command line), shown as plain text at the end of the verification page's
    * check lists, after the core's neutral pointer when there is one. It is how
@@ -5401,6 +5411,12 @@ export async function renderEvidenceGraph(
   countersigners?: CountersignerSource,
   options: RenderEvidenceGraphOptions = {},
 ): Promise<void> {
+  // Read once, before any await, so a caller's later change cannot draw the other page; and refused before anything is
+  // drawn: a bad value must never fall back to the page that offers a dispute.
+  const { guestRun } = options;
+  if (guestRun !== undefined && typeof guestRun !== "boolean")
+    throw new TypeError("guestRun must be true, false or undefined");
+  options = { ...options, ...(guestRun === undefined ? {} : { guestRun }) };
   // With no SHA-256 nothing can be verified: say so, never "failed".
   if (!isVerifiedBundleContext(input) && digestCapability() === "none") {
     renderUnableToVerify(
@@ -6288,6 +6304,7 @@ async function openReceipt(
     ...(options.trust?.copy === undefined
       ? {}
       : { trust: { copy: options.trust.copy } }),
+    ...(options.guestRun === true ? { guestRun: true } : {}),
   });
   return "opened";
 }
@@ -7072,6 +7089,7 @@ async function renderVerifiedContext(
       L2: regions.L2,
       depth,
       ...(options.wording === undefined ? {} : { wording: options.wording }),
+      ...(options.guestRun === true ? { guestRun: true } : {}),
       trust: {
         ...options.trust,
         copy: copyOf(options),
