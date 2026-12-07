@@ -65,20 +65,29 @@ describe("the progress reporter", () => {
       },
     );
     let out = "";
+    let closed = false;
     const collect = (chunk: Buffer) => (out += chunk.toString());
     child.stdout.on("data", collect);
     child.stderr.on("data", collect);
+    child.on("error", (error) => (out += String(error)));
+    const close = new Promise<void>((resolve) =>
+      child.on("close", () => {
+        closed = true;
+        resolve();
+      }),
+    );
+    // The first heartbeat comes a minute into the run.
+    const heartbeat =
+      /\] queued, not ended: test\/progress-reporter\.test\.ts \(\d+s\)\n/;
     try {
-      await pollUntil(
-        () => /\] queued test\/progress-reporter\.test\.ts\n/.test(out),
-        "no queued line",
-      );
+      await pollUntil(() => closed || heartbeat.test(out), "no heartbeat");
+      expect(out).toMatch(/\] queued test\/progress-reporter\.test\.ts\n/);
+      expect(out).toMatch(heartbeat);
       expect(out).not.toMatch(/\] done /);
-      expect(child.exitCode).toBeNull();
-    } catch (error) {
-      throw new Error(`${String(error)}\n${out}`);
     } finally {
-      process.kill(-child.pid!, "SIGKILL");
+      // A child that already exited has no process group left to kill.
+      if (!closed) process.kill(-child.pid!, "SIGKILL");
+      await close;
     }
   });
 });
