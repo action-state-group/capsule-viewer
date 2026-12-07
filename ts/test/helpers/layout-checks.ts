@@ -639,3 +639,125 @@ export function geometryViolations(m: GeometryMeasure): string[] {
     out.push(`V10-V11-unmeasured:${u} (on a background image, ${n}x)`);
   return out;
 }
+
+/**
+ * The block-gap guard (capsule-viewer#1078): two stacked top-level blocks of a
+ * page never touch. The spacing scale is the one tokens/tokens.json holds. The
+ * case-set report look stacks its blocks `--rpt-gap` apart (24px) and the lines
+ * of one group (the seal bar and its notes, the CORE and Result lines, the
+ * legend) `--rpt-gap-sm` (12px); every other page (the receipts, the History
+ * pages, the older report look) keeps the kit's block step `--cv-space-3`
+ * (12px). A listed pair whose gap is under its scale's minimum, or that
+ * overlaps, is a violation; a larger gap is allowed (a deliberate section break).
+ */
+export const GAP_MIN = { report: 24, group: 12, kit: 12 } as const;
+
+/** The minimum for a page's block pairs: the case-set report look stacks at --rpt-gap, every other page at the kit's block step. */
+export const gapMin = (page: { readonly caseSet?: boolean }): number =>
+  page.caseSet === true ? GAP_MIN.report : GAP_MIN.kit;
+
+/** Sub-pixel layout rounds a 16px gap to 15.8 or 16.2. */
+export const GAP_TOLERANCE = 0.5;
+
+/**
+ * Two adjacent top-level blocks: `above` is the last visible match of its
+ * selector, `below` the first. `scale: "group"` is the smaller step between
+ * the lines of one group; `axis: "x"` measures side by side (below.left minus
+ * above.right, the first line box of `below`), for a label that must not touch
+ * its number; `maxWidth` lists the pair only in a viewport that wide or narrower.
+ */
+export interface GapPair {
+  readonly above: string;
+  readonly below: string;
+  readonly scale?: "group";
+  readonly axis?: "x";
+  readonly maxWidth?: number;
+}
+
+export interface GapMeasure {
+  readonly above: string;
+  readonly below: string;
+  /** The gap in CSS px; null when a selector had no visible match. */
+  readonly gap: number | null;
+  /** The selector with no visible match, if any. */
+  readonly missing: string | null;
+  /** What each element is, for the message: tag, classes and data attributes. */
+  readonly what: [string, string];
+  readonly scale: "block" | "group";
+  readonly axis: "x" | "y";
+}
+
+/** Runs in the page: the border-box gap of each listed pair. */
+export function measureGaps(pairs: readonly GapPair[]): GapMeasure[] {
+  const visible = (sel: string): Element[] =>
+    [...document.querySelectorAll(sel)].filter((e) => {
+      const r = e.getBoundingClientRect();
+      const s = getComputedStyle(e);
+      return (
+        r.width > 0 &&
+        r.height > 0 &&
+        s.display !== "none" &&
+        s.visibility !== "hidden"
+      );
+    });
+  const what = (e: Element | undefined, sel: string): string =>
+    e === undefined
+      ? sel
+      : `${e.tagName.toLowerCase()}${[...e.classList]
+          .slice(0, 2)
+          .map((c) => `.${c}`)
+          .join("")}${[...e.attributes]
+          .filter((a) => a.name.startsWith("data-"))
+          .slice(0, 2)
+          .map((a) => `[${a.name}${a.value === "" ? "" : `=${a.value}`}]`)
+          .join("")}`;
+  return pairs
+    .filter((p) => p.maxWidth === undefined || window.innerWidth <= p.maxWidth)
+    .map((p) => {
+      const above = visible(p.above).at(-1);
+      const below = visible(p.below)[0];
+      const missing =
+        above === undefined ? p.above : below === undefined ? p.below : null;
+      const x = p.axis === "x";
+      let gap: number | null = null;
+      if (above !== undefined && below !== undefined)
+        gap = x
+          ? (below.getClientRects()[0] ?? below.getBoundingClientRect()).left -
+            above.getBoundingClientRect().right
+          : below.getBoundingClientRect().top -
+            above.getBoundingClientRect().bottom;
+      return {
+        above: p.above,
+        below: p.below,
+        gap,
+        missing,
+        what: [what(above, p.above), what(below, p.below)],
+        scale: p.scale === "group" ? "group" : "block",
+        axis: x ? "x" : "y",
+      } as const;
+    });
+}
+
+/** The violations of one page at one width and scheme, each naming page, width, scheme and the two elements. */
+export function gapViolations(
+  page: string,
+  width: number,
+  scheme: string,
+  blockMin: number,
+  measures: readonly GapMeasure[],
+): string[] {
+  const at = `${page} at ${width} px, ${scheme}`;
+  return measures.flatMap((m) => {
+    if (m.missing !== null)
+      return [
+        `${at}: the listed block ${m.missing} is not on the page or not visible (pair ${m.above} -> ${m.below})`,
+      ];
+    const min =
+      m.scale === "group" ? Math.min(GAP_MIN.group, blockMin) : blockMin;
+    const gap = m.gap ?? 0;
+    if (gap >= min - GAP_TOLERANCE) return [];
+    return [
+      `${at}: ${gap < 0 ? "overlap" : "gap"} of ${gap.toFixed(1)} px ${m.axis === "x" ? "side by side" : "between"} ${m.what[0]} and ${m.what[1]}, under the ${min} px minimum`,
+    ];
+  });
+}
