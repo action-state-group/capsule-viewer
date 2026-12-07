@@ -16,6 +16,7 @@ echo 'readFileSync("../go/receipt/receipt.css")' > "$work/ts/test/css.test.ts"
 
 check() { # name, changed paths, expected output
   local got
+  # shellcheck disable=SC2086 # $2 is a list of paths
   got="$(cd "$work" && printf '%s\n' $2 | "$script")"
   [ "$got" = "$3" ] || { printf 'ts-touched-test: %s: got [%s], want [%s]\n' "$1" "$got" "$3" >&2; exit 1; }
 }
@@ -23,7 +24,10 @@ check "a changed module" ts/src/a.ts "src/a.ts"
 check "a fixture names its reader" ts/test/testdata/specs.json $'test/chart.test.ts\ntest/testdata/specs.json'
 check "a file outside ts/ names its reader" go/receipt/receipt.css "test/css.test.ts"
 check "a deleted ts file is not passed on" ts/src/gone.ts ""
-check "an unread file selects nothing" README.md ""
+echo 'readFileSync("README.md")' > "$work/ts/test/readme.test.ts"
+check "prose outside ts/ selects nothing" "README.md docs/x.md" ""
+check "a vectors README names its reader" vectors/README.md "test/readme.test.ts"
+check "an unread file selects nothing" scripts/other.sh ""
 check "a dependency change runs everything" "ts/src/a.ts ts/package-lock.json" ALL
 check "no change" "" ""
 echo "ts-touched-test: passed"
