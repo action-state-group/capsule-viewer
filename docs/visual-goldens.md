@@ -25,7 +25,7 @@ goldens, pixel by pixel, so a layout drift from the designs fails a pull request
 | history-card-standalone | `tests/testdata/standard-history/person-shared.{bundle,verify}.json` | the standalone `standard_history_card.js` module on a bare kit page, the host of `js-tests/standard_history_card.test.js` | `[data-level="L0"] .cv-sh` | light |
 
 Each is drawn at 393 and 1280 px, and a report at 1440 px too, the design
-target's wide screen (capsule-viewer#942), full page, every toggle closed: 48
+target's wide screen (capsule-viewer#942), full page, every toggle closed: 51
 goldens in `ts/test/goldens/visual/<page>-<width>-<scheme>.png`. A page's
 widths are one list (`widths` in `ts/test/helpers/visual-pages.ts`) for its
 goldens and its geometry rules alike. A receipt is dark only in
