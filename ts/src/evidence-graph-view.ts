@@ -5460,8 +5460,12 @@ export async function renderEvidenceGraph(
       options.trust?.checkedAt instanceof Date
         ? options.trust.checkedAt
         : new Date();
-    // Every option but guestRun, which this copy must not read again.
-    const { guestRun: _read, ...rest } = options;
+    // As `{ ...options }`, but without reading guestRun again: any binding or spread of it would.
+    const rest = Object.fromEntries(
+      Object.keys(options)
+        .filter((key) => key !== "guestRun")
+        .map((key) => [key, options[key as keyof RenderEvidenceGraphOptions]]),
+    ) as RenderEvidenceGraphOptions;
     await renderVerifiedContext(
       verifiedContext,
       root,
