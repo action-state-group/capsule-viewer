@@ -91,6 +91,7 @@ export const KINDS: readonly Kind[] = [
  * ("reported, not checked here", at most a few short lines in a third of the width) is now shown, so the stamp row is taller; the hosted runner's Chrome
  * measured both pages just over the old limits (3.2 and 2.9 screens, rounded) where the local run stayed under; the other kinds and the open limits did not move.
  */
+// #693: every record row opened at once measures 8.80 screens (keep) and 9.52 (countersigned) at 1440 px.
 export const LIMITS: Limits = {
   "keep copy|393": { closed: 2.9, open: 16 },
   "keep copy|1440": { closed: 2.1, open: 9 },

@@ -462,13 +462,74 @@ describe.each(ENTRIES)(
         new Map(
           [...section(root).querySelectorAll("li[data-rung]")].map((li) => [
             li.getAttribute("data-rung-status")!,
-            li.querySelector("summary .td-st, summary [data-status-word]")
-              ?.textContent,
+            li.querySelector("summary .td-pill[data-status]")?.textContent,
           ]),
         );
       const report = words(week);
-      for (const [status, word] of words(await drawn()))
-        if (report.has(status)) expect(word, status).toBe(report.get(status));
+      const shared = [...words(await drawn())].filter(([s]) => report.has(s));
+      expect(shared.length).toBeGreaterThan(1);
+      for (const [status, word] of shared) {
+        expect(word, status).toBeTruthy();
+        expect(word, status).toBe(report.get(status));
+      }
+    });
+
+    it("lists the payment record on its term's row, and a coverage line over the records", async () => {
+      const host = await drawn();
+      const paid = section(host).querySelector(
+        'details[data-td-term="paid_as_agreed"] [data-basis-payment]',
+      )!;
+      expect(paid.getAttribute("data-basis")).toMatch(/^1640dbc0/u);
+      expect(section(host).querySelectorAll("p[data-coverage]")).toHaveLength(
+        1,
+      );
+    });
+
+    it("lists a half carried only in its own bundle, whether or not it is checked here", async () => {
+      const bundle = dealFixture("countersigned/same-checkpoint.bundle.json");
+      const half = (
+        (bundle["extensions"] as Obj)[HALF] as { bundle: { records: Obj[] } }
+      ).bundle.records[0]!["capsule_id"] as string;
+      const host = await drawnFrom(
+        bundle,
+        dealFixture("countersigned/same-checkpoint.verify.json"),
+      );
+      expect(
+        section(host).querySelectorAll(`li[data-capsule-id="${half}"]`),
+      ).toHaveLength(1);
+    });
+
+    it.each(["page", "report"])(
+      "shows no record time on a keep copy carried as a %s",
+      async (carrier) => {
+        const host = document.createElement("main");
+        const outer = document.createElement("div");
+        outer.setAttribute("data-receipt-carrier", carrier);
+        outer.append(host);
+        document.body.append(outer);
+        await draw(
+          run("kestrel-ruled.bundle.json"),
+          run("kestrel-ruled.verify.json"),
+          host,
+          entry === "renderReceipt" ? { carrier } : {},
+        );
+        openAll(host);
+        const times = (
+          run("kestrel-ruled.bundle.json").records as { timestamp: string }[]
+        ).map((r) => r.timestamp);
+        for (const time of times)
+          expect(section(host).textContent).not.toContain(time);
+        expect(
+          section(host).querySelector("[data-times=withheld]"),
+        ).toBeDefined();
+      },
+    );
+
+    it("gives two receipts on one document record groups of their own", async () => {
+      const [a, b] = [await drawn(), await drawn()];
+      const name = (host: HTMLElement) =>
+        section(host).querySelector("details.td-rec")!.getAttribute("name");
+      expect(name(a)).not.toBe(name(b));
     });
 
     it("links each trust row to its rung", async () => {

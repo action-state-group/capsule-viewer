@@ -4864,7 +4864,14 @@ const root = {};
     // The half's check lines in the state this receipt holds them, for the host to say under their rung.
     var lines = this.halfChecks(model);
     var halves = lines.length ? [part("half", null, [d.el("ul", { class: "cv-rcpt-halves", "data-half-lines": "" }, lines)])] : [];
-    return records.concat(terms, about, recheck, halves, half === null ? [] : [half.page]);
+    var parts = records.concat(terms, about, recheck, halves);
+    // What the host moves into its section stays marked as this module's own, so each of its words is still checked.
+    var mark = function (node) { if (node.setAttribute) node.setAttribute("data-td-module", ""); };
+    var each = function (list, fn) { Array.prototype.forEach.call(list, fn); };
+    each(parts, function (p) {
+      each(p.childNodes, function (child) { if (!/cv-section__title/.test(child.getAttribute ? child.getAttribute("class") || "" : "")) mark(child); });
+    });
+    return parts.concat(half === null ? [] : [half.page]);
   };
   // One line per sealed record: what it is, whose book and which entry, and what only this module reads of it (its
   // kind and place, a payment's leg and reference, the raw record of one held only in the x-deal-v1 book, the way to
@@ -4894,12 +4901,12 @@ const root = {};
       }
       var body = [d.el("p", { class: "cv-mono cv-rcpt-fullid", "data-inventory-record": step.record }, [self.val(step.record, idSrc(step.record))]), self.fields(facts)];
       if (own(inBook, step.record)) { body.push(raw(inBook[step.record])); delete inBook[step.record]; }
-      if (half !== null && step.record === halfId) { body.push(half.link); halfShown = true; }
+      if (step.record === halfId) { halfShown = true; if (half !== null) body.push(half.link); }
       return line(step.record, [self.stepTitle(model, step), " ", d.el("span", { class: "cv-mono", title: step.record }, [self.val(step.record, idSrc(step.record), "short")])], [self.joined(place, "comma")], body);
     });
-    if (half !== null && !halfShown) {
+    if (halfId !== null && !halfShown) {
       var rec = model.counterparty_half_record.record;
-      rows.push(line(rec.value, [w("deal.else.half"), " ", d.el("span", { class: "cv-mono", title: rec.value }, [this.val(rec.value, rec.src, "short")])], [this.whoOf(model, { book: { value: "other" } })], [half.link]));
+      rows.push(line(rec.value, [w("deal.else.half"), " ", d.el("span", { class: "cv-mono", title: rec.value }, [this.val(rec.value, rec.src, "short")])], [this.whoOf(model, { book: { value: "other" } })], half !== null ? [half.link] : [d.el("p", { class: "cv-mono cv-rcpt-fullid" }, [this.val(rec.value, rec.src)])]));
     }
     Object.keys(inBook).forEach(function (id) {
       rows.push(line(id, [d.el("span", { class: "cv-mono", title: id }, [self.val(id, idSrc(id), "short")])], [], [raw(inBook[id])]));
@@ -4928,6 +4935,14 @@ const root = {};
         if (witnessColumns) cells.push(e.time !== null ? self.v1Time(e.time, at(e.src, "/time")) : w("deal.no_time"),
           d.el("span", { "data-named-witness": e.named_witness ? "yes" : "no" }, [w(e.named_witness ? "deal.named_witness.report.own" : "deal.named_witness.no")]));
         return d.el("li", { "data-basis": e.record }, [self.joined(cells, "dot")]);
+      });
+      // The payment record the shown status rests on, where the report's own list does not name it.
+      settledByTerm(model).forEach(function (t) {
+        if (t.id !== row.id) return;
+        t.steps.forEach(function (s) {
+          if (row.relied_on.some(function (e) { return e.record === s.record; })) return;
+          basis.push(d.el("li", { "data-basis": s.record, "data-basis-payment": "" }, [self.joined([self.stepTitle(model, s), d.el("span", { class: "cv-mono" }, [self.val(s.record, idSrc(s.record), "short")])], "dot")]));
+        });
       });
       out.push(d.el("details", { class: "td-term", "data-td-term": row.id }, [
         d.el("summary", {}, [d.el("span", { class: "td-t" }, [self.termName(row.id, at(row.src, "/id"))]), d.el("span", {}, [self.sideWord(row.owed_by, at(row.src, "/owed_by"))]),
@@ -5051,6 +5066,10 @@ const root = {};
   // row status says. Fewer settled legs than terms the buyer owes means no term is picked: the page cannot tell
   // which one a leg is for.
   function settledTerms(model) {
+    return settledByTerm(model).map(function (t) { return t.id; });
+  }
+  // Each such term with the records of the one payment it is settled by.
+  function settledByTerm(model) {
     var rows = model.rows_state === "listed" ? model.rows : [];
     // Each payment the copy records as settled, once: the payer's and the payee's legs of one payment share a payment reference
     // (else the record), and each says its amount and unit.
@@ -5062,7 +5081,8 @@ const root = {};
       if (money === null || !isMap(money)) return;
       // The payment's legs may state its amount in different scales (a payer's msat, a payee's sat): each is one reading of it.
       var key = leg.payment_ref !== null ? leg.payment_ref.type + ":" + leg.payment_ref.value : "record:" + s.record;
-      if (!own(payments, key)) payments[key] = { readings: [] };
+      if (!own(payments, key)) payments[key] = { readings: [], steps: [] };
+      payments[key].steps.push(s);
       payments[key].readings.push({ value: String(get(money, "value")), unit: str(get(money, "assetCode")), scale: int(get(money, "assetScale")) });
     });
     // The scale the report's `owed.amount_minor` counts in: BTC in msat (scale 11, formatAmount); another currency's own exponent.
@@ -5080,7 +5100,7 @@ const root = {};
     rows.forEach(function (r, i) {
       if (candidates[i].length !== 1) return;
       var shared = candidates.some(function (c, j) { return j !== i && c.indexOf(candidates[i][0]) >= 0; });
-      if (!shared) settled.push(r.id);
+      if (!shared) settled.push({ id: r.id, steps: candidates[i][0].steps });
     });
     return settled;
   }
@@ -7612,7 +7632,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "01cf8c93c2c3aaeb9629f4697783f43cf3e859a85e8462842cf61194f24b85f1",
+      "script_sha256": "289682ae0cc3671a61e6b3b62076b6c8dae8a7e275ab04c8dd6cc81f0b01ee27",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -7659,7 +7679,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "2d515a6a0858f660265aaf27453fb4742cd3e24cd883901c21c027a214ce2af5",
+      "script_sha256": "88fa25ab5d3fb8f3307624f415a933a036c5c4f441fbba0f5456fe49e3e5a65e",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -7705,7 +7725,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "0f252f2e3ae3661844bc686e8dd66a5bc267e0bcb6d06d3eda6846dbb4fa4c40",
+      "script_sha256": "2b24ba5268a9a24156f7dce79719d1092576411a680d6d7de61e9b0aea74a675",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -7753,7 +7773,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "14f4500a38375d77f12f585ce26ffabd9ee86fbc5d19bd97ecd5fa1120ca62b0",
+      "script_sha256": "989bfcaeb3d8b8c439967eb8655bebd77f5037b9719e345442e77f9a117a1dcb",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -7795,7 +7815,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "57fa7156e869979efa7f167bee4727b4a3b6584ccf8db85046d09a6f8cbc3c92",
+      "script_sha256": "c8777daca7c7dba5fbf723491bafd9d98fd4d7e19c9717509d1e804fd5e61060",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",

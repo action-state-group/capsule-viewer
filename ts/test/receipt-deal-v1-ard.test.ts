@@ -61,7 +61,9 @@ async function drawn(): Promise<HTMLElement> {
 function rows(root: HTMLElement): { term: Element; cells: Element[] }[] {
   return Array.from(root.querySelectorAll("details[data-td-term]")).flatMap(
     (term) =>
-      Array.from(term.querySelectorAll("[data-basis]")).map((li) => ({
+      Array.from(
+        term.querySelectorAll("[data-basis]:not([data-basis-payment])"),
+      ).map((li) => ({
         term: term.querySelector("summary .td-t")!,
         cells: Array.from(li.querySelectorAll(":scope > span > *")).filter(
           (c) => !c.getAttribute("data-key")?.startsWith("deal.sep."),

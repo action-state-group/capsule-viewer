@@ -76,10 +76,10 @@ describe.skipIf(executablePath === undefined)(
     it("is under 4,000 px at 1280 px with every record row closed", async () => {
       const tab = await open(1280);
       const box = await tab.locator("[data-technical-details]").boundingBox();
-      // The whole section, not a scroll box's window onto it.
+      // The whole of Technical details, and the section inside it not a scroll box's window.
       const outer = await tab.locator('[data-level="L2"]').boundingBox();
       expect(outer!.height).toBeGreaterThan(box!.height);
-      expect(box!.height).toBeLessThan(4000);
+      expect(outer!.height).toBeLessThan(4000);
       expect(await tab.locator("[data-record-page]").count()).toBe(0);
       await tab.close();
     });

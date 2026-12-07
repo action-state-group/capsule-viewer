@@ -861,6 +861,7 @@ export const CHECKED_SECTION_TITLE = "How this page was checked";
 
 /** The folded verification section's id, the banner link's target. */
 const CHECKED_SECTION_ID = "cv-checked";
+let dealSections = 0;
 
 /**
  * The id of the verification section of the render on `root`. A render keeps
@@ -1144,6 +1145,24 @@ function renderCheckpointCoverage(
   entries: RecordEntries,
 ): void {
   host.append(element("h4", "Checkpoint coverage"));
+  host.append(coverageLine(records, uncheckpointed, coverage));
+  if (coverage.status !== "withheld")
+    host.append(renderCoverageStatusCounts(records));
+  host.append(renderRecordsList(records, entries));
+}
+
+/** The deal section's records table, with the coverage line under it. */
+function coveredRecords(records: HTMLElement, line: HTMLElement): HTMLElement {
+  records.append(line);
+  return records;
+}
+
+/** How many records no checkpoint covers, or why coverage is not established. */
+function coverageLine(
+  records: readonly RecordCoverage[],
+  uncheckpointed: number,
+  coverage: CoverageStatement,
+): HTMLElement {
   if (coverage.status === "established") {
     const count = element(
       "p",
@@ -1151,16 +1170,12 @@ function renderCheckpointCoverage(
     );
     count.dataset.coverage = "uncheckpointed";
     count.dataset.count = String(uncheckpointed);
-    host.append(count);
-  } else {
-    const line = element("p", `coverage not established: ${coverage.reason}`);
-    line.dataset.coverage = "not-established";
-    line.dataset.claim = coverage.status;
-    host.append(line);
+    return count;
   }
-  if (coverage.status !== "withheld")
-    host.append(renderCoverageStatusCounts(records));
-  host.append(renderRecordsList(records, entries));
+  const line = element("p", `coverage not established: ${coverage.reason}`);
+  line.dataset.coverage = "not-established";
+  line.dataset.claim = coverage.status;
+  return line;
 }
 
 /** The one witness line (#693 step 5): capsulectl's report of the holder's own book's time stamp, said on rung 7. */
@@ -2524,8 +2539,16 @@ async function renderVerificationPage(
         l3.words,
         ladderWords,
         {
-          records: renderRecordsList(model.records, listEntries, "rows"),
-          group: `${checkedId}-record`,
+          records: coveredRecords(
+            renderRecordsList(model.records, listEntries, "rows"),
+            coverageLine(
+              model.records,
+              model.uncheckpointedCount,
+              model.coverage,
+            ),
+          ),
+          // Unique per drawn receipt: two on one document never share a group.
+          group: `${checkedId}-record-${++dealSections}`,
           stamps,
           completeness: model.completeness,
           extensions,
@@ -5933,7 +5956,10 @@ function receiptCoreOf(
     shared:
       audience === "counterparty" ||
       audience === "adjudicator" ||
-      audience === "audit",
+      audience === "audit" ||
+      // A deal copy carried in a report or shown as a page is made for others too: no record's own time.
+      (module.manifest.id === "capsuleviewer.receipt.deal/v1" &&
+        sharedCarrierOf(root)),
     ...(countersignedCopy === null ? {} : { countersignedCopy }),
     ...(module.manifest.id === "capsuleviewer.receipt.deal/v1"
       ? { dealV1: true }
@@ -6275,7 +6301,9 @@ const TRUST_ROW_RUNG: Readonly<Record<string, number>> = {
  * opens every disclosure around the rung and the rung itself.
  */
 function linkTrustRows(root: HTMLElement, slot: HTMLElement): void {
-  const base = checkedSectionId(root);
+  const base =
+    slot.querySelector("details.td-rec[name]")?.getAttribute("name") ??
+    checkedSectionId(root);
   for (const row of root.querySelectorAll<HTMLElement>("[data-trust-row]")) {
     const n = TRUST_ROW_RUNG[row.dataset.trustRow!];
     const body = slot.querySelector<HTMLElement>(

@@ -4861,7 +4861,14 @@
     // The half's check lines in the state this receipt holds them, for the host to say under their rung.
     var lines = this.halfChecks(model);
     var halves = lines.length ? [part("half", null, [d.el("ul", { class: "cv-rcpt-halves", "data-half-lines": "" }, lines)])] : [];
-    return records.concat(terms, about, recheck, halves, half === null ? [] : [half.page]);
+    var parts = records.concat(terms, about, recheck, halves);
+    // What the host moves into its section stays marked as this module's own, so each of its words is still checked.
+    var mark = function (node) { if (node.setAttribute) node.setAttribute("data-td-module", ""); };
+    var each = function (list, fn) { Array.prototype.forEach.call(list, fn); };
+    each(parts, function (p) {
+      each(p.childNodes, function (child) { if (!/cv-section__title/.test(child.getAttribute ? child.getAttribute("class") || "" : "")) mark(child); });
+    });
+    return parts.concat(half === null ? [] : [half.page]);
   };
   // One line per sealed record: what it is, whose book and which entry, and what only this module reads of it (its
   // kind and place, a payment's leg and reference, the raw record of one held only in the x-deal-v1 book, the way to
@@ -4891,12 +4898,12 @@
       }
       var body = [d.el("p", { class: "cv-mono cv-rcpt-fullid", "data-inventory-record": step.record }, [self.val(step.record, idSrc(step.record))]), self.fields(facts)];
       if (own(inBook, step.record)) { body.push(raw(inBook[step.record])); delete inBook[step.record]; }
-      if (half !== null && step.record === halfId) { body.push(half.link); halfShown = true; }
+      if (step.record === halfId) { halfShown = true; if (half !== null) body.push(half.link); }
       return line(step.record, [self.stepTitle(model, step), " ", d.el("span", { class: "cv-mono", title: step.record }, [self.val(step.record, idSrc(step.record), "short")])], [self.joined(place, "comma")], body);
     });
-    if (half !== null && !halfShown) {
+    if (halfId !== null && !halfShown) {
       var rec = model.counterparty_half_record.record;
-      rows.push(line(rec.value, [w("deal.else.half"), " ", d.el("span", { class: "cv-mono", title: rec.value }, [this.val(rec.value, rec.src, "short")])], [this.whoOf(model, { book: { value: "other" } })], [half.link]));
+      rows.push(line(rec.value, [w("deal.else.half"), " ", d.el("span", { class: "cv-mono", title: rec.value }, [this.val(rec.value, rec.src, "short")])], [this.whoOf(model, { book: { value: "other" } })], half !== null ? [half.link] : [d.el("p", { class: "cv-mono cv-rcpt-fullid" }, [this.val(rec.value, rec.src)])]));
     }
     Object.keys(inBook).forEach(function (id) {
       rows.push(line(id, [d.el("span", { class: "cv-mono", title: id }, [self.val(id, idSrc(id), "short")])], [], [raw(inBook[id])]));
@@ -4925,6 +4932,14 @@
         if (witnessColumns) cells.push(e.time !== null ? self.v1Time(e.time, at(e.src, "/time")) : w("deal.no_time"),
           d.el("span", { "data-named-witness": e.named_witness ? "yes" : "no" }, [w(e.named_witness ? "deal.named_witness.report.own" : "deal.named_witness.no")]));
         return d.el("li", { "data-basis": e.record }, [self.joined(cells, "dot")]);
+      });
+      // The payment record the shown status rests on, where the report's own list does not name it.
+      settledByTerm(model).forEach(function (t) {
+        if (t.id !== row.id) return;
+        t.steps.forEach(function (s) {
+          if (row.relied_on.some(function (e) { return e.record === s.record; })) return;
+          basis.push(d.el("li", { "data-basis": s.record, "data-basis-payment": "" }, [self.joined([self.stepTitle(model, s), d.el("span", { class: "cv-mono" }, [self.val(s.record, idSrc(s.record), "short")])], "dot")]));
+        });
       });
       out.push(d.el("details", { class: "td-term", "data-td-term": row.id }, [
         d.el("summary", {}, [d.el("span", { class: "td-t" }, [self.termName(row.id, at(row.src, "/id"))]), d.el("span", {}, [self.sideWord(row.owed_by, at(row.src, "/owed_by"))]),
@@ -5048,6 +5063,10 @@
   // row status says. Fewer settled legs than terms the buyer owes means no term is picked: the page cannot tell
   // which one a leg is for.
   function settledTerms(model) {
+    return settledByTerm(model).map(function (t) { return t.id; });
+  }
+  // Each such term with the records of the one payment it is settled by.
+  function settledByTerm(model) {
     var rows = model.rows_state === "listed" ? model.rows : [];
     // Each payment the copy records as settled, once: the payer's and the payee's legs of one payment share a payment reference
     // (else the record), and each says its amount and unit.
@@ -5059,7 +5078,8 @@
       if (money === null || !isMap(money)) return;
       // The payment's legs may state its amount in different scales (a payer's msat, a payee's sat): each is one reading of it.
       var key = leg.payment_ref !== null ? leg.payment_ref.type + ":" + leg.payment_ref.value : "record:" + s.record;
-      if (!own(payments, key)) payments[key] = { readings: [] };
+      if (!own(payments, key)) payments[key] = { readings: [], steps: [] };
+      payments[key].steps.push(s);
       payments[key].readings.push({ value: String(get(money, "value")), unit: str(get(money, "assetCode")), scale: int(get(money, "assetScale")) });
     });
     // The scale the report's `owed.amount_minor` counts in: BTC in msat (scale 11, formatAmount); another currency's own exponent.
@@ -5077,7 +5097,7 @@
     rows.forEach(function (r, i) {
       if (candidates[i].length !== 1) return;
       var shared = candidates.some(function (c, j) { return j !== i && c.indexOf(candidates[i][0]) >= 0; });
-      if (!shared) settled.push(r.id);
+      if (!shared) settled.push({ id: r.id, steps: candidates[i][0].steps });
     });
     return settled;
   }
