@@ -80,18 +80,16 @@ describe.each(WEEKS)("%s: Technical details", (name) => {
     const root = await drawWeek(name);
     expect(shared.renderTechnicalDetails).toHaveBeenCalledTimes(1);
     expect(section(root)).not.toBeNull();
-    // Nothing but the trust section's one-line closing follows it.
-    const checked = section(root).closest("details.cv-checked")!;
-    const after: Element[] = [];
-    for (
-      let at: Element | null = checked.nextElementSibling;
-      at;
-      at = at.nextElementSibling
-    )
-      after.push(at);
+    // The page's L2 is the module's content, then the core with Technical details, then the trust closing line.
+    const L2 = root.querySelector<HTMLElement>('[data-region="L2"]')!;
     expect(
-      after.filter((e) => !e.matches(".trust-close, style, script")),
-    ).toEqual([]);
+      [...L2.children].map((c) =>
+        c.classList.contains("trust-close")
+          ? "trust-close"
+          : (c as HTMLElement).dataset.region,
+      ),
+    ).toEqual(["L2-module", "L2-core", "trust-close"]);
+    expect(L2.children[1]!.contains(section(root))).toBe(true);
     // The old long tail is gone: no second list of checks and no per-record checkpoint listing.
     expect(root.querySelector('[data-checks="page"]')).toBeNull();
     expect(root.querySelector('[data-checks="capsulectl"]')).toBeNull();
@@ -183,6 +181,22 @@ describe.each(WEEKS)("%s: Technical details", (name) => {
     expect(hint.length).toBeLessThanOrEqual(1);
     if (hint.length === 1)
       expect(root.textContent!.split(hint[0]!.textContent!).length - 1).toBe(1);
+  });
+
+  it("keeps what the old verification body said: the extensions' integrity in words, and each chart spec", async () => {
+    const root = await drawWeek(name);
+    const about = section(root).querySelector<HTMLElement>("[data-about]")!;
+    for (const li of about.querySelectorAll<HTMLElement>(
+      "[data-extensions] > li",
+    ))
+      expect(li.textContent, li.dataset.extensionId).toContain(
+        li.dataset.integrity!,
+      );
+    const charts = testdata(`${name}.options.json`).charts as
+      | unknown[]
+      | undefined;
+    const specs = about.textContent!.match(/Chart spec \d+/gu) ?? [];
+    expect(specs).toHaveLength(Array.isArray(charts) ? charts.length : 0);
   });
 
   it("builds every record row's body when the whole page is opened, as the static export does", async () => {

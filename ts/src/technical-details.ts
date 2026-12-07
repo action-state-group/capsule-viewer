@@ -75,7 +75,12 @@ export function renderLadderRows(
   input: PageLadderInput,
   w: Words,
   words: PageLadderWords,
-  heading: { readonly title: string; readonly lede?: string },
+  heading: {
+    readonly title: string;
+    readonly lede?: string;
+    /** Every rung row open: a receipt page with no slot for the rows shows its ladder as it always did. */
+    readonly open?: boolean;
+  },
 ): HTMLElement {
   const n = input.capsuleIds.length;
   const per = input.capsuleIds.map((capsuleId) => ({
@@ -106,6 +111,7 @@ export function renderLadderRows(
     li.dataset.rungStatus = [...by.keys()].sort().join(" ");
     const row = document.createElement("details");
     row.className = "td-rung";
+    if (heading.open === true) row.open = true;
     const summary = el("summary");
     const name = el("span", "td-t");
     name.append(
@@ -248,6 +254,9 @@ export function renderTechnicalDetails(
   for (const [label, value] of sections.about) {
     dl.append(el("dt", "", label));
     const dd = el("dd");
+    // A long hex value (a fingerprint, a digest) breaks anywhere; prose breaks only between words.
+    if (typeof value === "string" && /^[0-9a-f]{40,}/u.test(value))
+      dd.className = "td-hex";
     dd.append(value);
     dl.append(dd);
   }
@@ -283,7 +292,7 @@ details[open]>summary .td-chev{transform:rotate(45deg)}
 .td-rb{padding:0 0 12px 38px;font-size:14px}
 .td-rb p{margin:4px 0}
 .td-note{color:var(--l3-muted,#8e8e93)}
-.td-mono{font:12px/1.5 ui-monospace,Menlo,monospace;background:var(--l3-sunken,#f5f5f7);border-radius:10px;padding:8px 10px;overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+.td-mono{font:12px/1.5 ui-monospace,Menlo,monospace;background:var(--l3-sunken,#f5f5f7);border-radius:10px;padding:8px 10px;overflow-x:auto;white-space:pre-wrap;overflow-wrap:break-word}
 .td-leg{font-size:13px;background:var(--l3-sunken,#f5f5f7);border-radius:12px;padding:10px 12px;margin-top:8px}
 .td-leg p{margin:3px 0}
 .td .cv-td-ladder .l3-foot{display:block;margin-top:8px;font-size:13px;color:var(--l3-muted,#6e6e73);background:var(--l3-sunken,#f5f5f7);border-radius:12px;padding:10px 12px}
@@ -294,6 +303,6 @@ details[open]>summary .td-chev{transform:rotate(45deg)}
 .td-rec .td-cov{font-size:12px}
 .td-foot{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 14px;font-size:13px;background:var(--l3-sunken,#f5f5f7);border-radius:12px;padding:12px 14px;margin:0}
 .td-foot dt{color:var(--l3-muted,#8e8e93)}
-.td-foot dd{margin:0;overflow-wrap:anywhere}
+.td-foot dd{margin:0;overflow-wrap:break-word}.td-foot code,.td-foot dd.td-hex{overflow-wrap:anywhere}
 @media (max-width:520px){.td-rb{padding-left:0}.td-rung>summary{grid-template-columns:28px minmax(0,1fr) 18px}.td-rung>summary .td-pills{grid-column:2;grid-row:2;justify-content:flex-start;padding-top:4px}.td-rung>summary .td-chev{grid-column:3;grid-row:1}.td-foot{grid-template-columns:minmax(0,1fr)}.td-foot dd{margin-bottom:6px}.td-rec>summary{grid-template-columns:minmax(0,1fr) 18px}.td-rec>summary>:nth-child(2){display:none}}
 `;

@@ -1525,6 +1525,43 @@ function verifierNode(line: {
   return node;
 }
 
+/**
+ * The witnesses of the checkpoint, as one "About this file" row: the receipts the file carries, the parent log
+ * that witnessed it, or the plain statement that nobody but the log did (kept from the old verification body).
+ */
+function witnessRows(
+  w: Words,
+  model: ReturnType<typeof buildVerificationPageModel>,
+  book: { status: string } | undefined,
+): (readonly [string, HTMLElement])[] {
+  const box = element("div");
+  if (model.receipts.length > 0) {
+    const list = element("ul");
+    for (const receipt of model.receipts) {
+      const item = element(
+        "li",
+        `${receipt.witness} · ${RECEIPT_GRADE_DISPLAY[receipt.grade]} · `,
+      );
+      item.append(renderTime(receipt.time));
+      list.append(item);
+    }
+    box.append(list);
+  }
+  if (model.parentWitness !== undefined)
+    renderParentWitness(box, model.parentWitness);
+  if (model.selfWitnessed && book?.status !== "verified") {
+    const witness = element(
+      "p",
+      "self-witnessed: no transparency-service receipt",
+    );
+    witness.dataset.witness = "self";
+    box.append(witness);
+  }
+  return box.childElementCount === 0
+    ? []
+    : [[w.t("technical.about.witness"), box]];
+}
+
 function extensionsValue(
   rows: readonly PresentationExtensionRow[],
   refusals: readonly PresentationRefusalNotice[],
@@ -1549,7 +1586,12 @@ function extensionsValue(
       item.dataset.refusedModule = row.refusal.id;
       item.dataset.refusal = row.refusal.reason;
     }
-    item.append(element("code", row.id), " · ", element("span", row.semantics));
+    item.append(
+      element("code", row.id),
+      " · ",
+      // The integrity result is said in words, not only in the mark tests read.
+      element("span", `${row.integrity} · ${row.semantics}`),
+    );
     list.append(item);
   }
   box.append(list);
@@ -2152,6 +2194,18 @@ async function renderVerificationPage(
                 ),
               ],
             ] as const)),
+        // Each chart spec the page was built with, by the SHA-256 of its JCS, and whether it was drawn
+        // (docs/design/chart-spec.md section 1).
+        ...charts.map(
+          (chart, i) =>
+            [
+              w.t("technical.about.chart", { n: i + 1 }),
+              chart.refused === undefined
+                ? chart.sha256
+                : `${chart.sha256} (not drawn: ${chart.refused})`,
+            ] as const,
+        ),
+        ...witnessRows(w, model, receipt?.bookWitness),
         [w.t("technical.about.verifier"), verifierNode(verifierLine(bundle))],
       ];
       page.append(
@@ -2258,7 +2312,10 @@ async function renderVerificationPage(
             },
             l3.words,
             ladderWords,
-            { title: l3.words.t("record.ladder.title") },
+            {
+              title: l3.words.t("record.ladder.title"),
+              open: receipt.inline !== true,
+            },
           ),
         );
       }
