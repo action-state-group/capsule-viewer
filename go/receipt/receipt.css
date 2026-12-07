@@ -134,7 +134,7 @@
   [data-receipt-module="capsuleviewer.receipt.deal/v1"] .td-recs.td-deal .td-rec>summary>:nth-child(2) { display: block; font-size: 12px; }
 }
 /* The notes under Terms and About this file are footnotes, in the section's own small muted type. */
-[data-receipt-module="capsuleviewer.receipt.deal/v1"] [data-technical-details] p.cv-muted, [data-receipt-module="capsuleviewer.receipt.deal/v1"] [data-technical-details] [data-td-notes] { font-size: 13px; line-height: 1.45; color: var(--cv-color-text-muted); }
+[data-receipt-module="capsuleviewer.receipt.deal/v1"] [data-technical-details] p[data-coverage], [data-receipt-module="capsuleviewer.receipt.deal/v1"] [data-technical-details] p.cv-muted, [data-receipt-module="capsuleviewer.receipt.deal/v1"] [data-technical-details] [data-td-notes] { font-size: 13px; line-height: 1.45; color: var(--cv-color-text-muted); }
 [data-receipt-module="capsuleviewer.receipt.deal/v1"] [data-technical-details] [data-td-notes] * { font-size: inherit; }
 [data-receipt-module="capsuleviewer.receipt.deal/v1"] [data-technical-details] [data-td-notes] p { margin: 4px 0; }
 [data-receipt-module] .cv-rcpt-closing { margin: 0; font-size: var(--cv-font-size-sm); color: var(--cv-color-text-muted); }
