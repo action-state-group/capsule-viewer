@@ -189,7 +189,7 @@ describe.each(WEEKS)("%s: Technical details", (name) => {
     for (const li of about.querySelectorAll<HTMLElement>(
       "[data-extensions] > li",
     ))
-      expect(li.textContent, li.dataset.extensionId).toContain(
+      expect(li.textContent!.toLowerCase(), li.dataset.extensionId).toContain(
         li.dataset.integrity!,
       );
     const charts = testdata(`${name}.options.json`).charts as

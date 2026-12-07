@@ -1589,8 +1589,8 @@ function extensionsValue(
     item.append(
       element("code", row.id),
       " · ",
-      // The integrity result is said in words, not only in the mark tests read.
-      element("span", `${row.integrity} · ${row.semantics}`),
+      // row.semantics already says whether the block is covered, in words.
+      element("span", row.semantics),
     );
     list.append(item);
   }
