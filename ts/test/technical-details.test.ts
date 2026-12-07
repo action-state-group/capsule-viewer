@@ -197,12 +197,25 @@ describe.each(WEEKS)("%s: Technical details", (name) => {
       | undefined;
     const specs = about.textContent!.match(/Chart spec \d+/gu) ?? [];
     expect(specs).toHaveLength(Array.isArray(charts) ? charts.length : 0);
-    // Each row's value is the spec's SHA-256 (with the reason when it was not drawn), never empty.
-    for (const dt of [...about.querySelectorAll("dt")].filter((d) =>
-      /^Chart spec \d+$/u.test(d.textContent ?? ""),
-    ))
-      expect(dt.nextElementSibling!.textContent).toMatch(
-        /^[0-9a-f]{64}( \(not drawn: .+\))?$/u,
+    // Each row's value is the digest of the spec the page drew, in order (the figure carries the same digest).
+    const figures = [
+      ...root.querySelectorAll<HTMLElement>("figure[data-chart-sha256]"),
+    ].map((f) => f.dataset.chartSha256);
+    const values = [...about.querySelectorAll("dt")]
+      .filter((d) => /^Chart spec \d+$/u.test(d.textContent ?? ""))
+      .map((d) => d.nextElementSibling!.textContent);
+    expect(values.length).toBeGreaterThan(0);
+    expect(values).toEqual(figures);
+  });
+
+  it("the witness rung says its status once, with no per-record count or record ids", async () => {
+    const root = await drawWeek(name);
+    const rung = section(root).querySelector<HTMLElement>('[data-rung="7"]')!;
+    const counts = [...rung.querySelectorAll(".td-count")];
+    expect(counts.length).toBeGreaterThan(0);
+    for (const count of counts)
+      expect(count.textContent, count.textContent!).toBe(
+        (count as HTMLElement).dataset.status,
       );
   });
 
@@ -212,6 +225,31 @@ describe.each(WEEKS)("%s: Technical details", (name) => {
     expect(
       section(root).querySelectorAll("details.td-rec[data-body=pending]"),
     ).toHaveLength(0);
+  });
+});
+
+describe("a chart spec the page refuses", () => {
+  it("is listed in About this file with its digest and the reason", async () => {
+    const options = testdata("airline-case-set-week.options.json");
+    const bad = structuredClone((options.charts as Obj[])[0]!);
+    const lane = (bad.lanes as Obj[])[0]!;
+    (((lane.chart as Obj).usermeta as Obj).capsule as Obj).population = {
+      count: 1,
+    };
+    const root = document.createElement("main");
+    document.body.append(root);
+    await renderEvidenceGraph(
+      testdata("airline-case-set-week.bundle.json"),
+      root,
+      undefined,
+      { ...options, charts: [bad] } as never,
+    );
+    const dt = [...section(root).querySelectorAll("[data-about] dt")].find(
+      (d) => d.textContent === "Chart spec 1",
+    )!;
+    expect(dt.nextElementSibling!.textContent).toMatch(
+      /^[0-9a-f]{64} \(not drawn: chart-population-mismatch\)$/u,
+    );
   });
 });
 
