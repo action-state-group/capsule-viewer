@@ -198,12 +198,13 @@ export type HistoryCardInput = HistoryCardInputBase &
         /**
          * `recipient` draws a card someone was sent. The sealed card names no one: a name is the reader's own record's
          * (`holder.name`); without one the page says "History card" and the key that signed it (#707).
-         * `holder.listed_name` is the name the holder's own listing gives (#923): it heads the card only, said to be
-         * the listing's and not checked, and only where `holder.name` is absent and the card's signature check did not
-         * fail. The caller passes it only when the card's signer is the key the listing names.
-         * `holder.listed_key` is the key the listing names, in full (64 lowercase hex), as the caller read it from the
-         * listing when it received the card, never from the card; the viewer fetches and verifies no listing (#1090). With `listed_name` only:
-         * where the card's signature check passed and it equals the card's signing key, the key line says so.
+         * `holder.listed_name` is the name the holder's own listing gives (#923): it heads the card, said to be the
+         * listing's and not checked, only where `holder.name` is absent and the card's signature check did not fail. The
+         * caller passes it only when the card's signer is the key the listing names.
+         * `holder.listed_key` is that key in full (64 lowercase hex), as the caller read it from the listing when it
+         * received the card, never from the card; the viewer fetches and verifies no listing (#1090). Given both, where
+         * the signature check passed and the key equals the card's signing key, the key line also names the listing;
+         * otherwise (`listed_name` alone included) the key line is the unnamed card's.
          */
         readonly reader: "recipient";
         readonly holder?: {
@@ -2519,7 +2520,10 @@ function drawCardParts(f: CardFrame): CardParts {
       : obj.keyId;
   // #1090: the key line says the key is the listing's only where the signature passed and the keys are equal in full.
   const namesListing =
-    sig === "pass" && f.listedName !== undefined && f.listedKey === signerKey;
+    sig === "pass" &&
+    f.listedName !== undefined &&
+    // One key in either hex case: a card may carry its key_id in upper case and still verify.
+    f.listedKey === signerKey.toLowerCase();
   // Header: title, tag, download (the caller's page only: on a module page
   // the core runtime draws the page's title and the bundle's download).
   const download = m

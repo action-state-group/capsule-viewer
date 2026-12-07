@@ -120,6 +120,25 @@ describe("the key line says the key is the listing's only where it was compared 
     expect(signer(moved)).not.toContain("listing named");
   });
 
+  it("takes a card's key written in upper case as the same key", () => {
+    const input = listed();
+    const machine = input["machine"] as Json;
+    const text = (machine["text"] as string).replaceAll(KEY, KEY.toUpperCase());
+    const upper = {
+      ...input,
+      machine: {
+        ...machine,
+        text,
+        verify: {
+          ...(machine["verify"] as Json),
+          bundle_digest: sha256Hex(text),
+        },
+      },
+    };
+    expect(signer(upper)).toContain("listing named");
+    expect(problems(historyViewHtml(upper), upper)).toEqual([]);
+  });
+
   it("draws no key line where the reader's own record names the holder", () => {
     const input = listed();
     input["holder"] = { ...(input["holder"] as Json), name: "Alder Print Co." };
@@ -144,6 +163,15 @@ describe("the key line says the key is the listing's only where it was compared 
     const html = historyViewHtml(input);
     expect(problems(html, input)).toEqual([]);
     expect(problems(html, listed("ab".repeat(32))).join()).toContain(
+      "card.module.signer.listed is not what the state",
+    );
+    // Pointed at the card's own key instead of the caller's, the phrase is refused.
+    const fromCard = html.replace(
+      'data-when="input:/holder/listed_key"',
+      'data-when="card:/records/0/key_id"',
+    );
+    expect(fromCard).not.toBe(html);
+    expect(problems(fromCard, input).join()).toContain(
       "card.module.signer.listed is not what the state",
     );
   });

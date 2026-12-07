@@ -531,7 +531,11 @@ function isCardSigner(listed: unknown, inputs: HistoryInputs): boolean {
   // A bundle without `root` keeps its card first, as the view reads it.
   const record =
     root === undefined ? list[0] : list.find((r) => r.capsule_id === root);
-  return passed === "pass" && record !== undefined && record.key_id === listed;
+  return (
+    passed === "pass" &&
+    typeof record?.key_id === "string" &&
+    record.key_id.toLowerCase() === listed
+  );
 }
 
 export const historyAdapter = (): Adapter<HistoryInputs> => {
@@ -544,7 +548,9 @@ export const historyAdapter = (): Adapter<HistoryInputs> => {
     wrapPh: true,
     when: {
       ...HISTORY_WHEN,
-      "card.module.signer.listed": (v) => isCardSigner(v, seen),
+      // The state is the caller's key and nothing else: the card's own key must not stand in for the listing's.
+      "card.module.signer.listed": (v, _el, ref) =>
+        ref === "input:/holder/listed_key" && isCardSigner(v, seen),
     },
     // A witness mention is its pack words or the name the input gives (the receipt's key rule does not fit this view).
     mention: (el, tools) => el.childNodes.forEach((c) => tools.visit(c)),
