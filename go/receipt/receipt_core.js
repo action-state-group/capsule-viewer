@@ -4975,7 +4975,9 @@
     var out = [this.bookChips(model), d.el("dl", { class: "cv-rcpt-fields", "data-inventory": "facts" }, facts.map(function (f, i) { return d.el("div", own(shared, i) ? { class: "cv-rcpt-field", "data-about": shared[i] } : { class: "cv-rcpt-field" }, [d.el("dt", {}, [f[0]]), d.el("dd", {}, [f[1]])]); }))];
     var notes = [];
     if (failedPage) notes.push(d.el("p", { "data-else": "problems" }, [w("deal.else.problems"), w("deal.sep.list"), this.problemText(model)]));
-    notes.push(d.el("p", { "data-else": "whose" }, [this.say(model, "deal.else.whose.text")]));
+    // "Only your side's records are here" only where the table lists none of the other side's.
+    var ownOnly = !model.counterparty_half_record && !model.sealed_steps.some(function (s) { return vof(s.book) === "other"; });
+    if (ownOnly) notes.push(d.el("p", { "data-else": "whose" }, [this.say(model, "deal.else.whose.text")]));
     notes.push(this.dealHeadline(model));
     notes = notes.concat(this.copyNotes(model, false));
     if (model.pack_digest) notes.push(this.note(w("deal.pack_digest"), { "data-pack": "true" }), d.el("p", { class: "cv-mono" }, [this.val(model.pack_digest, S.pack_digest)]));
@@ -4985,8 +4987,8 @@
       notes.push(this.note(w("deal.rests.counterparty", { counted: r.counterparty.counted === null ? this.dash() : this.val(r.counterparty.counted, S.counted) })));
       if (r.counterparty.fork_at) notes.push(this.note(w("deal.rests.fork", { at: this.val(r.counterparty.fork_at, S.fork_at) })));
     }
-    // On the holder's own page the "whose records" line above already says the other side keeps its own copy.
-    if (r.counterparty_layer !== null && !(r.counterparty_layer && this.ownPage(model))) notes.push(this.note(w(r.counterparty_layer ? "deal.rests.layer" : "deal.rests.no_layer")));
+    // On the holder's own page the "whose records" line above, where it is drawn, already says the other side keeps its own copy.
+    if (r.counterparty_layer !== null && !(r.counterparty_layer && ownOnly && this.ownPage(model))) notes.push(this.note(w(r.counterparty_layer ? "deal.rests.layer" : "deal.rests.no_layer")));
     if (r.witnesses !== null) notes.push(this.note(w("deal.rests.witnesses", { count: derivedNode(d, "length", r.witnesses, [S.witnesses]) })));
     notes.push(this.note(w("wording.provenance", { id: this.val(PACK.id, { pack: "id" }), sha: PACK.sha256 ? this.val(PACK.sha256, { pack: "sha256" }) : this.dash() })));
     // The shared layer order and status words are a second pack the page draws from (#448): named the same way.
@@ -5771,10 +5773,13 @@
     var steps = model.sealed_steps;
     var agree = steps.find(function (s) { return s.keys !== null; });
     var chip = function (book, key, nameWords) {
-      var mine = steps.filter(function (s) { return vof(s.book) === book; });
+      var mine = steps.filter(function (s) { return vof(s.book) === book; }).map(function (s) { return idSrc(s.record); });
+      // The other side's half is one of its records in this copy, though no step of the deal.
+      var half = model.counterparty_half_record;
+      if (book === "other" && half && !steps.some(function (s) { return s.record === half.record.value; })) mine.push(half.record.src);
       if (!mine.length) return null;
       var keyNode = agree && agree.keys ? self.val(agree.keys[key].value, agree.keys[key].src, "tail") : null;
-      var count = derivedNode(d, "count", mine.length, mine.map(function (s) { return idSrc(s.record); }));
+      var count = derivedNode(d, "count", mine.length, mine);
       return d.el("div", { class: "cv-rcpt-chip cv-rcpt-chip--" + book, "data-book-chip": book }, [
         d.el("strong", {}, [nameWords]),
         d.el("span", { class: "cv-rcpt-sub" }, [book === "holder"

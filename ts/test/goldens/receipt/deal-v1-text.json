@@ -2159,8 +2159,12 @@
     "text": "5 records · your key …b112"
    },
    {
-    "at": "data-else=whose",
-    "text": "Only your side's records are here. The seller keeps its own copy, signed by them."
+    "at": ".cv-rcpt-chip cv-rcpt-chip--other data-book-chip=other",
+    "text": "The seller's book"
+   },
+   {
+    "at": ".cv-rcpt-sub",
+    "text": "1 of its 4 records is in your copy · key …8135"
    },
    {
     "at": ".cv-muted data-start-by=acceptor_named",
@@ -2197,6 +2201,10 @@
    {
     "at": ".cv-muted",
     "text": "The other side's log was counted to 4 records."
+   },
+   {
+    "at": ".cv-muted",
+    "text": "The other side keeps its own record of this deal."
    },
    {
     "at": ".cv-muted",
@@ -4337,10 +4345,6 @@
    {
     "at": "data-td-module=",
     "text": "not recorded"
-   },
-   {
-    "at": "data-else=whose",
-    "text": "Only the holder's side's records are here."
    },
    {
     "at": ".cv-muted data-start-by=acceptor_named",
@@ -6517,10 +6521,6 @@
    {
     "at": "data-td-module=",
     "text": "not recorded"
-   },
-   {
-    "at": "data-else=whose",
-    "text": "Only the holder's side's records are here."
    },
    {
     "at": ".cv-muted data-start-by=acceptor_named",
@@ -12269,10 +12269,6 @@
     "text": "not recorded"
    },
    {
-    "at": "data-else=whose",
-    "text": "Only the holder's side's records are here."
-   },
-   {
     "at": ".cv-muted data-start-by=acceptor_named",
     "text": "Started by: the acceptor, as named."
    },
@@ -14086,10 +14082,6 @@
    {
     "at": "data-td-module=",
     "text": "not recorded"
-   },
-   {
-    "at": "data-else=whose",
-    "text": "Only the holder's side's records are here."
    },
    {
     "at": ".cv-muted data-start-by=acceptor_named",
@@ -15907,10 +15899,6 @@
     "text": "not recorded"
    },
    {
-    "at": "data-else=whose",
-    "text": "Only the holder's side's records are here."
-   },
-   {
     "at": ".cv-muted data-start-by=acceptor_named",
     "text": "Started by: the acceptor, as named."
    },
@@ -17390,8 +17378,12 @@
     "text": "1 record · your key …45ed"
    },
    {
-    "at": "data-else=whose",
-    "text": "Only your side's records are here. The seller keeps its own copy, signed by them."
+    "at": ".cv-rcpt-chip cv-rcpt-chip--other data-book-chip=other",
+    "text": "The seller's book"
+   },
+   {
+    "at": ".cv-rcpt-sub",
+    "text": "1 of its 1 records is in your copy · key …3c38"
    },
    {
     "at": ".cv-muted data-local=start",
@@ -17428,6 +17420,10 @@
    {
     "at": ".cv-muted",
     "text": "The other side's log was counted to 1 records."
+   },
+   {
+    "at": ".cv-muted",
+    "text": "The other side keeps its own record of this deal."
    },
    {
     "at": ".cv-muted",
@@ -18878,10 +18874,6 @@
    {
     "at": "data-td-module=",
     "text": "not recorded"
-   },
-   {
-    "at": "data-else=whose",
-    "text": "Only the holder's side's records are here."
    },
    {
     "at": ".cv-muted data-local=start",
@@ -20368,10 +20360,6 @@
    {
     "at": "data-td-module=",
     "text": "not recorded"
-   },
-   {
-    "at": "data-else=whose",
-    "text": "Only the holder's side's records are here."
    },
    {
     "at": ".cv-muted data-local=start",
@@ -21946,8 +21934,12 @@
     "text": "1 record · your key …45ed"
    },
    {
-    "at": "data-else=whose",
-    "text": "Only your side's records are here. The seller keeps its own copy, signed by them."
+    "at": ".cv-rcpt-chip cv-rcpt-chip--other data-book-chip=other",
+    "text": "The seller's book"
+   },
+   {
+    "at": ".cv-rcpt-sub",
+    "text": "1 of its 1 records is in your copy · key …3c38"
    },
    {
     "at": ".cv-muted data-local=start",
@@ -21984,6 +21976,10 @@
    {
     "at": ".cv-muted",
     "text": "The other side's log was counted to 1 records."
+   },
+   {
+    "at": ".cv-muted",
+    "text": "The other side keeps its own record of this deal."
    },
    {
     "at": ".cv-muted",
@@ -23434,10 +23430,6 @@
    {
     "at": "data-td-module=",
     "text": "not recorded"
-   },
-   {
-    "at": "data-else=whose",
-    "text": "Only the holder's side's records are here."
    },
    {
     "at": ".cv-muted data-local=start",
@@ -24924,10 +24916,6 @@
    {
     "at": "data-td-module=",
     "text": "not recorded"
-   },
-   {
-    "at": "data-else=whose",
-    "text": "Only the holder's side's records are here."
    },
    {
     "at": ".cv-muted data-local=start",
@@ -26482,8 +26470,12 @@
     "text": "1 record · your key …62a4"
    },
    {
-    "at": "data-else=whose",
-    "text": "Only your side's records are here. The seller keeps its own copy, signed by them."
+    "at": ".cv-rcpt-chip cv-rcpt-chip--other data-book-chip=other",
+    "text": "The seller's book"
+   },
+   {
+    "at": ".cv-rcpt-sub",
+    "text": "1 of its 1 records is in your copy · key …9a7b"
    },
    {
     "at": ".cv-muted data-local=start",
@@ -26520,6 +26512,10 @@
    {
     "at": ".cv-muted",
     "text": "The other side's log was counted to 1 records."
+   },
+   {
+    "at": ".cv-muted",
+    "text": "The other side keeps its own record of this deal."
    },
    {
     "at": ".cv-muted",
@@ -27970,10 +27966,6 @@
    {
     "at": "data-td-module=",
     "text": "not recorded"
-   },
-   {
-    "at": "data-else=whose",
-    "text": "Only the holder's side's records are here."
    },
    {
     "at": ".cv-muted data-local=start",
@@ -29460,10 +29452,6 @@
    {
     "at": "data-td-module=",
     "text": "not recorded"
-   },
-   {
-    "at": "data-else=whose",
-    "text": "Only the holder's side's records are here."
    },
    {
     "at": ".cv-muted data-local=start",
@@ -31135,8 +31123,12 @@
     "text": "2 records · your key …62a4"
    },
    {
-    "at": "data-else=whose",
-    "text": "Only your side's records are here. The seller keeps its own copy, signed by them."
+    "at": ".cv-rcpt-chip cv-rcpt-chip--other data-book-chip=other",
+    "text": "The seller's book"
+   },
+   {
+    "at": ".cv-rcpt-sub",
+    "text": "1 of its 1 records is in your copy · key …9a7b"
    },
    {
     "at": ".cv-muted data-local=start",
@@ -31173,6 +31165,10 @@
    {
     "at": ".cv-muted",
     "text": "The other side's log was counted to 1 records."
+   },
+   {
+    "at": ".cv-muted",
+    "text": "The other side keeps its own record of this deal."
    },
    {
     "at": ".cv-muted",
@@ -32740,10 +32736,6 @@
    {
     "at": "data-td-module=",
     "text": "not recorded"
-   },
-   {
-    "at": "data-else=whose",
-    "text": "Only the holder's side's records are here."
    },
    {
     "at": ".cv-muted data-local=start",
@@ -34347,10 +34339,6 @@
    {
     "at": "data-td-module=",
     "text": "not recorded"
-   },
-   {
-    "at": "data-else=whose",
-    "text": "Only the holder's side's records are here."
    },
    {
     "at": ".cv-muted data-local=start",
@@ -36263,11 +36251,7 @@
    },
    {
     "at": ".cv-rcpt-sub",
-    "text": "1 of its 2 records is in your copy · key …554c"
-   },
-   {
-    "at": "data-else=whose",
-    "text": "Only your side's records are here. The seller keeps its own copy, signed by them."
+    "text": "2 of its 2 records are in your copy · key …554c"
    },
    {
     "at": ".cv-muted data-start-by=acceptor_named",
@@ -36304,6 +36288,10 @@
    {
     "at": ".cv-muted",
     "text": "The other side's log was counted to 2 records."
+   },
+   {
+    "at": ".cv-muted",
+    "text": "The other side keeps its own record of this deal."
    },
    {
     "at": ".cv-muted",
@@ -38106,10 +38094,6 @@
    {
     "at": "data-td-module=",
     "text": "not recorded"
-   },
-   {
-    "at": "data-else=whose",
-    "text": "Only the holder's side's records are here."
    },
    {
     "at": ".cv-muted data-start-by=acceptor_named",
@@ -39948,10 +39932,6 @@
    {
     "at": "data-td-module=",
     "text": "not recorded"
-   },
-   {
-    "at": "data-else=whose",
-    "text": "Only the holder's side's records are here."
    },
    {
     "at": ".cv-muted data-start-by=acceptor_named",
@@ -45545,10 +45525,6 @@
     "text": "not recorded"
    },
    {
-    "at": "data-else=whose",
-    "text": "Only the holder's side's records are here."
-   },
-   {
     "at": ".cv-muted data-local=start",
     "text": "Holder's time only: this result rests on a record with no time from a named witness, so when it happened is the holder's own word."
    },
@@ -46995,10 +46971,6 @@
     "text": "not recorded"
    },
    {
-    "at": "data-else=whose",
-    "text": "Only the holder's side's records are here."
-   },
-   {
     "at": ".cv-muted data-local=start",
     "text": "Holder's time only: this result rests on a record with no time from a named witness, so when it happened is the holder's own word."
    },
@@ -48443,10 +48415,6 @@
    {
     "at": "data-td-module=",
     "text": "not recorded"
-   },
-   {
-    "at": "data-else=whose",
-    "text": "Only the holder's side's records are here."
    },
    {
     "at": ".cv-muted data-local=start",
@@ -50274,11 +50242,7 @@
    },
    {
     "at": ".cv-rcpt-sub",
-    "text": "1 of its 2 records is in your copy · key …554c"
-   },
-   {
-    "at": "data-else=whose",
-    "text": "Only your side's records are here. The seller keeps its own copy, signed by them."
+    "text": "2 of its 2 records are in your copy · key …554c"
    },
    {
     "at": ".cv-muted data-start-by=acceptor_named",
@@ -50315,6 +50279,10 @@
    {
     "at": ".cv-muted",
     "text": "The other side's log was counted to 2 records."
+   },
+   {
+    "at": ".cv-muted",
+    "text": "The other side keeps its own record of this deal."
    },
    {
     "at": ".cv-muted",
@@ -52109,10 +52077,6 @@
    {
     "at": "data-td-module=",
     "text": "not recorded"
-   },
-   {
-    "at": "data-else=whose",
-    "text": "Only the holder's side's records are here."
    },
    {
     "at": ".cv-muted data-start-by=acceptor_named",
@@ -53943,10 +53907,6 @@
    {
     "at": "data-td-module=",
     "text": "not recorded"
-   },
-   {
-    "at": "data-else=whose",
-    "text": "Only the holder's side's records are here."
    },
    {
     "at": ".cv-muted data-start-by=acceptor_named",
@@ -55851,11 +55811,7 @@
    },
    {
     "at": ".cv-rcpt-sub",
-    "text": "1 of its 2 records is in your copy · key …f898"
-   },
-   {
-    "at": "data-else=whose",
-    "text": "Only your side's records are here. The seller keeps its own copy, signed by them."
+    "text": "2 of its 2 records are in your copy · key …f898"
    },
    {
     "at": ".cv-muted data-start-by=acceptor_named",
@@ -55892,6 +55848,10 @@
    {
     "at": ".cv-muted",
     "text": "The other side's log was counted to 2 records."
+   },
+   {
+    "at": ".cv-muted",
+    "text": "The other side keeps its own record of this deal."
    },
    {
     "at": ".cv-muted",
@@ -57686,10 +57646,6 @@
    {
     "at": "data-td-module=",
     "text": "not recorded"
-   },
-   {
-    "at": "data-else=whose",
-    "text": "Only the holder's side's records are here."
    },
    {
     "at": ".cv-muted data-start-by=acceptor_named",
@@ -59520,10 +59476,6 @@
    {
     "at": "data-td-module=",
     "text": "not recorded"
-   },
-   {
-    "at": "data-else=whose",
-    "text": "Only the holder's side's records are here."
    },
    {
     "at": ".cv-muted data-start-by=acceptor_named",
@@ -61428,11 +61380,7 @@
    },
    {
     "at": ".cv-rcpt-sub",
-    "text": "1 of its 2 records is in your copy · key …bd33"
-   },
-   {
-    "at": "data-else=whose",
-    "text": "Only your side's records are here. The seller keeps its own copy, signed by them."
+    "text": "2 of its 2 records are in your copy · key …bd33"
    },
    {
     "at": ".cv-muted data-start-by=acceptor_named",
@@ -61469,6 +61417,10 @@
    {
     "at": ".cv-muted",
     "text": "The other side's log was counted to 2 records."
+   },
+   {
+    "at": ".cv-muted",
+    "text": "The other side keeps its own record of this deal."
    },
    {
     "at": ".cv-muted",
@@ -63263,10 +63215,6 @@
    {
     "at": "data-td-module=",
     "text": "not recorded"
-   },
-   {
-    "at": "data-else=whose",
-    "text": "Only the holder's side's records are here."
    },
    {
     "at": ".cv-muted data-start-by=acceptor_named",
@@ -65097,10 +65045,6 @@
    {
     "at": "data-td-module=",
     "text": "not recorded"
-   },
-   {
-    "at": "data-else=whose",
-    "text": "Only the holder's side's records are here."
    },
    {
     "at": ".cv-muted data-start-by=acceptor_named",
@@ -67037,8 +66981,12 @@
     "text": "3 records · your key …60f6"
    },
    {
-    "at": "data-else=whose",
-    "text": "Only your side's records are here. The seller keeps its own copy, signed by them."
+    "at": ".cv-rcpt-chip cv-rcpt-chip--other data-book-chip=other",
+    "text": "The seller's book"
+   },
+   {
+    "at": ".cv-rcpt-sub",
+    "text": "1 of its 1 records is in your copy · key …c574"
    },
    {
     "at": ".cv-muted data-local=start",
@@ -67075,6 +67023,10 @@
    {
     "at": ".cv-muted",
     "text": "The other side's log was counted to 1 records."
+   },
+   {
+    "at": ".cv-muted",
+    "text": "The other side keeps its own record of this deal."
    },
    {
     "at": ".cv-muted",
@@ -68883,10 +68835,6 @@
    {
     "at": "data-td-module=",
     "text": "not recorded"
-   },
-   {
-    "at": "data-else=whose",
-    "text": "Only the holder's side's records are here."
    },
    {
     "at": ".cv-muted data-local=start",
@@ -70731,10 +70679,6 @@
    {
     "at": "data-td-module=",
     "text": "not recorded"
-   },
-   {
-    "at": "data-else=whose",
-    "text": "Only the holder's side's records are here."
    },
    {
     "at": ".cv-muted data-local=start",
@@ -72671,8 +72615,12 @@
     "text": "3 records · your key …d512"
    },
    {
-    "at": "data-else=whose",
-    "text": "Only your side's records are here. The seller keeps its own copy, signed by them."
+    "at": ".cv-rcpt-chip cv-rcpt-chip--other data-book-chip=other",
+    "text": "The seller's book"
+   },
+   {
+    "at": ".cv-rcpt-sub",
+    "text": "1 of its 1 records is in your copy · key …3cc7"
    },
    {
     "at": ".cv-muted data-local=start",
@@ -72709,6 +72657,10 @@
    {
     "at": ".cv-muted",
     "text": "The other side's log was counted to 1 records."
+   },
+   {
+    "at": ".cv-muted",
+    "text": "The other side keeps its own record of this deal."
    },
    {
     "at": ".cv-muted",
@@ -74517,10 +74469,6 @@
    {
     "at": "data-td-module=",
     "text": "not recorded"
-   },
-   {
-    "at": "data-else=whose",
-    "text": "Only the holder's side's records are here."
    },
    {
     "at": ".cv-muted data-local=start",
@@ -76365,10 +76313,6 @@
    {
     "at": "data-td-module=",
     "text": "not recorded"
-   },
-   {
-    "at": "data-else=whose",
-    "text": "Only the holder's side's records are here."
    },
    {
     "at": ".cv-muted data-local=start",
@@ -78285,11 +78229,7 @@
    },
    {
     "at": ".cv-rcpt-sub",
-    "text": "1 of its 2 records is in your copy · key …ce67"
-   },
-   {
-    "at": "data-else=whose",
-    "text": "Only your side's records are here. The seller keeps its own copy, signed by them."
+    "text": "2 of its 2 records are in your copy · key …ce67"
    },
    {
     "at": ".cv-muted data-start-by=acceptor_named",
@@ -78326,6 +78266,10 @@
    {
     "at": ".cv-muted",
     "text": "The other side's log was counted to 2 records."
+   },
+   {
+    "at": ".cv-muted",
+    "text": "The other side keeps its own record of this deal."
    },
    {
     "at": ".cv-muted",
@@ -80124,10 +80068,6 @@
    {
     "at": "data-td-module=",
     "text": "not recorded"
-   },
-   {
-    "at": "data-else=whose",
-    "text": "Only the holder's side's records are here."
    },
    {
     "at": ".cv-muted data-start-by=acceptor_named",
@@ -81964,10 +81904,6 @@
     "text": "not recorded"
    },
    {
-    "at": "data-else=whose",
-    "text": "Only the holder's side's records are here."
-   },
-   {
     "at": ".cv-muted data-start-by=acceptor_named",
     "text": "Started by: the acceptor, as named."
    },
@@ -83570,10 +83506,6 @@
     "text": "not recorded"
    },
    {
-    "at": "data-else=whose",
-    "text": "Only the holder's side's records are here."
-   },
-   {
     "at": ".cv-muted data-start-by=acceptor_named",
     "text": "Started by: the acceptor, as named."
    },
@@ -85113,10 +85045,6 @@
    {
     "at": "data-td-module=",
     "text": "not recorded"
-   },
-   {
-    "at": "data-else=whose",
-    "text": "Only the holder's side's records are here."
    },
    {
     "at": ".cv-muted data-start-by=acceptor_named",
@@ -86660,10 +86588,6 @@
     "text": "not recorded"
    },
    {
-    "at": "data-else=whose",
-    "text": "Only the holder's side's records are here."
-   },
-   {
     "at": ".cv-muted data-start-by=acceptor_named",
     "text": "Started by: the acceptor, as named."
    },
@@ -88187,10 +88111,6 @@
    {
     "at": "data-td-module=",
     "text": "not recorded"
-   },
-   {
-    "at": "data-else=whose",
-    "text": "Only the holder's side's records are here."
    },
    {
     "at": ".cv-muted data-start-by=acceptor_named",
@@ -89718,10 +89638,6 @@
     "text": "not recorded"
    },
    {
-    "at": "data-else=whose",
-    "text": "Only the holder's side's records are here."
-   },
-   {
     "at": ".cv-muted data-start-by=acceptor_named",
     "text": "Started by: the acceptor, as named."
    },
@@ -91245,10 +91161,6 @@
    {
     "at": "data-td-module=",
     "text": "not recorded"
-   },
-   {
-    "at": "data-else=whose",
-    "text": "Only the holder's side's records are here."
    },
    {
     "at": ".cv-muted data-start-by=acceptor_named",
@@ -98427,10 +98339,6 @@
     "text": "not recorded"
    },
    {
-    "at": "data-else=whose",
-    "text": "Only the holder's side's records are here."
-   },
-   {
     "at": ".cv-muted data-start-by=acceptor_named",
     "text": "Started by: the acceptor, as named."
    },
@@ -100577,10 +100485,6 @@
    {
     "at": "data-td-module=",
     "text": "not recorded"
-   },
-   {
-    "at": "data-else=whose",
-    "text": "Only the holder's side's records are here."
    },
    {
     "at": ".cv-muted data-start-by=acceptor_named",
@@ -102731,10 +102635,6 @@
     "text": "not recorded"
    },
    {
-    "at": "data-else=whose",
-    "text": "Only the holder's side's records are here."
-   },
-   {
     "at": ".cv-muted data-start-by=acceptor_named",
     "text": "Started by: the acceptor, as named."
    },
@@ -104273,8 +104173,12 @@
     "text": "1 record · your key …62a4"
    },
    {
-    "at": "data-else=whose",
-    "text": "Only your side's records are here. The seller keeps its own copy, signed by them."
+    "at": ".cv-rcpt-chip cv-rcpt-chip--other data-book-chip=other",
+    "text": "The seller's book"
+   },
+   {
+    "at": ".cv-rcpt-sub",
+    "text": "1 of its 1 records is in your copy · key …9a7b"
    },
    {
     "at": ".cv-muted data-local=start",
@@ -104315,6 +104219,10 @@
    {
     "at": ".cv-muted",
     "text": "The other side's log was counted to 1 records."
+   },
+   {
+    "at": ".cv-muted",
+    "text": "The other side keeps its own record of this deal."
    },
    {
     "at": ".cv-muted",
@@ -105777,10 +105685,6 @@
    {
     "at": "data-td-module=",
     "text": "not recorded"
-   },
-   {
-    "at": "data-else=whose",
-    "text": "Only the holder's side's records are here."
    },
    {
     "at": ".cv-muted data-local=start",
@@ -107283,10 +107187,6 @@
    {
     "at": "data-td-module=",
     "text": "not recorded"
-   },
-   {
-    "at": "data-else=whose",
-    "text": "Only the holder's side's records are here."
    },
    {
     "at": ".cv-muted data-local=start",

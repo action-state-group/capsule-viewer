@@ -490,7 +490,12 @@ describe.each(ENTRIES)(
       ).toContain("that the goods arrived");
       const text = section(host).textContent!;
       expect(text.split("covers their agreement only").length).toBeLessThan(3);
-      expect(text).not.toContain("keeps its own record of this deal");
+      // The table lists the other side's records, so nothing says only this side's are here, and its card counts them all.
+      expect(text).not.toContain("records are here");
+      expect(text).toContain("keeps its own record of this deal");
+      expect(
+        section(host).querySelector('[data-book-chip="other"]')!.textContent,
+      ).toContain("2 of its 4 records are in your copy");
       // A rung whose records differ says how many have each status.
       expect(
         [...section(host).querySelectorAll('li[data-rung="9"] .td-pill')].map(

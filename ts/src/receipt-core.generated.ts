@@ -4978,7 +4978,9 @@ const root = {};
     var out = [this.bookChips(model), d.el("dl", { class: "cv-rcpt-fields", "data-inventory": "facts" }, facts.map(function (f, i) { return d.el("div", own(shared, i) ? { class: "cv-rcpt-field", "data-about": shared[i] } : { class: "cv-rcpt-field" }, [d.el("dt", {}, [f[0]]), d.el("dd", {}, [f[1]])]); }))];
     var notes = [];
     if (failedPage) notes.push(d.el("p", { "data-else": "problems" }, [w("deal.else.problems"), w("deal.sep.list"), this.problemText(model)]));
-    notes.push(d.el("p", { "data-else": "whose" }, [this.say(model, "deal.else.whose.text")]));
+    // "Only your side's records are here" only where the table lists none of the other side's.
+    var ownOnly = !model.counterparty_half_record && !model.sealed_steps.some(function (s) { return vof(s.book) === "other"; });
+    if (ownOnly) notes.push(d.el("p", { "data-else": "whose" }, [this.say(model, "deal.else.whose.text")]));
     notes.push(this.dealHeadline(model));
     notes = notes.concat(this.copyNotes(model, false));
     if (model.pack_digest) notes.push(this.note(w("deal.pack_digest"), { "data-pack": "true" }), d.el("p", { class: "cv-mono" }, [this.val(model.pack_digest, S.pack_digest)]));
@@ -4988,8 +4990,8 @@ const root = {};
       notes.push(this.note(w("deal.rests.counterparty", { counted: r.counterparty.counted === null ? this.dash() : this.val(r.counterparty.counted, S.counted) })));
       if (r.counterparty.fork_at) notes.push(this.note(w("deal.rests.fork", { at: this.val(r.counterparty.fork_at, S.fork_at) })));
     }
-    // On the holder's own page the "whose records" line above already says the other side keeps its own copy.
-    if (r.counterparty_layer !== null && !(r.counterparty_layer && this.ownPage(model))) notes.push(this.note(w(r.counterparty_layer ? "deal.rests.layer" : "deal.rests.no_layer")));
+    // On the holder's own page the "whose records" line above, where it is drawn, already says the other side keeps its own copy.
+    if (r.counterparty_layer !== null && !(r.counterparty_layer && ownOnly && this.ownPage(model))) notes.push(this.note(w(r.counterparty_layer ? "deal.rests.layer" : "deal.rests.no_layer")));
     if (r.witnesses !== null) notes.push(this.note(w("deal.rests.witnesses", { count: derivedNode(d, "length", r.witnesses, [S.witnesses]) })));
     notes.push(this.note(w("wording.provenance", { id: this.val(PACK.id, { pack: "id" }), sha: PACK.sha256 ? this.val(PACK.sha256, { pack: "sha256" }) : this.dash() })));
     // The shared layer order and status words are a second pack the page draws from (#448): named the same way.
@@ -5774,10 +5776,13 @@ const root = {};
     var steps = model.sealed_steps;
     var agree = steps.find(function (s) { return s.keys !== null; });
     var chip = function (book, key, nameWords) {
-      var mine = steps.filter(function (s) { return vof(s.book) === book; });
+      var mine = steps.filter(function (s) { return vof(s.book) === book; }).map(function (s) { return idSrc(s.record); });
+      // The other side's half is one of its records in this copy, though no step of the deal.
+      var half = model.counterparty_half_record;
+      if (book === "other" && half && !steps.some(function (s) { return s.record === half.record.value; })) mine.push(half.record.src);
       if (!mine.length) return null;
       var keyNode = agree && agree.keys ? self.val(agree.keys[key].value, agree.keys[key].src, "tail") : null;
-      var count = derivedNode(d, "count", mine.length, mine.map(function (s) { return idSrc(s.record); }));
+      var count = derivedNode(d, "count", mine.length, mine);
       return d.el("div", { class: "cv-rcpt-chip cv-rcpt-chip--" + book, "data-book-chip": book }, [
         d.el("strong", {}, [nameWords]),
         d.el("span", { class: "cv-rcpt-sub" }, [book === "holder"
@@ -7643,7 +7648,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "4935cb4659207590b1d92da8dc9b4570f3f144e0dbd5e4fdd1c3a6804f16527d",
+      "script_sha256": "77c985e5451a7bef9c214654d60cd8e0b63e3515db48d07a1345967f1d16360e",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -7690,7 +7695,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "7bc237e8fbae3c42b02c86a1a35d3789dc980d4816b92a538442d00ca0d229f2",
+      "script_sha256": "c411b3406cf9fe6e4403b53c3b61ee56f292f6c23b6b9e831f9f1798e75e713c",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -7736,7 +7741,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "84764a17a558ce8fdd1011c980bc6eddad1cd256f0e556bf2d8ed4253767d1c0",
+      "script_sha256": "7cf06b2bf45fe304582ad451c63d66fbeedfe5e15032e1e5462f5fb762e98848",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -7784,7 +7789,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "65e111a200fc3726ee5840f4b3e70f02d2b6a96a4163dadccb44d1c501f3ad89",
+      "script_sha256": "9e7ed9f7e2df0136a8e1e4937951ffd69af1d6c611a2ea50552abb75da5852ff",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -7826,7 +7831,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "82792807d1d5ece272135ce41440674c8814b1d7a3f9d11af26171748d8e3b62",
+      "script_sha256": "83640e5dcbb4ff25694da9c5a1bfdccb977985df062d53d238f746104892a7d2",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
