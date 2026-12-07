@@ -4859,7 +4859,9 @@
     var recheck = [part("recheck", null, [this.note(w("deal.check.tool")), this.checkYourself(model)])];
     // The half's check lines in the state this receipt holds them, for the host to say under their rung.
     var lines = this.halfChecks(model);
-    var halves = lines.length ? [part("half", null, [d.el("ul", { class: "cv-rcpt-halves", "data-half-lines": "" }, lines)])] : [];
+    var halves = lines.length ? [d.el("section", { class: "cv-section", "data-td-part": "half", hidden: "" }, [d.el("ul", { class: "cv-rcpt-halves", "data-half-lines": "" }, lines)])] : [];
+    // With no page core nothing else lists the checks, so the module does; a host that draws the ladder drops this.
+    var checks = this.core ? [] : [part("verification", null, [this.kit.verificationDetails(model.verification)])];
     var parts = records.concat(terms, about, recheck, halves);
     // What the host moves into its section stays marked as this module's own, so each of its words is still checked.
     var mark = function (node) { if (node.setAttribute) node.setAttribute("data-td-module", ""); };
@@ -4871,7 +4873,7 @@
     each(records[0].querySelectorAll("[data-td-cell], .td-head > *"), mark);
     each(about[0].querySelectorAll('[data-inventory="facts"] dd > *, [data-inventory="facts"] .cv-rcpt-field:not([data-about]) dt > *'), mark);
     each(terms[0].querySelectorAll(":scope > .cv-section__title > *"), mark);
-    return parts.concat(half === null ? [] : [half.page]);
+    return parts.concat(checks, half === null ? [] : [half.page]);
   };
   // One line per sealed record: what it is, whose book and which entry, and what only this module reads of it (its
   // kind and place, a payment's leg and reference, the raw record of one held only in the x-deal-v1 book, the way to

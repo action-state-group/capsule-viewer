@@ -4863,7 +4863,9 @@ const root = {};
     var recheck = [part("recheck", null, [this.note(w("deal.check.tool")), this.checkYourself(model)])];
     // The half's check lines in the state this receipt holds them, for the host to say under their rung.
     var lines = this.halfChecks(model);
-    var halves = lines.length ? [part("half", null, [d.el("ul", { class: "cv-rcpt-halves", "data-half-lines": "" }, lines)])] : [];
+    var halves = lines.length ? [d.el("section", { class: "cv-section", "data-td-part": "half", hidden: "" }, [d.el("ul", { class: "cv-rcpt-halves", "data-half-lines": "" }, lines)])] : [];
+    // With no page core nothing else lists the checks, so the module does; a host that draws the ladder drops this.
+    var checks = this.core ? [] : [part("verification", null, [this.kit.verificationDetails(model.verification)])];
     var parts = records.concat(terms, about, recheck, halves);
     // What the host moves into its section stays marked as this module's own, so each of its words is still checked.
     var mark = function (node) { if (node.setAttribute) node.setAttribute("data-td-module", ""); };
@@ -4875,7 +4877,7 @@ const root = {};
     each(records[0].querySelectorAll("[data-td-cell], .td-head > *"), mark);
     each(about[0].querySelectorAll('[data-inventory="facts"] dd > *, [data-inventory="facts"] .cv-rcpt-field:not([data-about]) dt > *'), mark);
     each(terms[0].querySelectorAll(":scope > .cv-section__title > *"), mark);
-    return parts.concat(half === null ? [] : [half.page]);
+    return parts.concat(checks, half === null ? [] : [half.page]);
   };
   // One line per sealed record: what it is, whose book and which entry, and what only this module reads of it (its
   // kind and place, a payment's leg and reference, the raw record of one held only in the x-deal-v1 book, the way to
@@ -7640,7 +7642,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "eca793f0e92a3c0a62b16cc9041a9a377a5c908be6be24c92e6fd37f0bb50803",
+      "script_sha256": "6a4d4134f492c7ebd6d0fca687717c3021d871dad839b8650963964da29355c7",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -7687,7 +7689,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "e90f9bf99f9b1fe86150ca472436f65cad1c9a803a7e551d73da072505180ee6",
+      "script_sha256": "d292991ff7cea4a768c6d58f22b1ac470c5ebcc0b59019c3bb9b84950868779a",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -7733,7 +7735,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "e08f4609290c2b1d149168f82ae1db75f0458fc4df1bdd0f01d0fa750b8d7a97",
+      "script_sha256": "9623d21c979ffc51b138c82cf1f8dd6c4ea4a57b1b017880ea0128d449e70098",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -7781,7 +7783,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "0d7f885352e6ca670bb95ea0d20d8ea4dcb3a44377cdc1b8814fc165cb247cb4",
+      "script_sha256": "8deffbcadbb631a59c86dd1b568c450a6ce45fb4858e77ff45aecdd66c567b51",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -7823,7 +7825,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "a78a199336a15fa50568257b377aa230bef77fc49b63f2e63ea33e10eaa378d1",
+      "script_sha256": "02956ea160adae5df41b4b2fe0f89b9eddd54be5eafe2d9dd378021bd5819707",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",

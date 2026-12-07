@@ -1259,6 +1259,7 @@ function renderDealTechnicalDetails(
     core.shared,
   );
   const extra = new Map<number, Node[]>([[11, [countersigned]]]);
+  content("verification");
   const half = content("half");
   if (half.length > 0) extra.set(9, half);
   const about: (readonly [string | Node, string | Node])[] = [];
