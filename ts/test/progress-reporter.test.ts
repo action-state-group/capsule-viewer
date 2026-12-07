@@ -1,11 +1,15 @@
 // SPDX-License-Identifier: BSD-3-Clause
 // The CI progress log (capsule-viewer#1069): what a stalled run still prints,
 // and that vitest.config.ts loads it in GitHub Actions.
-import { execFileSync } from "node:child_process";
+import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { TestModule } from "vitest/node";
+import { pollUntil } from "./helpers/hang-ceiling.js";
 import ProgressReporter from "./setup/progress-reporter.js";
+
+// The last test runs this file again with this set, so that its import never ends.
+if (process.env["CV_PROGRESS_STALL"] === "1") await new Promise(() => {});
 
 const testModule = (id: string) =>
   ({
@@ -44,17 +48,37 @@ describe("the progress reporter", () => {
     ]);
   });
 
-  it("is loaded by a run in GitHub Actions", () => {
-    const out = execFileSync(
+  it("in GitHub Actions names a file while its import is still running", async () => {
+    // A process group of its own, so the kill also takes the stalled worker.
+    const child = spawn(
       process.execPath,
-      ["node_modules/vitest/vitest.mjs", "run", "test/hang-ceiling.test.ts"],
+      [
+        "node_modules/vitest/vitest.mjs",
+        "run",
+        "test/progress-reporter.test.ts",
+      ],
       {
         cwd: fileURLToPath(new URL("..", import.meta.url)),
-        env: { ...process.env, GITHUB_ACTIONS: "true" },
-        encoding: "utf8",
+        env: { ...process.env, GITHUB_ACTIONS: "true", CV_PROGRESS_STALL: "1" },
+        stdio: ["ignore", "pipe", "pipe"],
+        detached: true,
       },
     );
-    expect(out).toMatch(/\] queued test\/hang-ceiling\.test\.ts\n/);
-    expect(out).toMatch(/\] done test\/hang-ceiling\.test\.ts \d+s /);
+    let out = "";
+    const collect = (chunk: Buffer) => (out += chunk.toString());
+    child.stdout.on("data", collect);
+    child.stderr.on("data", collect);
+    try {
+      await pollUntil(
+        () => /\] queued test\/progress-reporter\.test\.ts\n/.test(out),
+        "no queued line",
+      );
+      expect(out).not.toMatch(/\] done /);
+      expect(child.exitCode).toBeNull();
+    } catch (error) {
+      throw new Error(`${String(error)}\n${out}`);
+    } finally {
+      process.kill(-child.pid!, "SIGKILL");
+    }
   });
 });
