@@ -425,6 +425,53 @@ export function visualPages(): VisualPage[] {
       },
     },
     {
+      // The Outcomes report with a signed checkpoint and no witness receipt,
+      // under the case-set notice: the seal bar draws its detail line AND the
+      // not-witnessed notice, the one case where those two stack (#1078).
+      id: "report-outcomes-witnessed",
+      template: "report",
+      fixture:
+        "ts/test/testdata/outcome-report-bundle.json, sealed with a signed checkpoint (no witness receipt), with evidencebook's case-set notice after #app",
+      host: "emitEvidenceGraphHtml page, no module, capsulectl's verifier hint, depth L0, <div class=aac-banner data-case-set> after #app",
+      region: REPORT_ROOT.outcomes,
+      schemes: ["light"],
+      widths: REPORT_WIDTHS,
+      gaps: [
+        pair(".cv-shell-bar", ".cv-banner-detail", "group"),
+        pair(
+          ".cv-banner-detail:not(.cv-witness-notice)",
+          ".cv-witness-notice",
+          "group",
+        ),
+        ...NOTICE_AFTER,
+        PAGE_END_GAP,
+      ],
+      probe: "none",
+      caseSet: true,
+      html: async () => {
+        const source = JSON.parse(
+          readFileSync(
+            resolve(
+              process.cwd(),
+              "test",
+              "testdata",
+              "outcome-report-bundle.json",
+            ),
+            "utf8",
+          ),
+        ) as Obj;
+        const html = await emitted(
+          (await sealEvidenceBundle(source, { signCheckpoint: true }))
+            .bundle as Obj,
+          null,
+          {},
+        );
+        const app = '<div id="app"></div>';
+        if (html.split(app).length !== 2) throw new Error("no single #app");
+        return html.replace(app, app + CASE_SET_NOTICE);
+      },
+    },
+    {
       // A quickstart page as capsulectl writes it (capsule-viewer#942): the
       // airline pack over a week of 10 conversations, evidencebook's case
       // set with its case days and its calendar chart, mock judge. Taken

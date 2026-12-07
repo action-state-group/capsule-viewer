@@ -573,7 +573,9 @@ body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome :is(.oi, .cc) .cv-
 body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome :is(.oi, .cc) .cv-legend-note{text-align: left;}
 body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome :is(.oi, .cc) :is(.cv-legend-toggles, .cv-legend-note, .cv-legend-sources){margin: 0 0 var(--rpt-gap-sm);}
 body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome :is(.oi, .cc) .cv-legend-sources{margin-bottom: 0;}
-body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome :is(.oi, .cc) .trust-close{margin-bottom: 0; padding: 12px 4px 0; font-size: var(--rpt-fs-xs); color: var(--rpt-muted);}
+body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome :is(.oi, .cc) .trust-close{padding: 12px 4px 0; font-size: var(--rpt-fs-xs); color: var(--rpt-muted);}
+/* The closing line a contract report moves under [data-region="L2"] keeps no trailing margin: the page-end gap is the shell's (#1078). */
+body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome [data-region="L2"] > .trust-close{margin-bottom: 0;}
 body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome :is(.oi, .cc) [data-src="producer"]:not(.cv-src){font-style: normal;}
 body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome :is(.oi, .cc) :is(p, li, div, h3, h4)[data-src="producer"]:not(.cv-src),body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome :is(.oi, .cc) :is(p, li, div, h3, h4):has(> [data-src="producer"]:not(.cv-src)){box-shadow: inset 2px 0 0 var(--rpt-accent-ink); padding-left: 10px;}
 body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome :is(.oi, .cc) .rtier{background: var(--rpt-sunken); color: var(--rpt-muted);}

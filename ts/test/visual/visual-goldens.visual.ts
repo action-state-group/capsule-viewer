@@ -403,7 +403,7 @@ describe("the pixel goldens of the page kinds, and the block-gap guard (#879, #1
     });
   }
 
-  it("lists the fourteen page kinds, each with its fixture, host, module, widths and schemes", () => {
+  it("lists the fifteen page kinds, each with its fixture, host, module, widths and schemes", () => {
     expect(
       pages.map((p) => [p.id, p.widths.join("+"), p.schemes.join("+")]),
     ).toEqual([
@@ -416,6 +416,7 @@ describe("the pixel goldens of the page kinds, and the block-gap guard (#879, #1
       ["history-card", "393+1280", "light+dark"],
       ["report-eu", "393+1280+1440", "light"],
       ["report-outcomes", "393+1280+1440", "light"],
+      ["report-outcomes-witnessed", "393+1280+1440", "light"],
       ["report-airline-week", "393+1280+1440", "light"],
       ["report-airline-week-case-set", "393+1280+1440", "light"],
       ["report-eu-week", "393+1280+1440", "light"],
@@ -610,6 +611,21 @@ describe("the pixel goldens of the page kinds, and the block-gap guard (#879, #1
         expect(violations.length).toBeGreaterThanOrEqual(1);
         expect(violations.join("\n")).toContain("px maximum");
         expect(violations.join("\n")).toContain("p.trust-close");
+        expect(violations.join("\n")).toContain("aac-banner");
+      } finally {
+        await tab.context().close();
+      }
+    });
+
+    it("too much space under the notice at the page's end fails: 400 px of bottom margin is read back and rejected", async () => {
+      const tab = await open(report(), 1280, "light", {
+        selector: ".aac-banner[data-case-set]",
+        property: "margin-bottom",
+        value: "400px",
+      });
+      try {
+        const violations = await gaps(tab, report(), 1280, "light");
+        expect(violations.join("\n")).toContain("px maximum");
         expect(violations.join("\n")).toContain("aac-banner");
       } finally {
         await tab.context().close();
