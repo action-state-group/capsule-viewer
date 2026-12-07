@@ -1908,8 +1908,8 @@ describe("the guest run's not-met line and the delivery count", () => {
 
   it("keeps today's sentence on a copy that is not the buyer's own", async () => {
     expect(await page({ trust: { copy: "shared" } })).toBe(PLAIN);
-    expect(await page({ carrier: "report" })).not.toContain("150");
-    expect(await page({ edit: (m) => { m.role = "seller"; } })).not.toContain("150");
+    expect(await page({ carrier: "report" })).toBe("The other side said delivery was not met.");
+    expect(await page({ edit: (m) => { m.role = "seller"; } })).toBe("The buyer said delivery was not met.");
   });
 
   it("with guestRun false keeps the dated dispute sentence", async () => {
