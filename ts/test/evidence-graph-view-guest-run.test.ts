@@ -106,6 +106,7 @@ describe("the guestRun option", () => {
     });
     const el = root();
     await renderEvidenceGraph(fixture.bundle(), el, undefined, given);
+    expect(reads).toBe(1);
     expect(sentence(el)).toBe("You cannot dispute a deal in the guest run.");
   });
 

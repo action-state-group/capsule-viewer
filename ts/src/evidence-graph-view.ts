@@ -5460,10 +5460,12 @@ export async function renderEvidenceGraph(
       options.trust?.checkedAt instanceof Date
         ? options.trust.checkedAt
         : new Date();
+    // Every option but guestRun, which this copy must not read again.
+    const { guestRun: _read, ...rest } = options;
     await renderVerifiedContext(
       verifiedContext,
       root,
-      { ...options, trust: { ...options.trust, checkedAt } },
+      { ...rest, trust: { ...options.trust, checkedAt } },
       guestRun === true,
     );
   } catch (err) {
