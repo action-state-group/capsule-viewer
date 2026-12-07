@@ -94,7 +94,7 @@ describe("the header and the top line", () => {
     expect(q(host.L0, "[data-receipt-title]").textContent).toBe("Deal receipt");
     // A verified half shows the other party's agreement, not its role: the neutral words (#461, Codex round 1).
     expect(q(host.L0, '[data-trust-row="counterparty_half"] .cv-rcpt-proof__label').textContent).toBe("The other side's half matches the holder's");
-    expect(q(host.L2, '[data-else="half"]').textContent).toContain("This copy carries the other side's signed agreement.");
+    expect(q(host.L2, '[data-rung="counterparty-half"]').textContent).toContain("this copy carries the other party's signed agreement");
   });
 
   it("Done: settled, every term both say the same and met, and the holder's payment record held", async () => {
@@ -837,7 +837,8 @@ describe("the technical layer stays, under For checkers and Technical details", 
     const bundled = SELLER.records.map((r) => r.capsule_id);
     expect(ids.filter((id) => bundled.includes(id))).toEqual(bundled);
     expect(ids).toHaveLength(new Set(bundled.concat(Object.keys(SELLER.extensions["x-deal-v1"].book.relied_on))).size);
-    expect(q(host.L2, '[data-inventory="facts"]').textContent).toContain("capsuleviewer.receipt.wording.en/v1");
+    // The wording packs are named once, in their provenance lines.
+    expect(q(host.L2, "[data-td-notes]").textContent).toContain("capsuleviewer.receipt.wording.en/v1");
     expect(q(host.L2, '[data-inventory="facts"]').textContent).toContain("Producer versionnot recorded");
     expect(host.L2.querySelector("[data-deal-state], [data-where-it-stands]")).toBeNull();
     expect(host.L2.querySelectorAll("[data-row-status]").length).toBe(2);
@@ -935,9 +936,9 @@ describe("#461: who and what, and capsulectl said once", () => {
     const { host } = await draw(bundleOf(SELLER, asKeep), { assurance: witnessed });
     expect(q(host.L0, '[data-trust-row="counterparty_half"] .cv-rcpt-proof__label').textContent).toBe("The buyer's half matches yours");
     expect(q(host.L0, '[data-trust-row="witnesses"]').textContent).toMatch(/Public time-stamp · checked by your verifier at /);
-    expect(q(host.L2, '[data-else="half"]').textContent).toContain("This copy carries the buyer's signed agreement. It covers their agreement only, not anything after it.");
+    expect(q(host.L2, '[data-rung="counterparty-half"]').textContent).toContain("It covers their agreement only, not anything after it.");
     const shared = await draw(bundleOf(SELLER));
-    expect(q(shared.host.L2, '[data-else="half"]').textContent).toContain("This copy carries the other side's signed agreement.");
+    expect(q(shared.host.L2, '[data-rung="counterparty-half"]').textContent).toContain("this copy carries the other party's signed agreement");
     expect(q(shared.host.L0, '[data-trust-row="counterparty_half"] .cv-rcpt-proof__label').textContent).toBe("The other side's half matches the holder's");
     const buyer = await draw(bundleOf(BUYER, asKeep));
     expect(q(buyer.host.L0, '[data-trust-row="counterparty_half"] .cv-rcpt-proof__label').textContent).toBe("The seller's half matches yours");

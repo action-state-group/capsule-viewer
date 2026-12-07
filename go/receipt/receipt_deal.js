@@ -4847,7 +4847,7 @@
   // Technical details as parts (capsule-viewer#693, the v15 section). The module owns the deal's data and words; a host
   // with the page core arranges these parts through the shared renderer (ts/src/technical-details.ts), moving the nodes,
   // and a host without one shows them as drawn here, so nothing is lost either way.
-  P.technicalParts = function (model, verdict) {
+  P.technicalParts = function (model, verdict, checks) {
     var d = this.d, self = this;
     var part = function (name, title, children) {
       return d.el("section", { class: "cv-section", "data-td-part": name }, (title !== null ? [d.el("h3", { class: "cv-section__title" }, [title])] : []).concat(children));
@@ -4855,7 +4855,7 @@
     var half = this.halfPage(model);
     var records = [part("records", w("deal.every.title"), [this.recordRows(model, half)])];
     var terms = [part("terms", w("deal.section.rows"), this.termRows(model))];
-    var about = [part("about", w("deal.section.rests"), this.aboutParts(model, verdict))];
+    var about = [part("about", w("deal.section.rests"), this.aboutParts(model, verdict, checks))];
     var recheck = [part("recheck", null, [this.note(w("deal.check.tool")), this.checkYourself(model)])];
     // The half's check lines in the state this receipt holds them, for the host to say under their rung.
     var lines = this.halfChecks(model);
@@ -4907,8 +4907,9 @@
       return line(step.record, [self.stepTitle(model, step), " ", d.el("span", { class: "cv-mono", title: step.record }, [self.val(step.record, idSrc(step.record), "short")])], [self.joined(place, "comma")], body);
     });
     if (halfId !== null && !halfShown) {
+      var otherRole = adjudicatorRole(model, "other");
       var rec = model.counterparty_half_record.record;
-      rows.push(line(rec.value, [w("deal.else.half"), " ", d.el("span", { class: "cv-mono", title: rec.value }, [this.val(rec.value, rec.src, "short")])], [this.whoOf(model, { book: { value: "other" } })], half !== null ? [half.link] : [d.el("p", { class: "cv-mono cv-rcpt-fullid" }, [this.val(rec.value, rec.src)])]));
+      rows.push(line(rec.value, [w("deal.else.half"), " ", d.el("span", { class: "cv-mono", title: rec.value }, [this.val(rec.value, rec.src, "short")])], [otherRole !== null ? w("deal.book.other.adjudicator." + otherRole) : w("deal.book.other")], half !== null ? [half.link] : [d.el("p", { class: "cv-mono cv-rcpt-fullid" }, [this.val(rec.value, rec.src)])]));
     }
     Object.keys(inBook).forEach(function (id) {
       rows.push(line(id, [d.el("span", { class: "cv-mono", title: id }, [self.val(id, idSrc(id), "short")])], [], [raw(inBook[id])]));
@@ -4960,14 +4961,13 @@
     return out;
   };
   // "About this file": the books, the copy's own facts and the notes that are about the file as a whole.
-  P.aboutParts = function (model, verdict) {
+  P.aboutParts = function (model, verdict, checks) {
     var d = this.d, self = this, S = model.sources, failedPage = verdict.line === "failed";
     var facts = [
       [w("deal.inventory.log"), model.log_id !== null ? d.el("span", { class: "cv-mono" }, [this.val(model.log_id, S.log_id)]) : w("deal.inventory.not_recorded")],
       [w("deal.inventory.fingerprint"), model.bundle_digest ? d.el("span", { class: "cv-mono", "data-bundle-digest": "true" }, [this.val(model.bundle_digest, S.bundle_digest)]) : w("deal.inventory.not_recorded")],
       [w("deal.inventory.profile"), d.el("span", { class: "cv-mono" }, [this.val(EXTENSION_V1, S.profile)])],
       [w("deal.inventory.producer"), w("deal.inventory.not_recorded")],
-      [w("deal.inventory.pack"), d.el("span", { class: "cv-mono" }, [this.val(PACK.id, { pack: "id" })])],
     ];
     // The two rows every page's "About this file" has, by the name the shared section gives them.
     var shared = { 1: "fingerprint", 2: "contract" };
@@ -4975,7 +4975,6 @@
     var notes = [];
     if (failedPage) notes.push(d.el("p", { "data-else": "problems" }, [w("deal.else.problems"), w("deal.sep.list"), this.problemText(model)]));
     notes.push(d.el("p", { "data-else": "whose" }, [this.say(model, "deal.else.whose.text")]));
-    if (model.counterparty_half === "verified") notes.push(d.el("p", { "data-else": "half" }, [this.sideSay(model, "deal.else.half.checked")]));
     notes.push(this.dealHeadline(model));
     notes = notes.concat(this.copyNotes(model, false));
     if (model.pack_digest) notes.push(this.note(w("deal.pack_digest"), { "data-pack": "true" }), d.el("p", { class: "cv-mono" }, [this.val(model.pack_digest, S.pack_digest)]));
@@ -4985,12 +4984,14 @@
       notes.push(this.note(w("deal.rests.counterparty", { counted: r.counterparty.counted === null ? this.dash() : this.val(r.counterparty.counted, S.counted) })));
       if (r.counterparty.fork_at) notes.push(this.note(w("deal.rests.fork", { at: this.val(r.counterparty.fork_at, S.fork_at) })));
     }
-    if (r.counterparty_layer !== null) notes.push(this.note(w(r.counterparty_layer ? "deal.rests.layer" : "deal.rests.no_layer")));
+    // On the holder's own page the "whose records" line above already says the other side keeps its own copy.
+    if (r.counterparty_layer !== null && !(r.counterparty_layer && this.ownPage(model))) notes.push(this.note(w(r.counterparty_layer ? "deal.rests.layer" : "deal.rests.no_layer")));
     if (r.witnesses !== null) notes.push(this.note(w("deal.rests.witnesses", { count: derivedNode(d, "length", r.witnesses, [S.witnesses]) })));
     notes.push(this.note(w("wording.provenance", { id: this.val(PACK.id, { pack: "id" }), sha: PACK.sha256 ? this.val(PACK.sha256, { pack: "sha256" }) : this.dash() })));
     // The shared layer order and status words are a second pack the page draws from (#448): named the same way.
     notes.push(this.note(w("wording.provenance", { id: this.val(SHARED_PACK.id, { pack: "shared_id" }), sha: SHARED_PACK.sha256 ? this.val(SHARED_PACK.sha256, { pack: "shared_sha256" }) : this.dash() })));
     if (model.audience === "audit") notes = notes.concat(this.auditKeys(model));
+    notes.push(d.el("p", { "data-td-closing": "" }, [w(this.closingKey(model, checks, verdict))]));
     out.push(d.el("div", { "data-td-notes": "" }, notes));
     return out;
   };
@@ -6650,7 +6651,7 @@
       dr.closing(model, checks, verdict),
     ]))];
     // Technical details (#693): the host's slot, then the deal's parts it arranges there.
-    var technical = [d.el("div", { "data-core-slot": "" }, []), d.el("div", { "data-td-parts": "" }, dr.technicalParts(model, verdict))];
+    var technical = [d.el("div", { "data-core-slot": "" }, []), d.el("div", { "data-td-parts": "" }, dr.technicalParts(model, verdict, checks))];
     var open = depth === "L1" || depth === "L2";
     return [
       d.el("div", { "data-level": "L0" }, l0),

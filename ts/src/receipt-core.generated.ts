@@ -4851,7 +4851,7 @@ const root = {};
   // Technical details as parts (capsule-viewer#693, the v15 section). The module owns the deal's data and words; a host
   // with the page core arranges these parts through the shared renderer (ts/src/technical-details.ts), moving the nodes,
   // and a host without one shows them as drawn here, so nothing is lost either way.
-  P.technicalParts = function (model, verdict) {
+  P.technicalParts = function (model, verdict, checks) {
     var d = this.d, self = this;
     var part = function (name, title, children) {
       return d.el("section", { class: "cv-section", "data-td-part": name }, (title !== null ? [d.el("h3", { class: "cv-section__title" }, [title])] : []).concat(children));
@@ -4859,7 +4859,7 @@ const root = {};
     var half = this.halfPage(model);
     var records = [part("records", w("deal.every.title"), [this.recordRows(model, half)])];
     var terms = [part("terms", w("deal.section.rows"), this.termRows(model))];
-    var about = [part("about", w("deal.section.rests"), this.aboutParts(model, verdict))];
+    var about = [part("about", w("deal.section.rests"), this.aboutParts(model, verdict, checks))];
     var recheck = [part("recheck", null, [this.note(w("deal.check.tool")), this.checkYourself(model)])];
     // The half's check lines in the state this receipt holds them, for the host to say under their rung.
     var lines = this.halfChecks(model);
@@ -4911,8 +4911,9 @@ const root = {};
       return line(step.record, [self.stepTitle(model, step), " ", d.el("span", { class: "cv-mono", title: step.record }, [self.val(step.record, idSrc(step.record), "short")])], [self.joined(place, "comma")], body);
     });
     if (halfId !== null && !halfShown) {
+      var otherRole = adjudicatorRole(model, "other");
       var rec = model.counterparty_half_record.record;
-      rows.push(line(rec.value, [w("deal.else.half"), " ", d.el("span", { class: "cv-mono", title: rec.value }, [this.val(rec.value, rec.src, "short")])], [this.whoOf(model, { book: { value: "other" } })], half !== null ? [half.link] : [d.el("p", { class: "cv-mono cv-rcpt-fullid" }, [this.val(rec.value, rec.src)])]));
+      rows.push(line(rec.value, [w("deal.else.half"), " ", d.el("span", { class: "cv-mono", title: rec.value }, [this.val(rec.value, rec.src, "short")])], [otherRole !== null ? w("deal.book.other.adjudicator." + otherRole) : w("deal.book.other")], half !== null ? [half.link] : [d.el("p", { class: "cv-mono cv-rcpt-fullid" }, [this.val(rec.value, rec.src)])]));
     }
     Object.keys(inBook).forEach(function (id) {
       rows.push(line(id, [d.el("span", { class: "cv-mono", title: id }, [self.val(id, idSrc(id), "short")])], [], [raw(inBook[id])]));
@@ -4964,14 +4965,13 @@ const root = {};
     return out;
   };
   // "About this file": the books, the copy's own facts and the notes that are about the file as a whole.
-  P.aboutParts = function (model, verdict) {
+  P.aboutParts = function (model, verdict, checks) {
     var d = this.d, self = this, S = model.sources, failedPage = verdict.line === "failed";
     var facts = [
       [w("deal.inventory.log"), model.log_id !== null ? d.el("span", { class: "cv-mono" }, [this.val(model.log_id, S.log_id)]) : w("deal.inventory.not_recorded")],
       [w("deal.inventory.fingerprint"), model.bundle_digest ? d.el("span", { class: "cv-mono", "data-bundle-digest": "true" }, [this.val(model.bundle_digest, S.bundle_digest)]) : w("deal.inventory.not_recorded")],
       [w("deal.inventory.profile"), d.el("span", { class: "cv-mono" }, [this.val(EXTENSION_V1, S.profile)])],
       [w("deal.inventory.producer"), w("deal.inventory.not_recorded")],
-      [w("deal.inventory.pack"), d.el("span", { class: "cv-mono" }, [this.val(PACK.id, { pack: "id" })])],
     ];
     // The two rows every page's "About this file" has, by the name the shared section gives them.
     var shared = { 1: "fingerprint", 2: "contract" };
@@ -4979,7 +4979,6 @@ const root = {};
     var notes = [];
     if (failedPage) notes.push(d.el("p", { "data-else": "problems" }, [w("deal.else.problems"), w("deal.sep.list"), this.problemText(model)]));
     notes.push(d.el("p", { "data-else": "whose" }, [this.say(model, "deal.else.whose.text")]));
-    if (model.counterparty_half === "verified") notes.push(d.el("p", { "data-else": "half" }, [this.sideSay(model, "deal.else.half.checked")]));
     notes.push(this.dealHeadline(model));
     notes = notes.concat(this.copyNotes(model, false));
     if (model.pack_digest) notes.push(this.note(w("deal.pack_digest"), { "data-pack": "true" }), d.el("p", { class: "cv-mono" }, [this.val(model.pack_digest, S.pack_digest)]));
@@ -4989,12 +4988,14 @@ const root = {};
       notes.push(this.note(w("deal.rests.counterparty", { counted: r.counterparty.counted === null ? this.dash() : this.val(r.counterparty.counted, S.counted) })));
       if (r.counterparty.fork_at) notes.push(this.note(w("deal.rests.fork", { at: this.val(r.counterparty.fork_at, S.fork_at) })));
     }
-    if (r.counterparty_layer !== null) notes.push(this.note(w(r.counterparty_layer ? "deal.rests.layer" : "deal.rests.no_layer")));
+    // On the holder's own page the "whose records" line above already says the other side keeps its own copy.
+    if (r.counterparty_layer !== null && !(r.counterparty_layer && this.ownPage(model))) notes.push(this.note(w(r.counterparty_layer ? "deal.rests.layer" : "deal.rests.no_layer")));
     if (r.witnesses !== null) notes.push(this.note(w("deal.rests.witnesses", { count: derivedNode(d, "length", r.witnesses, [S.witnesses]) })));
     notes.push(this.note(w("wording.provenance", { id: this.val(PACK.id, { pack: "id" }), sha: PACK.sha256 ? this.val(PACK.sha256, { pack: "sha256" }) : this.dash() })));
     // The shared layer order and status words are a second pack the page draws from (#448): named the same way.
     notes.push(this.note(w("wording.provenance", { id: this.val(SHARED_PACK.id, { pack: "shared_id" }), sha: SHARED_PACK.sha256 ? this.val(SHARED_PACK.sha256, { pack: "shared_sha256" }) : this.dash() })));
     if (model.audience === "audit") notes = notes.concat(this.auditKeys(model));
+    notes.push(d.el("p", { "data-td-closing": "" }, [w(this.closingKey(model, checks, verdict))]));
     out.push(d.el("div", { "data-td-notes": "" }, notes));
     return out;
   };
@@ -6654,7 +6655,7 @@ const root = {};
       dr.closing(model, checks, verdict),
     ]))];
     // Technical details (#693): the host's slot, then the deal's parts it arranges there.
-    var technical = [d.el("div", { "data-core-slot": "" }, []), d.el("div", { "data-td-parts": "" }, dr.technicalParts(model, verdict))];
+    var technical = [d.el("div", { "data-core-slot": "" }, []), d.el("div", { "data-td-parts": "" }, dr.technicalParts(model, verdict, checks))];
     var open = depth === "L1" || depth === "L2";
     return [
       d.el("div", { "data-level": "L0" }, l0),
@@ -7642,7 +7643,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "6a4d4134f492c7ebd6d0fca687717c3021d871dad839b8650963964da29355c7",
+      "script_sha256": "4935cb4659207590b1d92da8dc9b4570f3f144e0dbd5e4fdd1c3a6804f16527d",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -7689,7 +7690,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "d292991ff7cea4a768c6d58f22b1ac470c5ebcc0b59019c3bb9b84950868779a",
+      "script_sha256": "7bc237e8fbae3c42b02c86a1a35d3789dc980d4816b92a538442d00ca0d229f2",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -7735,7 +7736,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "9623d21c979ffc51b138c82cf1f8dd6c4ea4a57b1b017880ea0128d449e70098",
+      "script_sha256": "84764a17a558ce8fdd1011c980bc6eddad1cd256f0e556bf2d8ed4253767d1c0",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -7783,7 +7784,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "8deffbcadbb631a59c86dd1b568c450a6ce45fb4858e77ff45aecdd66c567b51",
+      "script_sha256": "65e111a200fc3726ee5840f4b3e70f02d2b6a96a4163dadccb44d1c501f3ad89",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -7825,7 +7826,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "02956ea160adae5df41b4b2fe0f89b9eddd54be5eafe2d9dd378021bd5819707",
+      "script_sha256": "82792807d1d5ece272135ce41440674c8814b1d7a3f9d11af26171748d8e3b62",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",

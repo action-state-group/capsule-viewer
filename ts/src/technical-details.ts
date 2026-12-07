@@ -91,6 +91,8 @@ export function renderLadderRows(
     /** Every rung row open: a receipt page with no slot for the rows shows its ladder as it always did. */
     readonly open?: boolean;
     readonly extra?: ReadonlyMap<number, readonly Node[]>;
+    /** A rung whose records differ says how many have each status. */
+    readonly counted?: boolean;
   },
 ): HTMLElement {
   const n = input.capsuleIds.length;
@@ -142,7 +144,14 @@ export function renderLadderRows(
     const pills = el("span", "td-pills");
     for (const state of STATUS_ORDER) {
       if (!by.has(state)) continue;
-      const pill = el("span", `td-pill ${PILL[state]}`, state);
+      const pill = el(
+        "span",
+        `td-pill ${PILL[state]}`,
+        // Where the records differ, each status says for how many of them.
+        heading.counted === true && by.size > 1
+          ? `${state} ${by.get(state)!.length}`
+          : state,
+      );
       pill.dataset.status = state;
       pills.append(pill);
     }
@@ -236,7 +245,9 @@ export function renderTechnicalDetails(
   const ladderNode = renderLadderRows(input, w, words, {
     title: sections.ladderHeading,
     lede: sections.ladderLede,
-    ...(sections.rungExtra === undefined ? {} : { extra: sections.rungExtra }),
+    ...(sections.rungExtra === undefined
+      ? {}
+      : { extra: sections.rungExtra, counted: true }),
   });
   // v15 numbers the section with its heading above; the card's own title is that heading.
   ladderNode.querySelector(".l3-title")?.remove();

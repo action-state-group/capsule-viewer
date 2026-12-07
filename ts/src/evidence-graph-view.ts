@@ -1151,9 +1151,12 @@ function renderCheckpointCoverage(
   host.append(renderRecordsList(records, entries));
 }
 
-/** The deal section's records table, with the coverage line under it. */
+/**
+ * The deal section's records table, with the coverage line under it where the column does not say it all: coverage
+ * not established, or a record of this log left uncovered.
+ */
 function coveredRecords(records: HTMLElement, line: HTMLElement): HTMLElement {
-  records.append(line);
+  if (line.dataset.count !== "0") records.append(line);
   return records;
 }
 

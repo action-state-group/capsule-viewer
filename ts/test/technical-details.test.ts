@@ -462,7 +462,10 @@ describe.each(ENTRIES)(
         new Map(
           [...section(root).querySelectorAll("li[data-rung]")].map((li) => [
             li.getAttribute("data-rung-status")!,
-            li.querySelector("summary .td-pill[data-status]")?.textContent,
+            // A deal's rung also counts the records where they differ.
+            li
+              .querySelector("summary .td-pill[data-status]")
+              ?.textContent?.replace(/ \d+$/u, ""),
           ]),
         );
       const report = words(week);
@@ -474,15 +477,29 @@ describe.each(ENTRIES)(
       }
     });
 
-    it("lists the payment record on its term's row, and a coverage line over the records", async () => {
+    it("lists the payment record on its term's row, ends with the receipt's caveat, and repeats nothing", async () => {
       const host = await drawn();
       const paid = section(host).querySelector(
         'details[data-td-term="paid_as_agreed"] [data-basis-payment]',
       )!;
       expect(paid.getAttribute("data-basis")).toMatch(/^1640dbc0/u);
-      expect(section(host).querySelectorAll("p[data-coverage]")).toHaveLength(
-        1,
-      );
+      // Every record of this log is covered: the column says it, and no line under the table repeats it.
+      expect(section(host).querySelector("p[data-coverage]")).toBeNull();
+      expect(
+        section(host).querySelector("[data-td-closing]")!.textContent,
+      ).toContain("that the goods arrived");
+      const text = section(host).textContent!;
+      expect(text.split("covers their agreement only").length).toBeLessThan(3);
+      expect(text).not.toContain("keeps its own record of this deal");
+      // A rung whose records differ says how many have each status.
+      expect(
+        [...section(host).querySelectorAll('li[data-rung="9"] .td-pill')].map(
+          (pill) => pill.textContent,
+        ),
+      ).toEqual([
+        expect.stringMatching(/^NOT_PRESENT \d+$/u),
+        expect.stringMatching(/^PASS \d+$/u),
+      ]);
     });
 
     it("lists a half carried only in its own bundle, whether or not it is checked here", async () => {

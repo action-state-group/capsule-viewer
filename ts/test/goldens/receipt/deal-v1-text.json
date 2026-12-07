@@ -1428,11 +1428,11 @@
    },
    {
     "at": ".td-pill np data-status=NOT_PRESENT",
-    "text": "NOT_PRESENT"
+    "text": "NOT_PRESENT 1"
    },
    {
     "at": ".td-pill pass data-status=PASS",
-    "text": "PASS"
+    "text": "PASS 4"
    },
    {
     "at": ".td-count data-status=NOT_PRESENT",
@@ -1890,7 +1890,7 @@
    },
    {
     "at": "data-td-cell=place data-td-module=",
-    "text": "The seller"
+    "text": "the other side's book"
    },
    {
     "at": ".td-cov",
@@ -1899,10 +1899,6 @@
    {
     "at": ".cv-rcpt-halflink data-half-link=",
     "text": "Open the other side's agreement"
-   },
-   {
-    "at": "data-count=0 data-coverage=uncheckpointed",
-    "text": "0 records uncheckpointed of 5 records supplied"
    },
    {
     "at": ".td-n",
@@ -2155,14 +2151,6 @@
     "text": "not recorded"
    },
    {
-    "at": "data-td-module=",
-    "text": "Wording pack"
-   },
-   {
-    "at": ".cv-mono data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1"
-   },
-   {
     "at": ".cv-rcpt-chip cv-rcpt-chip--holder data-book-chip=holder",
     "text": "Your book"
    },
@@ -2173,10 +2161,6 @@
    {
     "at": "data-else=whose",
     "text": "Only your side's records are here. The seller keeps its own copy, signed by them."
-   },
-   {
-    "at": "data-else=half",
-    "text": "This copy carries the seller's signed agreement. It covers their agreement only, not anything after it."
    },
    {
     "at": ".cv-muted data-start-by=acceptor_named",
@@ -2216,10 +2200,6 @@
    },
    {
     "at": ".cv-muted",
-    "text": "The other side keeps its own record of this deal."
-   },
-   {
-    "at": ".cv-muted",
     "text": "Witnesses the agreement names: 1."
    },
    {
@@ -2229,6 +2209,10 @@
    {
     "at": ".cv-muted",
     "text": "This page's words: wording pack capsuleviewer.dealing.wording/v0, sha256 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878."
+   },
+   {
+    "at": "data-td-closing=",
+    "text": "These records are unchanged since sealed and signed by the keys named in the deal. Not that what they say is true, that the goods arrived, or who owns each key."
    },
    {
     "at": ".td data-technical-details=",
@@ -3660,11 +3644,11 @@
    },
    {
     "at": ".td-pill np data-status=NOT_PRESENT",
-    "text": "NOT_PRESENT"
+    "text": "NOT_PRESENT 1"
    },
    {
     "at": ".td-pill pass data-status=PASS",
-    "text": "PASS"
+    "text": "PASS 4"
    },
    {
     "at": ".td-count data-status=NOT_PRESENT",
@@ -4122,7 +4106,7 @@
    },
    {
     "at": "data-td-cell=place data-td-module=",
-    "text": "The other side"
+    "text": "the other side's book"
    },
    {
     "at": ".td-cov",
@@ -4131,10 +4115,6 @@
    {
     "at": ".cv-rcpt-halflink data-half-link=",
     "text": "Open the other side's agreement"
-   },
-   {
-    "at": "data-count=0 data-coverage=uncheckpointed",
-    "text": "0 records uncheckpointed of 5 records supplied"
    },
    {
     "at": ".td-n",
@@ -4359,20 +4339,8 @@
     "text": "not recorded"
    },
    {
-    "at": "data-td-module=",
-    "text": "Wording pack"
-   },
-   {
-    "at": ".cv-mono data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1"
-   },
-   {
     "at": "data-else=whose",
     "text": "Only the holder's side's records are here."
-   },
-   {
-    "at": "data-else=half",
-    "text": "This copy carries the other side's signed agreement. It covers their agreement only, not anything after it."
    },
    {
     "at": ".cv-muted data-start-by=acceptor_named",
@@ -4425,6 +4393,10 @@
    {
     "at": ".cv-muted",
     "text": "This page's words: wording pack capsuleviewer.dealing.wording/v0, sha256 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878."
+   },
+   {
+    "at": "data-td-closing=",
+    "text": "These records are unchanged and signed by the keys named in the deal. Not that what they say is true. This copy leaves out names, payees and contact."
    },
    {
     "at": ".td data-technical-details=",
@@ -5852,11 +5824,11 @@
    },
    {
     "at": ".td-pill np data-status=NOT_PRESENT",
-    "text": "NOT_PRESENT"
+    "text": "NOT_PRESENT 1"
    },
    {
     "at": ".td-pill pass data-status=PASS",
-    "text": "PASS"
+    "text": "PASS 4"
    },
    {
     "at": ".td-count data-status=NOT_PRESENT",
@@ -6314,7 +6286,7 @@
    },
    {
     "at": "data-td-cell=place data-td-module=",
-    "text": "The other side"
+    "text": "the other side's book"
    },
    {
     "at": ".td-cov",
@@ -6323,10 +6295,6 @@
    {
     "at": ".cv-rcpt-halflink data-half-link=",
     "text": "Open the other side's agreement"
-   },
-   {
-    "at": "data-count=0 data-coverage=uncheckpointed",
-    "text": "0 records uncheckpointed of 5 records supplied"
    },
    {
     "at": ".td-n",
@@ -6551,20 +6519,8 @@
     "text": "not recorded"
    },
    {
-    "at": "data-td-module=",
-    "text": "Wording pack"
-   },
-   {
-    "at": ".cv-mono data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1"
-   },
-   {
     "at": "data-else=whose",
     "text": "Only the holder's side's records are here."
-   },
-   {
-    "at": "data-else=half",
-    "text": "This copy carries the other side's signed agreement. It covers their agreement only, not anything after it."
    },
    {
     "at": ".cv-muted data-start-by=acceptor_named",
@@ -6617,6 +6573,10 @@
    {
     "at": ".cv-muted",
     "text": "This page's words: wording pack capsuleviewer.dealing.wording/v0, sha256 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878."
+   },
+   {
+    "at": "data-td-closing=",
+    "text": "These records are unchanged and signed by the keys named in the deal. Not that what they say is true. This copy leaves out names, payees and contact."
    },
    {
     "at": ".td data-technical-details=",
@@ -7843,10 +7803,6 @@
     "text": "ShownShown"
    },
    {
-    "at": "data-count=0 data-coverage=uncheckpointed",
-    "text": "0 records uncheckpointed of 1 record supplied"
-   },
-   {
     "at": ".td-n",
     "text": "3"
    },
@@ -7970,14 +7926,6 @@
     "text": "not recorded"
    },
    {
-    "at": "data-td-module=",
-    "text": "Wording pack"
-   },
-   {
-    "at": ".cv-mono data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1"
-   },
-   {
     "at": ".cv-rcpt-chip cv-rcpt-chip--holder data-book-chip=holder",
     "text": "Your book"
    },
@@ -8023,15 +7971,15 @@
    },
    {
     "at": ".cv-muted",
-    "text": "The other side keeps its own record of this deal."
-   },
-   {
-    "at": ".cv-muted",
     "text": "This page's words: wording pack capsuleviewer.receipt.wording.en/v1, sha256 <PACK_SHA256>."
    },
    {
     "at": ".cv-muted",
     "text": "This page's words: wording pack capsuleviewer.dealing.wording/v0, sha256 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878."
+   },
+   {
+    "at": "data-td-closing=",
+    "text": "These records are unchanged since sealed and signed by the keys named in the deal. Not that what they say is true, that the goods arrived, or who owns each key."
    },
    {
     "at": ".td data-technical-details=",
@@ -9123,10 +9071,6 @@
     "text": "ShownShown"
    },
    {
-    "at": "data-count=0 data-coverage=uncheckpointed",
-    "text": "0 records uncheckpointed of 1 record supplied"
-   },
-   {
     "at": ".td-n",
     "text": "3"
    },
@@ -9250,14 +9194,6 @@
     "text": "not recorded"
    },
    {
-    "at": "data-td-module=",
-    "text": "Wording pack"
-   },
-   {
-    "at": ".cv-mono data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1"
-   },
-   {
     "at": "data-else=whose",
     "text": "Only the holder's side's records are here."
    },
@@ -9304,6 +9240,10 @@
    {
     "at": ".cv-muted",
     "text": "This page's words: wording pack capsuleviewer.dealing.wording/v0, sha256 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878."
+   },
+   {
+    "at": "data-td-closing=",
+    "text": "These records are unchanged and signed by the keys named in the deal. Not that what they say is true. This copy leaves out names, payees and contact."
    },
    {
     "at": ".td data-technical-details=",
@@ -10395,10 +10335,6 @@
     "text": "ShownShown"
    },
    {
-    "at": "data-count=0 data-coverage=uncheckpointed",
-    "text": "0 records uncheckpointed of 1 record supplied"
-   },
-   {
     "at": ".td-n",
     "text": "3"
    },
@@ -10522,14 +10458,6 @@
     "text": "not recorded"
    },
    {
-    "at": "data-td-module=",
-    "text": "Wording pack"
-   },
-   {
-    "at": ".cv-mono data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1"
-   },
-   {
     "at": "data-else=whose",
     "text": "Only the holder's side's records are here."
    },
@@ -10576,6 +10504,10 @@
    {
     "at": ".cv-muted",
     "text": "This page's words: wording pack capsuleviewer.dealing.wording/v0, sha256 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878."
+   },
+   {
+    "at": "data-td-closing=",
+    "text": "These records are unchanged and signed by the keys named in the deal. Not that what they say is true. This copy leaves out names, payees and contact."
    },
    {
     "at": ".td data-technical-details=",
@@ -11769,11 +11701,11 @@
    },
    {
     "at": ".td-pill np data-status=NOT_PRESENT",
-    "text": "NOT_PRESENT"
+    "text": "NOT_PRESENT 1"
    },
    {
     "at": ".td-pill pass data-status=PASS",
-    "text": "PASS"
+    "text": "PASS 3"
    },
    {
     "at": ".td-count data-status=NOT_PRESENT",
@@ -12119,10 +12051,6 @@
     "text": "{\n  \"action_id\": \"deal/010ab7287ab07952070ee3cdc0206487#3\",\n  \"action_type\": \"fyi\",\n  \"assurance\": {\n    \"attestation_mode\": \"self_attested\",\n    \"effect_mode\": \"not_applicable\",\n    \"ledger_mode\": \"standalone\"\n  },\n  \"canonicalization_id\": \"jcs\",\n  \"capsule_id\": \"acdd47d7abe897a67cd2e2b689402b4dfc480be8f95949b38c33d23fbcd33c83\",\n  \"developer\": \"capsulectl-deal\",\n  \"format_version\": \"4\",\n  \"key_id\": \"67d55ab77af8e004bcc3841d4353233cb2ccacad1f36958d7a6ad7d9ab787903\",\n  \"model_attestation\": {\n    \"compute_attestation\": {\n      \"agent_input_digest\": \"f2099ba4e76096b0a6526cc6c8ce91564e653a6ddceedcc2eafe67ab0b843fde\"\n    }\n  },\n  \"operator\": \"ard-sample-buyer\",\n  \"references\": [\n    {\n      \"digest\": \"c0cb6ac5493981c34b785b05d2354097dd525c6552f816e09d413e1b374bb1d9\",\n      \"digest_alg\": \"SHA-256\",\n      \"type\": \"agent-action-capsule\"\n    }\n  ],\n  \"signature\": \"d284584ca30378236170706c69636174696f6e2f6167656e742d616374696f6e2d63617073756c652d696404582067d55ab77af8e004bcc3841d4353233cb2ccacad1f36958d7a6ad7d9ab7879030127a05820acdd47d7abe897a67cd2e2b689402b4dfc480be8f95949b38c33d23fbcd33c8358409dee92cf657b02449afcb2d0e2ccb4e95e4bebd57a9eab035c84cece85549f4e52ea528aec8ef7aa04476befd19dc885291e06f75245cbafe93a04937cf5300b\",\n  \"spec_version\": \"draft-mih-scitt-agent-action-capsule-05\"\n}"
    },
    {
-    "at": "data-count=0 data-coverage=uncheckpointed",
-    "text": "0 records uncheckpointed of 4 records supplied"
-   },
-   {
     "at": ".td-n",
     "text": "3"
    },
@@ -12341,14 +12269,6 @@
     "text": "not recorded"
    },
    {
-    "at": "data-td-module=",
-    "text": "Wording pack"
-   },
-   {
-    "at": ".cv-mono data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1"
-   },
-   {
     "at": "data-else=whose",
     "text": "Only the holder's side's records are here."
    },
@@ -12403,6 +12323,10 @@
    {
     "at": ".cv-muted",
     "text": "This page's words: wording pack capsuleviewer.dealing.wording/v0, sha256 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878."
+   },
+   {
+    "at": "data-td-closing=",
+    "text": "These records are unchanged and signed by the keys named in the deal. Not that what they say is true. This copy leaves out names, payees and contact."
    },
    {
     "at": ".td data-technical-details=",
@@ -13596,11 +13520,11 @@
    },
    {
     "at": ".td-pill np data-status=NOT_PRESENT",
-    "text": "NOT_PRESENT"
+    "text": "NOT_PRESENT 1"
    },
    {
     "at": ".td-pill pass data-status=PASS",
-    "text": "PASS"
+    "text": "PASS 3"
    },
    {
     "at": ".td-count data-status=NOT_PRESENT",
@@ -13946,10 +13870,6 @@
     "text": "{\n  \"action_id\": \"deal/010ab7287ab07952070ee3cdc0206487#3\",\n  \"action_type\": \"fyi\",\n  \"assurance\": {\n    \"attestation_mode\": \"self_attested\",\n    \"effect_mode\": \"not_applicable\",\n    \"ledger_mode\": \"standalone\"\n  },\n  \"canonicalization_id\": \"jcs\",\n  \"capsule_id\": \"acdd47d7abe897a67cd2e2b689402b4dfc480be8f95949b38c33d23fbcd33c83\",\n  \"developer\": \"capsulectl-deal\",\n  \"format_version\": \"4\",\n  \"key_id\": \"67d55ab77af8e004bcc3841d4353233cb2ccacad1f36958d7a6ad7d9ab787903\",\n  \"model_attestation\": {\n    \"compute_attestation\": {\n      \"agent_input_digest\": \"f2099ba4e76096b0a6526cc6c8ce91564e653a6ddceedcc2eafe67ab0b843fde\"\n    }\n  },\n  \"operator\": \"ard-sample-buyer\",\n  \"references\": [\n    {\n      \"digest\": \"c0cb6ac5493981c34b785b05d2354097dd525c6552f816e09d413e1b374bb1d9\",\n      \"digest_alg\": \"SHA-256\",\n      \"type\": \"agent-action-capsule\"\n    }\n  ],\n  \"signature\": \"d284584ca30378236170706c69636174696f6e2f6167656e742d616374696f6e2d63617073756c652d696404582067d55ab77af8e004bcc3841d4353233cb2ccacad1f36958d7a6ad7d9ab7879030127a05820acdd47d7abe897a67cd2e2b689402b4dfc480be8f95949b38c33d23fbcd33c8358409dee92cf657b02449afcb2d0e2ccb4e95e4bebd57a9eab035c84cece85549f4e52ea528aec8ef7aa04476befd19dc885291e06f75245cbafe93a04937cf5300b\",\n  \"spec_version\": \"draft-mih-scitt-agent-action-capsule-05\"\n}"
    },
    {
-    "at": "data-count=0 data-coverage=uncheckpointed",
-    "text": "0 records uncheckpointed of 4 records supplied"
-   },
-   {
     "at": ".td-n",
     "text": "3"
    },
@@ -14168,14 +14088,6 @@
     "text": "not recorded"
    },
    {
-    "at": "data-td-module=",
-    "text": "Wording pack"
-   },
-   {
-    "at": ".cv-mono data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1"
-   },
-   {
     "at": "data-else=whose",
     "text": "Only the holder's side's records are here."
    },
@@ -14230,6 +14142,10 @@
    {
     "at": ".cv-muted",
     "text": "This page's words: wording pack capsuleviewer.dealing.wording/v0, sha256 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878."
+   },
+   {
+    "at": "data-td-closing=",
+    "text": "These records are unchanged and signed by the keys named in the deal. Not that what they say is true. This copy leaves out names, payees and contact."
    },
    {
     "at": ".td data-technical-details=",
@@ -15423,11 +15339,11 @@
    },
    {
     "at": ".td-pill np data-status=NOT_PRESENT",
-    "text": "NOT_PRESENT"
+    "text": "NOT_PRESENT 1"
    },
    {
     "at": ".td-pill pass data-status=PASS",
-    "text": "PASS"
+    "text": "PASS 3"
    },
    {
     "at": ".td-count data-status=NOT_PRESENT",
@@ -15773,10 +15689,6 @@
     "text": "{\n  \"action_id\": \"deal/010ab7287ab07952070ee3cdc0206487#3\",\n  \"action_type\": \"fyi\",\n  \"assurance\": {\n    \"attestation_mode\": \"self_attested\",\n    \"effect_mode\": \"not_applicable\",\n    \"ledger_mode\": \"standalone\"\n  },\n  \"canonicalization_id\": \"jcs\",\n  \"capsule_id\": \"acdd47d7abe897a67cd2e2b689402b4dfc480be8f95949b38c33d23fbcd33c83\",\n  \"developer\": \"capsulectl-deal\",\n  \"format_version\": \"4\",\n  \"key_id\": \"67d55ab77af8e004bcc3841d4353233cb2ccacad1f36958d7a6ad7d9ab787903\",\n  \"model_attestation\": {\n    \"compute_attestation\": {\n      \"agent_input_digest\": \"f2099ba4e76096b0a6526cc6c8ce91564e653a6ddceedcc2eafe67ab0b843fde\"\n    }\n  },\n  \"operator\": \"ard-sample-buyer\",\n  \"references\": [\n    {\n      \"digest\": \"c0cb6ac5493981c34b785b05d2354097dd525c6552f816e09d413e1b374bb1d9\",\n      \"digest_alg\": \"SHA-256\",\n      \"type\": \"agent-action-capsule\"\n    }\n  ],\n  \"signature\": \"d284584ca30378236170706c69636174696f6e2f6167656e742d616374696f6e2d63617073756c652d696404582067d55ab77af8e004bcc3841d4353233cb2ccacad1f36958d7a6ad7d9ab7879030127a05820acdd47d7abe897a67cd2e2b689402b4dfc480be8f95949b38c33d23fbcd33c8358409dee92cf657b02449afcb2d0e2ccb4e95e4bebd57a9eab035c84cece85549f4e52ea528aec8ef7aa04476befd19dc885291e06f75245cbafe93a04937cf5300b\",\n  \"spec_version\": \"draft-mih-scitt-agent-action-capsule-05\"\n}"
    },
    {
-    "at": "data-count=0 data-coverage=uncheckpointed",
-    "text": "0 records uncheckpointed of 4 records supplied"
-   },
-   {
     "at": ".td-n",
     "text": "3"
    },
@@ -15995,14 +15907,6 @@
     "text": "not recorded"
    },
    {
-    "at": "data-td-module=",
-    "text": "Wording pack"
-   },
-   {
-    "at": ".cv-mono data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1"
-   },
-   {
     "at": "data-else=whose",
     "text": "Only the holder's side's records are here."
    },
@@ -16057,6 +15961,10 @@
    {
     "at": ".cv-muted",
     "text": "This page's words: wording pack capsuleviewer.dealing.wording/v0, sha256 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878."
+   },
+   {
+    "at": "data-td-closing=",
+    "text": "These records are unchanged and signed by the keys named in the deal. Not that what they say is true. This copy leaves out names, payees and contact."
    },
    {
     "at": ".td data-technical-details=",
@@ -17336,7 +17244,7 @@
    },
    {
     "at": "data-td-cell=place data-td-module=",
-    "text": "The seller"
+    "text": "the other side's book"
    },
    {
     "at": ".td-cov",
@@ -17345,10 +17253,6 @@
    {
     "at": ".cv-rcpt-halflink data-half-link=",
     "text": "Open the other side's agreement"
-   },
-   {
-    "at": "data-count=0 data-coverage=uncheckpointed",
-    "text": "0 records uncheckpointed of 1 record supplied"
    },
    {
     "at": ".td-n",
@@ -17478,14 +17382,6 @@
     "text": "not recorded"
    },
    {
-    "at": "data-td-module=",
-    "text": "Wording pack"
-   },
-   {
-    "at": ".cv-mono data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1"
-   },
-   {
     "at": ".cv-rcpt-chip cv-rcpt-chip--holder data-book-chip=holder",
     "text": "Your book"
    },
@@ -17496,10 +17392,6 @@
    {
     "at": "data-else=whose",
     "text": "Only your side's records are here. The seller keeps its own copy, signed by them."
-   },
-   {
-    "at": "data-else=half",
-    "text": "This copy carries the seller's signed agreement. It covers their agreement only, not anything after it."
    },
    {
     "at": ".cv-muted data-local=start",
@@ -17539,15 +17431,15 @@
    },
    {
     "at": ".cv-muted",
-    "text": "The other side keeps its own record of this deal."
-   },
-   {
-    "at": ".cv-muted",
     "text": "This page's words: wording pack capsuleviewer.receipt.wording.en/v1, sha256 <PACK_SHA256>."
    },
    {
     "at": ".cv-muted",
     "text": "This page's words: wording pack capsuleviewer.dealing.wording/v0, sha256 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878."
+   },
+   {
+    "at": "data-td-closing=",
+    "text": "These records are unchanged since sealed and signed by the keys named in the deal. Not that what they say is true, that the goods arrived, or who owns each key."
    },
    {
     "at": ".td data-technical-details=",
@@ -18850,7 +18742,7 @@
    },
    {
     "at": "data-td-cell=place data-td-module=",
-    "text": "The other side"
+    "text": "the other side's book"
    },
    {
     "at": ".td-cov",
@@ -18859,10 +18751,6 @@
    {
     "at": ".cv-rcpt-halflink data-half-link=",
     "text": "Open the other side's agreement"
-   },
-   {
-    "at": "data-count=0 data-coverage=uncheckpointed",
-    "text": "0 records uncheckpointed of 1 record supplied"
    },
    {
     "at": ".td-n",
@@ -18992,20 +18880,8 @@
     "text": "not recorded"
    },
    {
-    "at": "data-td-module=",
-    "text": "Wording pack"
-   },
-   {
-    "at": ".cv-mono data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1"
-   },
-   {
     "at": "data-else=whose",
     "text": "Only the holder's side's records are here."
-   },
-   {
-    "at": "data-else=half",
-    "text": "This copy carries the other side's signed agreement. It covers their agreement only, not anything after it."
    },
    {
     "at": ".cv-muted data-local=start",
@@ -19054,6 +18930,10 @@
    {
     "at": ".cv-muted",
     "text": "This page's words: wording pack capsuleviewer.dealing.wording/v0, sha256 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878."
+   },
+   {
+    "at": "data-td-closing=",
+    "text": "These records are unchanged and signed by the keys named in the deal. Not that what they say is true. This copy leaves out names, payees and contact."
    },
    {
     "at": ".td data-technical-details=",
@@ -20352,7 +20232,7 @@
    },
    {
     "at": "data-td-cell=place data-td-module=",
-    "text": "The other side"
+    "text": "the other side's book"
    },
    {
     "at": ".td-cov",
@@ -20361,10 +20241,6 @@
    {
     "at": ".cv-rcpt-halflink data-half-link=",
     "text": "Open the other side's agreement"
-   },
-   {
-    "at": "data-count=0 data-coverage=uncheckpointed",
-    "text": "0 records uncheckpointed of 1 record supplied"
    },
    {
     "at": ".td-n",
@@ -20494,20 +20370,8 @@
     "text": "not recorded"
    },
    {
-    "at": "data-td-module=",
-    "text": "Wording pack"
-   },
-   {
-    "at": ".cv-mono data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1"
-   },
-   {
     "at": "data-else=whose",
     "text": "Only the holder's side's records are here."
-   },
-   {
-    "at": "data-else=half",
-    "text": "This copy carries the other side's signed agreement. It covers their agreement only, not anything after it."
    },
    {
     "at": ".cv-muted data-local=start",
@@ -20556,6 +20420,10 @@
    {
     "at": ".cv-muted",
     "text": "This page's words: wording pack capsuleviewer.dealing.wording/v0, sha256 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878."
+   },
+   {
+    "at": "data-td-closing=",
+    "text": "These records are unchanged and signed by the keys named in the deal. Not that what they say is true. This copy leaves out names, payees and contact."
    },
    {
     "at": ".td data-technical-details=",
@@ -21932,7 +21800,7 @@
    },
    {
     "at": "data-td-cell=place data-td-module=",
-    "text": "The seller"
+    "text": "the other side's book"
    },
    {
     "at": ".td-cov",
@@ -21941,10 +21809,6 @@
    {
     "at": ".cv-rcpt-halflink data-half-link=",
     "text": "Open the other side's agreement"
-   },
-   {
-    "at": "data-count=0 data-coverage=uncheckpointed",
-    "text": "0 records uncheckpointed of 1 record supplied"
    },
    {
     "at": ".td-n",
@@ -22074,14 +21938,6 @@
     "text": "not recorded"
    },
    {
-    "at": "data-td-module=",
-    "text": "Wording pack"
-   },
-   {
-    "at": ".cv-mono data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1"
-   },
-   {
     "at": ".cv-rcpt-chip cv-rcpt-chip--holder data-book-chip=holder",
     "text": "Your book"
    },
@@ -22092,10 +21948,6 @@
    {
     "at": "data-else=whose",
     "text": "Only your side's records are here. The seller keeps its own copy, signed by them."
-   },
-   {
-    "at": "data-else=half",
-    "text": "This copy carries the seller's signed agreement. It covers their agreement only, not anything after it."
    },
    {
     "at": ".cv-muted data-local=start",
@@ -22135,15 +21987,15 @@
    },
    {
     "at": ".cv-muted",
-    "text": "The other side keeps its own record of this deal."
-   },
-   {
-    "at": ".cv-muted",
     "text": "This page's words: wording pack capsuleviewer.receipt.wording.en/v1, sha256 <PACK_SHA256>."
    },
    {
     "at": ".cv-muted",
     "text": "This page's words: wording pack capsuleviewer.dealing.wording/v0, sha256 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878."
+   },
+   {
+    "at": "data-td-closing=",
+    "text": "These records are unchanged since sealed and signed by the keys named in the deal. Not that what they say is true, that the goods arrived, or who owns each key."
    },
    {
     "at": ".td data-technical-details=",
@@ -23446,7 +23298,7 @@
    },
    {
     "at": "data-td-cell=place data-td-module=",
-    "text": "The other side"
+    "text": "the other side's book"
    },
    {
     "at": ".td-cov",
@@ -23455,10 +23307,6 @@
    {
     "at": ".cv-rcpt-halflink data-half-link=",
     "text": "Open the other side's agreement"
-   },
-   {
-    "at": "data-count=0 data-coverage=uncheckpointed",
-    "text": "0 records uncheckpointed of 1 record supplied"
    },
    {
     "at": ".td-n",
@@ -23588,20 +23436,8 @@
     "text": "not recorded"
    },
    {
-    "at": "data-td-module=",
-    "text": "Wording pack"
-   },
-   {
-    "at": ".cv-mono data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1"
-   },
-   {
     "at": "data-else=whose",
     "text": "Only the holder's side's records are here."
-   },
-   {
-    "at": "data-else=half",
-    "text": "This copy carries the other side's signed agreement. It covers their agreement only, not anything after it."
    },
    {
     "at": ".cv-muted data-local=start",
@@ -23650,6 +23486,10 @@
    {
     "at": ".cv-muted",
     "text": "This page's words: wording pack capsuleviewer.dealing.wording/v0, sha256 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878."
+   },
+   {
+    "at": "data-td-closing=",
+    "text": "These records are unchanged and signed by the keys named in the deal. Not that what they say is true. This copy leaves out names, payees and contact."
    },
    {
     "at": ".td data-technical-details=",
@@ -24948,7 +24788,7 @@
    },
    {
     "at": "data-td-cell=place data-td-module=",
-    "text": "The other side"
+    "text": "the other side's book"
    },
    {
     "at": ".td-cov",
@@ -24957,10 +24797,6 @@
    {
     "at": ".cv-rcpt-halflink data-half-link=",
     "text": "Open the other side's agreement"
-   },
-   {
-    "at": "data-count=0 data-coverage=uncheckpointed",
-    "text": "0 records uncheckpointed of 1 record supplied"
    },
    {
     "at": ".td-n",
@@ -25090,20 +24926,8 @@
     "text": "not recorded"
    },
    {
-    "at": "data-td-module=",
-    "text": "Wording pack"
-   },
-   {
-    "at": ".cv-mono data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1"
-   },
-   {
     "at": "data-else=whose",
     "text": "Only the holder's side's records are here."
-   },
-   {
-    "at": "data-else=half",
-    "text": "This copy carries the other side's signed agreement. It covers their agreement only, not anything after it."
    },
    {
     "at": ".cv-muted data-local=start",
@@ -25152,6 +24976,10 @@
    {
     "at": ".cv-muted",
     "text": "This page's words: wording pack capsuleviewer.dealing.wording/v0, sha256 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878."
+   },
+   {
+    "at": "data-td-closing=",
+    "text": "These records are unchanged and signed by the keys named in the deal. Not that what they say is true. This copy leaves out names, payees and contact."
    },
    {
     "at": ".td data-technical-details=",
@@ -26508,7 +26336,7 @@
    },
    {
     "at": "data-td-cell=place data-td-module=",
-    "text": "The seller"
+    "text": "the other side's book"
    },
    {
     "at": ".td-cov",
@@ -26517,10 +26345,6 @@
    {
     "at": ".cv-rcpt-halflink data-half-link=",
     "text": "Open the other side's agreement"
-   },
-   {
-    "at": "data-count=0 data-coverage=uncheckpointed",
-    "text": "0 records uncheckpointed of 1 record supplied"
    },
    {
     "at": ".td-n",
@@ -26650,14 +26474,6 @@
     "text": "not recorded"
    },
    {
-    "at": "data-td-module=",
-    "text": "Wording pack"
-   },
-   {
-    "at": ".cv-mono data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1"
-   },
-   {
     "at": ".cv-rcpt-chip cv-rcpt-chip--holder data-book-chip=holder",
     "text": "Your book"
    },
@@ -26668,10 +26484,6 @@
    {
     "at": "data-else=whose",
     "text": "Only your side's records are here. The seller keeps its own copy, signed by them."
-   },
-   {
-    "at": "data-else=half",
-    "text": "This copy carries the seller's signed agreement. It covers their agreement only, not anything after it."
    },
    {
     "at": ".cv-muted data-local=start",
@@ -26711,15 +26523,15 @@
    },
    {
     "at": ".cv-muted",
-    "text": "The other side keeps its own record of this deal."
-   },
-   {
-    "at": ".cv-muted",
     "text": "This page's words: wording pack capsuleviewer.receipt.wording.en/v1, sha256 <PACK_SHA256>."
    },
    {
     "at": ".cv-muted",
     "text": "This page's words: wording pack capsuleviewer.dealing.wording/v0, sha256 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878."
+   },
+   {
+    "at": "data-td-closing=",
+    "text": "These records are unchanged since sealed and signed by the keys named in the deal. Not that what they say is true, that the goods arrived, or who owns each key."
    },
    {
     "at": ".td data-technical-details=",
@@ -28022,7 +27834,7 @@
    },
    {
     "at": "data-td-cell=place data-td-module=",
-    "text": "The other side"
+    "text": "the other side's book"
    },
    {
     "at": ".td-cov",
@@ -28031,10 +27843,6 @@
    {
     "at": ".cv-rcpt-halflink data-half-link=",
     "text": "Open the other side's agreement"
-   },
-   {
-    "at": "data-count=0 data-coverage=uncheckpointed",
-    "text": "0 records uncheckpointed of 1 record supplied"
    },
    {
     "at": ".td-n",
@@ -28164,20 +27972,8 @@
     "text": "not recorded"
    },
    {
-    "at": "data-td-module=",
-    "text": "Wording pack"
-   },
-   {
-    "at": ".cv-mono data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1"
-   },
-   {
     "at": "data-else=whose",
     "text": "Only the holder's side's records are here."
-   },
-   {
-    "at": "data-else=half",
-    "text": "This copy carries the other side's signed agreement. It covers their agreement only, not anything after it."
    },
    {
     "at": ".cv-muted data-local=start",
@@ -28226,6 +28022,10 @@
    {
     "at": ".cv-muted",
     "text": "This page's words: wording pack capsuleviewer.dealing.wording/v0, sha256 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878."
+   },
+   {
+    "at": "data-td-closing=",
+    "text": "These records are unchanged and signed by the keys named in the deal. Not that what they say is true. This copy leaves out names, payees and contact."
    },
    {
     "at": ".td data-technical-details=",
@@ -29524,7 +29324,7 @@
    },
    {
     "at": "data-td-cell=place data-td-module=",
-    "text": "The other side"
+    "text": "the other side's book"
    },
    {
     "at": ".td-cov",
@@ -29533,10 +29333,6 @@
    {
     "at": ".cv-rcpt-halflink data-half-link=",
     "text": "Open the other side's agreement"
-   },
-   {
-    "at": "data-count=0 data-coverage=uncheckpointed",
-    "text": "0 records uncheckpointed of 1 record supplied"
    },
    {
     "at": ".td-n",
@@ -29666,20 +29462,8 @@
     "text": "not recorded"
    },
    {
-    "at": "data-td-module=",
-    "text": "Wording pack"
-   },
-   {
-    "at": ".cv-mono data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1"
-   },
-   {
     "at": "data-else=whose",
     "text": "Only the holder's side's records are here."
-   },
-   {
-    "at": "data-else=half",
-    "text": "This copy carries the other side's signed agreement. It covers their agreement only, not anything after it."
    },
    {
     "at": ".cv-muted data-local=start",
@@ -29728,6 +29512,10 @@
    {
     "at": ".cv-muted",
     "text": "This page's words: wording pack capsuleviewer.dealing.wording/v0, sha256 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878."
+   },
+   {
+    "at": "data-td-closing=",
+    "text": "These records are unchanged and signed by the keys named in the deal. Not that what they say is true. This copy leaves out names, payees and contact."
    },
    {
     "at": ".td data-technical-details=",
@@ -30903,11 +30691,11 @@
    },
    {
     "at": ".td-pill np data-status=NOT_PRESENT",
-    "text": "NOT_PRESENT"
+    "text": "NOT_PRESENT 1"
    },
    {
     "at": ".td-pill pass data-status=PASS",
-    "text": "PASS"
+    "text": "PASS 1"
    },
    {
     "at": ".td-count data-status=NOT_PRESENT",
@@ -31189,7 +30977,7 @@
    },
    {
     "at": "data-td-cell=place data-td-module=",
-    "text": "The seller"
+    "text": "the other side's book"
    },
    {
     "at": ".td-cov",
@@ -31198,10 +30986,6 @@
    {
     "at": ".cv-rcpt-halflink data-half-link=",
     "text": "Open the other side's agreement"
-   },
-   {
-    "at": "data-count=0 data-coverage=uncheckpointed",
-    "text": "0 records uncheckpointed of 2 records supplied"
    },
    {
     "at": ".td-n",
@@ -31343,14 +31127,6 @@
     "text": "not recorded"
    },
    {
-    "at": "data-td-module=",
-    "text": "Wording pack"
-   },
-   {
-    "at": ".cv-mono data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1"
-   },
-   {
     "at": ".cv-rcpt-chip cv-rcpt-chip--holder data-book-chip=holder",
     "text": "Your book"
    },
@@ -31361,10 +31137,6 @@
    {
     "at": "data-else=whose",
     "text": "Only your side's records are here. The seller keeps its own copy, signed by them."
-   },
-   {
-    "at": "data-else=half",
-    "text": "This copy carries the seller's signed agreement. It covers their agreement only, not anything after it."
    },
    {
     "at": ".cv-muted data-local=start",
@@ -31404,15 +31176,15 @@
    },
    {
     "at": ".cv-muted",
-    "text": "The other side keeps its own record of this deal."
-   },
-   {
-    "at": ".cv-muted",
     "text": "This page's words: wording pack capsuleviewer.receipt.wording.en/v1, sha256 <PACK_SHA256>."
    },
    {
     "at": ".cv-muted",
     "text": "This page's words: wording pack capsuleviewer.dealing.wording/v0, sha256 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878."
+   },
+   {
+    "at": "data-td-closing=",
+    "text": "These records are unchanged since sealed and signed by the keys named in the deal. Not that what they say is true, that the goods arrived, or who owns each key."
    },
    {
     "at": ".td data-technical-details=",
@@ -32538,11 +32310,11 @@
    },
    {
     "at": ".td-pill np data-status=NOT_PRESENT",
-    "text": "NOT_PRESENT"
+    "text": "NOT_PRESENT 1"
    },
    {
     "at": ".td-pill pass data-status=PASS",
-    "text": "PASS"
+    "text": "PASS 1"
    },
    {
     "at": ".td-count data-status=NOT_PRESENT",
@@ -32824,7 +32596,7 @@
    },
    {
     "at": "data-td-cell=place data-td-module=",
-    "text": "The other side"
+    "text": "the other side's book"
    },
    {
     "at": ".td-cov",
@@ -32833,10 +32605,6 @@
    {
     "at": ".cv-rcpt-halflink data-half-link=",
     "text": "Open the other side's agreement"
-   },
-   {
-    "at": "data-count=0 data-coverage=uncheckpointed",
-    "text": "0 records uncheckpointed of 2 records supplied"
    },
    {
     "at": ".td-n",
@@ -32974,20 +32742,8 @@
     "text": "not recorded"
    },
    {
-    "at": "data-td-module=",
-    "text": "Wording pack"
-   },
-   {
-    "at": ".cv-mono data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1"
-   },
-   {
     "at": "data-else=whose",
     "text": "Only the holder's side's records are here."
-   },
-   {
-    "at": "data-else=half",
-    "text": "This copy carries the other side's signed agreement. It covers their agreement only, not anything after it."
    },
    {
     "at": ".cv-muted data-local=start",
@@ -33036,6 +32792,10 @@
    {
     "at": ".cv-muted",
     "text": "This page's words: wording pack capsuleviewer.dealing.wording/v0, sha256 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878."
+   },
+   {
+    "at": "data-td-closing=",
+    "text": "These records are unchanged and signed by the keys named in the deal. Not that what they say is true. This copy leaves out names, payees and contact."
    },
    {
     "at": ".td data-technical-details=",
@@ -34157,11 +33917,11 @@
    },
    {
     "at": ".td-pill np data-status=NOT_PRESENT",
-    "text": "NOT_PRESENT"
+    "text": "NOT_PRESENT 1"
    },
    {
     "at": ".td-pill pass data-status=PASS",
-    "text": "PASS"
+    "text": "PASS 1"
    },
    {
     "at": ".td-count data-status=NOT_PRESENT",
@@ -34443,7 +34203,7 @@
    },
    {
     "at": "data-td-cell=place data-td-module=",
-    "text": "The other side"
+    "text": "the other side's book"
    },
    {
     "at": ".td-cov",
@@ -34452,10 +34212,6 @@
    {
     "at": ".cv-rcpt-halflink data-half-link=",
     "text": "Open the other side's agreement"
-   },
-   {
-    "at": "data-count=0 data-coverage=uncheckpointed",
-    "text": "0 records uncheckpointed of 2 records supplied"
    },
    {
     "at": ".td-n",
@@ -34593,20 +34349,8 @@
     "text": "not recorded"
    },
    {
-    "at": "data-td-module=",
-    "text": "Wording pack"
-   },
-   {
-    "at": ".cv-mono data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1"
-   },
-   {
     "at": "data-else=whose",
     "text": "Only the holder's side's records are here."
-   },
-   {
-    "at": "data-else=half",
-    "text": "This copy carries the other side's signed agreement. It covers their agreement only, not anything after it."
    },
    {
     "at": ".cv-muted data-local=start",
@@ -34655,6 +34399,10 @@
    {
     "at": ".cv-muted",
     "text": "This page's words: wording pack capsuleviewer.dealing.wording/v0, sha256 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878."
+   },
+   {
+    "at": "data-td-closing=",
+    "text": "These records are unchanged and signed by the keys named in the deal. Not that what they say is true. This copy leaves out names, payees and contact."
    },
    {
     "at": ".td data-technical-details=",
@@ -35948,11 +35696,11 @@
    },
    {
     "at": ".td-pill np data-status=NOT_PRESENT",
-    "text": "NOT_PRESENT"
+    "text": "NOT_PRESENT 1"
    },
    {
     "at": ".td-pill pass data-status=PASS",
-    "text": "PASS"
+    "text": "PASS 2"
    },
    {
     "at": ".td-count data-status=NOT_PRESENT",
@@ -36336,7 +36084,7 @@
    },
    {
     "at": "data-td-cell=place data-td-module=",
-    "text": "The seller"
+    "text": "the other side's book"
    },
    {
     "at": ".td-cov",
@@ -36345,10 +36093,6 @@
    {
     "at": ".cv-rcpt-halflink data-half-link=",
     "text": "Open the other side's agreement"
-   },
-   {
-    "at": "data-count=0 data-coverage=uncheckpointed",
-    "text": "0 records uncheckpointed of 3 records supplied"
    },
    {
     "at": ".td-n",
@@ -36506,14 +36250,6 @@
     "text": "not recorded"
    },
    {
-    "at": "data-td-module=",
-    "text": "Wording pack"
-   },
-   {
-    "at": ".cv-mono data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1"
-   },
-   {
     "at": ".cv-rcpt-chip cv-rcpt-chip--holder data-book-chip=holder",
     "text": "Your book"
    },
@@ -36532,10 +36268,6 @@
    {
     "at": "data-else=whose",
     "text": "Only your side's records are here. The seller keeps its own copy, signed by them."
-   },
-   {
-    "at": "data-else=half",
-    "text": "This copy carries the seller's signed agreement. It covers their agreement only, not anything after it."
    },
    {
     "at": ".cv-muted data-start-by=acceptor_named",
@@ -36575,15 +36307,15 @@
    },
    {
     "at": ".cv-muted",
-    "text": "The other side keeps its own record of this deal."
-   },
-   {
-    "at": ".cv-muted",
     "text": "This page's words: wording pack capsuleviewer.receipt.wording.en/v1, sha256 <PACK_SHA256>."
    },
    {
     "at": ".cv-muted",
     "text": "This page's words: wording pack capsuleviewer.dealing.wording/v0, sha256 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878."
+   },
+   {
+    "at": "data-td-closing=",
+    "text": "These records are unchanged since sealed and signed by the keys named in the deal. Not that what they say is true, that the goods arrived, or who owns each key."
    },
    {
     "at": ".td data-technical-details=",
@@ -37830,11 +37562,11 @@
    },
    {
     "at": ".td-pill np data-status=NOT_PRESENT",
-    "text": "NOT_PRESENT"
+    "text": "NOT_PRESENT 1"
    },
    {
     "at": ".td-pill pass data-status=PASS",
-    "text": "PASS"
+    "text": "PASS 2"
    },
    {
     "at": ".td-count data-status=NOT_PRESENT",
@@ -38218,7 +37950,7 @@
    },
    {
     "at": "data-td-cell=place data-td-module=",
-    "text": "The other side"
+    "text": "the other side's book"
    },
    {
     "at": ".td-cov",
@@ -38227,10 +37959,6 @@
    {
     "at": ".cv-rcpt-halflink data-half-link=",
     "text": "Open the other side's agreement"
-   },
-   {
-    "at": "data-count=0 data-coverage=uncheckpointed",
-    "text": "0 records uncheckpointed of 3 records supplied"
    },
    {
     "at": ".td-n",
@@ -38380,20 +38108,8 @@
     "text": "not recorded"
    },
    {
-    "at": "data-td-module=",
-    "text": "Wording pack"
-   },
-   {
-    "at": ".cv-mono data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1"
-   },
-   {
     "at": "data-else=whose",
     "text": "Only the holder's side's records are here."
-   },
-   {
-    "at": "data-else=half",
-    "text": "This copy carries the other side's signed agreement. It covers their agreement only, not anything after it."
    },
    {
     "at": ".cv-muted data-start-by=acceptor_named",
@@ -38442,6 +38158,10 @@
    {
     "at": ".cv-muted",
     "text": "This page's words: wording pack capsuleviewer.dealing.wording/v0, sha256 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878."
+   },
+   {
+    "at": "data-td-closing=",
+    "text": "These records are unchanged and signed by the keys named in the deal. Not that what they say is true. This copy leaves out names, payees and contact."
    },
    {
     "at": ".td data-technical-details=",
@@ -39684,11 +39404,11 @@
    },
    {
     "at": ".td-pill np data-status=NOT_PRESENT",
-    "text": "NOT_PRESENT"
+    "text": "NOT_PRESENT 1"
    },
    {
     "at": ".td-pill pass data-status=PASS",
-    "text": "PASS"
+    "text": "PASS 2"
    },
    {
     "at": ".td-count data-status=NOT_PRESENT",
@@ -40072,7 +39792,7 @@
    },
    {
     "at": "data-td-cell=place data-td-module=",
-    "text": "The other side"
+    "text": "the other side's book"
    },
    {
     "at": ".td-cov",
@@ -40081,10 +39801,6 @@
    {
     "at": ".cv-rcpt-halflink data-half-link=",
     "text": "Open the other side's agreement"
-   },
-   {
-    "at": "data-count=0 data-coverage=uncheckpointed",
-    "text": "0 records uncheckpointed of 3 records supplied"
    },
    {
     "at": ".td-n",
@@ -40234,20 +39950,8 @@
     "text": "not recorded"
    },
    {
-    "at": "data-td-module=",
-    "text": "Wording pack"
-   },
-   {
-    "at": ".cv-mono data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1"
-   },
-   {
     "at": "data-else=whose",
     "text": "Only the holder's side's records are here."
-   },
-   {
-    "at": "data-else=half",
-    "text": "This copy carries the other side's signed agreement. It covers their agreement only, not anything after it."
    },
    {
     "at": ".cv-muted data-start-by=acceptor_named",
@@ -40296,6 +40000,10 @@
    {
     "at": ".cv-muted",
     "text": "This page's words: wording pack capsuleviewer.dealing.wording/v0, sha256 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878."
+   },
+   {
+    "at": "data-td-closing=",
+    "text": "These records are unchanged and signed by the keys named in the deal. Not that what they say is true. This copy leaves out names, payees and contact."
    },
    {
     "at": ".td data-technical-details=",
@@ -41386,11 +41094,11 @@
    },
    {
     "at": ".td-pill np data-status=NOT_PRESENT",
-    "text": "NOT_PRESENT"
+    "text": "NOT_PRESENT 1"
    },
    {
     "at": ".td-pill pass data-status=PASS",
-    "text": "PASS"
+    "text": "PASS 1"
    },
    {
     "at": ".td-count data-status=NOT_PRESENT",
@@ -41599,10 +41307,6 @@
     "text": "ShownShown"
    },
    {
-    "at": "data-count=0 data-coverage=uncheckpointed",
-    "text": "0 records uncheckpointed of 2 records supplied"
-   },
-   {
     "at": ".td-n",
     "text": "3"
    },
@@ -41679,14 +41383,6 @@
     "text": "not recorded"
    },
    {
-    "at": "data-td-module=",
-    "text": "Wording pack"
-   },
-   {
-    "at": ".cv-mono data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1"
-   },
-   {
     "at": "data-else=whose",
     "text": "Only the holder's side's records are here."
    },
@@ -41737,6 +41433,10 @@
    {
     "at": ".cv-muted",
     "text": "This page's words: wording pack capsuleviewer.dealing.wording/v0, sha256 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878."
+   },
+   {
+    "at": "data-td-closing=",
+    "text": "Both books' records are unchanged and signed by the keys named in the deal. Not that what they say is true, or when each record was made. This copy leaves out names, payees, contact and record times."
    },
    {
     "at": ".td data-technical-details=",
@@ -42750,11 +42450,11 @@
    },
    {
     "at": ".td-pill np data-status=NOT_PRESENT",
-    "text": "NOT_PRESENT"
+    "text": "NOT_PRESENT 1"
    },
    {
     "at": ".td-pill pass data-status=PASS",
-    "text": "PASS"
+    "text": "PASS 1"
    },
    {
     "at": ".td-count data-status=NOT_PRESENT",
@@ -42963,10 +42663,6 @@
     "text": "ShownShown"
    },
    {
-    "at": "data-count=0 data-coverage=uncheckpointed",
-    "text": "0 records uncheckpointed of 2 records supplied"
-   },
-   {
     "at": ".td-n",
     "text": "3"
    },
@@ -43043,14 +42739,6 @@
     "text": "not recorded"
    },
    {
-    "at": "data-td-module=",
-    "text": "Wording pack"
-   },
-   {
-    "at": ".cv-mono data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1"
-   },
-   {
     "at": "data-else=whose",
     "text": "Only the holder's side's records are here."
    },
@@ -43101,6 +42789,10 @@
    {
     "at": ".cv-muted",
     "text": "This page's words: wording pack capsuleviewer.dealing.wording/v0, sha256 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878."
+   },
+   {
+    "at": "data-td-closing=",
+    "text": "Both books' records are unchanged and signed by the keys named in the deal. Not that what they say is true, or when each record was made. This copy leaves out names, payees, contact and record times."
    },
    {
     "at": ".td data-technical-details=",
@@ -44114,11 +43806,11 @@
    },
    {
     "at": ".td-pill np data-status=NOT_PRESENT",
-    "text": "NOT_PRESENT"
+    "text": "NOT_PRESENT 1"
    },
    {
     "at": ".td-pill pass data-status=PASS",
-    "text": "PASS"
+    "text": "PASS 1"
    },
    {
     "at": ".td-count data-status=NOT_PRESENT",
@@ -44327,10 +44019,6 @@
     "text": "ShownShown"
    },
    {
-    "at": "data-count=0 data-coverage=uncheckpointed",
-    "text": "0 records uncheckpointed of 2 records supplied"
-   },
-   {
     "at": ".td-n",
     "text": "3"
    },
@@ -44407,14 +44095,6 @@
     "text": "not recorded"
    },
    {
-    "at": "data-td-module=",
-    "text": "Wording pack"
-   },
-   {
-    "at": ".cv-mono data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1"
-   },
-   {
     "at": "data-else=whose",
     "text": "Only the holder's side's records are here."
    },
@@ -44465,6 +44145,10 @@
    {
     "at": ".cv-muted",
     "text": "This page's words: wording pack capsuleviewer.dealing.wording/v0, sha256 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878."
+   },
+   {
+    "at": "data-td-closing=",
+    "text": "Both books' records are unchanged and signed by the keys named in the deal. Not that what they say is true, or when each record was made. This copy leaves out names, payees, contact and record times."
    },
    {
     "at": ".td data-technical-details=",
@@ -45529,11 +45213,11 @@
    },
    {
     "at": ".td-pill np data-status=NOT_PRESENT",
-    "text": "NOT_PRESENT"
+    "text": "NOT_PRESENT 1"
    },
    {
     "at": ".td-pill pass data-status=PASS",
-    "text": "PASS"
+    "text": "PASS 1"
    },
    {
     "at": ".td-count data-status=NOT_PRESENT",
@@ -45785,10 +45469,6 @@
     "text": "ShownShown"
    },
    {
-    "at": "data-count=0 data-coverage=uncheckpointed",
-    "text": "0 records uncheckpointed of 2 records supplied"
-   },
-   {
     "at": ".td-n",
     "text": "3"
    },
@@ -45865,14 +45545,6 @@
     "text": "not recorded"
    },
    {
-    "at": "data-td-module=",
-    "text": "Wording pack"
-   },
-   {
-    "at": ".cv-mono data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1"
-   },
-   {
     "at": "data-else=whose",
     "text": "Only the holder's side's records are here."
    },
@@ -45923,6 +45595,10 @@
    {
     "at": ".cv-muted",
     "text": "This page's words: wording pack capsuleviewer.dealing.wording/v0, sha256 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878."
+   },
+   {
+    "at": "data-td-closing=",
+    "text": "Both books' records are unchanged and signed by the keys named in the deal. Not that what they say is true, or when each record was made. This copy leaves out names, payees, contact and record times."
    },
    {
     "at": ".td data-technical-details=",
@@ -46987,11 +46663,11 @@
    },
    {
     "at": ".td-pill np data-status=NOT_PRESENT",
-    "text": "NOT_PRESENT"
+    "text": "NOT_PRESENT 1"
    },
    {
     "at": ".td-pill pass data-status=PASS",
-    "text": "PASS"
+    "text": "PASS 1"
    },
    {
     "at": ".td-count data-status=NOT_PRESENT",
@@ -47243,10 +46919,6 @@
     "text": "ShownShown"
    },
    {
-    "at": "data-count=0 data-coverage=uncheckpointed",
-    "text": "0 records uncheckpointed of 2 records supplied"
-   },
-   {
     "at": ".td-n",
     "text": "3"
    },
@@ -47323,14 +46995,6 @@
     "text": "not recorded"
    },
    {
-    "at": "data-td-module=",
-    "text": "Wording pack"
-   },
-   {
-    "at": ".cv-mono data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1"
-   },
-   {
     "at": "data-else=whose",
     "text": "Only the holder's side's records are here."
    },
@@ -47381,6 +47045,10 @@
    {
     "at": ".cv-muted",
     "text": "This page's words: wording pack capsuleviewer.dealing.wording/v0, sha256 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878."
+   },
+   {
+    "at": "data-td-closing=",
+    "text": "Both books' records are unchanged and signed by the keys named in the deal. Not that what they say is true, or when each record was made. This copy leaves out names, payees, contact and record times."
    },
    {
     "at": ".td data-technical-details=",
@@ -48445,11 +48113,11 @@
    },
    {
     "at": ".td-pill np data-status=NOT_PRESENT",
-    "text": "NOT_PRESENT"
+    "text": "NOT_PRESENT 1"
    },
    {
     "at": ".td-pill pass data-status=PASS",
-    "text": "PASS"
+    "text": "PASS 1"
    },
    {
     "at": ".td-count data-status=NOT_PRESENT",
@@ -48701,10 +48369,6 @@
     "text": "ShownShown"
    },
    {
-    "at": "data-count=0 data-coverage=uncheckpointed",
-    "text": "0 records uncheckpointed of 2 records supplied"
-   },
-   {
     "at": ".td-n",
     "text": "3"
    },
@@ -48781,14 +48445,6 @@
     "text": "not recorded"
    },
    {
-    "at": "data-td-module=",
-    "text": "Wording pack"
-   },
-   {
-    "at": ".cv-mono data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1"
-   },
-   {
     "at": "data-else=whose",
     "text": "Only the holder's side's records are here."
    },
@@ -48839,6 +48495,10 @@
    {
     "at": ".cv-muted",
     "text": "This page's words: wording pack capsuleviewer.dealing.wording/v0, sha256 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878."
+   },
+   {
+    "at": "data-td-closing=",
+    "text": "Both books' records are unchanged and signed by the keys named in the deal. Not that what they say is true, or when each record was made. This copy leaves out names, payees, contact and record times."
    },
    {
     "at": ".td data-technical-details=",
@@ -50055,11 +49715,11 @@
    },
    {
     "at": ".td-pill np data-status=NOT_PRESENT",
-    "text": "NOT_PRESENT"
+    "text": "NOT_PRESENT 1"
    },
    {
     "at": ".td-pill pass data-status=PASS",
-    "text": "PASS"
+    "text": "PASS 2"
    },
    {
     "at": ".td-count data-status=NOT_PRESENT",
@@ -50435,7 +50095,7 @@
    },
    {
     "at": "data-td-cell=place data-td-module=",
-    "text": "The seller"
+    "text": "the other side's book"
    },
    {
     "at": ".td-cov",
@@ -50444,10 +50104,6 @@
    {
     "at": ".cv-rcpt-halflink data-half-link=",
     "text": "Open the other side's agreement"
-   },
-   {
-    "at": "data-count=0 data-coverage=uncheckpointed",
-    "text": "0 records uncheckpointed of 3 records supplied"
    },
    {
     "at": ".td-n",
@@ -50605,14 +50261,6 @@
     "text": "not recorded"
    },
    {
-    "at": "data-td-module=",
-    "text": "Wording pack"
-   },
-   {
-    "at": ".cv-mono data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1"
-   },
-   {
     "at": ".cv-rcpt-chip cv-rcpt-chip--holder data-book-chip=holder",
     "text": "Your book"
    },
@@ -50631,10 +50279,6 @@
    {
     "at": "data-else=whose",
     "text": "Only your side's records are here. The seller keeps its own copy, signed by them."
-   },
-   {
-    "at": "data-else=half",
-    "text": "This copy carries the seller's signed agreement. It covers their agreement only, not anything after it."
    },
    {
     "at": ".cv-muted data-start-by=acceptor_named",
@@ -50674,15 +50318,15 @@
    },
    {
     "at": ".cv-muted",
-    "text": "The other side keeps its own record of this deal."
-   },
-   {
-    "at": ".cv-muted",
     "text": "This page's words: wording pack capsuleviewer.receipt.wording.en/v1, sha256 <PACK_SHA256>."
    },
    {
     "at": ".cv-muted",
     "text": "This page's words: wording pack capsuleviewer.dealing.wording/v0, sha256 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878."
+   },
+   {
+    "at": "data-td-closing=",
+    "text": "These records are unchanged since sealed and signed by the keys named in the deal. Not that what they say is true, that the goods arrived, or who owns each key."
    },
    {
     "at": ".td data-technical-details=",
@@ -51929,11 +51573,11 @@
    },
    {
     "at": ".td-pill np data-status=NOT_PRESENT",
-    "text": "NOT_PRESENT"
+    "text": "NOT_PRESENT 1"
    },
    {
     "at": ".td-pill pass data-status=PASS",
-    "text": "PASS"
+    "text": "PASS 2"
    },
    {
     "at": ".td-count data-status=NOT_PRESENT",
@@ -52309,7 +51953,7 @@
    },
    {
     "at": "data-td-cell=place data-td-module=",
-    "text": "The other side"
+    "text": "the other side's book"
    },
    {
     "at": ".td-cov",
@@ -52318,10 +51962,6 @@
    {
     "at": ".cv-rcpt-halflink data-half-link=",
     "text": "Open the other side's agreement"
-   },
-   {
-    "at": "data-count=0 data-coverage=uncheckpointed",
-    "text": "0 records uncheckpointed of 3 records supplied"
    },
    {
     "at": ".td-n",
@@ -52471,20 +52111,8 @@
     "text": "not recorded"
    },
    {
-    "at": "data-td-module=",
-    "text": "Wording pack"
-   },
-   {
-    "at": ".cv-mono data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1"
-   },
-   {
     "at": "data-else=whose",
     "text": "Only the holder's side's records are here."
-   },
-   {
-    "at": "data-else=half",
-    "text": "This copy carries the other side's signed agreement. It covers their agreement only, not anything after it."
    },
    {
     "at": ".cv-muted data-start-by=acceptor_named",
@@ -52533,6 +52161,10 @@
    {
     "at": ".cv-muted",
     "text": "This page's words: wording pack capsuleviewer.dealing.wording/v0, sha256 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878."
+   },
+   {
+    "at": "data-td-closing=",
+    "text": "These records are unchanged and signed by the keys named in the deal. Not that what they say is true. This copy leaves out names, payees and contact."
    },
    {
     "at": ".td data-technical-details=",
@@ -53775,11 +53407,11 @@
    },
    {
     "at": ".td-pill np data-status=NOT_PRESENT",
-    "text": "NOT_PRESENT"
+    "text": "NOT_PRESENT 1"
    },
    {
     "at": ".td-pill pass data-status=PASS",
-    "text": "PASS"
+    "text": "PASS 2"
    },
    {
     "at": ".td-count data-status=NOT_PRESENT",
@@ -54155,7 +53787,7 @@
    },
    {
     "at": "data-td-cell=place data-td-module=",
-    "text": "The other side"
+    "text": "the other side's book"
    },
    {
     "at": ".td-cov",
@@ -54164,10 +53796,6 @@
    {
     "at": ".cv-rcpt-halflink data-half-link=",
     "text": "Open the other side's agreement"
-   },
-   {
-    "at": "data-count=0 data-coverage=uncheckpointed",
-    "text": "0 records uncheckpointed of 3 records supplied"
    },
    {
     "at": ".td-n",
@@ -54317,20 +53945,8 @@
     "text": "not recorded"
    },
    {
-    "at": "data-td-module=",
-    "text": "Wording pack"
-   },
-   {
-    "at": ".cv-mono data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1"
-   },
-   {
     "at": "data-else=whose",
     "text": "Only the holder's side's records are here."
-   },
-   {
-    "at": "data-else=half",
-    "text": "This copy carries the other side's signed agreement. It covers their agreement only, not anything after it."
    },
    {
     "at": ".cv-muted data-start-by=acceptor_named",
@@ -54379,6 +53995,10 @@
    {
     "at": ".cv-muted",
     "text": "This page's words: wording pack capsuleviewer.dealing.wording/v0, sha256 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878."
+   },
+   {
+    "at": "data-td-closing=",
+    "text": "These records are unchanged and signed by the keys named in the deal. Not that what they say is true. This copy leaves out names, payees and contact."
    },
    {
     "at": ".td data-technical-details=",
@@ -55672,11 +55292,11 @@
    },
    {
     "at": ".td-pill np data-status=NOT_PRESENT",
-    "text": "NOT_PRESENT"
+    "text": "NOT_PRESENT 1"
    },
    {
     "at": ".td-pill pass data-status=PASS",
-    "text": "PASS"
+    "text": "PASS 2"
    },
    {
     "at": ".td-count data-status=NOT_PRESENT",
@@ -56052,7 +55672,7 @@
    },
    {
     "at": "data-td-cell=place data-td-module=",
-    "text": "The seller"
+    "text": "the other side's book"
    },
    {
     "at": ".td-cov",
@@ -56061,10 +55681,6 @@
    {
     "at": ".cv-rcpt-halflink data-half-link=",
     "text": "Open the other side's agreement"
-   },
-   {
-    "at": "data-count=0 data-coverage=uncheckpointed",
-    "text": "0 records uncheckpointed of 3 records supplied"
    },
    {
     "at": ".td-n",
@@ -56222,14 +55838,6 @@
     "text": "not recorded"
    },
    {
-    "at": "data-td-module=",
-    "text": "Wording pack"
-   },
-   {
-    "at": ".cv-mono data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1"
-   },
-   {
     "at": ".cv-rcpt-chip cv-rcpt-chip--holder data-book-chip=holder",
     "text": "Your book"
    },
@@ -56248,10 +55856,6 @@
    {
     "at": "data-else=whose",
     "text": "Only your side's records are here. The seller keeps its own copy, signed by them."
-   },
-   {
-    "at": "data-else=half",
-    "text": "This copy carries the seller's signed agreement. It covers their agreement only, not anything after it."
    },
    {
     "at": ".cv-muted data-start-by=acceptor_named",
@@ -56291,15 +55895,15 @@
    },
    {
     "at": ".cv-muted",
-    "text": "The other side keeps its own record of this deal."
-   },
-   {
-    "at": ".cv-muted",
     "text": "This page's words: wording pack capsuleviewer.receipt.wording.en/v1, sha256 <PACK_SHA256>."
    },
    {
     "at": ".cv-muted",
     "text": "This page's words: wording pack capsuleviewer.dealing.wording/v0, sha256 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878."
+   },
+   {
+    "at": "data-td-closing=",
+    "text": "These records are unchanged since sealed and signed by the keys named in the deal. Not that what they say is true, that the goods arrived, or who owns each key."
    },
    {
     "at": ".td data-technical-details=",
@@ -57546,11 +57150,11 @@
    },
    {
     "at": ".td-pill np data-status=NOT_PRESENT",
-    "text": "NOT_PRESENT"
+    "text": "NOT_PRESENT 1"
    },
    {
     "at": ".td-pill pass data-status=PASS",
-    "text": "PASS"
+    "text": "PASS 2"
    },
    {
     "at": ".td-count data-status=NOT_PRESENT",
@@ -57926,7 +57530,7 @@
    },
    {
     "at": "data-td-cell=place data-td-module=",
-    "text": "The other side"
+    "text": "the other side's book"
    },
    {
     "at": ".td-cov",
@@ -57935,10 +57539,6 @@
    {
     "at": ".cv-rcpt-halflink data-half-link=",
     "text": "Open the other side's agreement"
-   },
-   {
-    "at": "data-count=0 data-coverage=uncheckpointed",
-    "text": "0 records uncheckpointed of 3 records supplied"
    },
    {
     "at": ".td-n",
@@ -58088,20 +57688,8 @@
     "text": "not recorded"
    },
    {
-    "at": "data-td-module=",
-    "text": "Wording pack"
-   },
-   {
-    "at": ".cv-mono data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1"
-   },
-   {
     "at": "data-else=whose",
     "text": "Only the holder's side's records are here."
-   },
-   {
-    "at": "data-else=half",
-    "text": "This copy carries the other side's signed agreement. It covers their agreement only, not anything after it."
    },
    {
     "at": ".cv-muted data-start-by=acceptor_named",
@@ -58150,6 +57738,10 @@
    {
     "at": ".cv-muted",
     "text": "This page's words: wording pack capsuleviewer.dealing.wording/v0, sha256 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878."
+   },
+   {
+    "at": "data-td-closing=",
+    "text": "These records are unchanged and signed by the keys named in the deal. Not that what they say is true. This copy leaves out names, payees and contact."
    },
    {
     "at": ".td data-technical-details=",
@@ -59392,11 +58984,11 @@
    },
    {
     "at": ".td-pill np data-status=NOT_PRESENT",
-    "text": "NOT_PRESENT"
+    "text": "NOT_PRESENT 1"
    },
    {
     "at": ".td-pill pass data-status=PASS",
-    "text": "PASS"
+    "text": "PASS 2"
    },
    {
     "at": ".td-count data-status=NOT_PRESENT",
@@ -59772,7 +59364,7 @@
    },
    {
     "at": "data-td-cell=place data-td-module=",
-    "text": "The other side"
+    "text": "the other side's book"
    },
    {
     "at": ".td-cov",
@@ -59781,10 +59373,6 @@
    {
     "at": ".cv-rcpt-halflink data-half-link=",
     "text": "Open the other side's agreement"
-   },
-   {
-    "at": "data-count=0 data-coverage=uncheckpointed",
-    "text": "0 records uncheckpointed of 3 records supplied"
    },
    {
     "at": ".td-n",
@@ -59934,20 +59522,8 @@
     "text": "not recorded"
    },
    {
-    "at": "data-td-module=",
-    "text": "Wording pack"
-   },
-   {
-    "at": ".cv-mono data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1"
-   },
-   {
     "at": "data-else=whose",
     "text": "Only the holder's side's records are here."
-   },
-   {
-    "at": "data-else=half",
-    "text": "This copy carries the other side's signed agreement. It covers their agreement only, not anything after it."
    },
    {
     "at": ".cv-muted data-start-by=acceptor_named",
@@ -59996,6 +59572,10 @@
    {
     "at": ".cv-muted",
     "text": "This page's words: wording pack capsuleviewer.dealing.wording/v0, sha256 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878."
+   },
+   {
+    "at": "data-td-closing=",
+    "text": "These records are unchanged and signed by the keys named in the deal. Not that what they say is true. This copy leaves out names, payees and contact."
    },
    {
     "at": ".td data-technical-details=",
@@ -61289,11 +60869,11 @@
    },
    {
     "at": ".td-pill np data-status=NOT_PRESENT",
-    "text": "NOT_PRESENT"
+    "text": "NOT_PRESENT 1"
    },
    {
     "at": ".td-pill pass data-status=PASS",
-    "text": "PASS"
+    "text": "PASS 2"
    },
    {
     "at": ".td-count data-status=NOT_PRESENT",
@@ -61669,7 +61249,7 @@
    },
    {
     "at": "data-td-cell=place data-td-module=",
-    "text": "The seller"
+    "text": "the other side's book"
    },
    {
     "at": ".td-cov",
@@ -61678,10 +61258,6 @@
    {
     "at": ".cv-rcpt-halflink data-half-link=",
     "text": "Open the other side's agreement"
-   },
-   {
-    "at": "data-count=0 data-coverage=uncheckpointed",
-    "text": "0 records uncheckpointed of 3 records supplied"
    },
    {
     "at": ".td-n",
@@ -61839,14 +61415,6 @@
     "text": "not recorded"
    },
    {
-    "at": "data-td-module=",
-    "text": "Wording pack"
-   },
-   {
-    "at": ".cv-mono data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1"
-   },
-   {
     "at": ".cv-rcpt-chip cv-rcpt-chip--holder data-book-chip=holder",
     "text": "Your book"
    },
@@ -61865,10 +61433,6 @@
    {
     "at": "data-else=whose",
     "text": "Only your side's records are here. The seller keeps its own copy, signed by them."
-   },
-   {
-    "at": "data-else=half",
-    "text": "This copy carries the seller's signed agreement. It covers their agreement only, not anything after it."
    },
    {
     "at": ".cv-muted data-start-by=acceptor_named",
@@ -61908,15 +61472,15 @@
    },
    {
     "at": ".cv-muted",
-    "text": "The other side keeps its own record of this deal."
-   },
-   {
-    "at": ".cv-muted",
     "text": "This page's words: wording pack capsuleviewer.receipt.wording.en/v1, sha256 <PACK_SHA256>."
    },
    {
     "at": ".cv-muted",
     "text": "This page's words: wording pack capsuleviewer.dealing.wording/v0, sha256 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878."
+   },
+   {
+    "at": "data-td-closing=",
+    "text": "These records are unchanged since sealed and signed by the keys named in the deal. Not that what they say is true, that the goods arrived, or who owns each key."
    },
    {
     "at": ".td data-technical-details=",
@@ -63163,11 +62727,11 @@
    },
    {
     "at": ".td-pill np data-status=NOT_PRESENT",
-    "text": "NOT_PRESENT"
+    "text": "NOT_PRESENT 1"
    },
    {
     "at": ".td-pill pass data-status=PASS",
-    "text": "PASS"
+    "text": "PASS 2"
    },
    {
     "at": ".td-count data-status=NOT_PRESENT",
@@ -63543,7 +63107,7 @@
    },
    {
     "at": "data-td-cell=place data-td-module=",
-    "text": "The other side"
+    "text": "the other side's book"
    },
    {
     "at": ".td-cov",
@@ -63552,10 +63116,6 @@
    {
     "at": ".cv-rcpt-halflink data-half-link=",
     "text": "Open the other side's agreement"
-   },
-   {
-    "at": "data-count=0 data-coverage=uncheckpointed",
-    "text": "0 records uncheckpointed of 3 records supplied"
    },
    {
     "at": ".td-n",
@@ -63705,20 +63265,8 @@
     "text": "not recorded"
    },
    {
-    "at": "data-td-module=",
-    "text": "Wording pack"
-   },
-   {
-    "at": ".cv-mono data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1"
-   },
-   {
     "at": "data-else=whose",
     "text": "Only the holder's side's records are here."
-   },
-   {
-    "at": "data-else=half",
-    "text": "This copy carries the other side's signed agreement. It covers their agreement only, not anything after it."
    },
    {
     "at": ".cv-muted data-start-by=acceptor_named",
@@ -63767,6 +63315,10 @@
    {
     "at": ".cv-muted",
     "text": "This page's words: wording pack capsuleviewer.dealing.wording/v0, sha256 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878."
+   },
+   {
+    "at": "data-td-closing=",
+    "text": "These records are unchanged and signed by the keys named in the deal. Not that what they say is true. This copy leaves out names, payees and contact."
    },
    {
     "at": ".td data-technical-details=",
@@ -65009,11 +64561,11 @@
    },
    {
     "at": ".td-pill np data-status=NOT_PRESENT",
-    "text": "NOT_PRESENT"
+    "text": "NOT_PRESENT 1"
    },
    {
     "at": ".td-pill pass data-status=PASS",
-    "text": "PASS"
+    "text": "PASS 2"
    },
    {
     "at": ".td-count data-status=NOT_PRESENT",
@@ -65389,7 +64941,7 @@
    },
    {
     "at": "data-td-cell=place data-td-module=",
-    "text": "The other side"
+    "text": "the other side's book"
    },
    {
     "at": ".td-cov",
@@ -65398,10 +64950,6 @@
    {
     "at": ".cv-rcpt-halflink data-half-link=",
     "text": "Open the other side's agreement"
-   },
-   {
-    "at": "data-count=0 data-coverage=uncheckpointed",
-    "text": "0 records uncheckpointed of 3 records supplied"
    },
    {
     "at": ".td-n",
@@ -65551,20 +65099,8 @@
     "text": "not recorded"
    },
    {
-    "at": "data-td-module=",
-    "text": "Wording pack"
-   },
-   {
-    "at": ".cv-mono data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1"
-   },
-   {
     "at": "data-else=whose",
     "text": "Only the holder's side's records are here."
-   },
-   {
-    "at": "data-else=half",
-    "text": "This copy carries the other side's signed agreement. It covers their agreement only, not anything after it."
    },
    {
     "at": ".cv-muted data-start-by=acceptor_named",
@@ -65613,6 +65149,10 @@
    {
     "at": ".cv-muted",
     "text": "This page's words: wording pack capsuleviewer.dealing.wording/v0, sha256 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878."
+   },
+   {
+    "at": "data-td-closing=",
+    "text": "These records are unchanged and signed by the keys named in the deal. Not that what they say is true. This copy leaves out names, payees and contact."
    },
    {
     "at": ".td data-technical-details=",
@@ -66955,11 +66495,11 @@
    },
    {
     "at": ".td-pill np data-status=NOT_PRESENT",
-    "text": "NOT_PRESENT"
+    "text": "NOT_PRESENT 1"
    },
    {
     "at": ".td-pill pass data-status=PASS",
-    "text": "PASS"
+    "text": "PASS 2"
    },
    {
     "at": ".td-count data-status=NOT_PRESENT",
@@ -67323,7 +66863,7 @@
    },
    {
     "at": "data-td-cell=place data-td-module=",
-    "text": "The seller"
+    "text": "the other side's book"
    },
    {
     "at": ".td-cov",
@@ -67332,10 +66872,6 @@
    {
     "at": ".cv-rcpt-halflink data-half-link=",
     "text": "Open the other side's agreement"
-   },
-   {
-    "at": "data-count=0 data-coverage=uncheckpointed",
-    "text": "0 records uncheckpointed of 3 records supplied"
    },
    {
     "at": ".td-n",
@@ -67493,14 +67029,6 @@
     "text": "not recorded"
    },
    {
-    "at": "data-td-module=",
-    "text": "Wording pack"
-   },
-   {
-    "at": ".cv-mono data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1"
-   },
-   {
     "at": ".cv-rcpt-chip cv-rcpt-chip--holder data-book-chip=holder",
     "text": "Your book"
    },
@@ -67511,10 +67039,6 @@
    {
     "at": "data-else=whose",
     "text": "Only your side's records are here. The seller keeps its own copy, signed by them."
-   },
-   {
-    "at": "data-else=half",
-    "text": "This copy carries the seller's signed agreement. It covers their agreement only, not anything after it."
    },
    {
     "at": ".cv-muted data-local=start",
@@ -67554,15 +67078,15 @@
    },
    {
     "at": ".cv-muted",
-    "text": "The other side keeps its own record of this deal."
-   },
-   {
-    "at": ".cv-muted",
     "text": "This page's words: wording pack capsuleviewer.receipt.wording.en/v1, sha256 <PACK_SHA256>."
    },
    {
     "at": ".cv-muted",
     "text": "This page's words: wording pack capsuleviewer.dealing.wording/v0, sha256 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878."
+   },
+   {
+    "at": "data-td-closing=",
+    "text": "These records are unchanged since sealed and signed by the keys named in the deal. Not that what they say is true, that the goods arrived, or who owns each key."
    },
    {
     "at": ".td data-technical-details=",
@@ -68835,11 +68359,11 @@
    },
    {
     "at": ".td-pill np data-status=NOT_PRESENT",
-    "text": "NOT_PRESENT"
+    "text": "NOT_PRESENT 1"
    },
    {
     "at": ".td-pill pass data-status=PASS",
-    "text": "PASS"
+    "text": "PASS 2"
    },
    {
     "at": ".td-count data-status=NOT_PRESENT",
@@ -69203,7 +68727,7 @@
    },
    {
     "at": "data-td-cell=place data-td-module=",
-    "text": "The other side"
+    "text": "the other side's book"
    },
    {
     "at": ".td-cov",
@@ -69212,10 +68736,6 @@
    {
     "at": ".cv-rcpt-halflink data-half-link=",
     "text": "Open the other side's agreement"
-   },
-   {
-    "at": "data-count=0 data-coverage=uncheckpointed",
-    "text": "0 records uncheckpointed of 3 records supplied"
    },
    {
     "at": ".td-n",
@@ -69365,20 +68885,8 @@
     "text": "not recorded"
    },
    {
-    "at": "data-td-module=",
-    "text": "Wording pack"
-   },
-   {
-    "at": ".cv-mono data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1"
-   },
-   {
     "at": "data-else=whose",
     "text": "Only the holder's side's records are here."
-   },
-   {
-    "at": "data-else=half",
-    "text": "This copy carries the other side's signed agreement. It covers their agreement only, not anything after it."
    },
    {
     "at": ".cv-muted data-local=start",
@@ -69427,6 +68935,10 @@
    {
     "at": ".cv-muted",
     "text": "This page's words: wording pack capsuleviewer.dealing.wording/v0, sha256 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878."
+   },
+   {
+    "at": "data-td-closing=",
+    "text": "These records are unchanged and signed by the keys named in the deal. Not that what they say is true. This copy leaves out names, payees and contact."
    },
    {
     "at": ".td data-technical-details=",
@@ -70695,11 +70207,11 @@
    },
    {
     "at": ".td-pill np data-status=NOT_PRESENT",
-    "text": "NOT_PRESENT"
+    "text": "NOT_PRESENT 1"
    },
    {
     "at": ".td-pill pass data-status=PASS",
-    "text": "PASS"
+    "text": "PASS 2"
    },
    {
     "at": ".td-count data-status=NOT_PRESENT",
@@ -71063,7 +70575,7 @@
    },
    {
     "at": "data-td-cell=place data-td-module=",
-    "text": "The other side"
+    "text": "the other side's book"
    },
    {
     "at": ".td-cov",
@@ -71072,10 +70584,6 @@
    {
     "at": ".cv-rcpt-halflink data-half-link=",
     "text": "Open the other side's agreement"
-   },
-   {
-    "at": "data-count=0 data-coverage=uncheckpointed",
-    "text": "0 records uncheckpointed of 3 records supplied"
    },
    {
     "at": ".td-n",
@@ -71225,20 +70733,8 @@
     "text": "not recorded"
    },
    {
-    "at": "data-td-module=",
-    "text": "Wording pack"
-   },
-   {
-    "at": ".cv-mono data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1"
-   },
-   {
     "at": "data-else=whose",
     "text": "Only the holder's side's records are here."
-   },
-   {
-    "at": "data-else=half",
-    "text": "This copy carries the other side's signed agreement. It covers their agreement only, not anything after it."
    },
    {
     "at": ".cv-muted data-local=start",
@@ -71287,6 +70783,10 @@
    {
     "at": ".cv-muted",
     "text": "This page's words: wording pack capsuleviewer.dealing.wording/v0, sha256 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878."
+   },
+   {
+    "at": "data-td-closing=",
+    "text": "These records are unchanged and signed by the keys named in the deal. Not that what they say is true. This copy leaves out names, payees and contact."
    },
    {
     "at": ".td data-technical-details=",
@@ -72629,11 +72129,11 @@
    },
    {
     "at": ".td-pill np data-status=NOT_PRESENT",
-    "text": "NOT_PRESENT"
+    "text": "NOT_PRESENT 1"
    },
    {
     "at": ".td-pill pass data-status=PASS",
-    "text": "PASS"
+    "text": "PASS 2"
    },
    {
     "at": ".td-count data-status=NOT_PRESENT",
@@ -72997,7 +72497,7 @@
    },
    {
     "at": "data-td-cell=place data-td-module=",
-    "text": "The seller"
+    "text": "the other side's book"
    },
    {
     "at": ".td-cov",
@@ -73006,10 +72506,6 @@
    {
     "at": ".cv-rcpt-halflink data-half-link=",
     "text": "Open the other side's agreement"
-   },
-   {
-    "at": "data-count=0 data-coverage=uncheckpointed",
-    "text": "0 records uncheckpointed of 3 records supplied"
    },
    {
     "at": ".td-n",
@@ -73167,14 +72663,6 @@
     "text": "not recorded"
    },
    {
-    "at": "data-td-module=",
-    "text": "Wording pack"
-   },
-   {
-    "at": ".cv-mono data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1"
-   },
-   {
     "at": ".cv-rcpt-chip cv-rcpt-chip--holder data-book-chip=holder",
     "text": "Your book"
    },
@@ -73185,10 +72673,6 @@
    {
     "at": "data-else=whose",
     "text": "Only your side's records are here. The seller keeps its own copy, signed by them."
-   },
-   {
-    "at": "data-else=half",
-    "text": "This copy carries the seller's signed agreement. It covers their agreement only, not anything after it."
    },
    {
     "at": ".cv-muted data-local=start",
@@ -73228,15 +72712,15 @@
    },
    {
     "at": ".cv-muted",
-    "text": "The other side keeps its own record of this deal."
-   },
-   {
-    "at": ".cv-muted",
     "text": "This page's words: wording pack capsuleviewer.receipt.wording.en/v1, sha256 <PACK_SHA256>."
    },
    {
     "at": ".cv-muted",
     "text": "This page's words: wording pack capsuleviewer.dealing.wording/v0, sha256 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878."
+   },
+   {
+    "at": "data-td-closing=",
+    "text": "These records are unchanged since sealed and signed by the keys named in the deal. Not that what they say is true, that the goods arrived, or who owns each key."
    },
    {
     "at": ".td data-technical-details=",
@@ -74509,11 +73993,11 @@
    },
    {
     "at": ".td-pill np data-status=NOT_PRESENT",
-    "text": "NOT_PRESENT"
+    "text": "NOT_PRESENT 1"
    },
    {
     "at": ".td-pill pass data-status=PASS",
-    "text": "PASS"
+    "text": "PASS 2"
    },
    {
     "at": ".td-count data-status=NOT_PRESENT",
@@ -74877,7 +74361,7 @@
    },
    {
     "at": "data-td-cell=place data-td-module=",
-    "text": "The other side"
+    "text": "the other side's book"
    },
    {
     "at": ".td-cov",
@@ -74886,10 +74370,6 @@
    {
     "at": ".cv-rcpt-halflink data-half-link=",
     "text": "Open the other side's agreement"
-   },
-   {
-    "at": "data-count=0 data-coverage=uncheckpointed",
-    "text": "0 records uncheckpointed of 3 records supplied"
    },
    {
     "at": ".td-n",
@@ -75039,20 +74519,8 @@
     "text": "not recorded"
    },
    {
-    "at": "data-td-module=",
-    "text": "Wording pack"
-   },
-   {
-    "at": ".cv-mono data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1"
-   },
-   {
     "at": "data-else=whose",
     "text": "Only the holder's side's records are here."
-   },
-   {
-    "at": "data-else=half",
-    "text": "This copy carries the other side's signed agreement. It covers their agreement only, not anything after it."
    },
    {
     "at": ".cv-muted data-local=start",
@@ -75101,6 +74569,10 @@
    {
     "at": ".cv-muted",
     "text": "This page's words: wording pack capsuleviewer.dealing.wording/v0, sha256 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878."
+   },
+   {
+    "at": "data-td-closing=",
+    "text": "These records are unchanged and signed by the keys named in the deal. Not that what they say is true. This copy leaves out names, payees and contact."
    },
    {
     "at": ".td data-technical-details=",
@@ -76369,11 +75841,11 @@
    },
    {
     "at": ".td-pill np data-status=NOT_PRESENT",
-    "text": "NOT_PRESENT"
+    "text": "NOT_PRESENT 1"
    },
    {
     "at": ".td-pill pass data-status=PASS",
-    "text": "PASS"
+    "text": "PASS 2"
    },
    {
     "at": ".td-count data-status=NOT_PRESENT",
@@ -76737,7 +76209,7 @@
    },
    {
     "at": "data-td-cell=place data-td-module=",
-    "text": "The other side"
+    "text": "the other side's book"
    },
    {
     "at": ".td-cov",
@@ -76746,10 +76218,6 @@
    {
     "at": ".cv-rcpt-halflink data-half-link=",
     "text": "Open the other side's agreement"
-   },
-   {
-    "at": "data-count=0 data-coverage=uncheckpointed",
-    "text": "0 records uncheckpointed of 3 records supplied"
    },
    {
     "at": ".td-n",
@@ -76899,20 +76367,8 @@
     "text": "not recorded"
    },
    {
-    "at": "data-td-module=",
-    "text": "Wording pack"
-   },
-   {
-    "at": ".cv-mono data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1"
-   },
-   {
     "at": "data-else=whose",
     "text": "Only the holder's side's records are here."
-   },
-   {
-    "at": "data-else=half",
-    "text": "This copy carries the other side's signed agreement. It covers their agreement only, not anything after it."
    },
    {
     "at": ".cv-muted data-local=start",
@@ -76961,6 +76417,10 @@
    {
     "at": ".cv-muted",
     "text": "This page's words: wording pack capsuleviewer.dealing.wording/v0, sha256 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878."
+   },
+   {
+    "at": "data-td-closing=",
+    "text": "These records are unchanged and signed by the keys named in the deal. Not that what they say is true. This copy leaves out names, payees and contact."
    },
    {
     "at": ".td data-technical-details=",
@@ -78262,11 +77722,11 @@
    },
    {
     "at": ".td-pill np data-status=NOT_PRESENT",
-    "text": "NOT_PRESENT"
+    "text": "NOT_PRESENT 1"
    },
    {
     "at": ".td-pill pass data-status=PASS",
-    "text": "PASS"
+    "text": "PASS 2"
    },
    {
     "at": ".td-count data-status=NOT_PRESENT",
@@ -78642,7 +78102,7 @@
    },
    {
     "at": "data-td-cell=place data-td-module=",
-    "text": "The seller"
+    "text": "the other side's book"
    },
    {
     "at": ".td-cov",
@@ -78651,10 +78111,6 @@
    {
     "at": ".cv-rcpt-halflink data-half-link=",
     "text": "Open the other side's agreement"
-   },
-   {
-    "at": "data-count=0 data-coverage=uncheckpointed",
-    "text": "0 records uncheckpointed of 3 records supplied"
    },
    {
     "at": ".td-n",
@@ -78816,14 +78272,6 @@
     "text": "not recorded"
    },
    {
-    "at": "data-td-module=",
-    "text": "Wording pack"
-   },
-   {
-    "at": ".cv-mono data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1"
-   },
-   {
     "at": ".cv-rcpt-chip cv-rcpt-chip--holder data-book-chip=holder",
     "text": "Your book"
    },
@@ -78842,10 +78290,6 @@
    {
     "at": "data-else=whose",
     "text": "Only your side's records are here. The seller keeps its own copy, signed by them."
-   },
-   {
-    "at": "data-else=half",
-    "text": "This copy carries the seller's signed agreement. It covers their agreement only, not anything after it."
    },
    {
     "at": ".cv-muted data-start-by=acceptor_named",
@@ -78885,15 +78329,15 @@
    },
    {
     "at": ".cv-muted",
-    "text": "The other side keeps its own record of this deal."
-   },
-   {
-    "at": ".cv-muted",
     "text": "This page's words: wording pack capsuleviewer.receipt.wording.en/v1, sha256 <PACK_SHA256>."
    },
    {
     "at": ".cv-muted",
     "text": "This page's words: wording pack capsuleviewer.dealing.wording/v0, sha256 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878."
+   },
+   {
+    "at": "data-td-closing=",
+    "text": "These records are unchanged since sealed and signed by the keys named in the deal. Not that what they say is true, that the goods arrived, or who owns each key."
    },
    {
     "at": ".td data-technical-details=",
@@ -80140,11 +79584,11 @@
    },
    {
     "at": ".td-pill np data-status=NOT_PRESENT",
-    "text": "NOT_PRESENT"
+    "text": "NOT_PRESENT 1"
    },
    {
     "at": ".td-pill pass data-status=PASS",
-    "text": "PASS"
+    "text": "PASS 2"
    },
    {
     "at": ".td-count data-status=NOT_PRESENT",
@@ -80520,7 +79964,7 @@
    },
    {
     "at": "data-td-cell=place data-td-module=",
-    "text": "The other side"
+    "text": "the other side's book"
    },
    {
     "at": ".td-cov",
@@ -80529,10 +79973,6 @@
    {
     "at": ".cv-rcpt-halflink data-half-link=",
     "text": "Open the other side's agreement"
-   },
-   {
-    "at": "data-count=0 data-coverage=uncheckpointed",
-    "text": "0 records uncheckpointed of 3 records supplied"
    },
    {
     "at": ".td-n",
@@ -80686,20 +80126,8 @@
     "text": "not recorded"
    },
    {
-    "at": "data-td-module=",
-    "text": "Wording pack"
-   },
-   {
-    "at": ".cv-mono data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1"
-   },
-   {
     "at": "data-else=whose",
     "text": "Only the holder's side's records are here."
-   },
-   {
-    "at": "data-else=half",
-    "text": "This copy carries the other side's signed agreement. It covers their agreement only, not anything after it."
    },
    {
     "at": ".cv-muted data-start-by=acceptor_named",
@@ -80748,6 +80176,10 @@
    {
     "at": ".cv-muted",
     "text": "This page's words: wording pack capsuleviewer.dealing.wording/v0, sha256 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878."
+   },
+   {
+    "at": "data-td-closing=",
+    "text": "These records are unchanged and signed by the keys named in the deal. Not that what they say is true. This copy leaves out names, payees and contact."
    },
    {
     "at": ".td data-technical-details=",
@@ -81990,11 +81422,11 @@
    },
    {
     "at": ".td-pill np data-status=NOT_PRESENT",
-    "text": "NOT_PRESENT"
+    "text": "NOT_PRESENT 1"
    },
    {
     "at": ".td-pill pass data-status=PASS",
-    "text": "PASS"
+    "text": "PASS 2"
    },
    {
     "at": ".td-count data-status=NOT_PRESENT",
@@ -82370,7 +81802,7 @@
    },
    {
     "at": "data-td-cell=place data-td-module=",
-    "text": "The other side"
+    "text": "the other side's book"
    },
    {
     "at": ".td-cov",
@@ -82379,10 +81811,6 @@
    {
     "at": ".cv-rcpt-halflink data-half-link=",
     "text": "Open the other side's agreement"
-   },
-   {
-    "at": "data-count=0 data-coverage=uncheckpointed",
-    "text": "0 records uncheckpointed of 3 records supplied"
    },
    {
     "at": ".td-n",
@@ -82536,20 +81964,8 @@
     "text": "not recorded"
    },
    {
-    "at": "data-td-module=",
-    "text": "Wording pack"
-   },
-   {
-    "at": ".cv-mono data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1"
-   },
-   {
     "at": "data-else=whose",
     "text": "Only the holder's side's records are here."
-   },
-   {
-    "at": "data-else=half",
-    "text": "This copy carries the other side's signed agreement. It covers their agreement only, not anything after it."
    },
    {
     "at": ".cv-muted data-start-by=acceptor_named",
@@ -82598,6 +82014,10 @@
    {
     "at": ".cv-muted",
     "text": "This page's words: wording pack capsuleviewer.dealing.wording/v0, sha256 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878."
+   },
+   {
+    "at": "data-td-closing=",
+    "text": "These records are unchanged and signed by the keys named in the deal. Not that what they say is true. This copy leaves out names, payees and contact."
    },
    {
     "at": ".td data-technical-details=",
@@ -83751,11 +83171,11 @@
    },
    {
     "at": ".td-pill np data-status=NOT_PRESENT",
-    "text": "NOT_PRESENT"
+    "text": "NOT_PRESENT 1"
    },
    {
     "at": ".td-pill pass data-status=PASS",
-    "text": "PASS"
+    "text": "PASS 1"
    },
    {
     "at": ".td-count data-status=NOT_PRESENT",
@@ -84007,10 +83427,6 @@
     "text": "{\n  \"action_id\": \"deal/182ad2dccdb195d841738b9c1df52210#2\",\n  \"action_type\": \"fyi\",\n  \"assurance\": {\n    \"attestation_mode\": \"self_attested\",\n    \"effect_mode\": \"not_applicable\",\n    \"ledger_mode\": \"standalone\"\n  },\n  \"canonicalization_id\": \"jcs\",\n  \"capsule_id\": \"ee771ab6648443b30a5fa40a3bc8f5f268971552d8adbe75f330e3dbd23a8c7b\",\n  \"developer\": \"capsulectl-deal\",\n  \"format_version\": \"4\",\n  \"key_id\": \"243caaa69aacd04824fa0cf1f06e6857d77fee19122bb53a0406d93acd778384\",\n  \"model_attestation\": {\n    \"compute_attestation\": {\n      \"agent_input_digest\": \"aeeb154fdc11a2f222ba70d44ab19ae36079642d8ac16156fb8dfa5f199fb517\"\n    }\n  },\n  \"operator\": \"deal\",\n  \"references\": [\n    {\n      \"digest\": \"11fe7d5e746b28465e6469e9ef47b7c76a4798696ce06f85013aa9c8f8ab3cf5\",\n      \"digest_alg\": \"SHA-256\",\n      \"type\": \"agent-action-capsule\"\n    }\n  ],\n  \"signature\": \"d284584ca30378236170706c69636174696f6e2f6167656e742d616374696f6e2d63617073756c652d6964045820243caaa69aacd04824fa0cf1f06e6857d77fee19122bb53a0406d93acd7783840127a05820ee771ab6648443b30a5fa40a3bc8f5f268971552d8adbe75f330e3dbd23a8c7b5840efc3c12d827e3ba6b5b586caed333e72654564856fc76f2e407048a8b17cee823f27e522721bf2932fd1d5d6be0ab5bcdcdaa8741e6698087a7f3f240753330e\",\n  \"spec_version\": \"draft-mih-scitt-agent-action-capsule-05\"\n}"
    },
    {
-    "at": "data-count=0 data-coverage=uncheckpointed",
-    "text": "0 records uncheckpointed of 2 records supplied"
-   },
-   {
     "at": ".td-n",
     "text": "3"
    },
@@ -84154,14 +83570,6 @@
     "text": "not recorded"
    },
    {
-    "at": "data-td-module=",
-    "text": "Wording pack"
-   },
-   {
-    "at": ".cv-mono data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1"
-   },
-   {
     "at": "data-else=whose",
     "text": "Only the holder's side's records are here."
    },
@@ -84228,6 +83636,10 @@
    {
     "at": ".cv-mono",
     "text": "243caaa69aacd04824fa0cf1f06e6857d77fee19122bb53a0406d93acd778384"
+   },
+   {
+    "at": "data-td-closing=",
+    "text": "These records are unchanged and signed by the keys named in the deal. Not that what they say is true. This copy leaves out names, payees and contact."
    },
    {
     "at": ".td data-technical-details=",
@@ -85304,11 +84716,11 @@
    },
    {
     "at": ".td-pill np data-status=NOT_PRESENT",
-    "text": "NOT_PRESENT"
+    "text": "NOT_PRESENT 1"
    },
    {
     "at": ".td-pill pass data-status=PASS",
-    "text": "PASS"
+    "text": "PASS 1"
    },
    {
     "at": ".td-count data-status=NOT_PRESENT",
@@ -85560,10 +84972,6 @@
     "text": "{\n  \"action_id\": \"deal/182ad2dccdb195d841738b9c1df52210#2\",\n  \"action_type\": \"fyi\",\n  \"assurance\": {\n    \"attestation_mode\": \"self_attested\",\n    \"effect_mode\": \"not_applicable\",\n    \"ledger_mode\": \"standalone\"\n  },\n  \"canonicalization_id\": \"jcs\",\n  \"capsule_id\": \"ee771ab6648443b30a5fa40a3bc8f5f268971552d8adbe75f330e3dbd23a8c7b\",\n  \"developer\": \"capsulectl-deal\",\n  \"format_version\": \"4\",\n  \"key_id\": \"243caaa69aacd04824fa0cf1f06e6857d77fee19122bb53a0406d93acd778384\",\n  \"model_attestation\": {\n    \"compute_attestation\": {\n      \"agent_input_digest\": \"aeeb154fdc11a2f222ba70d44ab19ae36079642d8ac16156fb8dfa5f199fb517\"\n    }\n  },\n  \"operator\": \"deal\",\n  \"references\": [\n    {\n      \"digest\": \"11fe7d5e746b28465e6469e9ef47b7c76a4798696ce06f85013aa9c8f8ab3cf5\",\n      \"digest_alg\": \"SHA-256\",\n      \"type\": \"agent-action-capsule\"\n    }\n  ],\n  \"signature\": \"d284584ca30378236170706c69636174696f6e2f6167656e742d616374696f6e2d63617073756c652d6964045820243caaa69aacd04824fa0cf1f06e6857d77fee19122bb53a0406d93acd7783840127a05820ee771ab6648443b30a5fa40a3bc8f5f268971552d8adbe75f330e3dbd23a8c7b5840efc3c12d827e3ba6b5b586caed333e72654564856fc76f2e407048a8b17cee823f27e522721bf2932fd1d5d6be0ab5bcdcdaa8741e6698087a7f3f240753330e\",\n  \"spec_version\": \"draft-mih-scitt-agent-action-capsule-05\"\n}"
    },
    {
-    "at": "data-count=0 data-coverage=uncheckpointed",
-    "text": "0 records uncheckpointed of 2 records supplied"
-   },
-   {
     "at": ".td-n",
     "text": "3"
    },
@@ -85707,14 +85115,6 @@
     "text": "not recorded"
    },
    {
-    "at": "data-td-module=",
-    "text": "Wording pack"
-   },
-   {
-    "at": ".cv-mono data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1"
-   },
-   {
     "at": "data-else=whose",
     "text": "Only the holder's side's records are here."
    },
@@ -85781,6 +85181,10 @@
    {
     "at": ".cv-mono",
     "text": "243caaa69aacd04824fa0cf1f06e6857d77fee19122bb53a0406d93acd778384"
+   },
+   {
+    "at": "data-td-closing=",
+    "text": "These records are unchanged and signed by the keys named in the deal. Not that what they say is true. This copy leaves out names, payees and contact."
    },
    {
     "at": ".td data-technical-details=",
@@ -86857,11 +86261,11 @@
    },
    {
     "at": ".td-pill np data-status=NOT_PRESENT",
-    "text": "NOT_PRESENT"
+    "text": "NOT_PRESENT 1"
    },
    {
     "at": ".td-pill pass data-status=PASS",
-    "text": "PASS"
+    "text": "PASS 1"
    },
    {
     "at": ".td-count data-status=NOT_PRESENT",
@@ -87113,10 +86517,6 @@
     "text": "{\n  \"action_id\": \"deal/182ad2dccdb195d841738b9c1df52210#2\",\n  \"action_type\": \"fyi\",\n  \"assurance\": {\n    \"attestation_mode\": \"self_attested\",\n    \"effect_mode\": \"not_applicable\",\n    \"ledger_mode\": \"standalone\"\n  },\n  \"canonicalization_id\": \"jcs\",\n  \"capsule_id\": \"ee771ab6648443b30a5fa40a3bc8f5f268971552d8adbe75f330e3dbd23a8c7b\",\n  \"developer\": \"capsulectl-deal\",\n  \"format_version\": \"4\",\n  \"key_id\": \"243caaa69aacd04824fa0cf1f06e6857d77fee19122bb53a0406d93acd778384\",\n  \"model_attestation\": {\n    \"compute_attestation\": {\n      \"agent_input_digest\": \"aeeb154fdc11a2f222ba70d44ab19ae36079642d8ac16156fb8dfa5f199fb517\"\n    }\n  },\n  \"operator\": \"deal\",\n  \"references\": [\n    {\n      \"digest\": \"11fe7d5e746b28465e6469e9ef47b7c76a4798696ce06f85013aa9c8f8ab3cf5\",\n      \"digest_alg\": \"SHA-256\",\n      \"type\": \"agent-action-capsule\"\n    }\n  ],\n  \"signature\": \"d284584ca30378236170706c69636174696f6e2f6167656e742d616374696f6e2d63617073756c652d6964045820243caaa69aacd04824fa0cf1f06e6857d77fee19122bb53a0406d93acd7783840127a05820ee771ab6648443b30a5fa40a3bc8f5f268971552d8adbe75f330e3dbd23a8c7b5840efc3c12d827e3ba6b5b586caed333e72654564856fc76f2e407048a8b17cee823f27e522721bf2932fd1d5d6be0ab5bcdcdaa8741e6698087a7f3f240753330e\",\n  \"spec_version\": \"draft-mih-scitt-agent-action-capsule-05\"\n}"
    },
    {
-    "at": "data-count=0 data-coverage=uncheckpointed",
-    "text": "0 records uncheckpointed of 2 records supplied"
-   },
-   {
     "at": ".td-n",
     "text": "3"
    },
@@ -87260,14 +86660,6 @@
     "text": "not recorded"
    },
    {
-    "at": "data-td-module=",
-    "text": "Wording pack"
-   },
-   {
-    "at": ".cv-mono data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1"
-   },
-   {
     "at": "data-else=whose",
     "text": "Only the holder's side's records are here."
    },
@@ -87334,6 +86726,10 @@
    {
     "at": ".cv-mono",
     "text": "243caaa69aacd04824fa0cf1f06e6857d77fee19122bb53a0406d93acd778384"
+   },
+   {
+    "at": "data-td-closing=",
+    "text": "These records are unchanged and signed by the keys named in the deal. Not that what they say is true. This copy leaves out names, payees and contact."
    },
    {
     "at": ".td data-technical-details=",
@@ -88394,11 +87790,11 @@
    },
    {
     "at": ".td-pill np data-status=NOT_PRESENT",
-    "text": "NOT_PRESENT"
+    "text": "NOT_PRESENT 1"
    },
    {
     "at": ".td-pill pass data-status=PASS",
-    "text": "PASS"
+    "text": "PASS 1"
    },
    {
     "at": ".td-count data-status=NOT_PRESENT",
@@ -88650,10 +88046,6 @@
     "text": "{\n  \"action_id\": \"deal/1a9971b945673083a97a167689bcff0b#2\",\n  \"action_type\": \"fyi\",\n  \"assurance\": {\n    \"attestation_mode\": \"self_attested\",\n    \"effect_mode\": \"not_applicable\",\n    \"ledger_mode\": \"standalone\"\n  },\n  \"canonicalization_id\": \"jcs\",\n  \"capsule_id\": \"53a651656dc9f6dec9bec2edf40fe92e39bb120bedc5b94f8bc8d32039a5205f\",\n  \"developer\": \"capsulectl-deal\",\n  \"format_version\": \"4\",\n  \"key_id\": \"219a493df33b72bc51a70c2eda24f8e8bc664757d73af903752e191a44ad3e63\",\n  \"model_attestation\": {\n    \"compute_attestation\": {\n      \"agent_input_digest\": \"c68ea2505536a56bbfcef921594aed1fc3a30b0bf6f0b7095d6bd39955a4adcf\"\n    }\n  },\n  \"operator\": \"deal\",\n  \"references\": [\n    {\n      \"digest\": \"264ca54a85e5fd8bedff1680908198a037d07e004f22d6ac2caaf98e790ffd3e\",\n      \"digest_alg\": \"SHA-256\",\n      \"type\": \"agent-action-capsule\"\n    }\n  ],\n  \"signature\": \"d284584ca30378236170706c69636174696f6e2f6167656e742d616374696f6e2d63617073756c652d6964045820219a493df33b72bc51a70c2eda24f8e8bc664757d73af903752e191a44ad3e630127a0582053a651656dc9f6dec9bec2edf40fe92e39bb120bedc5b94f8bc8d32039a5205f58407f440551b145c6e7b98240aa70c3147af1a1e2aee696d810d3ee51c857d27d9e440a95e3bd13dd2ab20e4b8a65ede9c798fb985f65c479eabc186253ba0c9b00\",\n  \"spec_version\": \"draft-mih-scitt-agent-action-capsule-05\"\n}"
    },
    {
-    "at": "data-count=0 data-coverage=uncheckpointed",
-    "text": "0 records uncheckpointed of 2 records supplied"
-   },
-   {
     "at": ".td-n",
     "text": "3"
    },
@@ -88797,14 +88189,6 @@
     "text": "not recorded"
    },
    {
-    "at": "data-td-module=",
-    "text": "Wording pack"
-   },
-   {
-    "at": ".cv-mono data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1"
-   },
-   {
     "at": "data-else=whose",
     "text": "Only the holder's side's records are here."
    },
@@ -88871,6 +88255,10 @@
    {
     "at": ".cv-mono",
     "text": "219a493df33b72bc51a70c2eda24f8e8bc664757d73af903752e191a44ad3e63"
+   },
+   {
+    "at": "data-td-closing=",
+    "text": "These records are unchanged and signed by the keys named in the deal. Not that what they say is true. This copy leaves out names, payees and contact."
    },
    {
     "at": ".td data-technical-details=",
@@ -89931,11 +89319,11 @@
    },
    {
     "at": ".td-pill np data-status=NOT_PRESENT",
-    "text": "NOT_PRESENT"
+    "text": "NOT_PRESENT 1"
    },
    {
     "at": ".td-pill pass data-status=PASS",
-    "text": "PASS"
+    "text": "PASS 1"
    },
    {
     "at": ".td-count data-status=NOT_PRESENT",
@@ -90187,10 +89575,6 @@
     "text": "{\n  \"action_id\": \"deal/1a9971b945673083a97a167689bcff0b#2\",\n  \"action_type\": \"fyi\",\n  \"assurance\": {\n    \"attestation_mode\": \"self_attested\",\n    \"effect_mode\": \"not_applicable\",\n    \"ledger_mode\": \"standalone\"\n  },\n  \"canonicalization_id\": \"jcs\",\n  \"capsule_id\": \"53a651656dc9f6dec9bec2edf40fe92e39bb120bedc5b94f8bc8d32039a5205f\",\n  \"developer\": \"capsulectl-deal\",\n  \"format_version\": \"4\",\n  \"key_id\": \"219a493df33b72bc51a70c2eda24f8e8bc664757d73af903752e191a44ad3e63\",\n  \"model_attestation\": {\n    \"compute_attestation\": {\n      \"agent_input_digest\": \"c68ea2505536a56bbfcef921594aed1fc3a30b0bf6f0b7095d6bd39955a4adcf\"\n    }\n  },\n  \"operator\": \"deal\",\n  \"references\": [\n    {\n      \"digest\": \"264ca54a85e5fd8bedff1680908198a037d07e004f22d6ac2caaf98e790ffd3e\",\n      \"digest_alg\": \"SHA-256\",\n      \"type\": \"agent-action-capsule\"\n    }\n  ],\n  \"signature\": \"d284584ca30378236170706c69636174696f6e2f6167656e742d616374696f6e2d63617073756c652d6964045820219a493df33b72bc51a70c2eda24f8e8bc664757d73af903752e191a44ad3e630127a0582053a651656dc9f6dec9bec2edf40fe92e39bb120bedc5b94f8bc8d32039a5205f58407f440551b145c6e7b98240aa70c3147af1a1e2aee696d810d3ee51c857d27d9e440a95e3bd13dd2ab20e4b8a65ede9c798fb985f65c479eabc186253ba0c9b00\",\n  \"spec_version\": \"draft-mih-scitt-agent-action-capsule-05\"\n}"
    },
    {
-    "at": "data-count=0 data-coverage=uncheckpointed",
-    "text": "0 records uncheckpointed of 2 records supplied"
-   },
-   {
     "at": ".td-n",
     "text": "3"
    },
@@ -90334,14 +89718,6 @@
     "text": "not recorded"
    },
    {
-    "at": "data-td-module=",
-    "text": "Wording pack"
-   },
-   {
-    "at": ".cv-mono data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1"
-   },
-   {
     "at": "data-else=whose",
     "text": "Only the holder's side's records are here."
    },
@@ -90408,6 +89784,10 @@
    {
     "at": ".cv-mono",
     "text": "219a493df33b72bc51a70c2eda24f8e8bc664757d73af903752e191a44ad3e63"
+   },
+   {
+    "at": "data-td-closing=",
+    "text": "These records are unchanged and signed by the keys named in the deal. Not that what they say is true. This copy leaves out names, payees and contact."
    },
    {
     "at": ".td data-technical-details=",
@@ -91468,11 +90848,11 @@
    },
    {
     "at": ".td-pill np data-status=NOT_PRESENT",
-    "text": "NOT_PRESENT"
+    "text": "NOT_PRESENT 1"
    },
    {
     "at": ".td-pill pass data-status=PASS",
-    "text": "PASS"
+    "text": "PASS 1"
    },
    {
     "at": ".td-count data-status=NOT_PRESENT",
@@ -91724,10 +91104,6 @@
     "text": "{\n  \"action_id\": \"deal/1a9971b945673083a97a167689bcff0b#2\",\n  \"action_type\": \"fyi\",\n  \"assurance\": {\n    \"attestation_mode\": \"self_attested\",\n    \"effect_mode\": \"not_applicable\",\n    \"ledger_mode\": \"standalone\"\n  },\n  \"canonicalization_id\": \"jcs\",\n  \"capsule_id\": \"53a651656dc9f6dec9bec2edf40fe92e39bb120bedc5b94f8bc8d32039a5205f\",\n  \"developer\": \"capsulectl-deal\",\n  \"format_version\": \"4\",\n  \"key_id\": \"219a493df33b72bc51a70c2eda24f8e8bc664757d73af903752e191a44ad3e63\",\n  \"model_attestation\": {\n    \"compute_attestation\": {\n      \"agent_input_digest\": \"c68ea2505536a56bbfcef921594aed1fc3a30b0bf6f0b7095d6bd39955a4adcf\"\n    }\n  },\n  \"operator\": \"deal\",\n  \"references\": [\n    {\n      \"digest\": \"264ca54a85e5fd8bedff1680908198a037d07e004f22d6ac2caaf98e790ffd3e\",\n      \"digest_alg\": \"SHA-256\",\n      \"type\": \"agent-action-capsule\"\n    }\n  ],\n  \"signature\": \"d284584ca30378236170706c69636174696f6e2f6167656e742d616374696f6e2d63617073756c652d6964045820219a493df33b72bc51a70c2eda24f8e8bc664757d73af903752e191a44ad3e630127a0582053a651656dc9f6dec9bec2edf40fe92e39bb120bedc5b94f8bc8d32039a5205f58407f440551b145c6e7b98240aa70c3147af1a1e2aee696d810d3ee51c857d27d9e440a95e3bd13dd2ab20e4b8a65ede9c798fb985f65c479eabc186253ba0c9b00\",\n  \"spec_version\": \"draft-mih-scitt-agent-action-capsule-05\"\n}"
    },
    {
-    "at": "data-count=0 data-coverage=uncheckpointed",
-    "text": "0 records uncheckpointed of 2 records supplied"
-   },
-   {
     "at": ".td-n",
     "text": "3"
    },
@@ -91871,14 +91247,6 @@
     "text": "not recorded"
    },
    {
-    "at": "data-td-module=",
-    "text": "Wording pack"
-   },
-   {
-    "at": ".cv-mono data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1"
-   },
-   {
     "at": "data-else=whose",
     "text": "Only the holder's side's records are here."
    },
@@ -91945,6 +91313,10 @@
    {
     "at": ".cv-mono",
     "text": "219a493df33b72bc51a70c2eda24f8e8bc664757d73af903752e191a44ad3e63"
+   },
+   {
+    "at": "data-td-closing=",
+    "text": "These records are unchanged and signed by the keys named in the deal. Not that what they say is true. This copy leaves out names, payees and contact."
    },
    {
     "at": ".td data-technical-details=",
@@ -93113,11 +92485,11 @@
    },
    {
     "at": ".td-pill np data-status=NOT_PRESENT",
-    "text": "NOT_PRESENT"
+    "text": "NOT_PRESENT 1"
    },
    {
     "at": ".td-pill pass data-status=PASS",
-    "text": "PASS"
+    "text": "PASS 2"
    },
    {
     "at": ".td-count data-status=NOT_PRESENT",
@@ -93408,10 +92780,6 @@
     "text": "ShownShown"
    },
    {
-    "at": "data-count=0 data-coverage=uncheckpointed",
-    "text": "0 records uncheckpointed of 3 records supplied"
-   },
-   {
     "at": ".td-n",
     "text": "3"
    },
@@ -93555,14 +92923,6 @@
     "text": "not recorded"
    },
    {
-    "at": "data-td-module=",
-    "text": "Wording pack"
-   },
-   {
-    "at": ".cv-mono data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1"
-   },
-   {
     "at": "data-else=whose",
     "text": "Only the holder's side's records are here."
    },
@@ -93629,6 +92989,10 @@
    {
     "at": ".cv-mono",
     "text": "328ae2923dbf10e77f2b511948adb00e0a57a323663ff872242d2f9aa49a4e5e"
+   },
+   {
+    "at": "data-td-closing=",
+    "text": "These records are unchanged and signed by the keys named in the deal. Not that what they say is true. This copy leaves out names, payees and contact."
    },
    {
     "at": ".td data-technical-details=",
@@ -94797,11 +94161,11 @@
    },
    {
     "at": ".td-pill np data-status=NOT_PRESENT",
-    "text": "NOT_PRESENT"
+    "text": "NOT_PRESENT 1"
    },
    {
     "at": ".td-pill pass data-status=PASS",
-    "text": "PASS"
+    "text": "PASS 2"
    },
    {
     "at": ".td-count data-status=NOT_PRESENT",
@@ -95092,10 +94456,6 @@
     "text": "ShownShown"
    },
    {
-    "at": "data-count=0 data-coverage=uncheckpointed",
-    "text": "0 records uncheckpointed of 3 records supplied"
-   },
-   {
     "at": ".td-n",
     "text": "3"
    },
@@ -95239,14 +94599,6 @@
     "text": "not recorded"
    },
    {
-    "at": "data-td-module=",
-    "text": "Wording pack"
-   },
-   {
-    "at": ".cv-mono data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1"
-   },
-   {
     "at": "data-else=whose",
     "text": "Only the holder's side's records are here."
    },
@@ -95313,6 +94665,10 @@
    {
     "at": ".cv-mono",
     "text": "328ae2923dbf10e77f2b511948adb00e0a57a323663ff872242d2f9aa49a4e5e"
+   },
+   {
+    "at": "data-td-closing=",
+    "text": "These records are unchanged and signed by the keys named in the deal. Not that what they say is true. This copy leaves out names, payees and contact."
    },
    {
     "at": ".td data-technical-details=",
@@ -96481,11 +95837,11 @@
    },
    {
     "at": ".td-pill np data-status=NOT_PRESENT",
-    "text": "NOT_PRESENT"
+    "text": "NOT_PRESENT 1"
    },
    {
     "at": ".td-pill pass data-status=PASS",
-    "text": "PASS"
+    "text": "PASS 2"
    },
    {
     "at": ".td-count data-status=NOT_PRESENT",
@@ -96776,10 +96132,6 @@
     "text": "ShownShown"
    },
    {
-    "at": "data-count=0 data-coverage=uncheckpointed",
-    "text": "0 records uncheckpointed of 3 records supplied"
-   },
-   {
     "at": ".td-n",
     "text": "3"
    },
@@ -96923,14 +96275,6 @@
     "text": "not recorded"
    },
    {
-    "at": "data-td-module=",
-    "text": "Wording pack"
-   },
-   {
-    "at": ".cv-mono data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1"
-   },
-   {
     "at": "data-else=whose",
     "text": "Only the holder's side's records are here."
    },
@@ -96997,6 +96341,10 @@
    {
     "at": ".cv-mono",
     "text": "328ae2923dbf10e77f2b511948adb00e0a57a323663ff872242d2f9aa49a4e5e"
+   },
+   {
+    "at": "data-td-closing=",
+    "text": "These records are unchanged and signed by the keys named in the deal. Not that what they say is true. This copy leaves out names, payees and contact."
    },
    {
     "at": ".td data-technical-details=",
@@ -98417,11 +97765,11 @@
    },
    {
     "at": ".td-pill np data-status=NOT_PRESENT",
-    "text": "NOT_PRESENT"
+    "text": "NOT_PRESENT 1"
    },
    {
     "at": ".td-pill pass data-status=PASS",
-    "text": "PASS"
+    "text": "PASS 4"
    },
    {
     "at": ".td-count data-status=NOT_PRESENT",
@@ -98849,10 +98197,6 @@
     "text": "ShownShown"
    },
    {
-    "at": "data-count=0 data-coverage=uncheckpointed",
-    "text": "0 records uncheckpointed of 5 records supplied"
-   },
-   {
     "at": ".td-n",
     "text": "3"
    },
@@ -99083,14 +98427,6 @@
     "text": "not recorded"
    },
    {
-    "at": "data-td-module=",
-    "text": "Wording pack"
-   },
-   {
-    "at": ".cv-mono data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1"
-   },
-   {
     "at": "data-else=whose",
     "text": "Only the holder's side's records are here."
    },
@@ -99157,6 +98493,10 @@
    {
     "at": ".cv-mono",
     "text": "240f04255268e0ca0626ed8dec5ea973f28ab1d9c418e567fa95a5f6ae517aba"
+   },
+   {
+    "at": "data-td-closing=",
+    "text": "These records are unchanged and signed by the keys named in the deal. Not that what they say is true. This copy leaves out names, payees and contact."
    },
    {
     "at": ".td data-technical-details=",
@@ -100577,11 +99917,11 @@
    },
    {
     "at": ".td-pill np data-status=NOT_PRESENT",
-    "text": "NOT_PRESENT"
+    "text": "NOT_PRESENT 1"
    },
    {
     "at": ".td-pill pass data-status=PASS",
-    "text": "PASS"
+    "text": "PASS 4"
    },
    {
     "at": ".td-count data-status=NOT_PRESENT",
@@ -101009,10 +100349,6 @@
     "text": "ShownShown"
    },
    {
-    "at": "data-count=0 data-coverage=uncheckpointed",
-    "text": "0 records uncheckpointed of 5 records supplied"
-   },
-   {
     "at": ".td-n",
     "text": "3"
    },
@@ -101243,14 +100579,6 @@
     "text": "not recorded"
    },
    {
-    "at": "data-td-module=",
-    "text": "Wording pack"
-   },
-   {
-    "at": ".cv-mono data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1"
-   },
-   {
     "at": "data-else=whose",
     "text": "Only the holder's side's records are here."
    },
@@ -101317,6 +100645,10 @@
    {
     "at": ".cv-mono",
     "text": "240f04255268e0ca0626ed8dec5ea973f28ab1d9c418e567fa95a5f6ae517aba"
+   },
+   {
+    "at": "data-td-closing=",
+    "text": "These records are unchanged and signed by the keys named in the deal. Not that what they say is true. This copy leaves out names, payees and contact."
    },
    {
     "at": ".td data-technical-details=",
@@ -102737,11 +102069,11 @@
    },
    {
     "at": ".td-pill np data-status=NOT_PRESENT",
-    "text": "NOT_PRESENT"
+    "text": "NOT_PRESENT 1"
    },
    {
     "at": ".td-pill pass data-status=PASS",
-    "text": "PASS"
+    "text": "PASS 4"
    },
    {
     "at": ".td-count data-status=NOT_PRESENT",
@@ -103169,10 +102501,6 @@
     "text": "ShownShown"
    },
    {
-    "at": "data-count=0 data-coverage=uncheckpointed",
-    "text": "0 records uncheckpointed of 5 records supplied"
-   },
-   {
     "at": ".td-n",
     "text": "3"
    },
@@ -103403,14 +102731,6 @@
     "text": "not recorded"
    },
    {
-    "at": "data-td-module=",
-    "text": "Wording pack"
-   },
-   {
-    "at": ".cv-mono data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1"
-   },
-   {
     "at": "data-else=whose",
     "text": "Only the holder's side's records are here."
    },
@@ -103477,6 +102797,10 @@
    {
     "at": ".cv-mono",
     "text": "240f04255268e0ca0626ed8dec5ea973f28ab1d9c418e567fa95a5f6ae517aba"
+   },
+   {
+    "at": "data-td-closing=",
+    "text": "These records are unchanged and signed by the keys named in the deal. Not that what they say is true. This copy leaves out names, payees and contact."
    },
    {
     "at": ".td data-technical-details=",
@@ -104803,7 +104127,7 @@
    },
    {
     "at": "data-td-cell=place data-td-module=",
-    "text": "The seller"
+    "text": "the other side's book"
    },
    {
     "at": ".td-cov",
@@ -104812,10 +104136,6 @@
    {
     "at": ".cv-rcpt-halflink data-half-link=",
     "text": "Open the other side's agreement"
-   },
-   {
-    "at": "data-count=0 data-coverage=uncheckpointed",
-    "text": "0 records uncheckpointed of 1 record supplied"
    },
    {
     "at": ".td-n",
@@ -104945,14 +104265,6 @@
     "text": "not recorded"
    },
    {
-    "at": "data-td-module=",
-    "text": "Wording pack"
-   },
-   {
-    "at": ".cv-mono data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1"
-   },
-   {
     "at": ".cv-rcpt-chip cv-rcpt-chip--holder data-book-chip=holder",
     "text": "Your book"
    },
@@ -104963,10 +104275,6 @@
    {
     "at": "data-else=whose",
     "text": "Only your side's records are here. The seller keeps its own copy, signed by them."
-   },
-   {
-    "at": "data-else=half",
-    "text": "This copy carries the seller's signed agreement. It covers their agreement only, not anything after it."
    },
    {
     "at": ".cv-muted data-local=start",
@@ -105010,15 +104318,15 @@
    },
    {
     "at": ".cv-muted",
-    "text": "The other side keeps its own record of this deal."
-   },
-   {
-    "at": ".cv-muted",
     "text": "This page's words: wording pack capsuleviewer.receipt.wording.en/v1, sha256 <PACK_SHA256>."
    },
    {
     "at": ".cv-muted",
     "text": "This page's words: wording pack capsuleviewer.dealing.wording/v0, sha256 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878."
+   },
+   {
+    "at": "data-td-closing=",
+    "text": "These records are unchanged since sealed and signed by the keys named in the deal. Not that what they say is true, that the goods arrived, or who owns each key."
    },
    {
     "at": ".td data-technical-details=",
@@ -106333,7 +105641,7 @@
    },
    {
     "at": "data-td-cell=place data-td-module=",
-    "text": "The other side"
+    "text": "the other side's book"
    },
    {
     "at": ".td-cov",
@@ -106342,10 +105650,6 @@
    {
     "at": ".cv-rcpt-halflink data-half-link=",
     "text": "Open the other side's agreement"
-   },
-   {
-    "at": "data-count=0 data-coverage=uncheckpointed",
-    "text": "0 records uncheckpointed of 1 record supplied"
    },
    {
     "at": ".td-n",
@@ -106475,20 +105779,8 @@
     "text": "not recorded"
    },
    {
-    "at": "data-td-module=",
-    "text": "Wording pack"
-   },
-   {
-    "at": ".cv-mono data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1"
-   },
-   {
     "at": "data-else=whose",
     "text": "Only the holder's side's records are here."
-   },
-   {
-    "at": "data-else=half",
-    "text": "This copy carries the other side's signed agreement. It covers their agreement only, not anything after it."
    },
    {
     "at": ".cv-muted data-local=start",
@@ -106541,6 +105833,10 @@
    {
     "at": ".cv-muted",
     "text": "This page's words: wording pack capsuleviewer.dealing.wording/v0, sha256 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878."
+   },
+   {
+    "at": "data-td-closing=",
+    "text": "These records are unchanged and signed by the keys named in the deal. Not that what they say is true. This copy leaves out names, payees and contact."
    },
    {
     "at": ".td data-technical-details=",
@@ -107851,7 +107147,7 @@
    },
    {
     "at": "data-td-cell=place data-td-module=",
-    "text": "The other side"
+    "text": "the other side's book"
    },
    {
     "at": ".td-cov",
@@ -107860,10 +107156,6 @@
    {
     "at": ".cv-rcpt-halflink data-half-link=",
     "text": "Open the other side's agreement"
-   },
-   {
-    "at": "data-count=0 data-coverage=uncheckpointed",
-    "text": "0 records uncheckpointed of 1 record supplied"
    },
    {
     "at": ".td-n",
@@ -107993,20 +107285,8 @@
     "text": "not recorded"
    },
    {
-    "at": "data-td-module=",
-    "text": "Wording pack"
-   },
-   {
-    "at": ".cv-mono data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1"
-   },
-   {
     "at": "data-else=whose",
     "text": "Only the holder's side's records are here."
-   },
-   {
-    "at": "data-else=half",
-    "text": "This copy carries the other side's signed agreement. It covers their agreement only, not anything after it."
    },
    {
     "at": ".cv-muted data-local=start",
@@ -108059,6 +107339,10 @@
    {
     "at": ".cv-muted",
     "text": "This page's words: wording pack capsuleviewer.dealing.wording/v0, sha256 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878."
+   },
+   {
+    "at": "data-td-closing=",
+    "text": "These records are unchanged and signed by the keys named in the deal. Not that what they say is true. This copy leaves out names, payees and contact."
    },
    {
     "at": ".td data-technical-details=",
