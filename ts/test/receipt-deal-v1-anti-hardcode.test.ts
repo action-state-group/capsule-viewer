@@ -100,6 +100,8 @@ describe("the anti-hardcode check refuses text that is not the pack's or the cop
     for (const selector of [
       "[data-core-slot] summary [data-td-cell=name] [data-src]",
       "[data-core-slot] details[data-td-term] .td-rb [data-src]",
+      "[data-core-slot] h3.td-h > [data-src]",
+      "[data-core-slot] .td-foot dt > [data-src]",
     ]) {
       const p = await ruledPage();
       const node = p.regions

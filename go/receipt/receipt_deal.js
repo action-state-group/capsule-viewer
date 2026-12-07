@@ -4869,7 +4869,8 @@
     });
     // The records table and the file's facts are taken apart: their cells and values are what moves.
     each(records[0].querySelectorAll("[data-td-cell], .td-head > *"), mark);
-    each(about[0].querySelectorAll('[data-inventory="facts"] dd > *'), mark);
+    each(about[0].querySelectorAll('[data-inventory="facts"] dd > *, [data-inventory="facts"] .cv-rcpt-field:not([data-about]) dt > *'), mark);
+    each(terms[0].querySelectorAll(":scope > .cv-section__title > *"), mark);
     return parts.concat(half === null ? [] : [half.page]);
   };
   // One line per sealed record: what it is, whose book and which entry, and what only this module reads of it (its

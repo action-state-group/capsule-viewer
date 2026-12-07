@@ -1242,10 +1242,9 @@ function renderDealTechnicalDetails(
     node.remove();
     return out;
   };
-  const title = (name: string, fallback: string): string =>
-    part(name)?.querySelector(":scope > .cv-section__title")?.textContent ??
-    fallback;
-  const termsHeading = title("terms", "");
+  const termsHeading =
+    part("terms")?.querySelector(":scope > .cv-section__title")?.firstChild ??
+    "";
   const recordsPart = part("records");
   const records = dealRecordRows(core.records, recordsPart, core.group);
   recordsPart?.remove();
@@ -1262,7 +1261,7 @@ function renderDealTechnicalDetails(
   const extra = new Map<number, Node[]>([[11, [countersigned]]]);
   const half = content("half");
   if (half.length > 0) extra.set(9, half);
-  const about: (readonly [string, string | Node])[] = [];
+  const about: (readonly [string | Node, string | Node])[] = [];
   const aboutNodes = content("about");
   const holder = element("div");
   holder.append(...aboutNodes);
@@ -1271,13 +1270,13 @@ function renderDealTechnicalDetails(
   const notes = holder.querySelector<HTMLElement>("[data-td-notes]");
   // Fingerprint and what it was checked against first, under the names every page gives them; the deal's own rows
   // (its log, producer and wording pack) follow the shared ones.
-  const own: (readonly [string, string | Node])[] = [];
+  const own: (readonly [string | Node, string | Node])[] = [];
   for (const field of facts?.querySelectorAll<HTMLElement>(".cv-rcpt-field") ??
     []) {
     const value = field.querySelector("dd")!.firstChild ?? "";
     const shared = field.dataset.about;
     if (shared === undefined)
-      own.push([field.querySelector("dt")!.textContent ?? "", value]);
+      own.push([field.querySelector("dt")!.firstChild ?? "", value]);
     else about.push([w.t(`technical.about.${shared}`), value]);
   }
   about.push(
@@ -1320,7 +1319,15 @@ function renderDealTechnicalDetails(
     records: records.node,
     ...(terms.length === 0
       ? {}
-      : { terms: { heading: termsHeading, nodes: terms } }),
+      : {
+          terms: {
+            heading:
+              typeof termsHeading === "string"
+                ? document.createTextNode(termsHeading)
+                : termsHeading,
+            nodes: terms,
+          },
+        }),
     aboutHeading: w.t("technical.about.h"),
     about,
     closing,

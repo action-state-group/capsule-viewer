@@ -40,12 +40,13 @@ export interface TechnicalDetailsSections {
   readonly records: HTMLElement;
   /** Section 3, a deal's terms: its heading and the term rows, as the deal's module drew them. */
   readonly terms?: {
-    readonly heading: string;
+    /** The module's own title node, so its source mark stays. */
+    readonly heading: Node;
     readonly nodes: readonly Node[];
   };
   readonly aboutHeading: string;
   /** Label and value of each "About this file" row, in order; a row with no value is not drawn. */
-  readonly about: readonly (readonly [string, string | Node])[];
+  readonly about: readonly (readonly [string | Node, string | Node])[];
   /** The one line that says how to run the check yourself: label and the host's command, or undefined. */
   readonly recheck?: { readonly label: string; readonly command: string };
   /** A deal's own re-check block (its commands, what to expect and the proof file), in place of `recheck`. */
@@ -211,7 +212,7 @@ export function renderLadderRows(
 }
 
 /** One `<h3>` of the section, numbered as v15 numbers them. */
-function heading(n: number, text: string): HTMLElement {
+function heading(n: number, text: string | Node): HTMLElement {
   const h = el("h3", "td-h");
   h.append(el("span", "td-n", String(n)), text);
   return h;
@@ -279,7 +280,9 @@ export function renderTechnicalDetails(
   const dl = el("dl", "td-foot");
   dl.dataset.about = "";
   for (const [label, value] of sections.about) {
-    dl.append(el("dt", "", label));
+    const dt = el("dt", "");
+    dt.append(label);
+    dl.append(dt);
     const dd = el("dd");
     // A long hex value (a fingerprint, a digest) breaks anywhere; prose breaks only between words.
     if (typeof value === "string" && /^[0-9a-f]{40,}/u.test(value))
