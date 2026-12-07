@@ -21,6 +21,9 @@ check() { # name, changed paths, expected output
   [ "$got" = "$3" ] || { printf 'ts-touched-test: %s: got [%s], want [%s]\n' "$1" "$got" "$3" >&2; exit 1; }
 }
 echo '// built to dist/evidence-graph.iife.js' > "$work/ts/src/browser.ts"
+echo 'readFileSync(new URL("./shell.html", import.meta.url))' > "$work/ts/src/emitter.ts"
+: > "$work/ts/src/shell.html"
+check "a source that reads a template" ts/src/shell.html $'src/emitter.ts\nsrc/shell.html'
 check "a source comment naming a file is not a reader" go/pageruntime/evidence-graph.iife.js ""
 check "a changed module" ts/src/a.ts "src/a.ts"
 check "a fixture names its reader" ts/test/testdata/specs.json $'test/chart.test.ts\ntest/testdata/specs.json'
