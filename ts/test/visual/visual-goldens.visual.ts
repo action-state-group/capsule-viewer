@@ -575,6 +575,47 @@ describe("the pixel goldens of the page kinds, and the block-gap guard (#879, #1
       }
     });
 
+    it("on a phone a tile's number touching its caption fails, read back as zero side by side", async () => {
+      const tab = await open(report(), 393, "light", {
+        selector: ".cv-strip .agg-bucket.met b",
+        property: "margin-right",
+        value: "0px",
+      });
+      try {
+        const xPair: GapPair = {
+          above: ".cv-strip .agg-bucket.met b",
+          below: ".cv-strip .agg-bucket.met .agg-cap",
+          scale: "group",
+          axis: "x",
+        };
+        const measures = await tab.evaluate(measureGaps, [xPair]);
+        expect(Math.abs(measures[0]!.gap ?? NaN)).toBeLessThanOrEqual(0.5);
+        const violations = await gaps(tab, report(), 393, "light");
+        expect(violations).toHaveLength(1);
+        expect(violations[0]).toContain("side by side");
+        expect(violations[0]).toContain("under the 12 px minimum");
+      } finally {
+        await tab.context().close();
+      }
+    });
+
+    it("an oversized gap fails too: 130 px of padding under the report's last line is read back and rejected", async () => {
+      const tab = await open(report(), 1280, "light", {
+        selector: "#app",
+        property: "padding-bottom",
+        value: "130px",
+      });
+      try {
+        const violations = await gaps(tab, report(), 1280, "light");
+        expect(violations.length).toBeGreaterThanOrEqual(1);
+        expect(violations.join("\n")).toContain("px maximum");
+        expect(violations.join("\n")).toContain("p.trust-close");
+        expect(violations.join("\n")).toContain("aac-banner");
+      } finally {
+        await tab.context().close();
+      }
+    });
+
     it("a listed block that is not on the page fails, so a renamed block cannot slip past", async () => {
       const tab = await open(report(), 1280, "light");
       try {

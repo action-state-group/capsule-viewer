@@ -27,7 +27,7 @@ import {
 } from "../../src/emitter.js";
 import { historyViewDocument } from "../../src/history-view.js";
 import { sealEvidenceBundle } from "./sealed-bundle.js";
-import type { GapPair } from "./layout-checks.js";
+import { PAGE_END, type GapPair } from "./layout-checks.js";
 // @ts-expect-error the viewer's own JS test helper, untyped
 import { standInContext } from "../../../js-tests/aacContext.js";
 import {
@@ -208,6 +208,13 @@ const REPORT_GAPS: readonly GapPair[] = [
     'section.trust.front-card[data-section="trust"]',
   ),
 ];
+/** The case cards of the day view are a stack of blocks, one group step apart in the case-set look. */
+const CASE_CARD_STACK: GapPair = {
+  above: "details.lv2.conv[data-case-card]",
+  below: "details.lv2.conv[data-case-card]",
+  scale: "group",
+  each: true,
+};
 /** The case-set look's blocks and the lines of its groups (docs/design/report-visual-redesign.md section 4). */
 const CASE_SET_GAPS: readonly GapPair[] = [
   pair('header[data-presentation="header"]', ".cv-strip"),
@@ -221,25 +228,36 @@ const CASE_SET_GAPS: readonly GapPair[] = [
   pair(".cv-legend-toggles", ".cv-legend-note", "group"),
   pair(".cv-legend-note", ".cv-legend-sources", "group"),
   pair(".cv-legend", "details.cv-checked"),
-  // The summary tiles' number and caption never touch: side by side on a phone, stacked beside it.
-  {
-    above: ".cv-strip .agg-bucket.met b",
-    below: ".cv-strip .agg-bucket.met .agg-cap",
-    scale: "group",
-    axis: "x",
-    maxWidth: 640,
-  },
+  CASE_CARD_STACK,
+  // Each summary tile's number and caption never touch: side by side on a phone.
+  ...(["met", "not_met", "not_evaluable", "out_of_scope"] as const).map(
+    (verdict): GapPair => ({
+      above: `.cv-strip .agg-bucket.${verdict} b`,
+      below: `.cv-strip .agg-bucket.${verdict} .agg-cap`,
+      scale: "group",
+      axis: "x",
+      maxWidth: 640,
+    }),
+  ),
 ];
 /** What only the airline week page draws: the contract note under the tiles and the producer's note. */
 const AIRLINE_CASE_SET_GAPS: readonly GapPair[] = [
-  pair(".cv-strip .agg-bucket.out_of_scope", ".cv-strip .agg-fact", "group"),
+  pair(".cv-strip .agg-buckets", ".cv-strip .agg-fact", "group"),
   pair('section.trust.front-card[data-section="trust"]', "aside.pnote"),
   pair("aside.pnote", "section.sec.rp"),
 ];
 /** A page with evidencebook's case-set notice after #app: the report, then the notice. */
 const NOTICE_AFTER: readonly GapPair[] = [
   pair("#app", ".aac-banner[data-case-set]"),
+  // The report's last line and the notice under it sit one block step apart, not a page's bottom padding more (#1078).
+  { ...pair("p.trust-close", ".aac-banner[data-case-set]"), max: 32 },
 ];
+/** The last block on a case-set page stands clear of the page's end, and not by a whole screen. */
+const PAGE_END_GAP: GapPair = {
+  above: "p.trust-close, .aac-banner[data-case-set]",
+  below: PAGE_END,
+  max: 64,
+};
 
 const RECEIPTS: readonly {
   id: string;
@@ -448,6 +466,7 @@ export function visualPages(): VisualPage[] {
         ...CASE_SET_GAPS,
         ...AIRLINE_CASE_SET_GAPS,
         ...NOTICE_AFTER,
+        PAGE_END_GAP,
       ],
       probe: "none",
       caseSet: true,
@@ -472,7 +491,7 @@ export function visualPages(): VisualPage[] {
         'figure[data-view="calendar"] table.cv-cal',
         'figure[data-view="calendar"] .cv-legend',
       ],
-      gaps: [...REPORT_GAPS, ...CASE_SET_GAPS, ...NOTICE_AFTER],
+      gaps: [...REPORT_GAPS, ...CASE_SET_GAPS, ...NOTICE_AFTER, PAGE_END_GAP],
       probe: "none",
       caseSet: true,
       html: () => caseSetWeek("eu-case-set-week", true),
@@ -500,6 +519,7 @@ export function visualPages(): VisualPage[] {
           'header[data-presentation="header"]',
         ),
         ...CASE_SET_GAPS,
+        PAGE_END_GAP,
       ],
       html: () => caseSetWeek("airline-case-set-week", "before"),
     },

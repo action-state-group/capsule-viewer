@@ -706,6 +706,8 @@ function caseSetCoreCss(): string {
   return `
 ${B}{background: var(--rpt-page); font-family: var(--rpt-font); color: var(--rpt-ink);}
 ${S}{font-family: var(--rpt-font); font-size: var(--rpt-fs-base); line-height: var(--rpt-lh); padding-bottom: 48px;}
+${S}:has(~ .aac-banner[data-case-set]){padding-bottom: 0;}
+${S} ~ .aac-banner[data-case-set]{margin-bottom: 48px;}
 ${S} :is(h1, h2, h3, h4){font-family: var(--rpt-font-head); letter-spacing: -0.01em;}
 ${S} a{color: var(--rpt-link); text-decoration-color: var(--rpt-link-line); text-underline-offset: 2px;}
 ${S} a:hover{text-decoration-color: currentColor;}
