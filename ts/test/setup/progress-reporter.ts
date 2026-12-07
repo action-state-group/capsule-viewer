@@ -1,7 +1,8 @@
 // A CI log that says where a run is (capsule-viewer#1069): one line when a test
 // file is queued (before its imports run) and one when it ends, and once a
-// minute the files still in flight. Each line carries the machine's available
-// memory, since the stalls seen there ended with the runner lost to starvation.
+// minute the files queued but not ended (a file whose worker died stays there:
+// vitest sends no end for it). Each line carries the machine's available memory,
+// to tell whether memory pressure goes with a lost runner.
 import { readFileSync } from "node:fs";
 import { freemem } from "node:os";
 import type { Reporter, TestModule } from "vitest/node";
@@ -30,13 +31,18 @@ export default class ProgressReporter implements Reporter {
     );
   }
 
+  private notEnded(): string {
+    const now = Date.now();
+    const files = [...this.inFlight].map(
+      ([file, since]) => `${file} (${Math.round((now - since) / 1000)}s)`,
+    );
+    return `queued, not ended: ${files.join(", ") || "none"}`;
+  }
+
   onTestRunStart(): void {
+    this.inFlight.clear();
     this.timer = setInterval(() => {
-      const now = Date.now();
-      const files = [...this.inFlight].map(
-        ([file, since]) => `${file} (${Math.round((now - since) / 1000)}s)`,
-      );
-      this.line(`in flight: ${files.join(", ") || "none"}`);
+      this.line(this.notEnded());
     }, HEARTBEAT_MS);
     this.timer.unref();
   }
@@ -60,5 +66,6 @@ export default class ProgressReporter implements Reporter {
 
   onTestRunEnd(): void {
     clearInterval(this.timer);
+    if (this.inFlight.size > 0) this.line(`run ended; ${this.notEnded()}`);
   }
 }
