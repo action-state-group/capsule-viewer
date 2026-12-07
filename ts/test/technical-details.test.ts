@@ -197,6 +197,13 @@ describe.each(WEEKS)("%s: Technical details", (name) => {
       | undefined;
     const specs = about.textContent!.match(/Chart spec \d+/gu) ?? [];
     expect(specs).toHaveLength(Array.isArray(charts) ? charts.length : 0);
+    // Each row's value is the spec's SHA-256 (with the reason when it was not drawn), never empty.
+    for (const dt of [...about.querySelectorAll("dt")].filter((d) =>
+      /^Chart spec \d+$/u.test(d.textContent ?? ""),
+    ))
+      expect(dt.nextElementSibling!.textContent).toMatch(
+        /^[0-9a-f]{64}( \(not drawn: .+\))?$/u,
+      );
   });
 
   it("builds every record row's body when the whole page is opened, as the static export does", async () => {

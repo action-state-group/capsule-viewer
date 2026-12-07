@@ -148,8 +148,11 @@ export function renderLadderRows(
       if (ids === undefined) continue;
       const line = el("p", "td-count");
       line.dataset.status = state;
-      line.append(el("b", "", state), " ", words.count(ids.length, n));
-      if (ids.length < n && ids.length <= MAX_NAMED)
+      line.append(el("b", "", state));
+      // The witness rung is the checkpoint's: AAC's receipt results cover the whole checkpoint, not a record
+      // (#1075), so it states the result once, with the receipt count in its note, and no "N of N records".
+      if (number !== 7) line.append(" ", words.count(ids.length, n));
+      if (number !== 7 && ids.length < n && ids.length <= MAX_NAMED)
         line.append(
           " · ",
           words.records(ids.map((id) => shortHex(id)).join(", ")),
@@ -304,5 +307,7 @@ details[open]>summary .td-chev{transform:rotate(45deg)}
 .td-foot{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 14px;font-size:13px;background:var(--l3-sunken,#f5f5f7);border-radius:12px;padding:12px 14px;margin:0}
 .td-foot dt{color:var(--l3-muted,#8e8e93)}
 .td-foot dd{margin:0;overflow-wrap:break-word}.td-foot code,.td-foot dd.td-hex{overflow-wrap:anywhere}
+/* The report chrome sets word-break:break-all on its own dd and code rules; prose here breaks between words, hex anywhere. */
+html [data-technical-details] .td-foot dd,html [data-technical-details] .td-mono{word-break:normal;overflow-wrap:break-word}html [data-technical-details] .td-foot dd.td-hex,html [data-technical-details] .td-foot code{word-break:break-all;overflow-wrap:anywhere}
 @media (max-width:520px){.td-rb{padding-left:0}.td-rung>summary{grid-template-columns:28px minmax(0,1fr) 18px}.td-rung>summary .td-pills{grid-column:2;grid-row:2;justify-content:flex-start;padding-top:4px}.td-rung>summary .td-chev{grid-column:3;grid-row:1}.td-foot{grid-template-columns:minmax(0,1fr)}.td-foot dd{margin-bottom:6px}.td-rec>summary{grid-template-columns:minmax(0,1fr) 18px}.td-rec>summary>:nth-child(2){display:none}}
 `;
