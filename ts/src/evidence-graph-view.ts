@@ -5411,12 +5411,11 @@ export async function renderEvidenceGraph(
   countersigners?: CountersignerSource,
   options: RenderEvidenceGraphOptions = {},
 ): Promise<void> {
-  // Read once, before any await, so a caller's later change cannot draw the other page; and refused before anything is
-  // drawn: a bad value must never fall back to the page that offers a dispute.
+  // Read once and handed down on its own, so no later read can differ from the one checked; and refused before anything
+  // is drawn: a bad value must never fall back to the page that offers a dispute.
   const { guestRun } = options;
   if (guestRun !== undefined && typeof guestRun !== "boolean")
     throw new TypeError("guestRun must be true, false or undefined");
-  options = { ...options, ...(guestRun === undefined ? {} : { guestRun }) };
   // With no SHA-256 nothing can be verified: say so, never "failed".
   if (!isVerifiedBundleContext(input) && digestCapability() === "none") {
     renderUnableToVerify(
@@ -5434,6 +5433,7 @@ export async function renderEvidenceGraph(
         : withCountersigners(input, countersigners),
       root,
       options,
+      guestRun === true,
     );
   // Verify first. Until the verification result is in hand the page shows
   // `checking` and nothing else, and no module is consulted for a bundle
@@ -5460,10 +5460,12 @@ export async function renderEvidenceGraph(
       options.trust?.checkedAt instanceof Date
         ? options.trust.checkedAt
         : new Date();
-    await renderVerifiedContext(verifiedContext, root, {
-      ...options,
-      trust: { ...options.trust, checkedAt },
-    });
+    await renderVerifiedContext(
+      verifiedContext,
+      root,
+      { ...options, trust: { ...options.trust, checkedAt } },
+      guestRun === true,
+    );
   } catch (err) {
     if (checking.parentNode === root) {
       const other = [...active].find((node) => node !== checking);
@@ -6269,6 +6271,7 @@ async function openReceipt(
   text: string,
   panel: HTMLElement,
   options: RenderEvidenceGraphOptions,
+  guestRun: boolean,
 ): Promise<ReceiptOpen> {
   let bundle: unknown;
   try {
@@ -6304,7 +6307,7 @@ async function openReceipt(
     ...(options.trust?.copy === undefined
       ? {}
       : { trust: { copy: options.trust.copy } }),
-    ...(options.guestRun === true ? { guestRun: true } : {}),
+    ...(guestRun ? { guestRun } : {}),
   });
   return "opened";
 }
@@ -6404,6 +6407,7 @@ async function renderVerifiedContext(
   checkedContext: VerifiedBundleContext,
   root: HTMLElement,
   options: RenderEvidenceGraphOptions,
+  guestRun: boolean,
 ): Promise<void> {
   // capsulectl's report of an x-deal-v1 copy (#405 route 1): a pass is shown
   // as capsulectl's, a fail refuses the copy, any other report is ignored.
@@ -7089,7 +7093,7 @@ async function renderVerifiedContext(
       L2: regions.L2,
       depth,
       ...(options.wording === undefined ? {} : { wording: options.wording }),
-      ...(options.guestRun === true ? { guestRun: true } : {}),
+      ...(guestRun ? { guestRun } : {}),
       trust: {
         ...options.trust,
         copy: copyOf(options),
@@ -7132,7 +7136,7 @@ async function renderVerifiedContext(
             receipts: {
               texts: options.receipts,
               open: (text: string, panel: HTMLElement) =>
-                openReceipt(text, panel, options),
+                openReceipt(text, panel, options, guestRun),
               ...(options.receiptDeals === undefined
                 ? {}
                 : { deals: options.receiptDeals }),

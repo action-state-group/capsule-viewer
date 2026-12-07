@@ -130,6 +130,7 @@ describe("#1110: a guest run offers no dispute", () => {
     expect(text(guest.L0, "[data-top-line]")).toBe("Ruled: Delivery not met");
     expect(text(guest.L0, '[data-tile="state"]')).toBe(text(plain.L0, '[data-tile="state"]'));
     expect(q(guest.L0, '[data-disclosure="adjudicator"]')).not.toBeNull();
+    expect(q(plain.L0, '[data-surface="about"]')).not.toBeNull();
     expect(text(guest.L0, '[data-surface="about"]')).toBe(text(plain.L0, '[data-surface="about"]'));
     expect(q(guest.L0, '[data-surface="challenge"]')).toBeNull();
     expect(q(guest.L0, '[data-tile="challenge"]')).toBeNull();
@@ -145,6 +146,7 @@ describe("#1110: a guest run offers no dispute", () => {
     // The window ended before the status time, so the default tile is the ended one.
     expect(text(challenged.plain.L0, '[data-tile="challenge"]')).toContain("Either side could challenge until");
     expect(q(challenged.guest.L0, '[data-tile="challenge"]')).toBeNull();
+    expect(q(challenged.plain.L0, '[data-callout="challenged"]')).not.toBeNull();
     expect(text(challenged.guest.L0, '[data-callout="challenged"]')).toBe(text(challenged.plain.L0, '[data-callout="challenged"]'));
     const disputed = await twice((c) => ({ ...keep({ settled: false })(c), rows: c.rows.map((r) => ({ ...r, status: "in_dispute" })) }), open);
     expect(text(disputed.guest.L0, "[data-top-line]")).toBe("In dispute before the adjudicator");
