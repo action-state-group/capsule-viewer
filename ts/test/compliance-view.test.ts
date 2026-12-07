@@ -1498,6 +1498,6 @@ it("a case-set EU page draws each session card's conversation once, in the spot 
     '[data-column="happened"] a.chat-records',
   );
   expect(links).toHaveLength(2);
-  for (const link of links) expect(link.getAttribute("href")).toMatch(/^#/u);
-  expect(record).toBeTruthy();
+  for (const link of links)
+    expect(link.getAttribute("href")).toBe(`#${recordAddress(record)}`);
 });
