@@ -74,7 +74,8 @@ git fetch -q origin main
 base="$(git merge-base HEAD origin/main)"
 # What this change touches, uncommitted and new files included; read before the
 # runtime staging below rewrites go/pageruntime.
-{ git diff --name-only --no-renames "$base"; git ls-files --others --exclude-standard; } | sort -u > "$tmp/changed"
+{ git -c core.quotePath=false diff --name-only --no-renames "$base"
+  git -c core.quotePath=false ls-files --others --exclude-standard; } | sort -u > "$tmp/changed"
 touched() { grep -qE "$1" "$tmp/changed"; }
 
 # ci.yml: pageruntime. It checks the committed runtime, so it runs before the

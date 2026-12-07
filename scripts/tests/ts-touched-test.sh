@@ -20,6 +20,8 @@ check() { # name, changed paths, expected output
   got="$(cd "$work" && printf '%s\n' $2 | "$script")"
   [ "$got" = "$3" ] || { printf 'ts-touched-test: %s: got [%s], want [%s]\n' "$1" "$got" "$3" >&2; exit 1; }
 }
+echo '// built to dist/evidence-graph.iife.js' > "$work/ts/src/browser.ts"
+check "a source comment naming a file is not a reader" go/pageruntime/evidence-graph.iife.js ""
 check "a changed module" ts/src/a.ts "src/a.ts"
 check "a fixture names its reader" ts/test/testdata/specs.json $'test/chart.test.ts\ntest/testdata/specs.json'
 check "a file outside ts/ names its reader" go/receipt/receipt.css "test/css.test.ts"
