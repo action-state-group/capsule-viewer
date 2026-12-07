@@ -330,6 +330,9 @@ describe.skipIf(executablePath === undefined)(
                 );
               expect(fields).toHaveLength(width === 393 ? 1 : 2);
               if (width === 1280) expect(fields[0]).toBe(150);
+              expect(
+                await page.evaluate(() => document.documentElement.scrollWidth),
+              ).toBe(width);
             }
             expect(seen.hashes).toBeGreaterThan(0);
             expect(seen.outside).toEqual([]);
