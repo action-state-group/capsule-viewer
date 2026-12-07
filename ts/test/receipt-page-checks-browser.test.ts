@@ -93,7 +93,7 @@ export const KINDS: readonly Kind[] = [
  */
 export const LIMITS: Limits = {
   "keep copy|393": { closed: 2.9, open: 16 },
-  "keep copy|1440": { closed: 2.1, open: 8 },
+  "keep copy|1440": { closed: 2.1, open: 9 },
   "counterparty copy|393": { closed: 3.3, open: 24 },
   "counterparty copy|1440": { closed: 2.3, open: 12 },
   "ruled dispute|393": { closed: 3.9, open: 27 },
@@ -101,7 +101,7 @@ export const LIMITS: Limits = {
   "audit copy|393": { closed: 3.4, open: 21 },
   "audit copy|1440": { closed: 2.3, open: 11 },
   "countersigned copy|393": { closed: 3.1, open: 17 },
-  "countersigned copy|1440": { closed: 2.1, open: 9 },
+  "countersigned copy|1440": { closed: 2.1, open: 10 },
 };
 
 /**
@@ -429,8 +429,9 @@ describe.skipIf(executablePath === undefined)(
       it("a missing boundary or stamp target is its own violation", async () => {
         await fails(
           () => {
-            for (const s of Array.from(document.querySelectorAll("h3,summary")))
-              if (/^\s*For checkers/u.test(s.textContent ?? "")) s.remove();
+            document
+              .querySelector('[data-level="L2"] > details > summary')!
+              .remove();
           },
           "for-checkers-boundary",
           roomy,

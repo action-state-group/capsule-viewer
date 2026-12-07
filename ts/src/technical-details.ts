@@ -2,8 +2,8 @@
 /**
  * The Technical details section (docs/design/sources/technical-details-v15.html,
  * capsule-viewer#693): one renderer, drawn by the outcome report pages (Outcomes
- * and EU, the contract report template) and, for its section 1 only, by the
- * deal receipt inside the core's `data-core-slot`.
+ * and EU, the contract report template) and by the deal receipt inside its
+ * `data-core-slot`, on a full page and from `renderReceipt` alike.
  *
  * Section 1, "How it was checked", is one `<ol>` of rung rows: each a
  * `<details>` whose closed line is the rung's name, what it counts and its
@@ -14,7 +14,7 @@
  * (built by the caller, which owns the record addresses and the bodies it
  * builds only when a row opens). Section 4, "About this file", is one list of
  * the file's fingerprint and what it was checked against. Section 3, Terms, is
- * drawn only for a bundle with a deal, which no report is.
+ * drawn only when the caller has a deal's terms, so never on a report.
  */
 import type { Words } from "./contract-report-wording.js";
 import {
@@ -30,7 +30,7 @@ import {
   type RungStatus,
 } from "./record-page.js";
 
-/** The full section's own parts, which a ladder-only drawing (the receipt's slot) leaves out. */
+/** The full section's own parts. */
 export interface TechnicalDetailsSections {
   readonly ladderHeading: string;
   readonly ladderLede: string;
@@ -38,11 +38,20 @@ export interface TechnicalDetailsSections {
   readonly recordsLede: string;
   /** The core's records list, from `renderRecordsList`. */
   readonly records: HTMLElement;
+  /** Section 3, a deal's terms: its heading and the term rows, as the deal's module drew them. */
+  readonly terms?: {
+    readonly heading: string;
+    readonly nodes: readonly Node[];
+  };
   readonly aboutHeading: string;
   /** Label and value of each "About this file" row, in order; a row with no value is not drawn. */
   readonly about: readonly (readonly [string, string | Node])[];
   /** The one line that says how to run the check yourself: label and the host's command, or undefined. */
   readonly recheck?: { readonly label: string; readonly command: string };
+  /** A deal's own re-check block (its commands, what to expect and the proof file), in place of `recheck`. */
+  readonly recheckNodes?: readonly Node[];
+  /** More lines under a rung, by rung number: the deal's half checks (9) and the countersignatures (11). */
+  readonly rungExtra?: ReadonlyMap<number, readonly Node[]>;
   /** The closing line: what the page proves and does not. */
   readonly closing?: HTMLElement;
   /** Extra nodes under section 2's list (a withheld claim's cited digests). */
@@ -80,6 +89,7 @@ export function renderLadderRows(
     readonly lede?: string;
     /** Every rung row open: a receipt page with no slot for the rows shows its ladder as it always did. */
     readonly open?: boolean;
+    readonly extra?: ReadonlyMap<number, readonly Node[]>;
   },
 ): HTMLElement {
   const n = input.capsuleIds.length;
@@ -184,6 +194,7 @@ export function renderLadderRows(
         body.append(said);
       }
     }
+    body.append(...(heading.extra?.get(number) ?? []));
     body.append(
       el("p", "td-proves", w.t(`record.rung.${number}.proves.${input.voice}`)),
     );
@@ -208,8 +219,8 @@ function heading(n: number, text: string): HTMLElement {
 
 /**
  * The whole Technical details section as a report page draws it: heading, then
- * section 1 (the ladder), 2 (the records), and 4 (about this file). The
- * receipt does not call this; it draws `renderLadderRows` in its own slot.
+ * section 1 (the ladder), 2 (the records), 3 (a deal's terms) and 4 (about this
+ * file).
  */
 export function renderTechnicalDetails(
   input: PageLadderInput,
@@ -224,6 +235,7 @@ export function renderTechnicalDetails(
   const ladderNode = renderLadderRows(input, w, words, {
     title: sections.ladderHeading,
     lede: sections.ladderLede,
+    ...(sections.rungExtra === undefined ? {} : { extra: sections.rungExtra }),
   });
   // v15 numbers the section with its heading above; the card's own title is that heading.
   ladderNode.querySelector(".l3-title")?.remove();
@@ -245,11 +257,23 @@ export function renderTechnicalDetails(
     }
   }
 
+  if (sections.recheckNodes !== undefined) {
+    const box = el("div", "td-leg");
+    box.dataset.recheck = "";
+    box.append(...sections.recheckNodes);
+    root.append(box);
+  }
+
   root.append(heading(2, sections.recordsHeading));
   root.append(el("p", "td-lede", sections.recordsLede));
   root.append(sections.records);
   if (sections.recordsExtra !== undefined)
     root.append(...sections.recordsExtra);
+
+  if (sections.terms !== undefined) {
+    root.append(heading(3, sections.terms.heading));
+    root.append(...sections.terms.nodes);
+  }
 
   root.append(heading(4, sections.aboutHeading));
   const dl = el("dl", "td-foot");
@@ -309,5 +333,14 @@ details[open]>summary .td-chev{transform:rotate(45deg)}
 .td-foot dd{margin:0;overflow-wrap:break-word}.td-foot code,.td-foot dd.td-hex{overflow-wrap:anywhere}
 /* The report chrome sets word-break:break-all on its own dd and code rules; prose here breaks between words, hex anywhere. */
 html [data-technical-details] .td-foot dd,html [data-technical-details] .td-mono{word-break:normal;overflow-wrap:break-word}html [data-technical-details] .td-foot dd.td-hex,html [data-technical-details] .td-foot code{word-break:break-all;overflow-wrap:anywhere}
-@media (max-width:520px){.td-rb{padding-left:0}.td-rung>summary{grid-template-columns:28px minmax(0,1fr) 18px}.td-rung>summary .td-pills{grid-column:2;grid-row:2;justify-content:flex-start;padding-top:4px}.td-rung>summary .td-chev{grid-column:3;grid-row:1}.td-foot{grid-template-columns:minmax(0,1fr)}.td-foot dd{margin-bottom:6px}.td-rec>summary{grid-template-columns:minmax(0,1fr) 18px}.td-rec>summary>:nth-child(2){display:none}}
+.td-head,.td-recs.td-deal .td-rec>summary{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,.9fr) 18px;gap:0 8px;align-items:center}
+.td-head{font-size:12px;color:var(--l3-muted,#8e8e93);margin:0}
+.td-recs.td-deal [data-records=coverage]>li>details>[data-td-cell=body]{padding:0 0 10px}
+.td-term{border-top:1px solid var(--l3-line,#e8e8ed)}
+.td-term>summary{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,.7fr) minmax(0,1.2fr) 18px;gap:0 8px;align-items:center;padding:9px 0;font-size:14px;cursor:pointer;list-style:none}
+.td-term>summary::-webkit-details-marker{display:none}
+.td-term>summary::after{content:"";width:9px;height:9px;border-right:2px solid var(--l3-muted,#8e8e93);border-bottom:2px solid var(--l3-muted,#8e8e93);transform:rotate(-45deg);justify-self:end;margin-right:4px}
+.td-term[open]>summary::after{transform:rotate(45deg)}
+.td-term .td-rb{padding-left:0}
+@media (max-width:520px){.td-head,.td-recs.td-deal .td-rec>summary{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,.9fr) 14px}.td-recs.td-deal .td-rec>summary>:nth-child(2){display:block;font-size:12px}.td-rb{padding-left:0}.td-rung>summary{grid-template-columns:28px minmax(0,1fr) 18px}.td-rung>summary .td-pills{grid-column:2;grid-row:2;justify-content:flex-start;padding-top:4px}.td-rung>summary .td-chev{grid-column:3;grid-row:1}.td-foot{grid-template-columns:minmax(0,1fr)}.td-foot dd{margin-bottom:6px}.td-rec>summary{grid-template-columns:minmax(0,1fr) 18px}.td-recs:not(.td-deal) .td-rec>summary>:nth-child(2){display:none}}
 `;

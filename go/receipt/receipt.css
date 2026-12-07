@@ -115,8 +115,14 @@
 [data-receipt-module] .cv-rcpt-mark--failed { color: var(--cv-color-negative-fg); }
 /* A checker's tables and raw records scroll inside their own box, so every toggle open stays within 15 phone screens (V4). */
 [data-receipt-module="capsuleviewer.receipt.deal/v1"] [data-level="L2"] .cv-table-wrap { max-height: 20rem; overflow: auto; }
-[data-receipt-module="capsuleviewer.receipt.deal/v1"] .cv-checked { max-height: 40rem; overflow: auto; }
+[data-receipt-module="capsuleviewer.receipt.deal/v1"] .cv-checked:not(:has([data-technical-details])) { max-height: 40rem; overflow: auto; }
 [data-receipt-module="capsuleviewer.receipt.deal/v1"] .cv-rcpt-raw { max-height: 12rem; overflow: auto; margin: 0; }
+/* The v15 section (#693) on the receipt's own tokens, so its muted text, panels and rules follow the page's scheme. */
+[data-receipt-module="capsuleviewer.receipt.deal/v1"] [data-technical-details] { --l3-muted: var(--cv-color-text-muted); --l3-sunken: var(--cv-color-surface-sunken); --l3-line: var(--cv-color-border); }
+/* The notes under Terms and About this file are footnotes, in the section's own small muted type. */
+[data-receipt-module="capsuleviewer.receipt.deal/v1"] [data-technical-details] p.cv-muted, [data-receipt-module="capsuleviewer.receipt.deal/v1"] [data-technical-details] [data-td-notes] { font-size: 13px; line-height: 1.45; color: var(--cv-color-text-muted); }
+[data-receipt-module="capsuleviewer.receipt.deal/v1"] [data-technical-details] [data-td-notes] * { font-size: inherit; }
+[data-receipt-module="capsuleviewer.receipt.deal/v1"] [data-technical-details] [data-td-notes] p { margin: 4px 0; }
 [data-receipt-module] .cv-rcpt-closing { margin: 0; font-size: var(--cv-font-size-sm); color: var(--cv-color-text-muted); }
 @media (max-width: 720px) {
   [data-receipt-module] .cv-rcpt-hero, [data-receipt-module] .cv-rcpt-grid { grid-template-columns: minmax(0, 1fr); }
