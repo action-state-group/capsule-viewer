@@ -127,7 +127,7 @@ The layout controls the module's own body. It does not control:
   | --- | --- | --- |
   | `provenance` (who produced, judged and witnessed) | always | `trust` |
   | `judge.named` | has judged claims | `trust` (it names the judge); not `totals.caveats`, whose words count model-judged evaluations without naming the judge (`contract-report-eu-ai-act.en.json:23-25`) |
-  | `judge.placeholder` (a mock judge's verdicts are placeholders) | has claims judged by a mock judge | the core strip's mock-judge mark, drawn first on every page that has one (`core-strip.ts:654-690`), so no layout can omit it; `totals.caveats` repeats it in the EU totals line (u780) |
+  | `judge.placeholder` (a mock or stand-in judge's verdicts are placeholders) | has claims judged by a mock or stand-in judge (`report-provenance.ts:405-439`) | the core strip's placeholder mark, drawn first on every page that has one (`core-strip.ts:654-690`), so no layout can omit it; `totals.caveats` repeats it in the EU totals line (u780) |
   | `checks.human` (who checked the judge, or that nobody did; withheld shown as withheld, one-of-everything R13) | has judged claims | `human-checks`, `judge-checked` |
   | `readiness` (the section [cr] §2 requires for rows not yet in force) | has a claim not yet in force | `not-yet-in-force` |
   | `run.what-ran` (what ran and how to re-run it) | carries the run records the proofs draw | `proofs.what-ran` |
@@ -143,6 +143,8 @@ The layout controls the module's own body. It does not control:
   **A custom layout never shows less than the built-in.** Every way a host
   layout can fail for a Result (a refused pack or document, a missing
   obligation, or not fitting) ends at the default pack's built-in layout,
+  except a duplicate id, which stays refusal only (§6.2) and so draws no
+  layout at all,
   never directly at the bare generic Result page. Only when that built-in
   itself does not fit is the bare page drawn, which is exactly what the page
   shows today for that Result. So no host layout can reach a page with fewer
@@ -697,8 +699,10 @@ capsule-viewer main before the change.
     `human-checks` nor `judge-checked` draws the default pack's built-in
     layout, and the test asserts that the reader sees the human-check
     section and the notice naming `checks.human`; likewise for
-    `run.what-ran` over a Result carrying run records, and for
-    `judge.placeholder` over a mock-judged Result. An equivalent block
+    `run.what-ran` over a Result carrying run records. A custom layout
+    without `totals.caveats` over a mock-judged Result, and over one judged
+    by a stand-in, draws itself, and the reader sees the core strip's
+    placeholder mark: no layout can miss `judge.placeholder`. An equivalent block
     satisfies an obligation (the Outcomes `trust` section naming the judge
     meets `judge.named`); a block whose declared obligation is not shown
     for some parameter or word fails its declaration test (the EU totals
