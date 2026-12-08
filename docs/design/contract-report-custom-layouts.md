@@ -186,7 +186,7 @@ names the JSON pointer:
 | `layout-blocks-api` | a `blocks_api` the runtime does not implement (never "skip what you don't know") |
 | `layout-misplaced-block` | a block placed at a level or view its catalog entry does not allow |
 | `layout-repeated-block` | a block its entry marks single, placed twice |
-| `layout-missing-requirement` | a block whose stated dependency is absent (for example a view block whose cards need `conversation-list` in the All view) |
+| `layout-missing-requirement` | a block whose stated dependency is absent (for example a compact-row block in the All view with no `conversation-list` in that panel to hold its cards) |
 | `layout-no-home` | the All view (`L1`) places no block that gives each claim a row of its own (§6.1, step 3) |
 
 A dependency is checked twice: in the document, and again at render time
@@ -257,7 +257,7 @@ the spec.
 | `totals.caveats` | EU only (`contract-report.ts:518-601`) | |
 | `trust` | `renderTrustSection` (`report-trust.ts:245`), all three | today's `provenanceLines` scope becomes a parameter |
 | `proofs.cases`, `proofs.terms`, `proofs.what-ran`, `proofs.quality`, `proofs.obligations` | `renderReportProofs` in both cards (near copies) | |
-| `conversation-list` | `conversationList` (`report-view-panels.ts:261`) | |
+| `conversation-list` | `conversationList` (`report-view-panels.ts:261`) | the All view's card home; each other view block draws its own panel's card home (report-views.md §6) |
 | `obligation.rows`, `obligation.cards` | Outcomes, EU view sources | view blocks |
 | `day.calendar`, `day.calendar-decorated` | `buildDayView`; EU `decorateCalendar` (`compliance-view.ts:3101`) | view blocks |
 | `contact.history`, `contact.counterparty` | Outcomes subject history (`readSubjectHistory`, `subject-history.ts:165`, gated by the stated copy); `caseContactsOf` | view blocks. `contact.history` reads the producer's `x-*` member holding `subject_history` today: waits on #1193 |
@@ -441,13 +441,17 @@ render:
    another view does not count. Each view block that draws case cards or
    links to them states the block it needs in the All view, and the checker
    holds that (`layout-missing-requirement`), against the blocks active for
-   this Result. Each other view the Result can populate (a view whose block
-   has a source for this Result, [801]) must cover every claim it is about by
-   its own key, as report-views.md §6 says ("every view counts the same
-   claims"), and may link only to targets in its own panel or in the All
-   view's active blocks. When the All view's blocks do
-   not place every claim, or a populated view drops a claim or links to a
-   target no active block draws, the page is drawn as today's unfit card is: the
+   this Result. Every view keeps the contract `docs/design/report-views.md`
+   §6 already sets for the four views, which this note does not restate or
+   relax: each view the Result can populate holds every claim and every
+   conversation's card in its own panel ("One card home per view": the card
+   at most once per view, in that panel's conversation list), a compact row
+   links to the card in its own panel, never to another panel's, and every
+   view counts the same claims. A view block therefore supplies its own
+   panel's card home (the conversation list is drawn per panel, as today),
+   and the fit check runs this contract per populated view. When the All
+   view's blocks do not place every claim, or a populated view breaks that
+   contract, the page is drawn as today's unfit card is: the
    core's generic Result page with the card-unfit notice
    (`evidence-graph-view.ts:4611-4617`). This is today's `claimsFitCard`
    rule (`evidence-graph-view.ts:4537`) made a property of blocks instead of
@@ -534,10 +538,11 @@ capsule-viewer main before the change.
    asserted together: the host pack's title and digest, the layout's id and
    digest, and the statement that the generic Result page drew the page. A
    layout whose All view is complete but whose By obligation block drops a
-   claim, or links to a card no active block draws, is drawn the same way. A
-   layout whose view block needs `conversation-list` without placing it is
-   refused (`layout-missing-requirement`), and so is one whose
-   `conversation-list` is switched off by `when` for this Result.
+   claim, or links to a card that exists only in All obligations and not in
+   its own panel, is drawn the same way. A
+   layout whose All view places compact rows without a `conversation-list`
+   in that panel is refused (`layout-missing-requirement`), and so is one
+   whose `conversation-list` is switched off by `when` for this Result.
 7. **Wrong digest.** `layout.sha256` not matching the document, or a
    `layouts` digest differing from the pack's pin: the host pack is refused
    as a whole, and the page `<title>`, the core strip's words, the body and
@@ -575,8 +580,12 @@ capsule-viewer main before the change.
     a fragment whose pack names a built-in round-trips to the same page.
     `static` (TypeScript only) draws a custom layout with no document carried
     and the same body as `html`. The Go and TypeScript builders write the
-    same `html` and the same `embedded` snippet, bytes and CSP, for the same
-    inputs (`go/emitter/embedded.go:42-53`, [pb] §2.3).
+    same `html` and the same `embedded` snippet bytes, and return the same
+    `scriptSources` and `styleSources` (the snippet carries no CSP; these
+    hash lists are what a host allows, [pb] §2.3,
+    `go/emitter/embedded.go:27-53`); a carried layout renders under a host
+    policy built from those lists alone, with no `'unsafe-inline'`, so a
+    block stylesheet missing from them fails the case.
 15. **Words.** A host pack for a custom layout is refused when it rewords a
     locked line, or when a verdict word of one placed block reads like
     another verdict's word in a different placed block or in the core strip;
