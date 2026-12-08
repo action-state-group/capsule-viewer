@@ -1,0 +1,488 @@
+# Contract-report layouts: one mechanism for the built-in views and a user's own (design note)
+
+Status: design only, for capsule-viewer#1179. No code yet; the implementation
+items are filed from §9 once this note merges. It changes no spec text: §7
+lists the spec sections the implementation changes.
+
+A user can add a contract-report layout of their own without forking
+capsule-viewer, and the three built-in layouts (Outcomes, EU AI Act and
+generic) are added through the same mechanism: each is an ordinary layout
+document that the viewer ships, checked and selected the same way a user's is.
+
+## Sources
+
+| Ref | Where | What it fixes |
+| --- | --- | --- |
+| [1179] | capsule-viewer#1179 body; How ack https://github.com/action-state-group/capsule-viewer/issues/1179#issuecomment-7516840861 | the problem and what is wanted |
+| [ethan-yes] | Ethan 2026-12-08, "要的", logged https://github.com/action-state-group/company-internal-all/issues/224#issuecomment-7516612904 | users can design their own layout |
+| [ethan-same] | Ethan 2026-12-08 on #1179 (https://github.com/action-state-group/capsule-viewer/issues/1179#issuecomment-7516753970): "EU Ai Act 和 outcome，以及 default 都应该是 built in 的 viewer 视图，但是加入的方法应该是跟自定义布局是一样的" | the built-ins stay built in, but are added through the same mechanism as a custom layout |
+| [97] | coordinator decision on capsule-viewer#97, https://github.com/action-state-group/company-internal-all/issues/224#issuecomment-7516477911 | the wording pack the host passes selects the layout; alias-block presence only picks a default pack as a fallback; no company module or contract id enters the tree |
+| [oe] | ops `company-oss` u684 and u685 (Steven 2026-12-01, one-of-everything RULES v1 and v2) | name the component a new thing extends, a new kind of component is a Steven gate; R7 one viewer, no product writes evidence HTML; R15 shared components are neutral; R16 wire formats specified before they ship; R18 Go is the reference for shared components |
+| [801] | ops `neutral` u1635 (Steven 2026-12-02), capsule-viewer#801, `docs/design/report-views.md` §6 | one template with four views of one Result: All obligations, By obligation, By day, By user |
+| [cr] | `spec/contract-report-module-v1.md` §2 (how a module reads the Result), §3 (words), §4 (one contract-report module, registered in place of the built-in) | the rules every layout keeps |
+| [pc] | `spec/presentation-contract-v0.md` §4.3 to §4.5 (resolution, no first-wins), §5 (trust classes), §7.4 (wording packs: closed object, string entries) | |
+| [pb] | `spec/presentation-builder-v0.md` §1 (`wording`, `charts`), §1.1 (availability reasons), §2 (packagings) | how build inputs are carried and stated |
+| [chart] | `docs/design/chart-spec.md`, capsule-viewer#82 | precedent: a page format that is data, checked, and drawn by viewer code; no script from its author reaches the page; a door Sherlock2 confirmed as engineering's call |
+| [code] | capsule-viewer main `0faad755`: `ts/src/contract-report.ts:143-161, 395-751`; `ts/src/contract-report-wording.ts:316-328, 1466-1505, 1715-1755`; `ts/src/evidence-graph-view.ts:4523-4568` (`claimsFitCard`); `ts/src/outcome-report-view.ts:3489` (`drawLines`); `ts/src/compliance-view.ts:3270` (`drawGroups`); `ts/src/generic-report-view.ts:686` (`drawGeneric`) | today's three groupings |
+
+## 1. The problem
+
+The contract-report module has three fixed groupings, `lines` (Outcomes),
+`groups` (EU AI Act) and `generic` ([code] `contract-report.ts:145-152`). A
+wording pack changes words and names one of the three in `layout.grouping`,
+and a host pack whose `layout.grouping` differs from the default pack's is
+refused (`contract-report-wording.ts:1500-1505`). [cr] §4 lets a runtime
+register its own contract-report module only in place of the built-in one,
+since two would be ambiguous ([pc] §4.5). So a user who wants another layout
+must replace or fork the whole module and loses the built-in ones.
+
+Today the three are not alike inside the module either. `contract-report.ts`
+draws a shared frame and then branches on the grouping name in about a dozen
+places: the input union (:145), the frame and stylesheet (:161, :431), which
+claims count as one contract (:367), the default pack (:425), the
+must-have sentence (:477), word keys built as `${grouping}.rtier.*`
+(:481-515, :613), the EU-only totals caveats (:518), the chart slot class
+(:651) and the dispatch to `drawLines`, `drawGroups` or `drawGeneric`
+(:672-702). Which Results a card can draw is a function of the grouping too
+(`claimsFitCard`, `evidence-graph-view.ts:4537`). Any mechanism a user gets
+must remove these branches, or the built-ins keep a path a user's layout
+cannot take [ethan-same].
+
+## 2. Options, simplest first
+
+1. **Do nothing; packs change words only.** Fails [ethan-yes].
+2. **Describe the layout in flat pack entries** (`layout.section.1 = "rules"`,
+   ...). The pack schema stays as it is, since entries are strings ([pc]
+   §7.4). But a layout is a tree (levels, views, parameters), and flat strings
+   encode it badly; the words and the layout could not be reused or pinned
+   apart; and every check would parse ad hoc strings. Rejected.
+3. **A layout document: data, drawn by the viewer** (chosen). A JSON document
+   lists the module's sections in order, each a block from a closed catalog
+   that the viewer draws with its own code. It names no pointer into the
+   bundle and carries no text. The pack names it and pins its bytes. This
+   extends two existing components rather than adding a kind: the
+   contract-report module (the catalog is its parts, made public) and the
+   wording pack (which already selects the layout, [97]); and it follows the
+   chart spec's precedent [chart] for a checked data format drawn by viewer
+   code.
+4. **A code layout**: a module-slot script ([pc] §5.1) that registers a
+   layout into the module. Expressive, and the built-ins could be such
+   plugins. Rejected: code in the page's realm cannot be held to "reads the
+   Result and its pack only" (a pin fixes the bytes, not what they read); it
+   puts evidence HTML in code that is not the viewer's [oe] R7; each layout
+   adds a script and style hash to the page's CSP; and [cr] §2's rules would
+   bind only by trust, never by check.
+5. **A second presentation module beside the built-in.** Two modules that
+   match one descriptor are an ambiguity error ([pc] §4.5), and the
+   descriptor ([pc] §4.2) cannot see the host's pack, so it cannot tell two
+   layouts of one Result apart. Rejected.
+
+Why option 3 is needed rather than option 2: the built-ins must become
+layouts of the same kind [ethan-same], and they are trees of about forty
+parts across four levels and four views (§4). Only a structured document can
+express them.
+
+## 3. What a layout controls, and what stays fixed
+
+The layout controls the module's own body. It does not control:
+
+- the core's L0 strip, the verification banner and the core's verification
+  section in L2 ([pc] §6, §9.1; [cr] §2, summary first);
+- the disclosures [cr] §2 requires of every contract-report page: the
+  refused-wording notice, the must-have totals note (or the note that totals
+  count every requirement), the sealed informational note, the as-of line
+  when any claim carries `applies_from`, and the closing line. These are the
+  module's **frame**: drawn by the module in fixed places whatever the
+  layout, with words from the pack. Today they are drawn for all three
+  groupings (`contract-report.ts:462-615`), so moving them out of the
+  layout's reach changes no built-in page;
+- the view switcher of [801]: every layout has the four views, in that order.
+
+Everything else the module draws today is a block (§4.3).
+
+## 4. The layout document
+
+### 4.1 Shape
+
+```json
+{
+  "layout_version": "contract-report-layout/v1",
+  "id": "org.example.audit-report/v1",
+  "blocks_api": "aac.contract-report-blocks/v1",
+  "levels": {
+    "L0open": [ { "block": "headline.counts" } ],
+    "L0":     [ { "block": "meta.pack" }, { "block": "tiles.cases" } ],
+    "L1":     [ { "block": "rows", "group_by": ["contract_ref", "requirement_prefix"], "split_by_tier": true },
+                { "block": "not-yet-in-force" },
+                { "block": "human-checks" } ],
+    "L2":     [ { "block": "proofs.what-ran" } ]
+  },
+  "views": {
+    "obligation": { "block": "obligation.rows" },
+    "day":        { "block": "day.calendar" },
+    "contact":    { "block": "contact.counterparty" }
+  }
+}
+```
+
+- `layout_version` is the constant `contract-report-layout/v1`.
+- `id` is `<dotted name>/v<major>`, like a module id ([pc] §4.1). The prefix
+  `aac.` is reserved for layouts this repository ships; a carried document
+  with an `aac.` id is refused (`layout-reserved-id`). A new major is a new
+  document.
+- `blocks_api` names the catalog version the document is written against
+  (§4.5).
+- `levels` lists, for each of `L0open`, `L0`, `L1` (the All view's panel)
+  and `L2`, the blocks in drawing order. `views` names, for each of the other
+  three views of [801], the one block that supplies it.
+- Each block entry is `{ "block": <catalog name>, ...parameters }`.
+  Parameters are closed: each is an enum, a list of enum values, a boolean or
+  a small integer, as the block's catalog entry declares. No parameter is a
+  JSON pointer, a path, a selector, a URL or text.
+- Every object is closed: an unknown member is refused with its JSON pointer
+  (`layout-unsupported-member`), as views are ([chart], report-views.md §2).
+
+A layout carries no words, no styles and no data. Its words are the pack's
+(§5.3); its data are what its blocks read (§4.3).
+
+### 4.2 Checks
+
+A document is checked, at build time and again by the page runtime, by one
+checker with a Go reference and a TypeScript port that pass shared vectors
+(`vectors/contract-report-layout/`, [oe] R18). Each refusal has a code and
+names the JSON pointer:
+
+| Code | When |
+| --- | --- |
+| `layout-not-json`, `layout-unsupported-member`, `layout-bad-id`, `layout-reserved-id` | shape |
+| `layout-unknown-block`, `layout-bad-parameter` | a block or parameter the catalog of `blocks_api` lacks, or a value outside its declared type |
+| `layout-blocks-api` | a `blocks_api` the runtime does not implement (never "skip what you don't know") |
+| `layout-misplaced-block` | a block placed at a level or view its catalog entry does not allow |
+| `layout-repeated-block` | a block its entry marks single, placed twice |
+| `layout-missing-requirement` | a block whose stated dependency is absent (for example `rows.not-run` without `rows`) |
+
+Composition is checked against the Result at render time, not in the
+document alone (§6.1).
+
+### 4.3 Blocks
+
+A block is a part of the module drawn by viewer code. Each catalog entry
+states:
+
+- **inputs**: which of the module's inputs the block reads, from one closed
+  list: the verified Result's claims, aggregate and buckets; the page's
+  contract (tiers); case days; the page's receipts and their deal ids; the
+  core's chart slots; calibration claims; other sealed records of the bundle
+  as [cr] §2 ("Other sealed records") allows. A block reads nothing else, in
+  any layout. No block reads `x-` members, presentation hints ([pc] §6) or
+  bundle text other than producer text that [cr] §2 lets a module show
+  labelled as the producer's;
+- **placement**: which levels or views it may appear in, and whether it may
+  repeat;
+- **fit**: which claims it places, so the module can tell whether the
+  layout as a whole draws every claim (§6.1);
+- **words**: its keys, its default words and its wording guards (§5.3);
+- **view source**: for a view block, what it supplies to that view (today's
+  `ViewSource`, `contract-report.ts:617-661`).
+
+The block, not the layout, enforces [cr] §2. For example `rows` always
+groups by `contract_ref` first when the Result cites several contracts,
+whatever `group_by` says, and a `reconcile` claim's `A_ONLY` never reads as
+`CONFLICTING`, wherever the block is placed.
+
+**Catalog v1** is today's three groupings cut into their parts (survey of
+[code]). Names are working names; the implementation issue fixes them in
+the spec.
+
+| Block | Today drawn by | Notes |
+| --- | --- | --- |
+| `headline.counts` | `generic-report-view.ts:726-742`; Outcomes and EU headlines | one block with a `style` parameter (`sentence`, `counts`) if the two headlines differ only in form |
+| `legend` | `outcome-report-view.ts:3545`, `compliance-view.ts:3311` | |
+| `title` | generic `:722-743`, Outcomes `renderTitle` | |
+| `meta.pack` | `renderMeta` (Outcomes), `renderHeader` (EU) | |
+| `tiles.cases` | `renderCaseTiles` (`case-tiles.ts:33`), `renderEuTiles` | the two tile sets become one block with parameters, or two blocks |
+| `pins` | `renderPins` (EU) | reads the contract and sealed records; the parts that read `x-` statements wait on #1193 |
+| `reports-compared` | `renderReports` (EU) | |
+| `lines.report` | `renderLines` (Outcomes) | |
+| `summary.tiers` | `renderSummary` (EU) | |
+| `findings` | `renderFindings` (EU) | |
+| `rules` | `renderRules` (Outcomes) | |
+| `rows` | `drawGeneric` rows (`generic-report-view.ts:746-790`) | parameters `group_by` (ordered list from `contract_ref`, `requirement_prefix`) and `split_by_tier` |
+| `not-yet-in-force` | all three | |
+| `canvas-notes` | both cards (near copies) | |
+| `human-checks` | `renderHumanChecks` (`report-calibration.ts:69`), all three | |
+| `judge-checked` | `renderJudgeChecked` (EU) | reads `x-human-regrades` today: waits on #1193 |
+| `producer-note` | Outcomes `renderProducerNote` (`outcome-report-view.ts:306`), generic `:789` | producer text, labelled as the producer's ([cr] §2); reads alias-block options today: waits on #97 |
+| `totals.caveats` | EU only (`contract-report.ts:518-601`) | |
+| `trust` | `renderTrustSection` (`report-trust.ts:245`), all three | today's `provenanceLines` scope becomes a parameter |
+| `proofs.cases`, `proofs.terms`, `proofs.what-ran`, `proofs.quality`, `proofs.obligations` | `renderReportProofs` in both cards (near copies) | |
+| `conversation-list` | `conversationList` (`report-view-panels.ts:261`) | |
+| `obligation.rows`, `obligation.cards` | Outcomes, EU view sources | view blocks |
+| `day.calendar`, `day.calendar-decorated` | `buildDayView`; EU `decorateCalendar` (`compliance-view.ts:3101`) | view blocks |
+| `contact.history`, `contact.counterparty` | Outcomes subject history; `caseContactsOf` | view blocks |
+
+A view with no block named supplies no source and draws its empty-state
+words, as the generic page's contact and obligation views do today.
+
+### 4.4 The built-in layouts are ordinary documents
+
+The three built-ins become three documents in `ts/src/layouts/`:
+`aac.contract-report.outcomes/v1`, `aac.contract-report.eu-ai-act/v1` and
+`aac.contract-report.generic/v1`. Each:
+
+- uses only catalog blocks, through the same checker;
+- is selected by its default pack through the same pack entries a host pack
+  uses (§5.1);
+- is pinned by SHA-256 like the default packs (`DEFAULT_PACK_SHA256`), and
+  its digest is stated on the page like a carried one's (§5.4).
+
+The only difference is the carrier: the viewer's runtime holds the built-in
+documents, as it holds the default packs; a host passes its own (§5.2).
+That is the same difference a default pack has from a host pack, and nothing
+in the module reads which carrier a document came from.
+
+So that "same mechanism" is shown and not only asserted, the implementation
+keeps two tests (§8, cases 2 and 3): each built-in document, renamed to an
+ordinary id and passed as a host document with a pack naming it, draws the
+same body as the built-in; and no module or block code branches on a layout
+id, on the old grouping names or on a document's carrier.
+
+### 4.5 Versioning
+
+- A layout's `id` carries its major. A changed layout under the same id has a
+  new digest, and the pack pins the digest (§5.1), so a page never draws a
+  layout other than the one its pack named.
+- `blocks_api` versions the catalog. Adding a block or a parameter value is a
+  minor change; removing or narrowing one is a new major. A runtime that does
+  not implement a document's `blocks_api`, or lacks a block or parameter
+  value the document uses, refuses the document by name (§6.2); it never
+  draws a layout with a block left out.
+- The page records the layout's id and digest beside each pack layer's
+  `wording_sha256` ([cr] §3), in the "How this page was checked" section.
+
+## 5. Selection, carrying and words
+
+### 5.1 The pack names the layout
+
+The pack selects the layout [97], with two string entries (the pack schema,
+[pc] §7.4, is unchanged):
+
+| Key | Meaning |
+| --- | --- |
+| `layout.id` | the layout document's `id` |
+| `layout.sha256` | the lowercase hex SHA-256 of the document's exact bytes as distributed, hashed as they are, never re-serialized, as `wording_sha256` is ([pc] §7.4) |
+
+`layout.grouping` is retired. While packs migrate, a pack that has
+`layout.grouping` and no `layout.id` reads as naming the built-in it names
+(`lines`, `groups`, `generic`), with the built-in's digest; this mapping lives
+in pack reading only, never in drawing. A pack with no `layout.*` entry at
+all is read as today: it changes words only, and the layout is the default
+pack's ([97]'s fallback). Its own `page.title` and `report.*` words still
+apply.
+
+### 5.2 How a host passes its layout
+
+A new builder setting, `layouts`: a list of `{document, sha256}`, each the
+document's exact text and its digest, like `wording` ([pb] §1). It is a
+setting of its own, not an entry of `charts`: charts are checked against a
+dataset the Result names, are hashed over their JCS and refuse the whole
+build on any failure ([pb] §1), while a layout is hashed over its exact bytes,
+needs no dataset and falls back like a pack (§6.2).
+
+- `html` and `embedded` carry the documents in the page's render options; the
+  page runtime checks them again. `static` draws the layout at build time and
+  carries no document. A `fragment` cannot carry one (`fragment-has-layout`,
+  a new availability reason, [pb] §1.1), unless the pack names a built-in.
+- The Go offline builder (`OfflineOptions`) and the TypeScript builder carry
+  and check them the same way.
+- The "How this page was checked" section states each carried document's id
+  and digest.
+
+### 5.3 Words
+
+Words come only from the pack and the core ([cr] §3); a layout adds none.
+Today a host pack is checked against its grouping's default pack
+(`wordingProblems`, `contract-report-wording.ts:1466`). With layouts, each
+block owns its default words and its guards (distinct verdict words, locked
+lines, placeholders, no percentage in the core strip's words). A pack is
+checked against the union of the defaults of the blocks its layout places,
+plus the frame's. The default packs become the built-in layouts' words,
+unchanged.
+
+A block whose word the pack lacks shows the block's default word (the
+module's own default layer, [cr] §3), never a raw key, except where [cr] §3
+says a raw token or identifier is shown.
+
+Word keys move from grouping prefixes (`lines.*`, `groups.*`, `generic.*`) to
+block prefixes. The old keys stay readable as aliases until the default and
+host packs have moved.
+
+### 5.4 What a layout may read
+
+A layout document reads nothing: it names blocks and closed parameters.
+What a page shows comes from its blocks (§4.3), which read the verified
+Result, its pack and the page's own build inputs (contract, receipts, case
+days, chart slots), under [cr] §2, in every layout alike. Two blocks of
+today read more than that, and are listed as waiting (§4.3): the EU card's
+`x-` statements (capsule-viewer#1193) and the alias-block options and texts
+(capsule-viewer#97). Host layout documents are accepted only once both are
+settled (§9, phase 3), so no layout, built-in or custom, reaches those reads
+through the mechanism.
+
+## 6. Resolution
+
+### 6.1 Inside the one module
+
+The presentation registry still holds exactly one contract-report module,
+with the manifest [cr] §4 gives; [pc] §4.5 and the module's `canRender` are
+unchanged. Layouts resolve inside the module, in this order, once per
+render:
+
+1. **The effective pack.** The host pack's shape and digest are checked
+   ([pc] §7.4); then its `layout.*` entries resolve (step 2); then its words
+   are checked against the layout's blocks (§5.3). A failure at any step
+   refuses the host pack as a whole: its title, words and layout all drop
+   together, the default pack picked by [97]'s fallback draws the page, and
+   the refused-wording notice names the reason. A builder MAY refuse to
+   write the page instead ([cr] §3); the Go and TypeScript builders take the
+   same step order, so one input never gets a refused build from one and a
+   fallback from the other.
+2. **The layout.** The registry is the built-in documents plus the page's
+   carried ones. Two documents with one `id` refuse the build, naming both
+   (`layout-duplicate-id`); a runtime that meets one shows the refusal and
+   draws no layout of either, never first-wins ([pc] §4.3). The pack's
+   `layout.id` must name a registered document whose bytes hash to
+   `layout.sha256` and that passes the checker; otherwise step 1's refusal
+   applies (`layout-unknown`, `layout-digest-mismatch`, or the checker's
+   code).
+3. **Fit.** Each block states which claims it places (§4.3). When the
+   layout's blocks together do not place every claim of the Result in force
+   or not yet in force, the page is drawn with the built-in generic layout,
+   which places every claim, and says so. This is today's `claimsFitCard`
+   rule (`evidence-graph-view.ts:4537`) made a property of blocks instead of
+   a branch on the grouping, and it applies to the built-ins and to custom
+   layouts alike: a card never merges a claim into another or leaves one out
+   ([cr] §2).
+
+### 6.2 Refusals
+
+Every refusal names the layout id, the code and, for a checker refusal, the
+JSON pointer. None of them draws a module's content in place of a refused
+layout other than the default pack's layout or the generic layout these
+steps name; neither is first-wins, since both are fixed by the rules above,
+not by order.
+
+## 7. Spec changes (made by the implementation, not by this note)
+
+- `spec/contract-report-module-v1.md` §3: `layout.id` and `layout.sha256`
+  replace `layout.grouping` (kept readable for migration); the block word
+  prefixes.
+- `spec/contract-report-module-v1.md`, a new section "Layouts": the document
+  (§4.1), the checker and its codes (§4.2), the block contract and catalog
+  (§4.3), the frame (§3), the built-in documents (§4.4), versioning (§4.5),
+  words (§5.3) and resolution (§6). Being a moved spec, its amendment is
+  declared in `scripts/check-moved-spec.py`, as #1044's was.
+- `spec/contract-report-module-v1.md` §4: one sentence that layouts resolve
+  inside the module and never register with the presentation registry.
+- `spec/presentation-builder-v0.md` §1 (`layouts`), §1.1
+  (`fragment-has-layout`), §2 (what each packaging carries and states).
+- `spec/presentation-contract-v0.md`: no change (§4.5, §5, §7.4 stay as
+  they are).
+- A JSON schema for the document beside `schemas/presentation-manifest-v0.json`,
+  with negative examples.
+
+## 8. Acceptance cases
+
+Each case is a test in the implementation issue that owns it. "Today" means
+capsule-viewer main before the change.
+
+1. **Built-ins unchanged.** One verified Result per built-in that its card
+   draws today (the tau2 demo bundles for Outcomes and EU; a Result citing two
+   contracts for generic), built with each default pack, renders the same
+   body as today: the existing pixel goldens (`ci/visual`) and DOM snapshots
+   pass unchanged. Only the new layout id and digest lines in "How this page
+   was checked" differ, asserted on their own.
+2. **Same mechanism, by behaviour.** Each built-in document, renamed to an
+   ordinary id (`org.example.copy-of-outcomes/v1`) and passed through
+   `layouts` with a copy of its default pack naming it, renders the same body
+   and the same view interactions as the built-in.
+3. **No special path, by code.** A test fails if module or block code
+   compares a layout id, a grouping name (`lines`, `groups`, `generic`) or a
+   document's carrier.
+4. **A custom layout.** The Outcomes demo Result with a host pack naming a
+   document that reorders blocks and uses `rows` grouped by
+   `requirement_prefix` draws those blocks in that order, with the frame
+   (§3) in place.
+5. **Two contracts.** A Result whose claims cite two contracts sharing a
+   `requirement_ref`, with a layout whose `rows` says `group_by:
+   ["requirement_prefix"]`: rows are still grouped by `contract_ref` first,
+   and every claim is shown under its own contract.
+6. **Fit.** A layout of card blocks over a Result one of whose claims no
+   block places draws the generic layout and says so; no claim is lost.
+7. **Wrong digest.** `layout.sha256` not matching the document: the host pack
+   is refused as a whole (title included), the default pack draws the page,
+   the notice names `layout-digest-mismatch`; a strict builder writes no page.
+8. **Unknown id.** The pack names an id no document has: as case 7, with
+   `layout-unknown`.
+9. **Duplicate id.** Two carried documents with one id: the build is refused
+   naming both; the page runtime given both shows the refusal and no layout.
+10. **Reserved id.** A carried document with an `aac.` id is refused.
+11. **Closed format.** A document with an unknown member, an unknown block, a
+    parameter outside its type, a parameter holding a JSON pointer or text,
+    or an unknown `blocks_api` is refused with its code and pointer, in Go and
+    TypeScript alike (shared vectors).
+12. **Read limit.** For every block in the catalog, a test renders it, with
+    every parameter value, over a Result whose document carries `x-` members
+    and a bundle carrying presentation hints and producer text in other
+    members: none of them appears on the page, except producer text a block
+    is declared to show, labelled as the producer's.
+13. **Legacy packs.** A host pack with no `layout.*` entry keeps today's
+    layout and its own title and summary words (the "My Rules" case,
+    `ts/test/helpers/contract-report-cases.ts:221-232`); a pack with only
+    `layout.grouping` maps to the matching built-in.
+14. **Packagings.** A custom layout in `fragment` is unavailable with
+    `fragment-has-layout`; `static` draws it with no document carried; the Go
+    and TypeScript builders write the same page for the same inputs.
+15. **Words.** A host pack for a custom layout is refused when it rewords a
+    locked line or gives two verdicts one word in any block the layout places,
+    and is not checked against blocks it does not place.
+
+## 9. Phasing and implementation items
+
+1. **Catalog, checker and built-in documents.** The document format, the
+   checker (Go reference, TS port, shared vectors), the frame split out of
+   the groupings, and the three built-ins as documents. In this phase a
+   block may be coarse (a whole body of today, such as the EU summary, as
+   one block) where splitting it is not needed to remove the grouping
+   branches; cases 1, 2, 3, 11 and 13 pass. capsule-viewer.
+2. **Finer blocks.** The coarse blocks split into the catalog of §4.3, each
+   split golden-identical (case 1). capsule-viewer.
+3. **Host layouts.** The `layouts` builder setting in TS and Go, the
+   availability reason, the spec text of §7, and cases 4 to 10, 12, 14 and
+   15. It depends on capsule-viewer#97 (alias data moved out of the alias
+   blocks) and capsule-viewer#1193 (the `x-` statements), so that case 12
+   holds for every block before any host document is accepted.
+4. **Builders pass a host's layout.** evidencebook's report builder and
+   capsulectl take a layout file beside `--wording`. One issue each, in their
+   own repositories, after phase 3 merges.
+
+Each item is filed as an issue in its owning repository with its acceptance
+cases from §8 and its dependencies, linked from #1179.
+
+## 10. One-way doors
+
+- The layout document (`contract-report-layout/v1`) is a public format, and
+  the catalog's block and parameter names are a public contract: adding is
+  additive, removing or narrowing is a break (§4.5).
+- `layout.id` and `layout.sha256` are new public pack vocabulary in
+  capsule-viewer's spec; `layout.grouping` is retired.
+- None is AAC or Internet-Draft text. Whether the new user capability
+  (a host chooses a layout of its own) needs Steven beyond Ethan's order
+  [ethan-yes], and whether these formats carry product meaning, is asked of
+  Sherlock2 (§11).
+
+## 11. Review
+
+Recorded on the pull request: the plan review (Codex, round 0), the peer
+rounds, Sherlock2's what and door confirmation, and the closing `review:`
+line.
