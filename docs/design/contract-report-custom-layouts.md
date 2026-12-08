@@ -23,7 +23,7 @@ document that the viewer ships, checked and selected the same way a user's is.
 | [pc] | `spec/presentation-contract-v0.md` §4.3 to §4.5 (resolution, no first-wins), §5 (trust classes), §7.4 (wording packs: closed object, string entries) | |
 | [pb] | `spec/presentation-builder-v0.md` §1 (`wording`, `charts`), §1.1 (availability reasons), §2 (packagings) | how build inputs are carried and stated |
 | [chart] | `docs/design/chart-spec.md`, capsule-viewer#82 | precedent: a page format that is data, checked, and drawn by viewer code; no script from its author reaches the page; a door Sherlock2 confirmed as engineering's call |
-| [code] | capsule-viewer main `0faad755`: `ts/src/contract-report.ts:143-161, 395-751`; `ts/src/contract-report-wording.ts:316-328, 1466-1505, 1715-1755`; `ts/src/evidence-graph-view.ts:4523-4568` (`claimsFitCard`); `ts/src/outcome-report-view.ts:3489` (`drawLines`); `ts/src/compliance-view.ts:3270` (`drawGroups`); `ts/src/generic-report-view.ts:686` (`drawGeneric`) | today's three groupings |
+| [code] | capsule-viewer main `0faad755` (line numbers are at that commit; the note was rebased on `a02aa477`, whose changes to these files it takes into account): `ts/src/contract-report.ts:143-161, 395-751`; `ts/src/contract-report-wording.ts:316-328, 1466-1505, 1715-1755`; `ts/src/evidence-graph-view.ts:4523-4568` (`claimsFitCard`); `ts/src/outcome-report-view.ts:3489` (`drawLines`); `ts/src/compliance-view.ts:3270` (`drawGroups`); `ts/src/generic-report-view.ts:686` (`drawGeneric`) | today's three groupings |
 
 ## 1. The problem
 
@@ -90,14 +90,15 @@ The layout controls the module's own body. It does not control:
   section in L2 ([pc] §6, §9.1; [cr] §2, summary first);
 - the as-of line and the copied-fact note beside the out-of-scope count,
   which the core strip already prints once, in a position that labels both
-  copied facts (`core-strip.ts:453-492`, [cr] §2 "Copied facts"); a layout
-  never draws a second copy;
+  copied facts (`core-strip.ts:453-492`, [cr] §2 "Copied facts"), and the
+  line that the sealed figures count informational rows, which a host page
+  says in the core strip's card in every grouping ([cr] §2 as amended by
+  capsule-viewer#1163); a layout never draws a second copy;
 - the disclosures [cr] §2 requires of every contract-report page: the
   refused-wording notice, the must-have totals note (or the note that totals
-  count every requirement), the sealed informational note and the closing
-  line. These are the module's **frame**: drawn by the module in fixed
+  count every requirement) and the closing line. These are the module's **frame**: drawn by the module in fixed
   places whatever the layout, with words from the pack. Today they are drawn
-  for all three groupings (`contract-report.ts:462-615`), so moving them out
+  for all three groupings (`contract-report.ts:462-517`), so moving them out
   of the layout's reach changes no built-in page;
 - the view switcher of [801]: every layout has the four views, in Steven's
   order, All obligations, By day / week, By contact, By obligation
@@ -304,7 +305,7 @@ carrier.
   value the document uses, refuses the document by name (§6.2); it never
   draws a layout with a block left out.
 - The page records the layout's id and digest beside each pack layer's
-  `wording_sha256` ([cr] §3), in the "How this page was checked" section.
+  `wording_sha256` ([cr] §3), in the Technical details section.
 
 ## 5. Selection, carrying and words
 
@@ -355,7 +356,7 @@ needs no dataset and falls back like a pack (§6.2).
 - `static` is TypeScript only ([pb] §2.4): it draws the layout at build time
   with the page runtime's DOM renderer and carries no document. It has no Go
   counterpart, so its acceptance is its own (§8, case 14).
-- The "How this page was checked" section states each carried document's id
+- The Technical details section states each carried document's id
   and digest.
 
 ### 5.3 Words
@@ -417,7 +418,7 @@ render:
    page, before any consumer reads a word: the page `<title>` the builders
    take from `page.title` (`presentation-builder.ts:579-603`,
    `go/emitter/presentation.go:413-447`), the core strip's words, the
-   module's body and "How this page was checked" (which today each resolve
+   module's body and Technical details (which today each resolve
    wording on their own, `evidence-graph-view.ts:6625-6659, 7403-7414`) all
    read the one effective pack and layout. So a refused pack's title, strip
    labels, words and layout all drop together, the default pack picked by
@@ -466,8 +467,7 @@ render:
    reads a word or a digest. Failing fit is not a pack refusal: the host
    pack stays the effective pack, so the page `<title>` is still its
    `page.title`; the core strip, as on every Result page, uses the core's
-   own words with the effective pack's strip entries; and "How this page was
-   checked" states the pack's digest, the layout's id and digest, and that
+   own words with the effective pack's strip entries; and Technical details states the pack's digest, the layout's id and digest, and that
    the layout did not fit this Result, so the core's generic Result page drew
    it. Nothing on the page names a layout as having drawn it when it did
    not.
@@ -511,8 +511,7 @@ capsule-viewer main before the change.
    for each (the chart slots and the EU calendar decoration,
    `compliance-view.ts:3338-3346`), and a Result citing two contracts for
    generic. The existing pixel goldens (`ci/visual`) and DOM snapshots pass
-   unchanged; only the new layout id and digest lines in "How this page was
-   checked" differ, asserted on their own.
+   unchanged; only the new layout id and digest lines in Technical details differ, asserted on their own.
 2. **Same mechanism, by behaviour.** Each built-in document, renamed to an
    ordinary id (`org.example.copy-of-outcomes/v1`) and passed through
    `layouts` with a copy of its default pack naming it, renders the same body
@@ -536,7 +535,7 @@ capsule-viewer main before the change.
    the card-unfit notice, as an unfit card does today; so do today's unfit
    cases (a re-judged requirement, a claim of an unknown type, a second
    contract, `ts/test/contract-report.test.ts:1795-1853`). The page
-   `<title>`, the core strip, the notice and "How this page was checked" are
+   `<title>`, the core strip, the notice and Technical details are
    asserted together: the host pack's title and digest, the layout's id and
    digest, and the statement that the generic Result page drew the page. A
    layout whose All view is complete but whose By obligation block drops a
@@ -548,7 +547,7 @@ capsule-viewer main before the change.
 7. **Wrong digest.** `layout.sha256` not matching the document, or a
    `layouts` digest differing from the pack's pin: the host pack is refused
    as a whole, and the page `<title>`, the core strip's words, the body and
-   "How this page was checked" all show the default pack's and layout's;
+   Technical details all show the default pack's and layout's;
    the notice names `layout-digest-mismatch`; a strict builder writes no
    page, in Go and TypeScript alike.
 8. **Unknown id and bad selectors.** The pack names an id no document has
