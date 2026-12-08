@@ -541,7 +541,14 @@ page (step 3).
   its Not met link words are said, per grouping; and "only the generic
   grouping draws a claim's row" (receipts, line 137; reasons: "the cards that
   draw no claim row (Outcomes, EU) do not show reasons"), which becomes a
-  property of the blocks that draw claim rows.
+  property of the blocks that draw claim rows. The frame's L0 sentence
+  (the all-must-have statement or the split totals,
+  `contract-report.ts:471-485`) is derived from the active blocks: it states
+  that every rule is must-have only when every active block that draws rules
+  uses `unless_all_must_have` and every drawn rule is must-have; otherwise it
+  states the split totals. A document whose blocks mix the two values is
+  refused (`layout-bad-parameter`), so the sentence and the tier sections
+  never disagree.
 - `spec/contract-report-module-v1.md` §4: one sentence that layouts resolve
   inside the module and never register with the presentation registry.
 - `spec/presentation-builder-v0.md` §1 (`layouts`), §1.1
@@ -684,8 +691,12 @@ capsule-viewer main before the change.
    [oe]). Once the default packs and the known host packs carry `layout.id`
    and the block word keys, remove the `layout.grouping` mapping (§5.1) and
    the old `lines.*`, `groups.*`, `generic.*` word-key aliases (§5.3), with a
-   check that no shipped or downstream pack still uses them (the downstream
-   wording check, AGENTS.md). capsule-viewer, after phase 3.
+   check that reads the parsed `entries` of every shipped pack and of the
+   packs in the repositories the downstream wording check clones
+   (AGENTS.md) and finds none of the retired keys. The downstream wording
+   check itself does not do this: it compares words, not JSON member names
+   (`scripts/downstream-wording-check.sh:108-113`). capsule-viewer, after
+   phase 3.
 5. **Builders pass a host's layout.** evidencebook's report builder and
    capsulectl take a layout file beside `--wording`. One issue each, in their
    own repositories, after phase 3 merges.
