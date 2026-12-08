@@ -438,10 +438,12 @@ render:
    (`L1`) must give every claim of the Result a home of its own: a row the
    core's Not met links can target (`evidence-graph-view.ts:2888-2955` reads
    the rows that carry `NOT_MET_ROW_ATTRIBUTE`). A claim placed only in
-   another view does not count. Each view block that draws case cards or
-   links to them states the block it needs in the All view, and the checker
-   holds that (`layout-missing-requirement`), against the blocks active for
-   this Result. Every view keeps the contract `docs/design/report-views.md`
+   another view does not count. A block states a dependency only where it
+   needs another block in the same panel (for example compact rows in the
+   All view need that panel's `conversation-list`), and the checker holds
+   that (`layout-missing-requirement`), against the blocks active for this
+   Result; a view block that supplies its own panel's cards and links has no
+   dependency on the All view. Every view keeps the contract `docs/design/report-views.md`
    §6 already sets for the four views, which this note does not restate or
    relax: each view the Result can populate holds every claim and every
    conversation's card in its own panel ("One card home per view": the card
