@@ -117,13 +117,17 @@ The layout controls the module's own body. It does not control:
   obligations**, a closed list the catalog defines. Each obligation has a
   trigger, read from the Result alone, and each block declares which
   obligations it satisfies, so any block that says the same thing counts
-  (an equivalent satisfies it). Catalog v1's list:
+  (an equivalent satisfies it). A block may declare an obligation only if it
+  always shows that content whenever the trigger holds, whatever its words
+  and parameters; the declaration is tested (§8, case 16). What the fixed
+  frame and the core strip already show for every page counts too. Catalog
+  v1's list:
 
   | Obligation | Triggered when the Result | Satisfied today by |
   | --- | --- | --- |
   | `provenance` (who produced, judged and witnessed) | always | `trust` |
-  | `judge.named` | has judged claims | `trust` (it names the judge), `totals.caveats` |
-  | `judge.placeholder` (a mock or stand-in judge's verdicts are placeholders, u780's line) | has claims judged by a mock or stand-in judge | `totals.caveats`; whether the Outcomes card says it elsewhere is checked in phase 1 |
+  | `judge.named` | has judged claims | `trust` (it names the judge); not `totals.caveats`, whose words count model-judged evaluations without naming the judge (`contract-report-eu-ai-act.en.json:23-25`) |
+  | `judge.placeholder` (a mock judge's verdicts are placeholders) | has claims judged by a mock judge | the core strip's mock-judge mark, drawn first on every page that has one (`core-strip.ts:654-690`), so no layout can omit it; `totals.caveats` repeats it in the EU totals line (u780) |
   | `checks.human` (who checked the judge, or that nobody did; withheld shown as withheld, one-of-everything R13) | has judged claims | `human-checks`, `judge-checked` |
   | `readiness` (the section [cr] §2 requires for rows not yet in force) | has a claim not yet in force | `not-yet-in-force` |
   | `run.what-ran` (what ran and how to re-run it) | carries the run records the proofs draw | `proofs.what-ran` |
@@ -134,9 +138,15 @@ The layout controls the module's own body. It does not control:
   blocks where it likes, but the blocks active for this Result must satisfy
   every obligation the Result triggers. If they do not, the layout is
   refused for this Result and the **default pack's built-in layout** draws
-  the page (§6.1, step 3), with a notice naming the missing obligation; the
-  bare generic Result page is never the fallback for a missing disclosure,
-  since it does not draw calibration or what ran. The checker refuses a
+  the page (§6.1, step 3), with a notice naming the missing obligation.
+
+  **A custom layout never shows less than the built-in.** Every way a host
+  layout can fail for a Result (a refused pack or document, a missing
+  obligation, or not fitting) ends at the default pack's built-in layout,
+  never directly at the bare generic Result page. Only when that built-in
+  itself does not fit is the bare page drawn, which is exactly what the page
+  shows today for that Result. So no host layout can reach a page with fewer
+  disclosures than the viewer draws for the same Result without it. The checker refuses a
   document that misses an obligation triggered for every Result
   (`layout-missing-disclosure`, today only `provenance`).
 
@@ -510,7 +520,10 @@ render:
    with that notice, never silently.
 
    When the All view's blocks do not place every claim, or a populated view
-   breaks that contract, the page is drawn as today's unfit card is: the
+   breaks that contract, a host layout is refused for this Result in the
+   same way (the default pack and its built-in layout draw the page, which
+   then goes through these checks itself), and a built-in is drawn as
+   today's unfit card is: the
    core's generic Result page with the card-unfit notice
    (`evidence-graph-view.ts:4611-4617`). This is today's `claimsFitCard`
    rule (`evidence-graph-view.ts:4537`) made a property of blocks instead of
@@ -520,13 +533,18 @@ render:
    fits.
 
    Fit is decided in this same once-per-page step, before any consumer
-   reads a word or a digest. Failing fit is not a pack refusal: the host
-   pack stays the effective pack, so the page `<title>` is still its
-   `page.title`; the core strip, as on every Result page, uses the core's
-   own words with the effective pack's strip entries; and Technical details states the pack's digest, the layout's id and digest, and that
-   the layout did not fit this Result, so the core's generic Result page drew
-   it. Nothing on the page names a layout as having drawn it when it did
-   not.
+   reads a word or a digest. A host layout that does not fit is a step 1
+   refusal: the host pack drops as a whole, the default pack and its
+   built-in layout draw the page and go through these checks themselves,
+   and Technical details states the host layout's id and digest, that it did
+   not fit this Result, and the built-in that drew the page. A built-in that
+   does not fit is not a pack refusal: the effective pack (the default pack,
+   or a host pack that changes words only) stays, so the page `<title>` is
+   still its `page.title`; the core strip uses the core's own words with that
+   pack's strip entries; and Technical details states the pack's digest, the
+   built-in layout's id and digest, and that the core's generic Result page
+   drew the page. Nothing on the page names a layout as having drawn it when
+   it did not.
 
 ### 6.2 Refusals
 
@@ -534,8 +552,9 @@ Every refusal names the layout id, the code and, for a checker refusal, the
 JSON pointer. Three outcomes exist, each fixed by the rules above and none
 first-wins: a duplicate id draws no layout at all, only the refusal (step 2);
 any other refusal of the host pack or its layout, a missing disclosure
-obligation included, draws the default pack's layout (step 1); a layout that does not fit draws the core's generic Result
-page (step 3).
+obligation or a host layout that does not fit included, draws the default
+pack's built-in layout (step 1); only a built-in that does not fit draws the
+core's generic Result page (step 3), as today.
 
 ## 7. Spec changes (made by the implementation, not by this note)
 
@@ -606,17 +625,19 @@ capsule-viewer main before the change.
    cite two contracts sharing a `requirement_ref`, with `group_by:
    ["requirement_prefix"]` (rows still grouped by `contract_ref` first, every
    claim under its own contract).
-6. **Fit.** A layout whose All view places every claim but one (the claim
-   placed only in By obligation) draws the core's generic Result page with
-   the card-unfit notice, as an unfit card does today; so do today's unfit
-   cases (a re-judged requirement, a claim of an unknown type, a second
-   contract, `ts/test/contract-report.test.ts:1795-1853`). The page
-   `<title>`, the core strip, the notice and Technical details are
-   asserted together: the host pack's title and digest, the layout's id and
-   digest, and the statement that the generic Result page drew the page. A
-   layout whose All view is complete but whose By obligation block drops a
-   claim, or links to a card that exists only in All obligations and not in
-   its own panel, is drawn the same way. A
+6. **Fit.** A built-in over today's unfit cases (a re-judged requirement, a
+   claim of an unknown type, a second contract,
+   `ts/test/contract-report.test.ts:1795-1853`) draws the core's generic
+   Result page with the card-unfit notice, as today; the page `<title>`, the
+   core strip, the notice and Technical details are asserted together (the
+   effective pack's title and digest, the built-in's id and digest, and that
+   the generic Result page drew the page). A host layout whose All view
+   places every claim but one (the claim placed only in By obligation), or
+   whose By obligation block drops a claim or links to a card that exists
+   only in All obligations and not in its own panel, draws the default
+   pack's built-in layout instead, with the same four asserted for that
+   outcome (the default pack's title, the host layout named as not fitting,
+   the built-in named as drawing). A
    layout whose All view places compact rows without a `conversation-list`
    in that panel is refused (`layout-missing-requirement`), and so is one
    whose `conversation-list` is switched off by `when` for this Result.
@@ -679,7 +700,15 @@ capsule-viewer main before the change.
     `run.what-ran` over a Result carrying run records, and for
     `judge.placeholder` over a mock-judged Result. An equivalent block
     satisfies an obligation (the Outcomes `trust` section naming the judge
-    meets `judge.named`). A layout with two blocks in `L0open`, or a block
+    meets `judge.named`); a block whose declared obligation is not shown
+    for some parameter or word fails its declaration test (the EU totals
+    line does not name the judge, so it does not declare `judge.named`); a
+    mock-judged Result shows the core strip's mock-judge mark under every
+    layout. A custom layout that places `human-checks` but leaves a claim
+    without a row draws the default pack's built-in layout, not the bare
+    page, and the reader sees the human-check section; when that built-in
+    does not fit either (an EU default over a Result citing two contracts),
+    the bare page is drawn as it is today for that Result. A layout with two blocks in `L0open`, or a block
     other than the headline there, is refused (`layout-l0open`), and the core
     strip's counts and Not met links come first on every page.
 
