@@ -113,18 +113,32 @@ The layout controls the module's own body. It does not control:
   cannot push the counts down;
 - **what the page checked and how to re-check it** (u276, company-oss,
   Steven 2026-11-27: a page says what it checked, names how to re-check
-  without us, never claims an unrun check). Every catalog block that states a
-  limit or provenance is marked so in the catalog (below): `trust` (who
-  produced, judged and witnessed), `human-checks` and `judge-checked` (who
-  checked the judge, or that nobody did; withheld shown as withheld,
-  one-of-everything R13), `totals.caveats` (later, recomputed and judged
-  counts, and the mock or stand-in judge disclosure), `not-yet-in-force` (the readiness section [cr] §2
-  requires), `producer-note` (labelled producer text) and the `proofs.*`
-  blocks (what ran and how to re-run it). A layout may place them where it
-  likes, but whenever the Result has the content such a block states, the
-  layout must place it, or the page is drawn as an unfit card is (§6.1,
-  step 3) and the checker flags the document (`layout-missing-disclosure`)
-  when it can tell from the document alone.
+  without us, never claims an unrun check). This is held by **disclosure
+  obligations**, a closed list the catalog defines. Each obligation has a
+  trigger, read from the Result alone, and each block declares which
+  obligations it satisfies, so any block that says the same thing counts
+  (an equivalent satisfies it). Catalog v1's list:
+
+  | Obligation | Triggered when the Result | Satisfied today by |
+  | --- | --- | --- |
+  | `provenance` (who produced, judged and witnessed) | always | `trust` |
+  | `judge.named` | has judged claims | `trust` (it names the judge), `totals.caveats` |
+  | `judge.placeholder` (a mock or stand-in judge's verdicts are placeholders, u780's line) | has claims judged by a mock or stand-in judge | `totals.caveats`; whether the Outcomes card says it elsewhere is checked in phase 1 |
+  | `checks.human` (who checked the judge, or that nobody did; withheld shown as withheld, one-of-everything R13) | has judged claims | `human-checks`, `judge-checked` |
+  | `readiness` (the section [cr] §2 requires for rows not yet in force) | has a claim not yet in force | `not-yet-in-force` |
+  | `run.what-ran` (what ran and how to re-run it) | carries the run records the proofs draw | `proofs.what-ran` |
+
+  Labelling producer text as the producer's and showing withheld content as
+  withheld are rules on every block that draws such content (§4.3), not
+  obligations: they bind wherever the block is placed. A layout may place
+  blocks where it likes, but the blocks active for this Result must satisfy
+  every obligation the Result triggers. If they do not, the layout is
+  refused for this Result and the **default pack's built-in layout** draws
+  the page (§6.1, step 3), with a notice naming the missing obligation; the
+  bare generic Result page is never the fallback for a missing disclosure,
+  since it does not draw calibration or what ran. The checker refuses a
+  document that misses an obligation triggered for every Result
+  (`layout-missing-disclosure`, today only `provenance`).
 
 Everything else the module draws today is a block (§4.3).
 
@@ -211,7 +225,7 @@ names the JSON pointer:
 | `layout-repeated-block` | a block its entry marks single, placed twice |
 | `layout-missing-requirement` | a block whose stated dependency is absent (for example a compact-row block in the All view with no `conversation-list` in that panel to hold its cards) |
 | `layout-no-home` | the All view (`L1`) places no block that gives each claim a row of its own (§6.1, step 3) |
-| `layout-missing-disclosure` | a block that states a limit or provenance (§3) is absent from the document although the catalog marks it required for every Result (`trust`); the ones required only when the Result has their content are checked at render time (§6.1, step 3) |
+| `layout-missing-disclosure` | no block of the document satisfies an obligation triggered for every Result (§3; today `provenance`); obligations triggered only by some Results are checked at render time (§6.1, step 3) |
 | `layout-l0open` | `L0open` holds more than one block, or a block not allowed there (§3) |
 
 A dependency is checked twice: in the document, and again at render time
@@ -257,14 +271,8 @@ decoration (`decorateCalendar`, `compliance-view.ts:3101`) becomes the
 `day.calendar-decorated` block on that interface.
 
 **Catalog v1** is today's three groupings cut into their parts (survey of
-[code]). Each entry also says whether the block states a limit or provenance
-and, if so, when it is required (§3): `trust` for every Result (all three
-built-ins draw it today); the `proofs.*` blocks when the Result carries the
-records they draw (the generic built-in draws none today, and phase 1 checks
-whether its Results carry any; a gap found there is filed, not hidden); `human-checks` or `judge-checked` when the Result has judged claims;
-`totals.caveats` when it has later, recomputed or judged counts;
-`not-yet-in-force` when a claim is not yet in force; `producer-note` when the
-producer's note is present. Names are working names; the implementation issue fixes them in
+[code]). Each entry also lists the disclosure obligations the block
+satisfies (§3). Names are working names; the implementation issue fixes them in
 the spec.
 
 | Block | Today drawn by | Notes |
@@ -489,11 +497,20 @@ render:
    links to the card in its own panel, never to another panel's, and every
    view counts the same claims. A view block therefore supplies its own
    panel's card home (the conversation list is drawn per panel, as today),
-   and the fit check runs this contract per populated view. Fit also needs
-   every block that states a limit or provenance (§3) for content this
-   Result has. When the All view's blocks do not place every claim, a
-   populated view breaks that contract, or such a block is missing, the page
-   is drawn as today's unfit card is: the
+   and the fit check runs this contract per populated view.
+
+   **Disclosures first.** Before fit, the active blocks must satisfy every
+   disclosure obligation this Result triggers (§3). If they do not, the
+   layout is refused for this Result, as a step 1 refusal: the host pack
+   drops as a whole and the default pack and its built-in layout draw the
+   page, with a notice naming the missing obligation, and Technical details names the refused layout. Phase 1 checks
+   each built-in against its fixtures (§8, case 16), so a built-in meets
+   every obligation its Results trigger; a built-in found missing one there
+   is a pre-existing gap, filed and fixed in phase 1, and until then it draws
+   with that notice, never silently.
+
+   When the All view's blocks do not place every claim, or a populated view
+   breaks that contract, the page is drawn as today's unfit card is: the
    core's generic Result page with the card-unfit notice
    (`evidence-graph-view.ts:4611-4617`). This is today's `claimsFitCard`
    rule (`evidence-graph-view.ts:4537`) made a property of blocks instead of
@@ -516,8 +533,8 @@ render:
 Every refusal names the layout id, the code and, for a checker refusal, the
 JSON pointer. Three outcomes exist, each fixed by the rules above and none
 first-wins: a duplicate id draws no layout at all, only the refusal (step 2);
-any other refusal of the host pack or its layout draws the default pack's
-layout (step 1); a layout that does not fit draws the core's generic Result
+any other refusal of the host pack or its layout, a missing disclosure
+obligation included, draws the default pack's layout (step 1); a layout that does not fit draws the core's generic Result
 page (step 3).
 
 ## 7. Spec changes (made by the implementation, not by this note)
@@ -650,14 +667,21 @@ capsule-viewer main before the change.
     locked line, or when a verdict word of one placed block reads like
     another verdict's word in a different placed block or in the core strip;
     words of blocks the layout does not place are not checked.
-16. **Disclosures.** A layout without `trust` is refused
-    (`layout-missing-disclosure`); over a Result with judged claims, a layout
-    without `human-checks` or `judge-checked` draws the unfit page, and so
-    does one without `proofs.what-ran` over a Result that carries what-ran
-    records; each built-in passes this case over the fixtures of case 1; a layout
-    with two blocks in `L0open`, or a block other than the headline there, is
-    refused (`layout-l0open`), and the core strip's counts and Not met links
-    come first on every page.
+16. **Disclosures.** Each built-in, over the fixtures of case 1 (the judged
+    Outcomes fixture, `ts/test/testdata/outcome-report-bundle.json`, among
+    them, and a generic Result carrying run records), satisfies every
+    obligation its Result triggers, or the gap is filed and fixed in phase 1.
+    A custom layout without `trust` is refused (`layout-missing-disclosure`).
+    Over a Result with judged claims, a custom layout with neither
+    `human-checks` nor `judge-checked` draws the default pack's built-in
+    layout, and the test asserts that the reader sees the human-check
+    section and the notice naming `checks.human`; likewise for
+    `run.what-ran` over a Result carrying run records, and for
+    `judge.placeholder` over a mock-judged Result. An equivalent block
+    satisfies an obligation (the Outcomes `trust` section naming the judge
+    meets `judge.named`). A layout with two blocks in `L0open`, or a block
+    other than the headline there, is refused (`layout-l0open`), and the core
+    strip's counts and Not met links come first on every page.
 
 ## 9. Phasing and implementation items
 
