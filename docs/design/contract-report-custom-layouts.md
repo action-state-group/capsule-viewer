@@ -18,7 +18,7 @@ document that the viewer ships, checked and selected the same way a user's is.
 | [ethan-same] | Ethan 2026-12-08 on #1179 (https://github.com/action-state-group/capsule-viewer/issues/1179#issuecomment-7516753970): "EU Ai Act 和 outcome，以及 default 都应该是 built in 的 viewer 视图，但是加入的方法应该是跟自定义布局是一样的" | the built-ins stay built in, but are added through the same mechanism as a custom layout |
 | [97] | coordinator decision on capsule-viewer#97, https://github.com/action-state-group/company-internal-all/issues/224#issuecomment-7516477911 | the wording pack the host passes selects the layout; alias-block presence only picks a default pack as a fallback; no company module or contract id enters the tree |
 | [oe] | ops `company-oss` u684 and u685 (Steven 2026-12-01, one-of-everything RULES v1 and v2) | name the component a new thing extends, a new kind of component is a Steven gate; R7 one viewer, no product writes evidence HTML; R15 shared components are neutral; R16 wire formats specified before they ship; R18 Go is the reference for shared components |
-| [801] | ops `neutral` u1635 (Steven 2026-12-02), capsule-viewer#801, `docs/design/report-views.md` §6 | one template with four views of one Result: All obligations, By obligation, By day, By user |
+| [801] | ops `neutral` u1635 (Steven 2026-12-02), capsule-viewer#801, `docs/design/report-views.md` §6; the views' order from Steven's later words on #801 (2026-12-05, https://github.com/action-state-group/capsule-viewer/issues/801#issuecomment-7433149208: "1st do overall, then by day/week, then by contact and other") | one template with four views of one Result; u1629's first-screen order (result, counts, Not met links, banner) stands |
 | [cr] | `spec/contract-report-module-v1.md` §2 (how a module reads the Result), §3 (words), §4 (one contract-report module, registered in place of the built-in) | the rules every layout keeps |
 | [pc] | `spec/presentation-contract-v0.md` §4.3 to §4.5 (resolution, no first-wins), §5 (trust classes), §7.4 (wording packs: closed object, string entries) | |
 | [pb] | `spec/presentation-builder-v0.md` §1 (`wording`, `charts`), §1.1 (availability reasons), §2 (packagings) | how build inputs are carried and stated |
@@ -101,8 +101,26 @@ The layout controls the module's own body. It does not control:
   for all three groupings (`contract-report.ts:462-517`), so moving them out
   of the layout's reach changes no built-in page;
 - the view switcher of [801]: every layout has the four views, in Steven's
-  order, All obligations, By day / week, By contact, By obligation
-  (`report-front.ts:213-218`).
+  order of 2026-12-05, All obligations, By day / week, By contact, By
+  obligation (`report-front.ts:213-218`);
+- the first screen of u1629, as [801] keeps it: the Result line, the core
+  strip's counts and its Not met links come before anything a layout draws.
+  `L0open`, drawn before the banner, takes at most one block, and only one
+  whose catalog entry allows it there (the one-line headline), so a layout
+  cannot push the counts down;
+- **what the page checked and how to re-check it** (u276, company-oss,
+  Steven 2026-11-27: a page says what it checked, names how to re-check
+  without us, never claims an unrun check). Every catalog block that states a
+  limit or provenance is marked so in the catalog (below): `trust` (who
+  produced, judged and witnessed), `human-checks` and `judge-checked` (who
+  checked the judge, or that nobody did), `totals.caveats` (later, recomputed
+  and judged counts), `not-yet-in-force` (the readiness section [cr] §2
+  requires), `producer-note` (labelled producer text) and the `proofs.*`
+  blocks (what ran and how to re-run it). A layout may place them where it
+  likes, but whenever the Result has the content such a block states, the
+  layout must place it, or the page is drawn as an unfit card is (§6.1,
+  step 3) and the checker flags the document (`layout-missing-disclosure`)
+  when it can tell from the document alone.
 
 Everything else the module draws today is a block (§4.3).
 
@@ -189,6 +207,8 @@ names the JSON pointer:
 | `layout-repeated-block` | a block its entry marks single, placed twice |
 | `layout-missing-requirement` | a block whose stated dependency is absent (for example a compact-row block in the All view with no `conversation-list` in that panel to hold its cards) |
 | `layout-no-home` | the All view (`L1`) places no block that gives each claim a row of its own (§6.1, step 3) |
+| `layout-missing-disclosure` | a block that states a limit or provenance (§3) is absent from the document although the catalog marks it required for every Result (`trust`); the ones required only when the Result has their content are checked at render time (§6.1, step 3) |
+| `layout-l0open` | `L0open` holds more than one block, or a block not allowed there (§3) |
 
 A dependency is checked twice: in the document, and again at render time
 against the blocks active for this Result, after `when` is applied, so a
@@ -233,7 +253,14 @@ decoration (`decorateCalendar`, `compliance-view.ts:3101`) becomes the
 `day.calendar-decorated` block on that interface.
 
 **Catalog v1** is today's three groupings cut into their parts (survey of
-[code]). Names are working names; the implementation issue fixes them in
+[code]). Each entry also says whether the block states a limit or provenance
+and, if so, when it is required (§3): `trust` for every Result (all three
+built-ins draw it today); the `proofs.*` blocks when the Result carries the
+records they draw (the generic built-in draws none today, and phase 1 checks
+whether its Results carry any; a gap found there is filed, not hidden); `human-checks` or `judge-checked` when the Result has judged claims;
+`totals.caveats` when it has later, recomputed or judged counts;
+`not-yet-in-force` when a claim is not yet in force; `producer-note` when the
+producer's note is present. Names are working names; the implementation issue fixes them in
 the spec.
 
 | Block | Today drawn by | Notes |
@@ -452,9 +479,11 @@ render:
    links to the card in its own panel, never to another panel's, and every
    view counts the same claims. A view block therefore supplies its own
    panel's card home (the conversation list is drawn per panel, as today),
-   and the fit check runs this contract per populated view. When the All
-   view's blocks do not place every claim, or a populated view breaks that
-   contract, the page is drawn as today's unfit card is: the
+   and the fit check runs this contract per populated view. Fit also needs
+   every block that states a limit or provenance (§3) for content this
+   Result has. When the All view's blocks do not place every claim, a
+   populated view breaks that contract, or such a block is missing, the page
+   is drawn as today's unfit card is: the
    core's generic Result page with the card-unfit notice
    (`evidence-graph-view.ts:4611-4617`). This is today's `claimsFitCard`
    rule (`evidence-graph-view.ts:4537`) made a property of blocks instead of
@@ -591,6 +620,14 @@ capsule-viewer main before the change.
     locked line, or when a verdict word of one placed block reads like
     another verdict's word in a different placed block or in the core strip;
     words of blocks the layout does not place are not checked.
+16. **Disclosures.** A layout without `trust` is refused
+    (`layout-missing-disclosure`); over a Result with judged claims, a layout
+    without `human-checks` or `judge-checked` draws the unfit page, and so
+    does one without `proofs.what-ran` over a Result that carries what-ran
+    records; each built-in passes this case over the fixtures of case 1; a layout
+    with two blocks in `L0open`, or a block other than the headline there, is
+    refused (`layout-l0open`), and the core strip's counts and Not met links
+    come first on every page.
 
 ## 9. Phasing and implementation items
 
@@ -604,14 +641,14 @@ capsule-viewer main before the change.
    host pack may carry only what it may today (no `layout.*` entry, or
    `layout.grouping` equal to the default pack's, `contract-report-wording.ts:1500-1505`),
    so nothing public ships before its spec. Cases 1, 2 (with the documents
-   handed to the module's internal registry), 3, 6, 11 and 13 pass.
+   handed to the module's internal registry), 3, 6, 11, 13 and 16 (for the built-ins) pass.
    capsule-viewer.
 2. **Finer blocks.** The coarse blocks split into the catalog of §4.3, each
    split golden-identical (case 1). Still internal. capsule-viewer.
 3. **Public layouts.** The spec text of §7, the schema, and the catalog
    made public together with `blocks_api` v1 frozen; the `layouts` builder
    setting in TS and Go, `fragment-has-layout`, the selector entries open to
-   host packs; cases 4, 5, 7 to 10, 12, 14 and 15, and case 2 through
+   host packs; cases 4, 5, 7 to 10, 12, 14, 15 and 16, and case 2 through
    `layouts`. It depends on capsule-viewer#97 (alias data moved out of the
    alias blocks) and capsule-viewer#1193 (the `x-` reads, contact history
    included), so that case 12 holds for every block before any host document
