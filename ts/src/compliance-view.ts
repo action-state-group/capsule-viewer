@@ -1031,8 +1031,8 @@ function renderSummary(
   const tiersOfRow = (row: ObligationRowModel): ReadonlySet<RowTier> => {
     if (tierOf === undefined) return new Set();
     const claims = allLater(row)
-      ? model.sessions.map((s) =>
-          claimOf(model, s.conversationId, row.criterionId),
+      ? model.sessions.map(
+          (s) => s.tests.find((t) => t.criterionId === row.criterionId)?.claim,
         )
       : populationClaims(row, model);
     const tiers = new Set(
