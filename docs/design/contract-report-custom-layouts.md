@@ -114,7 +114,7 @@ Everything else the module draws today is a block (§4.3).
   "layout_version": "contract-report-layout/v1",
   "id": "org.example.audit-report/v1",
   "blocks_api": "aac.contract-report-blocks/v1",
-  "chrome": "report",
+  "frame": "generic",
   "levels": {
     "L0open": [ { "block": "headline.counts" } ],
     "L0":     [ { "block": "meta.pack" }, { "block": "tiles.cases" } ],
@@ -138,10 +138,18 @@ Everything else the module draws today is a block (§4.3).
   document.
 - `blocks_api` names the catalog version the document is written against
   (§4.5).
-- `chrome` picks one of the viewer's own report stylesheets from a closed
-  enum (today two: `outcomes`, the Outcomes frame, and `report`, the frame
-  the EU and generic pages share, `contract-report.ts:156-161` and
-  `evidence-graph-view.ts:4620-4626`). It carries no CSS of its own.
+- `frame` picks one of the viewer's own page frames from a closed enum.
+  Today there are three, one per grouping, and each pairs a host chrome class
+  (`evidence-graph-view.ts:4620-4626`: the Outcomes chrome, or the one the EU
+  and generic pages share) with a module wrapper and its scoped stylesheet
+  (`LINES_FRAME`; `GROUPS_FRAME`, `.cc` with `COMPLIANCE_CSS`,
+  `compliance-view.ts:3259-3264`; `GENERIC_FRAME`, `.gr` with
+  `GENERIC_REPORT_CSS`, `generic-report-view.ts:61-67`): `outcomes`,
+  `eu-ai-act`, `generic`. Any layout may pick any of them; they are style
+  names, not layout ids. A layout carries no CSS of its own. Phase 2 (§9)
+  moves each block's styles onto the block, scoped to it, so a block looks
+  the same under any frame; a frame then picks only the host chrome and the
+  page's tokens.
 - `levels` lists, for each of `L0open`, `L0`, `L1` (the All view's panel)
   and `L2`, the blocks in drawing order. `views` may name, for each of the
   other three views of [801], the one block that supplies it; every member of
@@ -181,6 +189,10 @@ names the JSON pointer:
 | `layout-missing-requirement` | a block whose stated dependency is absent (for example a view block whose cards need `conversation-list` in the All view) |
 | `layout-no-home` | the All view (`L1`) places no block that gives each claim a row of its own (§6.1, step 3) |
 
+A dependency is checked twice: in the document, and again at render time
+against the blocks active for this Result, after `when` is applied, so a
+dependency present in the document but switched off by `when` does not count.
+
 Composition is checked against the Result at render time, not in the
 document alone (§6.1).
 
@@ -194,9 +206,10 @@ states:
   contract (tiers); case days; the page's receipts and their deal ids; the
   core's chart slots; calibration claims; other sealed records of the bundle
   as [cr] §2 ("Other sealed records") allows. A block reads nothing else, in
-  any layout. No block reads `x-` members, presentation hints ([pc] §6) or
-  bundle text other than producer text that [cr] §2 lets a module show
-  labelled as the producer's;
+  any layout. No block reads an `x-` member [cr] §2 does not name (today
+  it names none; capsule-viewer#1193 settles which, §5.4), presentation hints
+  ([pc] §6) or bundle text other than producer text that [cr] §2 lets a
+  module show labelled as the producer's;
 - **placement**: which levels or views it may appear in, and whether it may
   repeat;
 - **fit**: which claims it places, so the module can tell whether the
@@ -335,8 +348,10 @@ needs no dataset and falls back like a pack (§6.2).
 - `html` and `embedded` carry the documents in the page's render options; the
   page runtime checks them again. A `fragment` cannot carry one
   (`fragment-has-layout`, a new availability reason, [pb] §1.1), unless the
-  pack names a built-in. The Go offline builder (`OfflineOptions`) and the
-  TypeScript builder carry and check them the same way for `html`.
+  pack names a built-in; the Go fragment builder, which shares
+  `OfflineOptions`, refuses the same way. The Go offline builder and the
+  TypeScript builder carry and check them the same way for `html` and
+  `embedded`.
 - `static` is TypeScript only ([pb] §2.4): it draws the layout at build time
   with the page runtime's DOM renderer and carries no document. It has no Go
   counterpart, so its acceptance is its own (§8, case 14).
@@ -373,13 +388,18 @@ A layout document reads nothing: it names blocks and closed parameters.
 What a page shows comes from its blocks (§4.3), which read the verified
 Result, its pack and the page's own build inputs (contract, receipts, case
 days, chart slots), under [cr] §2, in every layout alike. Some parts of
-today read more than that, and their blocks are listed as waiting (§4.3):
-the EU card's `x-` statements and the Outcomes card's contact history, read
-from the producer's `x-*` member that holds `subject_history`
+today read more, and their blocks are listed as waiting (§4.3): the EU
+card's `x-` statements and the Outcomes card's contact history, read from
+the producer's `x-*` member that holds `subject_history`
 (`subject-history.ts:165-172`), both capsule-viewer#1193; and the alias-block
-options and texts, capsule-viewer#97. Host layout documents are accepted
-only once both issues are settled (§9, phase 3), so no layout, built-in or
-custom, reaches those reads through the mechanism.
+options and texts, capsule-viewer#97. Phase 3 waits on the outcome of both,
+whatever it is. If #1193 keeps the reads (its How ack proposes naming them
+in [cr] §2 with display-only rules), a block may make exactly the reads
+[cr] §2 then names, with their disclosure checks (a withheld or unshared
+`subject_history` stays withheld), and nothing more; if it removes them, the
+blocks read only the sealed members that replace them. Either way the rule
+is the spec's, the same for built-in and custom layouts, and case 12 tests
+it against the text [cr] §2 has when phase 3 ships.
 
 ## 6. Resolution
 
@@ -420,8 +440,14 @@ render:
    the rows that carry `NOT_MET_ROW_ATTRIBUTE`). A claim placed only in
    another view does not count. Each view block that draws case cards or
    links to them states the block it needs in the All view, and the checker
-   holds that (`layout-missing-requirement`). When the All view's blocks do
-   not place every claim, the page is drawn as today's unfit card is: the
+   holds that (`layout-missing-requirement`), against the blocks active for
+   this Result. Each other view the Result can populate (a view whose block
+   has a source for this Result, [801]) must cover every claim it is about by
+   its own key, as report-views.md §6 says ("every view counts the same
+   claims"), and may link only to targets in its own panel or in the All
+   view's active blocks. When the All view's blocks do
+   not place every claim, or a populated view drops a claim or links to a
+   target no active block draws, the page is drawn as today's unfit card is: the
    core's generic Result page with the card-unfit notice
    (`evidence-graph-view.ts:4611-4617`). This is today's `claimsFitCard`
    rule (`evidence-graph-view.ts:4537`) made a property of blocks instead of
@@ -429,6 +455,16 @@ render:
    layouts alike: a card never merges a claim into another or leaves one out
    ([cr] §2). The built-in generic layout places every claim, so it always
    fits.
+
+   Fit is decided in this same once-per-page step, before any consumer
+   reads a word or a digest. Failing fit is not a pack refusal: the host
+   pack stays the effective pack, so the page `<title>` is still its
+   `page.title`; the core strip, as on every Result page, uses the core's
+   own words with the effective pack's strip entries; and "How this page was
+   checked" states the pack's digest, the layout's id and digest, and that
+   the layout did not fit this Result, so the core's generic Result page drew
+   it. Nothing on the page names a layout as having drawn it when it did
+   not.
 
 ### 6.2 Refusals
 
@@ -493,9 +529,15 @@ capsule-viewer main before the change.
    placed only in By obligation) draws the core's generic Result page with
    the card-unfit notice, as an unfit card does today; so do today's unfit
    cases (a re-judged requirement, a claim of an unknown type, a second
-   contract, `ts/test/contract-report.test.ts:1795-1853`). A layout whose
-   view block needs `conversation-list` without placing it is refused
-   (`layout-missing-requirement`).
+   contract, `ts/test/contract-report.test.ts:1795-1853`). The page
+   `<title>`, the core strip, the notice and "How this page was checked" are
+   asserted together: the host pack's title and digest, the layout's id and
+   digest, and the statement that the generic Result page drew the page. A
+   layout whose All view is complete but whose By obligation block drops a
+   claim, or links to a card no active block draws, is drawn the same way. A
+   layout whose view block needs `conversation-list` without placing it is
+   refused (`layout-missing-requirement`), and so is one whose
+   `conversation-list` is switched off by `when` for this Result.
 7. **Wrong digest.** `layout.sha256` not matching the document, or a
    `layouts` digest differing from the pack's pin: the host pack is refused
    as a whole, and the page `<title>`, the core strip's words, the body and
@@ -516,18 +558,25 @@ capsule-viewer main before the change.
     digest over UTF-8 bytes).
 12. **Read limit.** For every block in the catalog, a test renders it, with
     every parameter and `when` value, over a Result whose document carries
-    `x-` members (a `subject_history` slice among them, in private, shared and
-    withheld copies) and a bundle carrying presentation hints and producer
-    text in other members: none of them appears on the page, except producer
-    text a block is declared to show, labelled as the producer's.
+    `x-` members [cr] §2 does not name and a bundle carrying presentation
+    hints and producer text in other members: none of them appears on the
+    page, except producer text a block is declared to show, labelled as the
+    producer's. Where [cr] §2 names an `x-` read (#1193), the block shows it
+    only under its stated rules: a `subject_history` slice in a private copy
+    renders, and in a shared or withheld copy stays as [cr] §2 and the stated
+    copy gate say.
 13. **Legacy packs.** A host pack with no `layout.*` entry keeps today's
     layout and its own title and summary words (the "My Rules" case,
     `ts/test/helpers/contract-report-cases.ts:221-232`); a pack with only
     `layout.grouping` maps to the matching built-in.
 14. **Packagings.** A custom layout in `fragment` is unavailable with
-    `fragment-has-layout`. `static` (TypeScript only) draws it with no
-    document carried and the same body as `html`. The Go and TypeScript
-    builders write the same `html` page for the same inputs.
+    `fragment-has-layout` from both the Go and TypeScript builders, which
+    never emit a token whose pack names a layout the fragment cannot carry;
+    a fragment whose pack names a built-in round-trips to the same page.
+    `static` (TypeScript only) draws a custom layout with no document carried
+    and the same body as `html`. The Go and TypeScript builders write the
+    same `html` and the same `embedded` snippet, bytes and CSP, for the same
+    inputs (`go/emitter/embedded.go:42-53`, [pb] §2.3).
 15. **Words.** A host pack for a custom layout is refused when it rewords a
     locked line, or when a verdict word of one placed block reads like
     another verdict's word in a different placed block or in the core strip;
