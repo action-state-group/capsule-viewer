@@ -140,15 +140,19 @@ The layout controls the module's own body. It does not control:
   refused for this Result and the **default pack's built-in layout** draws
   the page (§6.1, step 3), with a notice naming the missing obligation.
 
-  **A custom layout never shows less than the built-in.** Every way a host
-  layout can fail for a Result (a refused pack or document, a missing
-  obligation, or not fitting) ends at the default pack's built-in layout,
-  except a duplicate id, which stays refusal only (§6.2) and so draws no
-  layout at all,
-  never directly at the bare generic Result page. Only when that built-in
-  itself does not fit is the bare page drawn, which is exactly what the page
-  shows today for that Result. So no host layout can reach a page with fewer
-  disclosures than the viewer draws for the same Result without it. The checker refuses a
+  **A custom layout never shows fewer disclosures than the built-in.** A
+  host layout may leave out blocks that carry no disclosure (a chart, a
+  view); it can never leave out a disclosure. Every way a host layout can
+  fail for a Result (a refused pack or document, a missing obligation, or
+  not fitting) ends at the default pack's built-in layout, never directly at
+  the bare generic Result page; only when that built-in itself does not fit
+  is the bare page drawn, which is exactly what the page shows today for
+  that Result. The one exception is a duplicate id (§6.2): the build is
+  refused and no page is made, and a page runtime given both documents shows
+  only the refusal notice and no Result content (§8, case 9), so the reader
+  sees no claim at all, and none without its disclosures. So no host layout
+  can reach a page with fewer disclosures than the viewer draws for the same
+  Result without it. The checker refuses a
   document that misses an obligation triggered for every Result
   (`layout-missing-disclosure`, today only `provenance`).
 
