@@ -2,7 +2,9 @@
 
 Status: design only, for capsule-viewer#1179. No code yet; the implementation
 items are filed from §9 once this note merges. It changes no spec text: §7
-lists the spec sections the implementation changes.
+lists the spec sections the implementation changes. Phases 1 and 2 (§9) may
+be built; phase 3, where a host passes a layout of its own, waits on Steven's
+ruling (§10).
 
 A user can add a contract-report layout of their own without forking
 capsule-viewer, and the three built-in layouts (Outcomes, EU AI Act and
@@ -14,14 +16,15 @@ document that the viewer ships, checked and selected the same way a user's is.
 | Ref | Where | What it fixes |
 | --- | --- | --- |
 | [1179] | capsule-viewer#1179 body; How ack https://github.com/action-state-group/capsule-viewer/issues/1179#issuecomment-7516840861 | the problem and what is wanted |
-| [ethan-yes] | Ethan 2026-12-08, "要的", logged https://github.com/action-state-group/company-internal-all/issues/224#issuecomment-7516612904 | users can design their own layout |
+| [ethan-yes] | Ethan 2026-12-08, "要的", quoted in the body of https://github.com/action-state-group/capsule-viewer/issues/1179 | users can design their own layout |
 | [ethan-same] | Ethan 2026-12-08 on #1179 (https://github.com/action-state-group/capsule-viewer/issues/1179#issuecomment-7516753970): "EU Ai Act 和 outcome，以及 default 都应该是 built in 的 viewer 视图，但是加入的方法应该是跟自定义布局是一样的" | the built-ins stay built in, but are added through the same mechanism as a custom layout |
-| [97] | coordinator decision on capsule-viewer#97, https://github.com/action-state-group/company-internal-all/issues/224#issuecomment-7516477911 | the wording pack the host passes selects the layout; alias-block presence only picks a default pack as a fallback; no company module or contract id enters the tree |
+| [97] | the decision recorded on capsule-viewer#97, https://github.com/action-state-group/capsule-viewer/issues/97#issuecomment-7516530366, and its How ack | the wording pack the host passes selects the layout; alias-block presence only picks a default pack as a fallback; no company module or contract id enters the tree |
 | [oe] | ops `company-oss` u684 and u685 (Steven 2026-12-01, one-of-everything RULES v1 and v2) | name the component a new thing extends, a new kind of component is a Steven gate; R7 one viewer, no product writes evidence HTML; R15 shared components are neutral; R16 wire formats specified before they ship; R18 Go is the reference for shared components |
 | [801] | ops `neutral` u1635 (Steven 2026-12-02), capsule-viewer#801, `docs/design/report-views.md` §6; the views' order from Steven's later words on #801 (2026-12-05, https://github.com/action-state-group/capsule-viewer/issues/801#issuecomment-7433149208: "1st do overall, then by day/week, then by contact and other") | one template with four views of one Result; u1629's first-screen order (result, counts, Not met links, banner) stands |
 | [cr] | `spec/contract-report-module-v1.md` §2 (how a module reads the Result), §3 (words), §4 (one contract-report module, registered in place of the built-in) | the rules every layout keeps |
 | [pc] | `spec/presentation-contract-v0.md` §4.3 to §4.5 (resolution, no first-wins), §5 (trust classes), §7.4 (wording packs: closed object, string entries) | |
 | [pb] | `spec/presentation-builder-v0.md` §1 (`wording`, `charts`), §1.1 (availability reasons), §2 (packagings) | how build inputs are carried and stated |
+| [s2] | Sherlock2's what and door answer for this note, buzz://message?channel=0d760ea3-529d-4dec-b309-24184967f8e0&id=8ef42e61303891e4e7f2ff75101f16f4ad2c4a14f8514a248c8e2176b74afb1d&thread=888415d906c925412c9016648d553c381453d0733804249adc1fd6e93cc2d058 | phases 1 and 2 are engineering's how; a host choosing its own layout (phase 3) is Steven's what; the format and pack entries are engineering's call; a layout extends the viewer module and the wording pack (u684's C7) |
 | [chart] | `docs/design/chart-spec.md`, capsule-viewer#82 | precedent: a page format that is data, checked, and drawn by viewer code; no script from its author reaches the page; a door Sherlock2 confirmed as engineering's call |
 | [code] | capsule-viewer main `0faad755` (line numbers are at that commit; the note was rebased on `a02aa477`, whose changes to these files it takes into account): `ts/src/contract-report.ts:143-161, 395-751`; `ts/src/contract-report-wording.ts:316-328, 1466-1505, 1715-1755`; `ts/src/evidence-graph-view.ts:4523-4568` (`claimsFitCard`); `ts/src/outcome-report-view.ts:3489` (`drawLines`); `ts/src/compliance-view.ts:3270` (`drawGroups`); `ts/src/generic-report-view.ts:686` (`drawGeneric`) | today's three groupings |
 
@@ -113,8 +116,9 @@ The layout controls the module's own body. It does not control:
   without us, never claims an unrun check). Every catalog block that states a
   limit or provenance is marked so in the catalog (below): `trust` (who
   produced, judged and witnessed), `human-checks` and `judge-checked` (who
-  checked the judge, or that nobody did), `totals.caveats` (later, recomputed
-  and judged counts), `not-yet-in-force` (the readiness section [cr] §2
+  checked the judge, or that nobody did; withheld shown as withheld,
+  one-of-everything R13), `totals.caveats` (later, recomputed and judged
+  counts, and the mock or stand-in judge disclosure), `not-yet-in-force` (the readiness section [cr] §2
   requires), `producer-note` (labelled producer text) and the `proofs.*`
   blocks (what ran and how to re-run it). A layout may place them where it
   likes, but whenever the Result has the content such a block states, the
@@ -360,7 +364,13 @@ these ways, and any other mix of `layout.*` entries refuses the pack
   still apply.
 
 So `layout.sha256` alone, `layout.id` alone, or `layout.grouping` beside
-either refuses the pack. When the host also passes the document through
+either refuses the pack.
+
+This changes one behaviour on purpose, in phase 3 only: today a host pack
+whose `layout.grouping` differs from the default pack's is refused
+(`contract-report-wording.ts:1500-1505`); from phase 3 a host pack's selector
+is honoured, which is the point of #1179. Phases 1 and 2 keep today's
+refusal (§9). When the host also passes the document through
 `layouts` (§5.2), the digest given there must equal the pack's
 `layout.sha256`, or the pack is refused (`layout-digest-mismatch`).
 
@@ -504,10 +514,11 @@ render:
 ### 6.2 Refusals
 
 Every refusal names the layout id, the code and, for a checker refusal, the
-JSON pointer. None of them draws anything in place of a refused layout other
-than the default pack's layout (step 1) or the core's generic Result page
-(step 3); neither is first-wins, since both are fixed by the rules above,
-not by order.
+JSON pointer. Three outcomes exist, each fixed by the rules above and none
+first-wins: a duplicate id draws no layout at all, only the refusal (step 2);
+any other refusal of the host pack or its layout draws the default pack's
+layout (step 1); a layout that does not fit draws the core's generic Result
+page (step 3).
 
 ## 7. Spec changes (made by the implementation, not by this note)
 
@@ -519,6 +530,18 @@ not by order.
   (§4.3), the frame (§3), the built-in documents (§4.4), versioning (§4.5),
   words (§5.3) and resolution (§6). Being a moved spec, its amendment is
   declared in `scripts/check-moved-spec.py`, as #1044's was.
+- `spec/contract-report-module-v1.md` §2: every rule keyed to a grouping
+  name is restated as a property or parameter of the block that draws it, so
+  no block branches on a name (case 3). Today's are: the Outcomes rule that
+  an all-must-have page draws no tier chips or sections and states that every
+  rule is must-have, while "the EU AI Act grouping always draws them"
+  (§2, "Requirement tier", lines 83-87), which becomes a `rules`/`summary.tiers`
+  parameter (for example `tiers: always | unless_all_must_have`) with each
+  built-in document choosing today's value; where the informational line and
+  its Not met link words are said, per grouping; and "only the generic
+  grouping draws a claim's row" (receipts, line 137; reasons: "the cards that
+  draw no claim row (Outcomes, EU) do not show reasons"), which becomes a
+  property of the blocks that draw claim rows.
 - `spec/contract-report-module-v1.md` §4: one sentence that layouts resolve
   inside the module and never register with the presentation registry.
 - `spec/presentation-builder-v0.md` §1 (`layouts`), §1.1
@@ -653,7 +676,17 @@ capsule-viewer main before the change.
    alias blocks) and capsule-viewer#1193 (the `x-` reads, contact history
    included), so that case 12 holds for every block before any host document
    is accepted. capsule-viewer.
-4. **Builders pass a host's layout.** evidencebook's report builder and
+   Phase 3 starts only after Steven's ruling that a host may choose its own
+   layout ([s2], §10). Every new reader-facing line (the refusal notices, the
+   "did not fit" statement, the layout id and digest in Technical details)
+   goes to Sherlock2 for a wording check, as [s2] asks.
+4. **Retire the aliases** (one-of-everything R12, retire when you replace,
+   [oe]). Once the default packs and the known host packs carry `layout.id`
+   and the block word keys, remove the `layout.grouping` mapping (§5.1) and
+   the old `lines.*`, `groups.*`, `generic.*` word-key aliases (§5.3), with a
+   check that no shipped or downstream pack still uses them (the downstream
+   wording check, AGENTS.md). capsule-viewer, after phase 3.
+5. **Builders pass a host's layout.** evidencebook's report builder and
    capsulectl take a layout file beside `--wording`. One issue each, in their
    own repositories, after phase 3 merges.
 
@@ -667,10 +700,16 @@ cases from §8 and its dependencies, linked from #1179.
   additive, removing or narrowing is a break (§4.5).
 - `layout.id` and `layout.sha256` are new public pack vocabulary in
   capsule-viewer's spec; `layout.grouping` is retired.
-- None is AAC or Internet-Draft text. Whether the new user capability
-  (a host chooses a layout of its own) needs Steven beyond Ethan's order
-  [ethan-yes], and whether these formats carry product meaning, is asked of
-  Sherlock2 (§11).
+- None is AAC or Internet-Draft text. Sherlock2 confirmed [s2]: the format,
+  the catalog and the pack entries are engineering's call, like the chart
+  spec, provided a layout can never hide what the page checked (§3); a layout
+  is an extension of the viewer module and the wording pack, not a new kind
+  of component.
+- **The new user capability goes to Steven.** A host choosing its own
+  layout is a new user-facing capability on a public surface, so it is
+  Steven's "what" beyond Ethan's order [s2]. It holds only phase 3; phases 1
+  and 2 re-express the built-ins and are engineering's how. The ruling
+  request is linked on #1179.
 
 ## 11. Review
 
