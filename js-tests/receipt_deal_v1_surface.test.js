@@ -837,8 +837,13 @@ describe("the technical layer stays, under For checkers and Technical details", 
     const bundled = SELLER.records.map((r) => r.capsule_id);
     expect(ids.filter((id) => bundled.includes(id))).toEqual(bundled);
     expect(ids).toHaveLength(new Set(bundled.concat(Object.keys(SELLER.extensions["x-deal-v1"].book.relied_on))).size);
-    // The wording packs are named once, in their provenance lines.
-    expect(q(host.L2, "[data-td-notes]").textContent).toContain("capsuleviewer.receipt.wording.en/v1");
+    // The wording packs are named once, in the "Words" row of the copy's facts (v15, #1293), and "Your book" carries the log it names.
+    const rows = new Map([...host.L2.querySelectorAll('[data-inventory="facts"] .cv-rcpt-field')].map((f) => [f.querySelector("dt").textContent, f.querySelector("dd").textContent]));
+    expect(rows.get("Words")).toContain("capsuleviewer.receipt.wording.en/v1");
+    expect(rows.get("Words")).toContain("capsuleviewer.dealing.wording/v0");
+    expect(q(host.L2, "[data-td-notes]").textContent).not.toContain("capsuleviewer.receipt.wording.en/v1");
+    expect(rows.get("Your book")).toMatch(/records? · your key …[0-9a-f]{4}$/u);
+    expect(rows.has("Log")).toBe(false);
     expect(q(host.L2, '[data-inventory="facts"]').textContent).toContain("Producer versionnot recorded");
     expect(host.L2.querySelector("[data-deal-state], [data-where-it-stands]")).toBeNull();
     expect(host.L2.querySelectorAll("[data-row-status]").length).toBe(2);
@@ -1639,6 +1644,14 @@ describe("#556 step 2: the R1 template, one page with four modes", () => {
     expect(q(open.host.L0, '[data-trust-row="checkpoint"] .cv-rcpt-sr')).toBeNull();
     const witness = await draw(bundleOf(SELLER, asKeep), { assurance: { book_witnessed: { status: "failed" } } });
     expect([...witness.host.L0.querySelectorAll("[data-failure-cause]")].map((e) => e.getAttribute("data-failure-cause"))).toEqual(["witness"]);
+  });
+
+  it("a copy that is not the holder's keeps the Log row and draws no book of its own (#1293)", async () => {
+    const { host } = await draw(bundleOf(SELLER, (c) => ({ ...c, audience: "counterparty" })));
+    const labels = [...host.L2.querySelectorAll('[data-inventory="facts"] dt')].map((e) => e.textContent);
+    expect(labels).toContain("Log");
+    expect(labels).not.toContain("Your book");
+    expect(labels).toContain("Words");
   });
 
   it("the page names the shared pack beside the receipt's own", async () => {
