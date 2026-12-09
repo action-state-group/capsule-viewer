@@ -699,12 +699,16 @@ export function renderUnableToVerify(
   root.replaceChildren();
   const banner = element("p", UNABLE_TO_VERIFY_LINES.banner);
   banner.dataset.verify = "unable";
-  // Nothing was checked, so the ball is incomplete (#1285).
-  banner.prepend(trustBall(root.ownerDocument, "incomplete", 20, false), " ");
-  banner.append(" ", TRUST_GLYPH_WORDS.incomplete);
+  // Nothing was checked, so the ball is incomplete (#1285); its line stands apart so the banner's own text is unchanged.
+  const trustLine = element("p");
+  trustLine.append(
+    trustBall(root.ownerDocument, "incomplete", 20, false),
+    " ",
+    TRUST_GLYPH_WORDS.incomplete,
+  );
   const reason = element("p", UNABLE_TO_VERIFY_LINES.reason);
   reason.dataset.refusal = "unable-to-verify";
-  root.append(banner, reason);
+  root.append(trustLine, banner, reason);
   if (options.verifyCommand === undefined) {
     root.append(element("p", UNABLE_TO_VERIFY_LINES.noCommand));
     return;

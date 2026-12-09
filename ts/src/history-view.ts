@@ -6241,8 +6241,17 @@ export function buildHistoryView(
     ? "conflicting"
     : (
           chain !== undefined
-            ? chain.witness.state === "passed"
-            : rows.length > 0 && rows.every((x) => x.witness.state === "passed")
+            ? // The chain's witness counts only where this page ran the chain's checks (the row reads passed).
+              chain.witness.state === "passed" &&
+              trustRows.find((r) => r.id === "chain")?.state === "passed"
+            : rows.length > 0 &&
+              // A row's witness covers all its steps: a partial one (k of n) leaves the page incomplete.
+              rows.every(
+                (x) =>
+                  x.witness.state === "passed" &&
+                  (x.witness.through === undefined ||
+                    x.witness.through.k === x.witness.through.n),
+              )
         )
       ? "sealed"
       : "incomplete";

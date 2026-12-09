@@ -49,6 +49,19 @@ describe("a History page's trust glyph", () => {
     it(`${entry}: a page whose every row was witnessed and has no failed check is sealed (no chain needed)`, () => {
       expect(glyphs(witnessed(), entry)).toEqual(["sealed"]);
     });
+  it("a witness that covers only some of a row's steps keeps the page incomplete", () => {
+    const input = witnessed();
+    (input["rows"] as Json[])[0]!["witness"] = {
+      state: "passed",
+      at: "2026-11-03T12:00:09Z",
+      through: { k: 1, n: 3 },
+    };
+    expect(glyphs(input, "static")).toEqual(["incomplete"]);
+  });
+  it("a chain whose witness is only reported, not checked by this page, is incomplete", () => {
+    const input = structuredClone(cases["mesh-witness-own"]!);
+    expect(glyphs(input, "static")).toEqual(["incomplete"]);
+  });
   it("one row without a witness receipt keeps the page incomplete", () => {
     const input = witnessed();
     (input["rows"] as Json[])[0]!["witness"] = { state: "not_checked" };
