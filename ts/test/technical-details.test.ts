@@ -521,7 +521,7 @@ describe.each(ENTRIES)(
       const labels = [...rows.keys()];
       expect(labels[0]).toBe("Your book");
       expect(rows.get("Your book")).toMatch(
-        /\d+ records? · your key …[0-9a-f]{4}$/u,
+        /^deal\/[0-9a-f]{32} · 5 records · your key …[0-9a-f]{4}$/u,
       );
       expect(rows.has("Log")).toBe(false);
       // Both wording packs, by id and sha256, in one row.
