@@ -21,7 +21,7 @@ runner's current Chrome.
 ## Rebasing over another pull request's generated files
 
 A rebase that conflicts in a generated file (`ts/test/goldens/contract-report/*.html`,
-`go/emitter/testdata/*`, `go/emitter/runtime-style-hashes.txt`, the
+`go/emitter/testdata/*`, the
 `DEFAULT_PACK_SHA256` table in `ts/src/contract-report-wording.ts`) takes no
 hand edit (capsule-viewer#1294): take either side of each generated file
 (`git checkout --ours -- <file>`; leave the markers in the digest table), run

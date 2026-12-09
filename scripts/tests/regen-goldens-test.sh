@@ -55,7 +55,7 @@ grep -q '^go/emitter/testdata/' <<<"$conflicted" || fail "no golden conflicted"
 # Only generated paths conflict: the source edits of the two branches merged.
 for f in $conflicted; do
   case "$f" in
-    ts/test/goldens/* | go/emitter/runtime-style-hashes.txt | go/emitter/testdata/* | ts/src/contract-report-wording.ts) ;;
+    ts/test/goldens/* | go/emitter/testdata/* | ts/src/contract-report-wording.ts) ;;
     *) fail "a source file conflicts, which regen cannot resolve: $f" ;;
   esac
 done
