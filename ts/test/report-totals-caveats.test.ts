@@ -161,7 +161,7 @@ it("a session link reveals its card again after the reader closed the requiremen
   // The session's one card, in All obligations' conversation list
   // (capsule-viewer#801): the link opens it, again after it was closed.
   const card = root.querySelector<HTMLDetailsElement>(
-    `[data-view-conversations] details[data-case="${link.dataset.case ?? decodeURIComponent(link.getAttribute("href")!.slice("#case-".length))}"]`,
+    `[data-view-conversations] details[data-case="${link.dataset.case ?? decodeURIComponent(link.getAttribute("href")!.slice("#case-".length)).split("--rule-")[0]}"]`,
   )!;
   expect(card.open).toBe(false);
   link.click();

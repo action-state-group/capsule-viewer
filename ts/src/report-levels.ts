@@ -1096,9 +1096,47 @@ export function caseAddress(caseId: string): string {
   return `case-${caseId}`;
 }
 
-/** A link to a case's card: `caseAddress`, percent-encoded as a fragment. */
-export function caseHref(caseId: string): string {
-  return `#case-${encodeURIComponent(caseId)}`;
+/** Between a case id and a rule ref in the address of one of the card's rules. */
+const RULE_MARK = "--rule-";
+
+/** The address of one rule of a case's card (#1281): the card's, then the rule's ref. */
+export function ruleAddress(caseId: string, rule: string): string {
+  return `${caseAddress(caseId)}${RULE_MARK}${rule}`;
+}
+
+/**
+ * A link to a case's card: `caseAddress`, percent-encoded as a fragment. With
+ * a `rule` it is a link to that rule's row on the card, which the card marks
+ * (`markRule`; with no script, `:target`).
+ */
+export function caseHref(caseId: string, rule?: string): string {
+  return `#${encodeURIComponent(
+    rule === undefined ? caseAddress(caseId) : ruleAddress(caseId, rule),
+  )}`;
+}
+
+/** Splits what follows `#case-` into the case id and the rule it names, when it names one. */
+function splitRuleAddress(rest: string): { id: string; rule?: string } {
+  const at = rest.lastIndexOf(RULE_MARK);
+  return at < 0
+    ? { id: rest }
+    : { id: rest.slice(0, at), rule: rest.slice(at + RULE_MARK.length) };
+}
+
+/**
+ * Marks the rule a link to a card's rule names, and no other: the rows
+ * `ruleAddress` holds (`data-rule-marked`), scrolled to.
+ */
+export function markRule(doc: Document, caseId: string, rule: string): void {
+  for (const old of doc.querySelectorAll("[data-rule-marked]"))
+    old.removeAttribute("data-rule-marked");
+  const row = doc.getElementById(ruleAddress(caseId, rule));
+  if (row === null) return;
+  row.setAttribute("data-rule-marked", "");
+  const verdict = row.nextElementSibling;
+  if (verdict?.hasAttribute("data-spot-rule") === true)
+    verdict.setAttribute("data-rule-marked", "");
+  row.scrollIntoView?.();
 }
 
 /** The cases each toggle's body lists cards for, keyed weakly by the toggle. */
@@ -1386,7 +1424,11 @@ export function revealRecordsByHash(doc: Document): void {
       return;
     }
     if (prefix === "#record-") revealRecord(doc, id);
-    else revealCase(doc, id);
+    else {
+      const named = splitRuleAddress(id);
+      revealCase(doc, named.id);
+      if (named.rule !== undefined) markRule(doc, named.id, named.rule);
+    }
   };
   go();
   if (hashWatched.has(doc)) return;
@@ -1633,6 +1675,7 @@ ${s} .sc-criterion{grid-column:2;grid-row:var(--row)}
 ${s} .sc-verdict{grid-column:3;grid-row:var(--row)}
 ${s} .sc-name{font-weight:700;color:var(--navy);margin-bottom:4px}
 @media (max-width:820px){${s} .sc-grid{grid-template-columns:minmax(0,1fr)}${s} .sc-col{grid-column:1;grid-row:auto}}
+${s} .sc-col[data-rule-marked],${s} .sc-col:target,${s} .sc-col:target + .sc-col{box-shadow:inset 3px 0 0 var(--navy);background:var(--hl,#fff8e1)}
 ${s} .sc-h{margin:0 0 6px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--slate)}
 ${s} .sc-box{border:1px solid var(--line);border-radius:8px;background:#FAF8F4;padding:8px 10px;margin-bottom:8px}
 ${s} .sc-v.ok{background:var(--ok-l)}

@@ -983,6 +983,7 @@ export const LOCKED_ENTRIES: ReadonlySet<string> = new Set([
   // The spot-check card (spot-check.ts): what the bundle does not carry.
   "spot.term",
   "spot.term.unstated",
+  "spot.empty",
   "spot.term.withheld",
   "spot.term.mixed",
   "spot.gap.produced",

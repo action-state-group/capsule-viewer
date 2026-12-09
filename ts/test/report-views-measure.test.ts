@@ -203,6 +203,14 @@ async function measureShown(name: string, root: HTMLElement): Promise<void> {
   ))
     cards.set(card.dataset.case!, (cards.get(card.dataset.case!) ?? 0) + 1);
   expect(Math.max(0, ...cards.values())).toBeLessThanOrEqual(1);
+  // capsule-viewer#1281: and on the whole page, every view built, a case has
+  // one card.
+  const pageCards = new Map<string, number>();
+  for (const card of root.querySelectorAll<HTMLElement>("[data-case-card]"))
+    pageCards.set(
+      card.dataset.case!,
+      (pageCards.get(card.dataset.case!) ?? 0) + 1,
+    );
   if (process.env.MEASURE_SECTIONS !== undefined) {
     const rows: string[] = [];
     for (const sec of root.querySelectorAll<HTMLElement>(
@@ -234,6 +242,7 @@ async function measureShown(name: string, root: HTMLElement): Promise<void> {
     openNamesAboveTrust: Object.values(namedOpen).reduce((a, b) => a + b, 0),
     openMaxNamesOfOne: Math.max(0, ...Object.values(namedOpen)),
     openMaxCardsOfOne: Math.max(0, ...cards.values()),
+    pageMaxCardsOfOne: Math.max(0, ...pageCards.values()),
     perConversationOpen: namedOpen,
     words: words(page),
     wordsAboveTrust: words(above),
