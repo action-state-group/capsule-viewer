@@ -155,10 +155,38 @@ describe("emitter Content-Security-Policy", () => {
   });
 
   it("go/emitter/runtime-style-hashes.txt matches the core runtime stylesheets", () => {
-    const listed = readFileSync(
-      resolve(process.cwd(), "..", "go", "emitter", "runtime-style-hashes.txt"),
-      "utf8",
-    )
+    const hashesFile = resolve(
+      process.cwd(),
+      "..",
+      "go",
+      "emitter",
+      "runtime-style-hashes.txt",
+    );
+    // Regenerate with AAC_WRITE_GOLDEN=1 (scripts/regen-goldens.sh): the
+    // header and each line's constant name stay, the hashes are recomputed
+    // in CORE_RUNTIME_STYLES' order. A new stylesheet needs its name added by hand.
+    if (process.env.AAC_WRITE_GOLDEN === "1") {
+      const lines = readFileSync(hashesFile, "utf8").split("\n");
+      const header = lines.filter((l) => l.startsWith("#"));
+      const names = lines
+        .filter((l) => l.trim() !== "" && !l.startsWith("#"))
+        .map((l) => l.split(" ")[1]!);
+      if (names.length !== CORE_RUNTIME_STYLES.length)
+        throw new Error(
+          `runtime-style-hashes.txt names ${names.length} stylesheets, CORE_RUNTIME_STYLES has ${CORE_RUNTIME_STYLES.length}: add or drop the line's constant name by hand`,
+        );
+      writeFileSync(
+        hashesFile,
+        [
+          ...header,
+          ...CORE_RUNTIME_STYLES.map(
+            (css, i) => `${source(css).slice(1, -1)} ${names[i]!}`,
+          ),
+          "",
+        ].join("\n"),
+      );
+    }
+    const listed = readFileSync(hashesFile, "utf8")
       .split("\n")
       .filter((line) => line.trim() !== "" && !line.startsWith("#"))
       .map((line) => `'${line.split(" ")[0]!}'`);
@@ -239,6 +267,29 @@ describe("emitter slots", () => {
     const html = emitEvidenceGraphHtml(bundle, iife);
     const shell = html.replace(/<script>[\s\S]*?<\/script>/gu, "");
     expect(shell).not.toMatch(/\b(?:src|href)=|<link|url\(|https?:/iu);
+  });
+});
+
+/**
+ * Go/TS parity for the plain week page: go/emitter's
+ * TestEmitEvidenceGraphHTMLMatchesTypeScript reads the same golden, and so
+ * does TestBuildOfflineHTMLDefaultIsTheEmitterPage. Regenerate it with
+ * AAC_WRITE_GOLDEN=1 (scripts/regen-goldens.sh); it carries the CSP hash of
+ * every core runtime stylesheet, so any stylesheet edit changes it.
+ */
+describe("emitter default page parity", () => {
+  it("emits byte-for-byte the HTML the Go twin is pinned to", () => {
+    const golden = resolve(
+      process.cwd(),
+      "..",
+      "go",
+      "emitter",
+      "testdata",
+      "expected.html",
+    );
+    const html = emitEvidenceGraphHtml(bundle, iife);
+    if (process.env.AAC_WRITE_GOLDEN === "1") writeFileSync(golden, html);
+    expect(html).toBe(readFileSync(golden, "utf8"));
   });
 });
 

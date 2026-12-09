@@ -112,6 +112,10 @@ if touched '^scripts/(tests/)?ts-touched'; then
   phase "ts-touched-test.sh"
   scripts/tests/ts-touched-test.sh
 fi
+if touched '^(scripts/(tests/)?regen-goldens|ts/scripts/write-pack-digests)'; then
+  phase "regen-goldens-test.sh"
+  scripts/tests/regen-goldens-test.sh
+fi
 if touched '^scripts/pageruntime'; then
   phase "pageruntime-squash-test.sh"
   scripts/pageruntime-squash-test.sh
