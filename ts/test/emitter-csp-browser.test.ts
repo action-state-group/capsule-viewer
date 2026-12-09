@@ -262,28 +262,20 @@ describe.skipIf(executablePath === undefined)(
     // stylesheets can differ from the constants in ts/src today; the list
     // go/emitter embeds is written by that same build and committed with it
     // (capsule-viewer#946), so the pair stays whole. This emits the pages with Go (the go/emitter test
-    // TestEmitPagesForBrowser), for the runtime and list as committed at HEAD
-    // (what a consumer resolving main gets, even when ts/ has moved on since
-    // its last refresh) and for the working tree's pair (what CI stages).
+    // TestEmitPagesForBrowser), for the runtime and list of the working tree
+    // (what CI stages). There is no test of the pair committed at HEAD: between a
+    // style change and the runtime refresh it differs from the tree by design,
+    // and main's pair is checked where it is committed, by
+    // scripts/pageruntime.sh (the list equals the build of the recorded Commit).
     const goAvailable = spawnSync("go", ["version"]).status === 0;
-    const fromHead = (path: string): string | undefined => {
-      const shown = spawnSync("git", ["show", `HEAD:${path}`], {
-        cwd: resolve(process.cwd(), ".."),
-        encoding: "utf8",
-        maxBuffer: 64 * 1024 * 1024,
-      });
-      return shown.status === 0 ? shown.stdout : undefined;
-    };
     const workingTree = (path: string): string =>
       readFileSync(resolve(process.cwd(), "..", path), "utf8");
     const runtimePath = "go/pageruntime/evidence-graph.iife.js";
     const hashesPath = "go/emitter/runtime-style-hashes.txt";
-    for (const [label, source] of [
-      ["committed at HEAD", fromHead],
-      ["in the working tree", workingTree],
-    ] as const)
+    const source = workingTree;
+    {
       it.skipIf(!goAvailable)(
-        `a Go-emitted page keeps every stylesheet of the runtime ${label} under its CSP`,
+        `a Go-emitted page keeps every stylesheet of the runtime in the working tree under its CSP`,
         async () => {
           const runtime = source(runtimePath);
           const hashes = source(hashesPath);
@@ -335,6 +327,7 @@ describe.skipIf(executablePath === undefined)(
           expect(listed.filter((h) => !inserted.has(h)).sort()).toEqual([]);
         },
       );
+    }
 
     describe("with the reference core runtime", () => {
       let runtime: string;
