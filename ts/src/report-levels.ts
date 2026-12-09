@@ -1097,35 +1097,26 @@ export function caseAddress(caseId: string): string {
 }
 
 /**
- * The address of one rule of a case's card (#1281): the card's address, then
- * `/rule-` and the rule's ref. A raw `/` cannot be in a percent-encoded case
- * id, so a plain case address is never read as a rule's. It sits on the
- * rule's row of the card's rule table, which every card draws.
+ * The address of one rule of a case's card (#1281): `rule-`, the case id and
+ * the rule's ref, each percent-encoded, joined by `/`. It never equals a
+ * case's address (`case-<id>`), whatever the ids are, and holds no two
+ * (case, rule) pairs the same. It sits on the rule's row of the card's rule
+ * table, which every card draws.
  */
 export function ruleAddress(caseId: string, rule: string): string {
-  return `${caseAddress(caseId)}/rule-${rule}`;
+  return `rule-${encodeURIComponent(caseId)}/${encodeURIComponent(rule)}`;
 }
 
 /**
  * A link to a case's card: `caseAddress`, percent-encoded as a fragment. With
  * a `rule` it is a link to that rule's row on the card, which the card marks
- * (`markRule`; with no script, `:target`).
+ * (`markRule`; with no script, `:target`): the fragment is the row's address,
+ * encoded once more, as the browser decodes a fragment once.
  */
 export function caseHref(caseId: string, rule?: string): string {
   return rule === undefined
     ? `#${encodeURIComponent(caseAddress(caseId))}`
-    : `#${encodeURIComponent(caseAddress(caseId))}/rule-${encodeURIComponent(rule)}`;
-}
-
-/** Splits what follows `#case-` (still encoded) into the case id and the rule it names, when it names one. */
-function splitRuleAddress(rest: string): { id: string; rule?: string } {
-  const at = rest.indexOf("/rule-");
-  return at < 0
-    ? { id: decodeURIComponent(rest) }
-    : {
-        id: decodeURIComponent(rest.slice(0, at)),
-        rule: decodeURIComponent(rest.slice(at + "/rule-".length)),
-      };
+    : `#rule-${encodeURIComponent(encodeURIComponent(caseId))}/${encodeURIComponent(encodeURIComponent(rule))}`;
 }
 
 /** Unmarks the rule a link to a card's rule marked. */
@@ -1412,7 +1403,9 @@ export function revealRecordsByHash(doc: Document): void {
       ? "#record-"
       : hash.startsWith("#case-")
         ? "#case-"
-        : undefined;
+        : hash.startsWith("#rule-")
+          ? "#rule-"
+          : undefined;
     if (prefix === undefined) {
       // Any other address: a view's own ids and the numbers it cites
       // (capsule-viewer#801) are shown in their view. A target already on
@@ -1430,13 +1423,18 @@ export function revealRecordsByHash(doc: Document): void {
       return;
     }
     try {
-      if (prefix === "#record-")
-        revealRecord(doc, decodeURIComponent(hash.slice(prefix.length)));
-      else {
-        const named = splitRuleAddress(hash.slice(prefix.length));
-        revealCase(doc, named.id);
-        if (named.rule !== undefined) markRule(doc, named.id, named.rule);
-        else clearRuleMarks(doc);
+      const rest = hash.slice(prefix.length);
+      if (prefix === "#record-") revealRecord(doc, decodeURIComponent(rest));
+      else if (prefix === "#rule-") {
+        const at = rest.indexOf("/");
+        if (at < 0) return;
+        const id = decodeURIComponent(decodeURIComponent(rest.slice(0, at)));
+        const rule = decodeURIComponent(decodeURIComponent(rest.slice(at + 1)));
+        revealCase(doc, id);
+        markRule(doc, id, rule);
+      } else {
+        revealCase(doc, decodeURIComponent(rest));
+        clearRuleMarks(doc);
       }
     } catch {
       // A fragment that does not decode names no record and no case.

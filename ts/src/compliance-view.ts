@@ -1546,7 +1546,7 @@ function sessionRow(
   const link = sessionLink(
     session.conversationId,
     parts.label,
-    own?.claim === undefined ? undefined : criterionId,
+    own === undefined ? undefined : criterionId,
   );
   link.className = "cid";
   row.append(link);

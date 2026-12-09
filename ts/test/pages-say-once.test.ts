@@ -11,6 +11,7 @@ import { afterEach, expect, it } from "vitest";
 import { renderEvidenceGraph } from "../src/browser.js";
 import { DEFAULT_WORDS } from "../src/contract-report-wording.js";
 import {
+  caseAddress,
   caseHref,
   fillForNoScript,
   markRule,
@@ -112,8 +113,11 @@ it("a case id that looks like a rule address still names its card: only a raw /r
   expect(caseHref("trial--rule-east")).toBe(
     `#${encodeURIComponent("case-trial--rule-east")}`,
   );
-  expect(caseHref("a/rule-b", "x.y")).toBe(
-    `#${encodeURIComponent("case-a/rule-b")}/rule-x.y`,
+  // A rule's address never equals a case's, whatever the ids are.
+  expect(ruleAddress("a", "b.c")).not.toBe(caseAddress("a/rule-b.c"));
+  expect(ruleAddress("a/b", "c")).not.toBe(ruleAddress("a", "b/c"));
+  expect(decodeURIComponent(caseHref("a/b", "c.d").slice(1))).toBe(
+    ruleAddress("a/b", "c.d"),
   );
 });
 
@@ -126,7 +130,7 @@ it("Outcomes: a rule row's link for a case opens that case's card and marks that
   expect(rows.length).toBeGreaterThan(0);
   const link = rows[0]!.querySelector<HTMLAnchorElement>("a.cid")!;
   const href = link.getAttribute("href")!;
-  expect(href).toContain("/rule-");
+  expect(href.startsWith("#rule-")).toBe(true);
   const target = decodeURIComponent(href.slice(1));
   expect(first.ownerDocument.getElementById(target)).not.toBeNull();
   document.body.replaceChildren();

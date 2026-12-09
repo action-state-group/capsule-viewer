@@ -1595,10 +1595,7 @@ function conversationRow(
         );
   link.setAttribute(
     "href",
-    caseHref(
-      conversation.conversationId,
-      own?.claim === undefined ? undefined : rule,
-    ),
+    caseHref(conversation.conversationId, own === undefined ? undefined : rule),
   );
   row.append(link);
   if (parts.model !== undefined) row.append(el("span", "cmodel", parts.model));

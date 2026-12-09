@@ -236,7 +236,9 @@ export function spotCheckEmpty(s: SpotCheck): boolean {
         r.wording.source === "unstated" &&
         r.wordingWithheld !== true &&
         r.rationale === undefined &&
-        (r.reportState === undefined || r.reportState === "not_carried"),
+        (r.reportState === undefined ||
+          r.reportState === "not_carried" ||
+          r.reportState === "disclosed"),
     )
   );
 }
