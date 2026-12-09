@@ -169,6 +169,21 @@ async function measure(
     });
     if (!show(root, view) && view !== "all") continue;
     await measureShown(view === "all" ? name : `${name}#${view}`, root);
+    // The whole page, trust section included, every drawer opened (#1281).
+    const whole = document.createElement("main");
+    await renderEvidenceGraph(bundle, whole, undefined, {
+      trust: FIXED_TRUST,
+      ...options,
+    });
+    show(whole, view);
+    openAll(whole);
+    const rep = repeatedShare(whole);
+    const key = view === "all" ? name : `${name}#${view}`;
+    (figures[key] as Record<string, unknown>).wholePageRepeatedShare =
+      Math.round(rep.share * 10000) / 10000;
+    (figures[key] as Record<string, unknown>).wholePageWords = rep.words;
+    if (process.env.MEASURE_OUT !== undefined)
+      writeFileSync(process.env.MEASURE_OUT, JSON.stringify(figures, null, 2));
   }
 }
 
@@ -233,11 +248,7 @@ async function measureShown(name: string, root: HTMLElement): Promise<void> {
       rows.join("\n"),
     );
   }
-  const rep = repeatedShare(root);
   figures[name] = {
-    openRepeatedShare: Math.round(rep.share * 1000) / 1000,
-    openRepeatedWords: rep.repeated,
-    openBlockWords: rep.words,
     openWordsAboveTrust: words(openAbove),
     openNamesAboveTrust: Object.values(namedOpen).reduce((a, b) => a + b, 0),
     openMaxNamesOfOne: Math.max(0, ...Object.values(namedOpen)),
