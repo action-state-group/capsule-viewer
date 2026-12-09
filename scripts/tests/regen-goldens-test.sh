@@ -72,7 +72,9 @@ GIT_EDITOR=true git rebase --continue >/dev/null 2>&1 || fail "rebase --continue
 
 # The table holds the digests of the packs as they are now, both branches' bytes.
 for f in contract-report-outcomes contract-report-eu-ai-act; do
-  grep -q "$(shasum -a 256 "ts/src/wording/$f.en.json" | cut -d' ' -f1)" ts/src/contract-report-wording.ts || fail "the digest of $f is not in the table"
+  digest=$(shasum -a 256 "ts/src/wording/$f.en.json" | cut -d' ' -f1)
+  [ "${#digest}" = 64 ] || fail "no digest for $f"
+  grep -q "\"$digest\"" ts/src/contract-report-wording.ts || fail "the digest of $f is not in the table"
 done
 # Nothing was edited by hand; both branches' source edits are in, the goldens agree with the code.
 { grep -q 'regen-a' ts/src/core-strip.ts && grep -q 'regen-b' ts/src/report-front.ts; } || fail "a source edit was lost"
