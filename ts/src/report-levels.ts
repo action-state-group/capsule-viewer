@@ -341,14 +341,6 @@ export function caseCard(className: string): HTMLDetailsElement {
   return card;
 }
 
-/** The trust state each document's page draws: set once as the frame is drawn, read by each case card. */
-const pageTrust = new WeakMap<Document, TrustGlyphState>();
-
-/** Record the page's trust glyph state for the case cards the modules draw next (capsule-viewer#1285). */
-export function setPageTrust(doc: Document, state: TrustGlyphState): void {
-  pageTrust.set(doc, state);
-}
-
 /**
  * Gives a card (`caseCard`) its summary, `head` with the toggle's glyph
  * first, and its body, built the first time the card opens, into a slot
@@ -365,13 +357,21 @@ export function foldCase(
 ): void {
   const summary = document.createElement("summary");
   summary.className = head.className;
-  // The page's trust glyph, the same ball as the trust line's (#1285), beside the card's title.
-  const trust = pageTrust.get(card.ownerDocument);
-  summary.append(
-    toggleGlyph(),
-    ...(trust === undefined ? [] : [trustBall(card.ownerDocument, trust, 18)]),
-    ...head.childNodes,
-  );
+  summary.append(toggleGlyph(), ...head.childNodes);
+  // The report's trust glyph, the same ball as its trust line's (#1285), beside the card's title. A card is built before
+  // it is attached, and a list can build its cards long after the page was drawn, so the report that holds the card
+  // (the nearest `data-trust-state`) is read once the card has been placed.
+  queueMicrotask(() => {
+    const trust = card.closest<HTMLElement>("[data-trust-state]")?.dataset
+      .trustState as TrustGlyphState | undefined;
+    if (
+      trust !== undefined &&
+      summary.querySelector("[data-trust-glyph]") === null
+    )
+      summary.firstElementChild?.after(
+        trustBall(card.ownerDocument, trust, 18),
+      );
+  });
   const slot = el("div", "conv-slot");
   slot.dataset.caseSlot = "";
   card.append(summary, slot);

@@ -6,6 +6,8 @@ import { createRequire } from "node:module";
 import { resolve } from "node:path";
 import { expect, it } from "vitest";
 import { renderEvidenceGraph } from "../src/browser.js";
+import { renderUnableToVerify } from "../src/evidence-graph-view.js";
+import { foldCase } from "../src/report-levels.js";
 import { TRUST_GLYPH_MOOD, type TrustGlyphState } from "../src/trust-glyph.js";
 import { sealEvidenceBundle } from "./helpers/sealed-bundle.js";
 
@@ -81,3 +83,40 @@ for (const { page, file } of FILES) {
     expect(root.innerHTML).not.toMatch(/secretary|capsule-mark|aac-mark/iu);
   });
 }
+
+it("a card built later takes the state of the report that holds it, not of another report on the document", async () => {
+  const make = (state: string): HTMLElement => {
+    const root = document.createElement("main");
+    root.dataset.trustState = state;
+    document.body.append(root);
+    return root;
+  };
+  const sealed = make("sealed");
+  const conflicting = make("conflicting");
+  const card = (root: HTMLElement): HTMLElement => {
+    const details = document.createElement("details");
+    details.dataset.caseCard = "";
+    const head = document.createElement("div");
+    head.textContent = "Case";
+    foldCase(details, head, () => document.createElement("div"));
+    root.append(details);
+    return details;
+  };
+  const a = card(conflicting);
+  const b = card(sealed);
+  await Promise.resolve();
+  expect(
+    a.querySelector<HTMLElement>("[data-trust-glyph]")?.dataset.trustGlyph,
+  ).toBe("conflicting");
+  expect(
+    b.querySelector<HTMLElement>("[data-trust-glyph]")?.dataset.trustGlyph,
+  ).toBe("sealed");
+});
+
+it("the page that could not check anything shows the incomplete ball", () => {
+  const root = document.createElement("main");
+  renderUnableToVerify(root);
+  expect(
+    root.querySelector<HTMLElement>("[data-trust-glyph]")?.dataset.trustGlyph,
+  ).toBe("incomplete");
+});

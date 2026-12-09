@@ -4194,6 +4194,24 @@ function drawCardParts(f: CardFrame): CardParts {
             "data-history": "checked",
           },
           el("h2", null, say("deals.checks.heading")),
+          // The trust line (#1285): conflicting on any failed check; sealed when the signature and the witness passed.
+          (() => {
+            const at = (k: string): string =>
+              checkRows.find((r) => r.k === k)?.state ?? "not-checked";
+            const glyph: TrustGlyphState = checkRows.some(
+              (r) => r.state === "failed",
+            )
+              ? "conflicting"
+              : at("signed") === "passed" && at("witnessed") === "passed"
+                ? "sealed"
+                : "incomplete";
+            return el(
+              "p",
+              { class: "cvh-trust-line", "data-history": "trust-glyph" },
+              ballSvg(glyph, null, 22),
+              say(`trust.glyph.${glyph}`),
+            );
+          })(),
           el(
             "p",
             { class: "cvh-ran", "data-history": "ran" },
@@ -4618,7 +4636,7 @@ export function sealSvg(mood: string, size = 48): HistoryElement {
 /** The Action State ball in one trust state (capsule-viewer#1285), named for assistive technology. */
 export function ballSvg(
   state: TrustGlyphState,
-  label: string,
+  label: string | null,
   size = 20,
 ): HistoryElement {
   return el(
@@ -4627,8 +4645,9 @@ export function ballSvg(
       viewBox: "0 0 100 100",
       width: String(size),
       height: String(size),
-      role: "img",
-      "aria-label": label,
+      ...(label === null
+        ? { "aria-hidden": "true" }
+        : { role: "img", "aria-label": label }),
       focusable: "false",
       class: "cvh-trust-glyph cv-trust-glyph",
       "data-trust-glyph": state,
@@ -6214,14 +6233,17 @@ export function buildHistoryView(
   }
 
   // The page's trust glyph (#1285), from the same rows the Checks card draws: a failed row, or a failed witness, is
-  // conflicting; every row passed and the chain's witness passed is sealed; anything else, incomplete.
+  // conflicting; no failed row and a witness receipt that passed (the chain's, or every row's) is sealed; anything else,
+  // incomplete. The page's other rows (a signature this copy does not carry) do not hold a witnessed page back.
   const trustGlyph: TrustGlyphState = trustRows.some(
     (r) => r.state === "failed",
   )
     ? "conflicting"
-    : trustRows.length > 0 &&
-        trustRows.every((r) => r.state === "passed") &&
-        chain?.witness.state === "passed"
+    : (
+          chain !== undefined
+            ? chain.witness.state === "passed"
+            : rows.length > 0 && rows.every((x) => x.witness.state === "passed")
+        )
       ? "sealed"
       : "incomplete";
 
@@ -6699,7 +6721,7 @@ export function buildHistoryView(
           el(
             "p",
             { class: "cvh-trust-line", "data-history": "trust-glyph" },
-            ballSvg(trustGlyph, say(`trust.glyph.${trustGlyph}`), 22),
+            ballSvg(trustGlyph, null, 22),
             say(`trust.glyph.${trustGlyph}`),
           ),
           (drawRows || chain !== undefined) && lockChecked
@@ -7013,7 +7035,6 @@ export function buildHistoryView(
           ...(x.sample ? { "data-sample": "" } : {}),
         },
         moodOfDeal(x) !== "" ? sealSvg(moodOfDeal(x), 44) : null,
-        ballSvg(trustGlyph, say(`trust.glyph.${trustGlyph}`), 18),
         // First line: what and when on the left, the amount on the right (a sample row keeps its tag).
         el(
           "p",
@@ -7021,6 +7042,8 @@ export function buildHistoryView(
           el(
             "span",
             { class: "cvh-deal-when" },
+            ballSvg(trustGlyph, say(`trust.glyph.${trustGlyph}`), 18),
+            " ",
             inputText(`${x.at}/asked`, x.asked),
             ...(x.counterparty !== undefined
               ? [

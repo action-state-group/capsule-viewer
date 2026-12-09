@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: BSD-3-Clause
-import { setPageTrust } from "./report-levels.js";
 import {
+  TRUST_GLYPH_WORDS,
   trustBall,
   trustGlyphState,
   trustSeal,
@@ -532,6 +532,7 @@ function renderVerificationBanner(
   shared = false,
   receiptPage = false,
   trust?: TrustGlyphState,
+  drawSeal = true,
 ): HTMLElement {
   const bar = element("div");
   // A failed bundle's bar is a callout on every page, with or without a
@@ -548,8 +549,12 @@ function renderVerificationBanner(
   // before the trust line. A receipt page draws its own seal, so only the ball there.
   if (trust !== undefined) {
     const doc = root.ownerDocument;
-    if (!receiptPage) bar.append(trustSeal(doc, trust, 36), " ");
-    bar.append(trustBall(doc, trust, 22), " ");
+    if (drawSeal) bar.append(trustSeal(doc, trust, 36), " ");
+    bar.append(trustBall(doc, trust, 22, false), " ");
+    const word = element("span", TRUST_GLYPH_WORDS[trust]);
+    word.className = "cv-trust-word";
+    word.dataset.trustWord = trust;
+    bar.append(word, " ");
   }
   const banner = element("span", model.line);
   banner.className = "cv-pill";
@@ -694,6 +699,9 @@ export function renderUnableToVerify(
   root.replaceChildren();
   const banner = element("p", UNABLE_TO_VERIFY_LINES.banner);
   banner.dataset.verify = "unable";
+  // Nothing was checked, so the ball is incomplete (#1285).
+  banner.prepend(trustBall(root.ownerDocument, "incomplete", 20, false), " ");
+  banner.append(" ", TRUST_GLYPH_WORDS.incomplete);
   const reason = element("p", UNABLE_TO_VERIFY_LINES.reason);
   reason.dataset.refusal = "unable-to-verify";
   root.append(banner, reason);
@@ -7391,7 +7399,7 @@ async function renderVerifiedContext(
     bookWitnessVerified: bannerBook !== undefined,
   });
   const drawFrame = (): void => {
-    setPageTrust(root.ownerDocument, trust);
+    root.dataset.trustState = trust;
     root.replaceChildren();
     root.classList.remove("cv-shell-chrome");
     renderPresentationHeader(root, bundle, bandLabel, coreTitle);
@@ -7412,6 +7420,8 @@ async function renderVerifiedContext(
       copyOf(options) === "shared",
       receiptQuiet,
       trust,
+      // A receipt page draws its own seal for the business outcome, so the trust character is not added there.
+      receipt === undefined,
     );
     const L2 = region("L2");
     const core = region("L2-core");

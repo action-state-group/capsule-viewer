@@ -37,7 +37,24 @@ const glyphs = (input: Json, entry: "static" | "dom"): string[] => {
   ].map((n) => n.dataset.trustGlyph!);
 };
 
+// A page whose every row's witness receipt passed and that carries no failed or unchecked row.
+const witnessed = (): Json => {
+  const base = structuredClone(cases["mesh-witnessed"]!);
+  const { chain: _chain, ...rest } = base;
+  return { ...rest, rows: [(base["rows"] as Json[])[0]!] };
+};
+
 describe("a History page's trust glyph", () => {
+  for (const entry of ["static", "dom"] as const)
+    it(`${entry}: a page whose every row was witnessed and has no failed check is sealed (no chain needed)`, () => {
+      expect(glyphs(witnessed(), entry)).toEqual(["sealed"]);
+    });
+  it("one row without a witness receipt keeps the page incomplete", () => {
+    const input = witnessed();
+    (input["rows"] as Json[])[0]!["witness"] = { state: "not_checked" };
+    expect(glyphs(input, "static")).toEqual(["incomplete"]);
+  });
+
   for (const entry of ["static", "dom"] as const) {
     it(`${entry}: a failed check is conflicting, never a fixed mark`, () => {
       expect(glyphs(mesh("fail"), entry)).toEqual(["conflicting"]);

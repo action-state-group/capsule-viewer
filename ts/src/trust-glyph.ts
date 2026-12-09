@@ -60,14 +60,17 @@ export function trustBall(
   doc: Document,
   state: TrustGlyphState,
   size = 20,
+  /** False where the state is also written beside the ball, so assistive technology reads it once. */
+  named = true,
 ): SVGElement {
   const svg = doc.createElementNS(SVG_NS, "svg");
   for (const [k, v] of Object.entries({
     viewBox: "0 0 100 100",
     width: String(size),
     height: String(size),
-    role: "img",
-    "aria-label": TRUST_GLYPH_WORDS[state],
+    ...(named
+      ? { role: "img", "aria-label": TRUST_GLYPH_WORDS[state] }
+      : { "aria-hidden": "true" }),
     focusable: "false",
     class: "cv-trust-glyph",
     "data-trust-glyph": state,
