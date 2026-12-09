@@ -85,7 +85,9 @@ describe("a static page of a receipt the module refuses (#1135)", () => {
     });
     if (built.format !== "static") throw new Error(built.format);
     expect(built.verification).toBe("incomplete");
-    expect(built.html).toContain("incomplete (");
+    expect(built.html).toContain(
+      `incomplete (${VERIFICATION_BANNER_LINES.witnessUnchecked})`,
+    );
     expect(built.html).not.toContain("every check ran and passed");
   });
 
