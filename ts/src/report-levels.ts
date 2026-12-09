@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: BSD-3-Clause
+import { trustBall, type TrustGlyphState } from "./trust-glyph.js";
 import { recordTarget } from "./record-scope.js";
 import {
   claimRef,
@@ -340,6 +341,14 @@ export function caseCard(className: string): HTMLDetailsElement {
   return card;
 }
 
+/** The trust state each document's page draws: set once as the frame is drawn, read by each case card. */
+const pageTrust = new WeakMap<Document, TrustGlyphState>();
+
+/** Record the page's trust glyph state for the case cards the modules draw next (capsule-viewer#1285). */
+export function setPageTrust(doc: Document, state: TrustGlyphState): void {
+  pageTrust.set(doc, state);
+}
+
 /**
  * Gives a card (`caseCard`) its summary, `head` with the toggle's glyph
  * first, and its body, built the first time the card opens, into a slot
@@ -356,7 +365,13 @@ export function foldCase(
 ): void {
   const summary = document.createElement("summary");
   summary.className = head.className;
-  summary.append(toggleGlyph(), ...head.childNodes);
+  // The page's trust glyph, the same ball as the trust line's (#1285), beside the card's title.
+  const trust = pageTrust.get(card.ownerDocument);
+  summary.append(
+    toggleGlyph(),
+    ...(trust === undefined ? [] : [trustBall(card.ownerDocument, trust, 18)]),
+    ...head.childNodes,
+  );
   const slot = el("div", "conv-slot");
   slot.dataset.caseSlot = "";
   card.append(summary, slot);

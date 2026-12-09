@@ -181,7 +181,6 @@ export const KNOWN: Record<string, string> = {
     "#556 step 4 (H History)",
   "H muse-owner|1440|V8-private-not-local-named:of Nov 3, 2026, 18:09 UTC":
     "#556 step 4 (H History)",
-  "H muse-empty|393|V1-missing:outcome": "#556 step 4 (H History)",
   "H muse-empty|393|V1-missing:count": "#556 step 4 (H History)",
   "H muse-empty|393|V8-private-not-local-named:of Nov 3, 2026, 18:09 UTC":
     "#556 step 4 (H History)",

@@ -32,7 +32,8 @@ import {
 } from "./history-marks.js";
 import { DEALING_WORDING } from "./dealing-wording.js";
 import { HISTORY_TOKENS_CSS } from "./history-view-tokens.generated.js";
-import { sealShapes } from "./seal-shapes.js";
+import { ballShapes, sealShapes } from "./seal-shapes.js";
+import type { TrustGlyphState } from "./trust-glyph.js";
 import {
   checkCard,
   dealCounted,
@@ -4614,6 +4615,28 @@ export function sealSvg(mood: string, size = 48): HistoryElement {
   );
 }
 
+/** The Action State ball in one trust state (capsule-viewer#1285), named for assistive technology. */
+export function ballSvg(
+  state: TrustGlyphState,
+  label: string,
+  size = 20,
+): HistoryElement {
+  return el(
+    "svg",
+    {
+      viewBox: "0 0 100 100",
+      width: String(size),
+      height: String(size),
+      role: "img",
+      "aria-label": label,
+      focusable: "false",
+      class: "cvh-trust-glyph cv-trust-glyph",
+      "data-trust-glyph": state,
+    },
+    ...ballShapes(state).map(([tag, attrs]) => el(tag, attrs)),
+  );
+}
+
 // --- the page --------------------------------------------------------------
 
 const TOP = [
@@ -6190,6 +6213,18 @@ export function buildHistoryView(
     trustRows.push({ id: "chain", state: rowState, by: ranBy, text: line });
   }
 
+  // The page's trust glyph (#1285), from the same rows the Checks card draws: a failed row, or a failed witness, is
+  // conflicting; every row passed and the chain's witness passed is sealed; anything else, incomplete.
+  const trustGlyph: TrustGlyphState = trustRows.some(
+    (r) => r.state === "failed",
+  )
+    ? "conflicting"
+    : trustRows.length > 0 &&
+        trustRows.every((r) => r.state === "passed") &&
+        chain?.witness.state === "passed"
+      ? "sealed"
+      : "incomplete";
+
   const tile = (k: string, n: string, label: string): HistoryElement =>
     el(
       "li",
@@ -6660,6 +6695,13 @@ export function buildHistoryView(
             null,
             say(dealsMode ? "deals.checks.heading" : "card.trust.heading"),
           ),
+          // The trust line (#1285): the ball and its state in words, visible in every layout (the card layout hides the heading).
+          el(
+            "p",
+            { class: "cvh-trust-line", "data-history": "trust-glyph" },
+            ballSvg(trustGlyph, say(`trust.glyph.${trustGlyph}`), 22),
+            say(`trust.glyph.${trustGlyph}`),
+          ),
           (drawRows || chain !== undefined) && lockChecked
             ? el(
                 "p",
@@ -6971,6 +7013,7 @@ export function buildHistoryView(
           ...(x.sample ? { "data-sample": "" } : {}),
         },
         moodOfDeal(x) !== "" ? sealSvg(moodOfDeal(x), 44) : null,
+        ballSvg(trustGlyph, say(`trust.glyph.${trustGlyph}`), 18),
         // First line: what and when on the left, the amount on the right (a sample row keeps its tag).
         el(
           "p",
@@ -7554,7 +7597,7 @@ export const historyViewStyles = `${HISTORY_TOKENS_CSS}${historyTechnicalCss(TEC
 .cvh-asof{grid-column:1/-1;margin:0;color:var(--cvh-slate);font-size:14px}
 .cvh-tiles{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.cvh-tile{background:var(--cv-color-surface);border:1px solid var(--cvh-line);border-radius:var(--cv-radius-card);padding:10px 12px;display:grid;gap:2px}.cvh-tile-n{font-size:24px;font-weight:700}.cvh-tile-label{font-size:13px;color:var(--cvh-slate)}.cvh-tile[data-tile=sample]{border-style:dashed;grid-column:1/-1;grid-auto-flow:column;justify-content:start;align-items:baseline;gap:8px}
 .cvh-badges{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px}.cvh-badge-item{border:1px solid var(--cvh-line);border-radius:999px;padding:3px 12px;font-size:13px}.cvh-badge-item[data-state=passed]{border-color:var(--cvh-ok);color:var(--cvh-ok)}.cvh-badge-item[data-state=failed]{border-color:var(--cvh-bad);color:var(--cvh-bad)}
-.cvh-row-head{display:flex;gap:12px;align-items:flex-start}.cvh-seal-art{flex:none}.cvh-row-item{font-weight:600}.cvh-row-line{font-size:17px}
+.cvh-trust-line{display:flex;gap:8px;align-items:center;margin:0 0 8px;font-size:14px;color:var(--cvh-slate)}.cvh-trust-glyph{flex:none}.cvh-row-head{display:flex;gap:12px;align-items:flex-start}.cvh-seal-art{flex:none}.cvh-row-item{font-weight:600}.cvh-row-line{font-size:17px}
 .cvh-panel p{margin:0 0 8px}.cvh-panel ul{margin:0;padding-left:18px}.cvh-proof-list{list-style:none;padding:0!important;display:grid;gap:8px}
 .cvh-proof-row{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px}.cvh-proof-row span span{display:block}.cvh-mark{font-weight:700;text-align:center}
 .cvh-mark[data-status=pass]{color:var(--cvh-ok)}.cvh-mark[data-status=fail]{color:var(--cvh-bad)}.cvh-code{display:block;font-size:12px;color:var(--cvh-slate)}

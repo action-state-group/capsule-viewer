@@ -1,4 +1,11 @@
 // SPDX-License-Identifier: BSD-3-Clause
+import { setPageTrust } from "./report-levels.js";
+import {
+  trustBall,
+  trustGlyphState,
+  trustSeal,
+  type TrustGlyphState,
+} from "./trust-glyph.js";
 import {
   dealStandaloneReportFailures,
   type StandaloneReportFailure,
@@ -185,6 +192,7 @@ import {
   WITNESS_NOTICE_LINES,
   witnessNotice,
   type WitnessNotice,
+  witnessStatus,
 } from "./report-provenance.js";
 import REPORT_PAGE_PACK from "./wording/report-page.en.json" with { type: "json" };
 import { REPORT_PAGE_CSS } from "./report-page-styles.js";
@@ -523,6 +531,7 @@ function renderVerificationBanner(
   bookWitness?: BookWitness,
   shared = false,
   receiptPage = false,
+  trust?: TrustGlyphState,
 ): HTMLElement {
   const bar = element("div");
   // A failed bundle's bar is a callout on every page, with or without a
@@ -535,6 +544,13 @@ function renderVerificationBanner(
       : model.state === "incomplete"
         ? "cv-shell-bar cv-incomplete"
         : "cv-shell-bar";
+  // The Action State seal and its ball (#1285): the character in the posture that agrees with the ball, which stands
+  // before the trust line. A receipt page draws its own seal, so only the ball there.
+  if (trust !== undefined) {
+    const doc = root.ownerDocument;
+    if (!receiptPage) bar.append(trustSeal(doc, trust, 36), " ");
+    bar.append(trustBall(doc, trust, 22), " ");
+  }
   const banner = element("span", model.line);
   banner.className = "cv-pill";
   banner.dataset.verify = model.state;
@@ -7368,7 +7384,14 @@ async function renderVerifiedContext(
   // A count-free receipt's banner (#1027) holds only while its module's Checks section is on the page; a receipt module that
   // failed and was discarded brings back the banner's count and its details line as the verifier gave it.
   let receiptCountFree = receipt?.countFreeBanner === true;
+  // The trust glyph's state, from the facts the banner and the witness line draw from (#1285).
+  const trust = trustGlyphState({
+    bannerState: bannerModel.state,
+    witness: witnessStatus(bundle, withStrict(context)),
+    bookWitnessVerified: bannerBook !== undefined,
+  });
   const drawFrame = (): void => {
+    setPageTrust(root.ownerDocument, trust);
     root.replaceChildren();
     root.classList.remove("cv-shell-chrome");
     renderPresentationHeader(root, bundle, bandLabel, coreTitle);
@@ -7388,6 +7411,7 @@ async function renderVerifiedContext(
       bannerBook,
       copyOf(options) === "shared",
       receiptQuiet,
+      trust,
     );
     const L2 = region("L2");
     const core = region("L2-core");
