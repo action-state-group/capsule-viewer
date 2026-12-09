@@ -1487,6 +1487,9 @@ function renderDealTechnicalDetails(
     ...own,
   );
   const closing = element("div");
+  // An older deal module (a host's own copy of it) still draws the books as chips; with no book rows they stay (#1293).
+  const chips = holder.querySelector('[data-surface="books"]');
+  if (chips !== null && books.length === 0) closing.append(chips);
   if (notes !== null) closing.append(notes);
   const failures = element("div");
   core.failures(failures);

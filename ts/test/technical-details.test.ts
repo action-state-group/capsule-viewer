@@ -509,11 +509,13 @@ describe.each(ENTRIES)(
 
     it("About this file carries v15's Your book and Words as rows, with no Log row and no provenance sentence (#1293)", async () => {
       const host = await drawn();
+      const dts = [...section(host).querySelectorAll("dl[data-about] > dt")];
       const rows = new Map(
-        [...section(host).querySelectorAll("dl[data-about] > dt")].map((dt) => [
-          dt.textContent!,
-          dt.nextElementSibling!.textContent!,
-        ]),
+        dts.map((dt) => [dt.textContent!, dt.nextElementSibling!.textContent!]),
+      );
+      expect(dts.filter((dt) => dt.textContent === "Words")).toHaveLength(1);
+      expect(dts.filter((dt) => dt.textContent === "Your book")).toHaveLength(
+        1,
       );
       // The holder's own book first, carrying the log it names; the other side's book beside it.
       const labels = [...rows.keys()];
