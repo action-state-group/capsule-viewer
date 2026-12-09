@@ -3,6 +3,7 @@
 // built, says it could not check the file and states no verification result.
 // Its banner is `incomplete`: the checks ran and the records show (#1214).
 import { readFileSync } from "node:fs";
+import { buildVerifiedBundleContext } from "@action-state-group/agent-action-capsule";
 import { describe, expect, it } from "vitest";
 import { VERIFICATION_BANNER_LINES } from "@action-state-group/agent-action-capsule";
 import { buildPresentation } from "../src/presentation-builder.js";
@@ -58,6 +59,34 @@ describe("a static page of a receipt the module refuses (#1135)", () => {
     expect(built.html).not.toContain(
       "none of the bundle's checks failed, but some were not run",
     );
+  });
+
+  // The static page is the offline file, which has no witness directory: a
+  // directory the caller's context holds does not make it `verified` there, so
+  // building from such a context agrees with the page and states the witness
+  // line AAC gives, not "every check passed" (#1320).
+  it("a witnessed log built from a context with a witness directory states what the page shows", async () => {
+    const vectors = JSON.parse(
+      readFileSync("test/testdata/aac-parent-log-witness/vectors.json", "utf8"),
+    ) as {
+      witness_directory: unknown;
+      cases: { id: string; bundle: unknown }[];
+    };
+    const bundle = vectors.cases.find(
+      (c) => c.id === "pos-witnessed-whole",
+    )!.bundle;
+    const context = await buildVerifiedBundleContext(bundle, {
+      witnessDirectory: vectors.witness_directory,
+    });
+    const built = await buildPresentation(context, {
+      presentation: "auto",
+      audience: "*",
+      format: "static",
+    });
+    if (built.format !== "static") throw new Error(built.format);
+    expect(built.verification).toBe("incomplete");
+    expect(built.html).toContain("incomplete (");
+    expect(built.html).not.toContain("every check ran and passed");
   });
 
   it("states the result when the bundle's own check is incomplete (#1214)", async () => {

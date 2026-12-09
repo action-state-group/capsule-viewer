@@ -423,10 +423,6 @@ export type BuiltPresentation =
 export type StaticVerification = "verified" | "incomplete" | "failed";
 
 // The static notice's words for each state.
-/** `incomplete` with the verdict `valid`: every check passed and no outside witness covers the log (AAC 0.18.0, #1320). */
-const STATIC_UNWITNESSED_WORDS =
-  "incomplete (every check ran and passed, but no outside witness has vouched for this log)";
-
 const STATIC_VERIFICATION_WORDS: Readonly<Record<StaticVerification, string>> =
   {
     verified: "verified",
@@ -1077,7 +1073,13 @@ async function packageStatic(
   const shown = [...root.querySelectorAll("[data-verify]")].map((e) =>
     e.getAttribute("data-verify"),
   );
-  const banner = verificationBanner(context, stamps);
+  // The page above verified the bundle alone, with no witness directory, so
+  // the state it must show is AAC's for that context, not the caller's (a
+  // directory the caller passed makes a witnessed log `verified` only there).
+  const banner = verificationBanner(
+    await buildVerifiedBundleContext(common.bundle),
+    stamps,
+  );
   const checked = banner.state;
   // AAC 0.18.0: a bundle whose own checks all passed but that no witness
   // covers is `incomplete` with the verdict `valid` (#1320).
@@ -1131,7 +1133,7 @@ async function packageStatic(
     `<p>${escapeText(STATIC_BUILD_TIME_STATEMENT)}</p>` +
     (refusedReceipt
       ? ""
-      : `<p>Verification result when this page was built: <strong>${escapeText(unwitnessed ? STATIC_UNWITNESSED_WORDS : STATIC_VERIFICATION_WORDS[verification])}</strong>.</p>`) +
+      : `<p>Verification result when this page was built: <strong>${escapeText(unwitnessed ? `incomplete (${banner.line})` : STATIC_VERIFICATION_WORDS[verification])}</strong>.</p>`) +
     `</aside>`;
   const html = emitStaticEvidenceGraphHtml(
     {
