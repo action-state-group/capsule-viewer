@@ -1111,12 +1111,12 @@ export function ruleAddress(caseId: string, rule: string): string {
  * A link to a case's card: `caseAddress`, percent-encoded as a fragment. With
  * a `rule` it is a link to that rule's row on the card, which the card marks
  * (`markRule`; with no script, `:target`): the fragment is the row's address,
- * encoded once more, as the browser decodes a fragment once.
+ * the row's id verbatim: a browser matches a fragment against ids as written first, so two ids that differ only in escapes cannot meet.
  */
 export function caseHref(caseId: string, rule?: string): string {
   return rule === undefined
     ? `#${encodeURIComponent(caseAddress(caseId))}`
-    : `#rule-${encodeURIComponent(encodeURIComponent(caseId))}/${encodeURIComponent(encodeURIComponent(rule))}`;
+    : `#${ruleAddress(caseId, rule)}`;
 }
 
 /** Unmarks the rule a link to a card's rule marked. */
@@ -1399,6 +1399,9 @@ export function revealRecordsByHash(doc: Document): void {
   if (view === null) return;
   const go = (): void => {
     const hash = view.location.hash;
+    // Only a rule address marks a rule: any other address, none included
+    // (back to the page's own), unmarks.
+    if (!hash.startsWith("#rule-")) clearRuleMarks(doc);
     const prefix = hash.startsWith("#record-")
       ? "#record-"
       : hash.startsWith("#case-")
@@ -1428,13 +1431,12 @@ export function revealRecordsByHash(doc: Document): void {
       else if (prefix === "#rule-") {
         const at = rest.indexOf("/");
         if (at < 0) return;
-        const id = decodeURIComponent(decodeURIComponent(rest.slice(0, at)));
-        const rule = decodeURIComponent(decodeURIComponent(rest.slice(at + 1)));
+        const id = decodeURIComponent(rest.slice(0, at));
+        const rule = decodeURIComponent(rest.slice(at + 1));
         revealCase(doc, id);
         markRule(doc, id, rule);
       } else {
         revealCase(doc, decodeURIComponent(rest));
-        clearRuleMarks(doc);
       }
     } catch {
       // A fragment that does not decode names no record and no case.

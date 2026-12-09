@@ -158,7 +158,7 @@ it("draws a session's full card once; a later requirement that lists it gets one
 /** The case a link names: a card's address, or a rule row's (#1281). */
 const caseOf = (href: string): string =>
   href.startsWith("#rule-")
-    ? decodeURIComponent(decodeURIComponent(href.slice(6).split("/")[0]!))
+    ? decodeURIComponent(href.slice(6).split("/")[0]!)
     : decodeURIComponent(href.slice("#case-".length));
 
 it("a session link reveals its card again after the reader closed the requirement, with no hash change (#541.5)", async () => {

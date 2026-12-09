@@ -408,6 +408,8 @@ export function viewSwitcher(
   // page prints, All's panel shows its cards and what no card says, though
   // another view is shown.
   const all = panes.get("all")!;
+  for (const ref of printPanes)
+    if (ref.deref() === undefined) printPanes.delete(ref);
   printPanes.add(new WeakRef(all));
   watchPrinting();
   return {

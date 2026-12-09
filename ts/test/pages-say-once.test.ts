@@ -116,9 +116,10 @@ it("a case id that looks like a rule address still names its card: only a raw /r
   // A rule's address never equals a case's, whatever the ids are.
   expect(ruleAddress("a", "b.c")).not.toBe(caseAddress("a/rule-b.c"));
   expect(ruleAddress("a/b", "c")).not.toBe(ruleAddress("a", "b/c"));
-  expect(decodeURIComponent(caseHref("a/b", "c.d").slice(1))).toBe(
-    ruleAddress("a/b", "c.d"),
-  );
+  // The link is the row's id as written, so a browser's raw match wins:
+  // ids that differ only in escapes never meet (a/b and a%2Fb).
+  expect(caseHref("a/b", "r.x")).toBe(`#${ruleAddress("a/b", "r.x")}`);
+  expect(caseHref("a/b", "r.x").slice(1)).not.toBe(ruleAddress("a%2Fb", "r.x"));
 });
 
 it("Outcomes: a rule row's link for a case opens that case's card and marks that rule", async () => {
@@ -131,7 +132,7 @@ it("Outcomes: a rule row's link for a case opens that case's card and marks that
   const link = rows[0]!.querySelector<HTMLAnchorElement>("a.cid")!;
   const href = link.getAttribute("href")!;
   expect(href.startsWith("#rule-")).toBe(true);
-  const target = decodeURIComponent(href.slice(1));
+  const target = href.slice(1);
   expect(first.ownerDocument.getElementById(target)).not.toBeNull();
   document.body.replaceChildren();
 
@@ -151,6 +152,13 @@ it("Outcomes: a rule row's link for a case opens that case's card and marks that
   ).toBe(1);
   // Going to the plain card address clears the mark.
   window.location.hash = caseHref("anything");
+  window.dispatchEvent(new HashChangeEvent("hashchange"));
+  expect(root.querySelector("[data-rule-marked]")).toBeNull();
+  // Back to the page with no address clears a mark too.
+  window.location.hash = href;
+  window.dispatchEvent(new HashChangeEvent("hashchange"));
+  expect(root.querySelector("[data-rule-marked]")).not.toBeNull();
+  window.location.hash = "";
   window.dispatchEvent(new HashChangeEvent("hashchange"));
   expect(root.querySelector("[data-rule-marked]")).toBeNull();
   // A link with no rule still names the card alone.
