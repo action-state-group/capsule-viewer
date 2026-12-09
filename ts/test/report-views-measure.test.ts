@@ -71,6 +71,62 @@ function names(text: string): Record<string, number> {
   return out;
 }
 
+/**
+ * capsule-viewer#1281: the share of the opened page that says again what it
+ * already said. The page text is split into its leaf block elements (a
+ * block with no block child, as `visibleText` sees them); a block of 8 or
+ * more words whose whitespace-normalised, lower-cased text appeared in an
+ * earlier block counts all its words as repeated. Share = repeated words /
+ * all words in those blocks.
+ */
+export function repeatedShare(root: HTMLElement): {
+  words: number;
+  repeated: number;
+  share: number;
+} {
+  const blocks: string[] = [];
+  const walk = (node: Element): void => {
+    const tag = node.tagName;
+    if (tag === "STYLE" || tag === "SCRIPT" || tag === "TEMPLATE") return;
+    if ((node as HTMLElement).hidden) return;
+    if (node.getAttribute("aria-hidden") === "true") return;
+    const kids =
+      tag === "DETAILS" && !(node as HTMLDetailsElement).open
+        ? [...node.children].filter((c) => c.tagName === "SUMMARY")
+        : [...node.children];
+    const nested = kids.filter((c) => !INLINE.has(c.tagName));
+    if (nested.length === 0) {
+      blocks.push(visibleText(node));
+      return;
+    }
+    for (const kid of nested) walk(kid);
+  };
+  walk(root);
+  const seen = new Set<string>();
+  const times = new Map<string, number>();
+  let total = 0;
+  let repeated = 0;
+  for (const block of blocks) {
+    const n = words(block);
+    total += n;
+    if (n < 8) continue;
+    const key = block.replace(/\s+/gu, " ").trim().toLowerCase();
+    times.set(key, (times.get(key) ?? 0) + 1);
+    if (seen.has(key)) repeated += n;
+    else seen.add(key);
+  }
+  if (process.env.MEASURE_REPEATS !== undefined)
+    writeFileSync(
+      process.env.MEASURE_REPEATS,
+      [...times]
+        .filter(([, t]) => t > 1)
+        .sort((a, b) => b[1] * words(b[0]) - a[1] * words(a[0]))
+        .map(([k, t]) => `${t}x ${words(k)}w: ${k.slice(0, 140)}`)
+        .join("\n"),
+    );
+  return { words: total, repeated, share: total === 0 ? 0 : repeated / total };
+}
+
 const figures: Record<string, unknown> = {};
 
 /** Open every toggle, again and again, until none is left closed (as contract-report-golden.test.ts does). */
@@ -169,7 +225,11 @@ async function measureShown(name: string, root: HTMLElement): Promise<void> {
       rows.join("\n"),
     );
   }
+  const rep = repeatedShare(root);
   figures[name] = {
+    openRepeatedShare: Math.round(rep.share * 1000) / 1000,
+    openRepeatedWords: rep.repeated,
+    openBlockWords: rep.words,
     openWordsAboveTrust: words(openAbove),
     openNamesAboveTrust: Object.values(namedOpen).reduce((a, b) => a + b, 0),
     openMaxNamesOfOne: Math.max(0, ...Object.values(namedOpen)),
