@@ -18,6 +18,17 @@ request (`python`, `js`, `ts` on Node 22 and 24, `visual`, `go`,
 `.github/workflows/ts-full.yml` runs the `ts/` check again against the hosted
 runner's current Chrome.
 
+## Rebasing over another pull request's generated files
+
+A rebase that conflicts in a generated file (`ts/test/goldens/contract-report/*.html`,
+`go/emitter/testdata/*`, `go/emitter/runtime-style-hashes.txt`, the
+`DEFAULT_PACK_SHA256` table in `ts/src/contract-report-wording.ts`) takes no
+hand edit (capsule-viewer#1294): take either side of each generated file
+(`git checkout --ours -- <file>`; leave the markers in the digest table), run
+`scripts/regen-goldens.sh` (it needs `npm ci` in `ts/`; `--pages` also redraws
+the page PNGs and needs Chrome), `git add` what it wrote, and
+`git rebase --continue`. A conflict in a source file is resolved by hand first.
+
 ## Changing shipped wording
 
 A pull request that removes or changes a wording string the pages ship
