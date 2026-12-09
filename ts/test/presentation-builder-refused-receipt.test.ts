@@ -35,7 +35,8 @@ describe("a static page of a receipt the module refuses (#1135)", () => {
     expect(built.verification).toBe("incomplete");
     expect(built.html).toContain('data-built-verification="incomplete"');
     expect(built.html).toContain('data-verify="incomplete"');
-    expect(built.html).toContain(VERIFICATION_BANNER_LINES.incompleteNoList);
+    // AAC 0.18.0 (#1320): the banner is its one witness line; the notice below says the deal was not checked.
+    expect(built.html).toContain("No outside witness has vouched for this log");
     expect(built.html).not.toContain("Verification result when this page");
     expect(built.html).not.toContain(VERIFICATION_BANNER_LINES.verified);
     // The whole notice, its command as code (#1211).
@@ -49,6 +50,13 @@ describe("a static page of a receipt the module refuses (#1135)", () => {
     );
     expect(notice?.querySelector("code")?.textContent).toBe(
       "capsulectl deal verify --bundle <file>",
+    );
+  });
+
+  it("a refused receipt on an unwitnessed log never says a check of the bundle was not run (#1320)", async () => {
+    const built = await build();
+    expect(built.html).not.toContain(
+      "none of the bundle's checks failed, but some were not run",
     );
   });
 
