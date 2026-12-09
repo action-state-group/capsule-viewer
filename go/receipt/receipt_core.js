@@ -4033,7 +4033,7 @@
     if (model.countersign_reported) parts = parts.concat(this.countersignReported(model.countersign_reported));
     else parts.push(this.p(this.countersign(model), { "data-rung": "countersign" }));
     if (model.after_yes) parts.push(this.p(this.afterYes(model, model.after_yes), { "data-rung": "after-yes", "data-after-yes": model.after_yes.state }));
-    // A bilateral page's seller half already has the headline Payment line; this rung would be a second one (#1266).
+    // A bilateral page's seller half already has the headline Payment line, which carries the size band there; this rung would be a second one (#1266).
     if (model.settlement && !this.oneSettlementLine) parts.push(this.p(this.settlement(model.settlement), { "data-rung": "settlement", "data-settlement": model.settlement.state }));
     if (testMoney(model)) parts.push(this.p(w("money.test"), { class: "cv-tone--caution", "data-test-money": "true" }));
     return parts;
@@ -4511,8 +4511,11 @@
   // The seller headline's payment value: "not recorded in this copy" unless
   // the copy's settlement line rests on a settled leg (settlementOf), whose
   // state it then follows.
+  // A bilateral half has no settlement line of its own (#1266), so the size band the line carried ends this one.
   P.sellerPayment = function (line) {
-    return settledLine(line) ? w("seller.payment.settled." + line.state) : w("seller.payment.not_recorded");
+    if (!settledLine(line)) return w("seller.payment.not_recorded");
+    var text = w("seller.payment.settled." + line.state);
+    return this.oneSettlementLine && line.band ? text + "." + w("settlement.size", { band: VD("legs", bandLabel(line.band), line.src && line.src.from) }) : text;
   };
   P.sellerNotes = function (model) {
     var audience = model.receipt.report.audience;

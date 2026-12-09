@@ -4036,7 +4036,7 @@ const root = {};
     if (model.countersign_reported) parts = parts.concat(this.countersignReported(model.countersign_reported));
     else parts.push(this.p(this.countersign(model), { "data-rung": "countersign" }));
     if (model.after_yes) parts.push(this.p(this.afterYes(model, model.after_yes), { "data-rung": "after-yes", "data-after-yes": model.after_yes.state }));
-    // A bilateral page's seller half already has the headline Payment line; this rung would be a second one (#1266).
+    // A bilateral page's seller half already has the headline Payment line, which carries the size band there; this rung would be a second one (#1266).
     if (model.settlement && !this.oneSettlementLine) parts.push(this.p(this.settlement(model.settlement), { "data-rung": "settlement", "data-settlement": model.settlement.state }));
     if (testMoney(model)) parts.push(this.p(w("money.test"), { class: "cv-tone--caution", "data-test-money": "true" }));
     return parts;
@@ -4514,8 +4514,11 @@ const root = {};
   // The seller headline's payment value: "not recorded in this copy" unless
   // the copy's settlement line rests on a settled leg (settlementOf), whose
   // state it then follows.
+  // A bilateral half has no settlement line of its own (#1266), so the size band the line carried ends this one.
   P.sellerPayment = function (line) {
-    return settledLine(line) ? w("seller.payment.settled." + line.state) : w("seller.payment.not_recorded");
+    if (!settledLine(line)) return w("seller.payment.not_recorded");
+    var text = w("seller.payment.settled." + line.state);
+    return this.oneSettlementLine && line.band ? text + "." + w("settlement.size", { band: VD("legs", bandLabel(line.band), line.src && line.src.from) }) : text;
   };
   P.sellerNotes = function (model) {
     var audience = model.receipt.report.audience;
@@ -7789,7 +7792,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "5f366c860a638aa6eae06062c43bbcfb86ab6ba327a7acd772c68508d651642f",
+      "script_sha256": "c7d2d17f78d87ab36ccd6cf89bc3a4f4949224fd58b58983f832ded1a720b76a",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -7836,7 +7839,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "46230612dd41250d8aa042ee3b2fc9f00472d2a0fa249cad3d1d8adf14de3b19",
+      "script_sha256": "2de885866101a74f6972bf004bcfecf66f586d056000a012a7dcf43dd259baec",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -7882,7 +7885,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "fd73cf8304405bb0090b86b0b22cd8428ed718e17d6d0a3da0754f20e32af4bb",
+      "script_sha256": "1a8f9144710a857649be029641461bf0079976dbc295552a9ffd82e9be46b2f6",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -7930,7 +7933,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "a9cfde4cae6502d1547f2db8a904b847dcc0629b22b730308e8e58a8e61605c9",
+      "script_sha256": "6cde72f954d9293a5fbcc9246dbbf9899deaa50702d624cf496bfcc35bff5727",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -7972,7 +7975,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "dcf07582ac555f89ace757aece0b2f556c1ca54d72ad593b349861b0fb122c4d",
+      "script_sha256": "3e25090df181b1c475f645b0c4a3b6a220df919437a59bacdea5153f5bec4408",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",

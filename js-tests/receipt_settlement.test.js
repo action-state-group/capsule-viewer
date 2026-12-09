@@ -387,10 +387,10 @@ describe("the settlement line (#383)", () => {
     it("says it settled when its proof passes, in the seller receipt's words", async () => {
       const got = await bilateral({ pick, legs: sale, preimage: PREIMAGE });
       expect(got.settlement.state).toBe("proof");
-      // The half's one Payment line is the headline's; the rung that repeated it, with its size band, is not drawn (#1266).
+      // The half's one Payment line is the headline's, and the size band ends it; the rung that repeated it is not drawn (#1266).
       expect(got.lines).toBe(0);
       expect(got.line).toBeNull();
-      expect(got.headline).toBe("Payment: Settled on Lightning; this page checked its proof against its invoice");
+      expect(got.headline).toBe("Payment: Settled on Lightning; this page checked its proof against its invoice. Size: $1,000 – $9,999.");
       expect(got.note).toMatch(/^This copy carries a payment record:/);
       expect(got.legRow).toBe("recorded");
       // A record that already has a role keeps its one name once it carries the settled leg (#1170, #1180).
@@ -414,14 +414,14 @@ describe("the settlement line (#383)", () => {
     it("says the proof did not match when it does not", async () => {
       const got = await bilateral({ pick, legs: leg({ ref: { type: "ln.payment_hash", value: OTHER_HASH } }), preimage: PREIMAGE });
       expect(got.settlement.state).toBe("failed");
-      expect(got.headline).toBe("Payment: Recorded as settled on Lightning, but its proof did not match its invoice when this page checked it");
+      expect(got.headline).toBe("Payment: Recorded as settled on Lightning, but its proof did not match its invoice when this page checked it. Size: $10 – $99.");
     });
 
     it("says the proof is sealed when no check can run, and not shown when its record is withheld", async () => {
       const sealed = await bilateral({ pick, legs: sale, preimage: PREIMAGE }, { check: async () => "NOT_CHECKED" });
-      expect(sealed.headline).toBe("Payment: Recorded as settled on Lightning; its proof is sealed in this file, so this page can't check it");
+      expect(sealed.headline).toBe("Payment: Recorded as settled on Lightning; its proof is sealed in this file, so this page can't check it. Size: $1,000 – $9,999.");
       const withheld = await bilateral({ pick, legs: sale, preimage: PREIMAGE, withhold: true });
-      expect(withheld.headline).toBe("Payment: Recorded as settled on Lightning; this copy does not show its proof");
+      expect(withheld.headline).toBe("Payment: Recorded as settled on Lightning; this copy does not show its proof. Size: $1,000 – $9,999.");
     });
 
     it("checks no proof of a copy the seller receipt refuses", async () => {

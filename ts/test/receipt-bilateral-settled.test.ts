@@ -30,9 +30,13 @@ describe("a bilateral receipt with a carried settled leg (#1180)", () => {
       },
     );
     expect(drawn.kind).toBe("checked");
-    // The seller half's one payment line is the headline's: the settlement rung that repeated it (and printed a raw asset id in its size band) is not drawn (#1266).
+    // The seller half's one payment line is the headline's, and the size band ends it: the settlement line that repeated it (and printed a raw asset id) is not drawn (#1266). Checked over the whole page, not only the headline selector.
     expect(host.querySelectorAll('[data-rung="settlement"]')).toHaveLength(0);
-    expect(host.textContent).not.toMatch(/eip155:/);
+    expect(host.textContent!.match(/Payment:/g)).toHaveLength(1);
+    expect(host.textContent).toContain(
+      "this page does not check the on-chain record. Size: 1 to under 10 USDC.",
+    );
+    expect(host.textContent).not.toMatch(/eip155:|0x8335/);
     // The note's "the payment line at the top" holds only while this is the page's one such line (Sherlock2, #1185).
     const payment = host.querySelectorAll('[data-seller-line="payment"]');
     expect(payment).toHaveLength(1);
@@ -42,7 +46,7 @@ describe("a bilateral receipt with a carried settled leg (#1180)", () => {
     expect(
       host.querySelector('[data-seller-line="payment"]')!.textContent,
     ).toBe(
-      "Payment: Recorded as settled on x402; this page does not check the on-chain record",
+      "Payment: Recorded as settled on x402; this page does not check the on-chain record. Size: 1 to under 10 USDC.",
     );
     expect(host.textContent).not.toContain("Not recorded in this copy");
     expect(host.textContent).not.toContain("carries no payment record");
