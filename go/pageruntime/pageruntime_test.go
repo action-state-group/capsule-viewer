@@ -6,6 +6,7 @@ import (
 	"encoding/hex"
 	"os"
 	"regexp"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -33,8 +34,9 @@ func TestRuntimeNamesItsCommit(t *testing.T) {
 
 func TestRuntimeIsAStrictIIFE(t *testing.T) {
 	text := string(IIFE)
-	assert.Regexp(t, `^"use strict";\nvar EvidenceGraph = \(\(\) => \{`, text)
-	assert.Contains(t, text, "globalThis.renderEvidenceGraph = EvidenceGraph.renderEvidenceGraph;")
+	// The runtime is minified (#1284), so spacing is not part of the contract.
+	assert.Regexp(t, `^"use strict";\s*var EvidenceGraph\s*=\s*\(\(\)\s*=>\s*\{`, text)
+	assert.Regexp(t, `globalThis\.renderEvidenceGraph\s*=\s*EvidenceGraph\.renderEvidenceGraph;`, text)
 }
 
 // The emitter accepts the runtime under its pin.
@@ -51,12 +53,16 @@ func TestNoticesShipWithTheRuntime(t *testing.T) {
 		require.NoError(t, err, name)
 		assert.Contains(t, string(text), "evidence-graph.iife.js", name)
 	}
-	// Every package esbuild bundled from node_modules has a notice.
+	// Every package esbuild bundled from node_modules has a notice. The
+	// build lists them in a trailing `/* bundled-packages: a, @b/c */`
+	// comment (a minified bundle has no per-module markers).
 	notices, err := os.ReadFile("THIRD_PARTY_NOTICES.md")
 	require.NoError(t, err)
 	bundled := map[string]bool{}
-	for _, match := range regexp.MustCompile(`(?m)^\s*// node_modules/((?:@[^/]+/)?[^/]+)/`).FindAllStringSubmatch(string(IIFE), -1) {
-		bundled[match[1]] = true
+	listed := regexp.MustCompile(`(?m)^/\* bundled-packages: ([^*]*) \*/$`).FindStringSubmatch(string(IIFE))
+	require.NotNil(t, listed, "the runtime names its bundled packages")
+	for _, name := range strings.Split(listed[1], ", ") {
+		bundled[name] = true
 	}
 	require.NotEmpty(t, bundled)
 	for name := range bundled {

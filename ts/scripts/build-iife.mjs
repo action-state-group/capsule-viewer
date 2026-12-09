@@ -21,6 +21,16 @@ function installed(name) {
     .version;
 }
 
+/** A trailing comment naming each npm package in the bundle: `/* bundled-packages: a, @b/c *\/`. */
+function bundledPackagesComment(metafile) {
+  const names = new Set();
+  for (const file of Object.keys(metafile.inputs)) {
+    const m = /^node_modules\/((?:@[^/]+\/)?[^/]+)\//u.exec(file);
+    if (m) names.add(m[1]);
+  }
+  return `/* bundled-packages: ${[...names].sort().join(", ")} */\n`;
+}
+
 async function main() {
   // A report page's "Verified by" line names this package and its verifier
   // at the versions in src/viewer-build.ts. Refuse to bundle a page runtime
@@ -51,11 +61,19 @@ async function main() {
   // changes after it, is stated from the release tag alone.
   const unreleased = !builtIsRelease(tsRoot, commitSha, own.version);
 
-  await build({
+  // Minified: the page carries this runtime in every report, and an
+  // unminified one was 2.6 MB of each page (#1284). The bundled package names
+  // are listed in a trailing comment, since minifying drops esbuild's
+  // "// node_modules/<package>/" markers, which go/pageruntime's test reads to
+  // check that every bundled package has a licence notice.
+  const page = await build({
     entryPoints: ["src/browser.ts"],
     bundle: true,
     format: "iife",
     globalName: "EvidenceGraph",
+    minify: true,
+    metafile: true,
+    write: false,
     define: {
       __CAPSULE_VIEWER_COMMIT__: JSON.stringify(commitSha),
       __CAPSULE_VIEWER_UNRELEASED__: JSON.stringify(unreleased),
@@ -65,6 +83,10 @@ async function main() {
     },
     outfile: "dist/evidence-graph.iife.js",
   });
+  writeFileSync(
+    join(tsRoot, "dist", "evidence-graph.iife.js"),
+    `${page.outputFiles[0].text}${bundledPackagesComment(page.metafile)}`,
+  );
 
   // The History view alone (docs/design/history-view.md section 7): a page
   // that only draws a History embeds this, with no verifier in it.

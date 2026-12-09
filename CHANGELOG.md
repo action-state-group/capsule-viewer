@@ -11,6 +11,7 @@ here. The format follows
 
 ## Unreleased
 
+- ts: the page runtime (`dist/evidence-graph.iife.js`, which `go/pageruntime` ships and every report page embeds) is minified, 2,645,689 to 1,633,030 bytes on this tree; the page's content, DOM and behaviour are unchanged (same node counts opened on the 4 Dec airline-week and EU month pages). A trailing `/* bundled-packages: ... */` comment names the bundled npm packages, which `go/pageruntime`'s notices test reads now that minifying drops the per-module markers, and `scripts/go-release-check.sh` matches `viewerVersion` in the minified form (#1284).
 - ts: a contract report draws the obligation texts from the host's wording pack (new module section 3 keys), with applicability read from the sealed claims and no earlier block read, when the pack names its contract (`report.contract_ref`) or the bundle has no earlier block (#97). A pack for another contract is not drawn as this one's, and the page says so. Pages with no pack, or with a pack of page words only, are drawn as before.
 
 ## ts 0.33.1 and go 0.33.1 (2026-12-08)
