@@ -1276,6 +1276,7 @@ export const LOCKED_ENTRIES: ReadonlySet<string> = new Set([
   "groups.pf.no-claim",
   "groups.pf.rationale",
   "groups.pf.absent",
+  "groups.pf.assurance-legend",
   "groups.pin.none",
   "groups.pin.differs",
   "groups.od.mapped",
@@ -1694,7 +1695,7 @@ export const DEFAULT_PACK_SHA256: Readonly<
   Record<ContractReportGrouping, string>
 > = Object.freeze({
   lines: "6743c41abd2f40843be514cd757b805e29557d3f1d3fdf396419c9f9715dad88",
-  groups: "69909556510d88b518835ad7813cb525644598c60241fb38a812c163f8e6112e",
+  groups: "9acc55f6575d67e4189e616da377abdb1f3139a9b61712d5b5bb29fc2dc363a1",
   generic: "7844ad624c24327ec1a8fed5d28d256564d9ed9552353ae83c590aa237bb463d",
 });
 
