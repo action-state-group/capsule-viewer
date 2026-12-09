@@ -49,6 +49,9 @@ if git rebase a >"$tmp/rebase.log" 2>&1; then fail "the rebase did not conflict:
 conflicted=$(git diff --name-only --diff-filter=U)
 [ -n "$conflicted" ] || { cat "$tmp/rebase.log"; fail "the rebase stopped without a conflict"; }
 echo "conflicted:"; echo "$conflicted"
+# Both kinds must conflict: a generated file, and the digest table inside a source file.
+grep -q '^ts/src/contract-report-wording.ts$' <<<"$conflicted" || fail "the digest table did not conflict"
+grep -q '^go/emitter/testdata/' <<<"$conflicted" || fail "no golden conflicted"
 # Only generated paths conflict: the source edits of the two branches merged.
 for f in $conflicted; do
   case "$f" in
@@ -67,6 +70,10 @@ scripts/regen-goldens.sh >"$tmp/resolve.log" 2>&1 || { tail -30 "$tmp/resolve.lo
 stage
 GIT_EDITOR=true git rebase --continue >/dev/null 2>&1 || fail "rebase --continue failed"
 
+# The table holds the digests of the packs as they are now, both branches' bytes.
+for f in contract-report-outcomes contract-report-eu-ai-act; do
+  grep -q "$(shasum -a 256 "ts/src/wording/$f.en.json" | cut -d' ' -f1)" ts/src/contract-report-wording.ts || fail "the digest of $f is not in the table"
+done
 # Nothing was edited by hand; both branches' source edits are in, the goldens agree with the code.
 { grep -q 'regen-a' ts/src/core-strip.ts && grep -q 'regen-b' ts/src/report-front.ts; } || fail "a source edit was lost"
 (cd go && go test ./emitter/...) >"$tmp/go.log" 2>&1 || { tail -20 "$tmp/go.log"; fail "go emitter tests fail after the regen"; }

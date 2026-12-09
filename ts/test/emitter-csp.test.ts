@@ -162,18 +162,26 @@ describe("emitter Content-Security-Policy", () => {
       "emitter",
       "runtime-style-hashes.txt",
     );
-    // Regenerate with AAC_WRITE_GOLDEN=1 (scripts/regen-goldens.sh): the
-    // header and each line's constant name stay, the hashes are recomputed
-    // in CORE_RUNTIME_STYLES' order. A new stylesheet needs its name added by hand.
+    // Regenerate with AAC_WRITE_GOLDEN=1 (scripts/regen-goldens.sh): the file's
+    // header stays, each line is recomputed from CORE_RUNTIME_STYLES, named by
+    // the constant the array lists at that place in src/emitter.ts, so a
+    // stylesheet added, dropped or reordered on either side of a rebase needs
+    // no hand edit here.
     if (process.env.AAC_WRITE_GOLDEN === "1") {
-      const lines = readFileSync(hashesFile, "utf8").split("\n");
-      const header = lines.filter((l) => l.startsWith("#"));
-      const names = lines
-        .filter((l) => l.trim() !== "" && !l.startsWith("#"))
-        .map((l) => l.split(" ")[1]!);
+      const header = readFileSync(hashesFile, "utf8")
+        .split("\n")
+        .filter((l) => l.startsWith("#"));
+      const list =
+        /export const CORE_RUNTIME_STYLES[^=]*=\s*\[([^\]]*)\]/u.exec(
+          readFileSync(resolve(process.cwd(), "src", "emitter.ts"), "utf8"),
+        );
+      const names = (list?.[1] ?? "")
+        .split(",")
+        .map((n) => n.trim())
+        .filter((n) => n !== "");
       if (names.length !== CORE_RUNTIME_STYLES.length)
         throw new Error(
-          `runtime-style-hashes.txt names ${names.length} stylesheets, CORE_RUNTIME_STYLES has ${CORE_RUNTIME_STYLES.length}: add or drop the line's constant name by hand`,
+          "CORE_RUNTIME_STYLES in src/emitter.ts is not a plain list of constant names",
         );
       writeFileSync(
         hashesFile,

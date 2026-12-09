@@ -26,7 +26,7 @@ A rebase that conflicts in a generated file (`ts/test/goldens/contract-report/*.
 hand edit (capsule-viewer#1294): take either side of each generated file
 (`git checkout --ours -- <file>`; leave the markers in the digest table), run
 `scripts/regen-goldens.sh` (it needs `npm ci` in `ts/`; `--pages` also redraws
-the page PNGs and needs Chrome), `git add` what it wrote, and
+the page PNGs and the page HTML goldens beside them, and needs Chrome), `git add` what it wrote, and
 `git rebase --continue`. A conflict in a source file is resolved by hand first.
 
 ## Changing shipped wording

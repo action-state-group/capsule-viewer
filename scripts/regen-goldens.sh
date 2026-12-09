@@ -7,7 +7,9 @@
 # After a rebase conflict in any of those files (or after a wording or style
 # change), do not merge them by hand:
 #
-#   git checkout --theirs <the generated files>   # either side will do
+#   git checkout --theirs <each conflicted generated file>   # either side will do;
+#                       # not ts/src/contract-report-wording.ts: leave its markers, the
+#                       # digest table is rewritten here
 #   scripts/regen-goldens.sh
 #   git add <the generated files>; git rebase --continue
 #
@@ -17,6 +19,9 @@
 #
 #   scripts/regen-goldens.sh           text goldens and vectors (no browser)
 #   scripts/regen-goldens.sh --pages   also redraw the page PNGs and their HTML
+#                                      (those suites refuse to rewrite an HTML golden without
+#                                      redrawing the PNGs beside it, so a conflict in
+#                                      receipt-deal-v1-*.html or both-sides-checked.html needs --pages)
 #                                      (needs Google Chrome or Chromium, CHROME_PATH)
 #
 # The pixel goldens in tests/goldens are not redrawn here: they come from
