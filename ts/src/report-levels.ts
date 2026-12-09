@@ -410,7 +410,7 @@ function paintCaseGlyph(card: HTMLElement): void {
     summary.querySelector("[data-trust-glyph]") !== null
   )
     return;
-  summary.firstElementChild?.after(trustBall(card.ownerDocument, trust, 18));
+  summary.firstElementChild?.after(trustBall(card.ownerDocument, trust, 20));
 }
 
 /** The glyph on every case card already on the page (#1285); a card a list builds later paints itself. */

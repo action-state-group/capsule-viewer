@@ -7051,7 +7051,7 @@ export function buildHistoryView(
           el(
             "span",
             { class: "cvh-deal-when" },
-            ballSvg(trustGlyph, say(`trust.glyph.${trustGlyph}`), 18),
+            ballSvg(trustGlyph, say(`trust.glyph.${trustGlyph}`), 20),
             inputText(`${x.at}/asked`, x.asked),
             ...(x.counterparty !== undefined
               ? [

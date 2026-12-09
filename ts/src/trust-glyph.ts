@@ -11,9 +11,9 @@ export type TrustGlyphState = "sealed" | "incomplete" | "conflicting";
 
 /** What the glyph says in words, for the accessible name and the visible word beside it. */
 export const TRUST_GLYPH_WORDS: Readonly<Record<TrustGlyphState, string>> = {
-  sealed: "Sealed: both halves check",
-  incomplete: "Incomplete: the other half is not here yet",
-  conflicting: "Conflicting: the halves do not match",
+  sealed: "Sealed",
+  incomplete: "Incomplete",
+  conflicting: "Conflicting",
 };
 
 /** The seal character's posture for each state (the sheet's Balance, Waiting and Uh-oh). */
