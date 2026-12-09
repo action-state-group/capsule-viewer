@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: BSD-3-Clause
+import { paintCaseGlyphs } from "./report-levels.js";
 import {
   TRUST_GLYPH_WORDS,
   trustBall,
@@ -8227,6 +8228,7 @@ async function renderVerifiedContext(
             );
         });
   }
+  paintCaseGlyphs(root);
   linkCitedBy(root);
   // A page that runs no script is its own document (#1152).
   if (options.noScript !== true) {
