@@ -112,10 +112,6 @@ if touched '^scripts/(tests/)?ts-touched'; then
   phase "ts-touched-test.sh"
   scripts/tests/ts-touched-test.sh
 fi
-if touched '^(scripts/(tests/)?regen-goldens|ts/scripts/write-pack-digests)'; then
-  phase "regen-goldens-test.sh"
-  scripts/tests/regen-goldens-test.sh
-fi
 if touched '^scripts/pageruntime'; then
   phase "pageruntime-squash-test.sh"
   scripts/pageruntime-squash-test.sh
@@ -197,6 +193,11 @@ phase "go fmt and go mod tidy"
 # ci.yml: ts, on one Node version
 phase "ts/ npm ci"
 (cd ts && npx -y -p node@24 -- npm ci --no-audit --no-fund)
+# The regen script's own test runs on the ts/ install above (a clone linked to it).
+if touched '^(scripts/(tests/)?regen-goldens|ts/scripts/write-pack-digests|ts/test/emitter-csp)'; then
+  phase "regen-goldens-test.sh"
+  (cd ts && npx -y -p node@24 -- ../scripts/tests/regen-goldens-test.sh)
+fi
 phase "ts/ format:check and typecheck"
 (cd ts && npx -y -p node@24 -- npm run format:check && npx -y -p node@24 -- npm run typecheck)
 

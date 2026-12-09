@@ -137,6 +137,11 @@ jobs:
       # scripts/regen-goldens.sh clears a rebase conflict in the generated
       # goldens with no hand edit (#1294); the test runs it on a clone.
       - if: matrix.shard == 3 && matrix.node == '24'
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go/go.mod
+          cache-dependency-path: go/go.mod
+      - if: matrix.shard == 3 && matrix.node == '24'
         run: ../scripts/tests/regen-goldens-test.sh
 
   # The pixel goldens of the nine page kinds (capsule-viewer#879,
