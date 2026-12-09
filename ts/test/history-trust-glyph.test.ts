@@ -58,6 +58,11 @@ describe("a History page's trust glyph", () => {
     };
     expect(glyphs(input, "static")).toEqual(["incomplete"]);
   });
+  it("a chain whose witness passed is sealed on a page that ran the chain's checks, incomplete on one that only reports them", () => {
+    const input = structuredClone(cases["mesh-witness-own"]!);
+    expect(glyphs(input, "dom")).toEqual(["sealed"]);
+    expect(glyphs(input, "static")).toEqual(["incomplete"]);
+  });
   it("a chain whose witness is only reported, not checked by this page, is incomplete", () => {
     const input = structuredClone(cases["mesh-witness-own"]!);
     expect(glyphs(input, "static")).toEqual(["incomplete"]);
