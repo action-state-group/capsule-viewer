@@ -368,10 +368,26 @@ export function viewSwitcher(
     "view",
     afterBuild,
   );
+  // Printing a view prints the page's one copy of each case's card, which is
+  // in All obligations (#1281; docs/design/report-views.md, Print): while the
+  // page prints, All's panel shows its cards and what no card says, though
+  // another view is shown.
+  const all = panes.get("all")!;
+  const win = typeof window === "undefined" ? undefined : window;
+  win?.addEventListener("beforeprint", () => {
+    if (!all.hidden) return;
+    all.hidden = false;
+    all.dataset.printCardsOnly = "";
+  });
+  win?.addEventListener("afterprint", () => {
+    if (!("printCardsOnly" in all.dataset)) return;
+    delete all.dataset.printCardsOnly;
+    all.hidden = true;
+  });
   return {
     node,
     panels: {
-      all: panes.get("all")!,
+      all,
       day: panes.get("day")!,
       contact: panes.get("contact")!,
       obligation: panes.get("obligation")!,
@@ -398,5 +414,5 @@ details.vs-view>summary{cursor:pointer;font-weight:700;padding:8px 0}
 .vs-row{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
 .vs-group{margin:12px 0}
 .vs-group>h3{margin:0 0 6px;font-size:1em;overflow-wrap:anywhere}
-@media print{.vs-pick{display:none}}
+@media print{.vs-pick{display:none}.vs-pane[data-print-cards-only]>:not([data-view-conversations]):not([data-spot-gaps]){display:none}}
 `;

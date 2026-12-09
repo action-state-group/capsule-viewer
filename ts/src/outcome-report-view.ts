@@ -66,6 +66,7 @@ import {
   withheldMark,
   reportSummary,
   caseHref,
+  ruleAddress,
   type Worded,
 } from "./report-levels.js";
 import type { ResultRoot } from "@action-state-group/agent-action-capsule";
@@ -894,6 +895,7 @@ function conversationBody(
     const ref = `${criterion.checkId}.${criterion.criterionId}`;
     const tr = element("tr");
     tr.dataset.crit = ref;
+    tr.id = ruleAddress(conversation.conversationId, ref);
     tr.dataset.critVerdict = criterion.verdict;
     // Where the first screen's counts land on this claim (6.2, #769).
     if (criterion.claim !== undefined) tr.dataset.claimRef = criterion.claim.id;
@@ -962,7 +964,6 @@ function conversationBody(
   scroll.append(table);
   body.append(scroll);
   const spotInput: SpotCheck = {
-    caseId: conversation.conversationId,
     transcript: conversation.transcript,
     caseRecord: conversation.sourceCapsuleId,
     withheldCaseRecord: withheldCaseRecord(conversation),
@@ -994,7 +995,11 @@ function conversationBody(
     }),
   };
   // A case with nothing to draw says so once (#1281).
-  const empty = spotCheckEmpty(spotInput) && !anyWording && !hasNotes;
+  const empty =
+    spotCheckEmpty(spotInput) &&
+    !anyWording &&
+    !wordings.includes("mixed") &&
+    !hasNotes;
   const gaps: string[] = [];
   if (empty) gaps.push(w.t("spot.empty"));
   else if (!anyWording)

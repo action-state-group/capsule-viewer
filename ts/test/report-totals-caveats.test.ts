@@ -146,10 +146,11 @@ it("draws a session's full card once; a later requirement that lists it gets one
   // ones are lines that link to the card.
   const refs = [...root.querySelectorAll<HTMLElement>("[data-session-ref]")];
   expect(refs.length).toBeGreaterThan(0);
+  // The card, or a rule's row on it (#1281).
   for (const ref of refs)
-    expect(ref.querySelector("a")?.getAttribute("href")).toBe(
-      `#case-${encodeURIComponent(ref.dataset.sessionRef!)}`,
-    );
+    expect(
+      ref.querySelector("a")?.getAttribute("href")?.split("/rule-")[0],
+    ).toBe(`#case-${encodeURIComponent(ref.dataset.sessionRef!)}`);
 });
 
 it("a session link reveals its card again after the reader closed the requirement, with no hash change (#541.5)", async () => {
@@ -161,7 +162,7 @@ it("a session link reveals its card again after the reader closed the requiremen
   // The session's one card, in All obligations' conversation list
   // (capsule-viewer#801): the link opens it, again after it was closed.
   const card = root.querySelector<HTMLDetailsElement>(
-    `[data-view-conversations] details[data-case="${link.dataset.case ?? decodeURIComponent(link.getAttribute("href")!.slice("#case-".length)).split("--rule-")[0]}"]`,
+    `[data-view-conversations] details[data-case="${link.dataset.case ?? decodeURIComponent(link.getAttribute("href")!.slice("#case-".length)).split("/rule-")[0]}"]`,
   )!;
   expect(card.open).toBe(false);
   link.click();

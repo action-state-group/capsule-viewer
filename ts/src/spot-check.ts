@@ -12,7 +12,6 @@ import {
   conversationRecordBar,
   recordAddress,
   renderChat,
-  ruleAddress,
   wordPill,
   type Worded,
 } from "./report-levels.js";
@@ -70,8 +69,6 @@ export interface SpotCheckRule {
 
 export interface SpotCheck {
   readonly transcript: ConversationTranscript;
-  /** The case's id: each rule's row is addressed under it (`ruleAddress`, #1281). */
-  readonly caseId?: string | undefined;
   readonly caseRecord?: string | undefined;
   /** The case record this copy withholds the contents of, when no report names one (`renderChat`). */
   readonly withheldCaseRecord?: string | undefined;
@@ -136,14 +133,8 @@ function happened(s: SpotCheck, w: Words): HTMLElement {
   return col;
 }
 
-function criterion(
-  r: SpotCheckRule,
-  w: Words,
-  caseId: string | undefined,
-  first: boolean,
-): HTMLElement {
+function criterion(r: SpotCheckRule, w: Words, first: boolean): HTMLElement {
   const col = cell("criterion", w.t("spot.col.criterion"), r.ref);
-  if (caseId !== undefined) col.id = ruleAddress(caseId, r.ref);
   col.append(el("div", "sc-name", r.name));
   const term = el("div", "sc-box");
   term.dataset.wording = r.wording.source;
@@ -274,7 +265,7 @@ export function spotCheckCard(s: SpotCheck, w: Words): HTMLElement {
   grid.append(happened(s, w));
   s.rules.forEach((rule, index) => {
     const row = index + 1;
-    const c = criterion(rule, w, s.caseId, index === 0);
+    const c = criterion(rule, w, index === 0);
     const v = verdictCell(rule, w);
     c.style.setProperty("--row", String(row));
     v.style.setProperty("--row", String(row));

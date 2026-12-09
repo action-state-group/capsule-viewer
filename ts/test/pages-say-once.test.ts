@@ -82,33 +82,39 @@ it("a case with no conversation, wording or notes is empty; any one of them, or 
     );
 });
 
-it("a rule's row on a card holds its address, and marking it marks the criterion and its verdict, and no other", () => {
-  const card = spotCheckCard(
-    {
-      ...bare,
-      caseId: "task 1, trial 0",
-      rules: [bare.rules[0]!, { ...bare.rules[0]!, ref: "c.d" }],
-    },
-    W,
-  );
+it("a rule's row holds its address, and marking it marks the row and the spot check's columns for that rule, and no other", () => {
+  const id = "task 1, trial 0";
+  const card = document.createElement("details");
+  card.dataset.case = id;
+  for (const ref of ["a.b", "c.d"]) {
+    const row = document.createElement("tr");
+    row.id = ruleAddress(id, ref);
+    const col = document.createElement("div");
+    col.dataset.spotRule = ref;
+    card.append(row, col);
+  }
   document.body.append(card);
-  const id = ruleAddress("task 1, trial 0", "a.b");
-  expect(document.getElementById(id)?.dataset.column).toBe("criterion");
-  markRule(document, "task 1, trial 0", "a.b");
-  const marked = [...card.querySelectorAll("[data-rule-marked]")];
-  expect(marked.map((m) => (m as HTMLElement).dataset.column)).toEqual([
-    "criterion",
-    "verdict",
-  ]);
-  expect(
-    marked.every((m) => (m as HTMLElement).dataset.spotRule === "a.b"),
-  ).toBe(true);
-  markRule(document, "task 1, trial 0", "c.d");
+  markRule(document, id, "a.b");
   expect(
     [...card.querySelectorAll("[data-rule-marked]")].map(
-      (m) => (m as HTMLElement).dataset.spotRule,
+      (m) => (m as HTMLElement).id || (m as HTMLElement).dataset.spotRule,
     ),
-  ).toEqual(["c.d", "c.d"]);
+  ).toEqual([ruleAddress(id, "a.b"), "a.b"]);
+  markRule(document, id, "c.d");
+  expect(
+    [...card.querySelectorAll("[data-rule-marked]")].map(
+      (m) => (m as HTMLElement).id || (m as HTMLElement).dataset.spotRule,
+    ),
+  ).toEqual([ruleAddress(id, "c.d"), "c.d"]);
+});
+
+it("a case id that looks like a rule address still names its card: only a raw /rule- names a rule", () => {
+  expect(caseHref("trial--rule-east")).toBe(
+    `#${encodeURIComponent("case-trial--rule-east")}`,
+  );
+  expect(caseHref("a/rule-b", "x.y")).toBe(
+    `#${encodeURIComponent("case-a/rule-b")}/rule-x.y`,
+  );
 });
 
 it("Outcomes: a rule row's link for a case opens that case's card and marks that rule", async () => {
@@ -120,7 +126,7 @@ it("Outcomes: a rule row's link for a case opens that case's card and marks that
   expect(rows.length).toBeGreaterThan(0);
   const link = rows[0]!.querySelector<HTMLAnchorElement>("a.cid")!;
   const href = link.getAttribute("href")!;
-  expect(href).toContain("--rule-");
+  expect(href).toContain("/rule-");
   const target = decodeURIComponent(href.slice(1));
   expect(first.ownerDocument.getElementById(target)).not.toBeNull();
   document.body.replaceChildren();
@@ -135,10 +141,14 @@ it("Outcomes: a rule row's link for a case opens that case's card and marks that
   expect(
     new Set(
       [...root.querySelectorAll<HTMLElement>("[data-rule-marked]")].map(
-        (m) => m.dataset.spotRule,
+        (m) => m.dataset.crit ?? m.dataset.spotRule,
       ),
     ).size,
   ).toBe(1);
+  // Going to the plain card address clears the mark.
+  window.location.hash = caseHref("anything");
+  window.dispatchEvent(new HashChangeEvent("hashchange"));
+  expect(root.querySelector("[data-rule-marked]")).toBeNull();
   // A link with no rule still names the card alone.
   expect(caseHref("x")).toBe(`#${encodeURIComponent("case-x")}`);
 });
@@ -178,4 +188,20 @@ it("Outcomes: what no card shows is said once above the cards, and a rule's word
   expect(
     root.querySelector("table.crit small[data-wording=sealed]"),
   ).toBeNull();
+});
+
+it("printing from another view shows All obligations' cards, and afterwards hides them again", async () => {
+  const root = await renderAt(fixture("outcome-report-bundle.json"), "");
+  const day = root.querySelector<HTMLInputElement>(
+    '[data-viewset] > .vs-pick input[value="obligation"]',
+  )!;
+  day.checked = true;
+  day.dispatchEvent(new Event("change"));
+  const all = root.querySelector<HTMLElement>('[data-view-panel="all"]')!;
+  expect(all.hidden).toBe(true);
+  window.dispatchEvent(new Event("beforeprint"));
+  expect(all.hidden).toBe(false);
+  expect(all.querySelector("[data-view-conversations]")).not.toBeNull();
+  window.dispatchEvent(new Event("afterprint"));
+  expect(all.hidden).toBe(true);
 });

@@ -57,6 +57,7 @@ import { DEFAULT_WORDS, type Words } from "./contract-report-wording.js";
 import { ROW_TIERS, type RowTier, type TierOf } from "./evidence-contract.js";
 import {
   caseHref,
+  ruleAddress,
   caseParts,
   judgedOf,
   judgeNote,
@@ -1538,14 +1539,18 @@ function sessionRow(
     w,
     sessionIdRef(model, session.conversationId),
   );
-  const link = sessionLink(session.conversationId, parts.label);
-  link.className = "cid";
-  row.append(link);
-  if (parts.model !== undefined) row.append(el("span", "cmodel", parts.model));
   const own =
     criterionId === undefined
       ? undefined
       : session.tests.find((t) => t.criterionId === criterionId);
+  const link = sessionLink(
+    session.conversationId,
+    parts.label,
+    own?.claim === undefined ? undefined : criterionId,
+  );
+  link.className = "cid";
+  row.append(link);
+  if (parts.model !== undefined) row.append(el("span", "cmodel", parts.model));
   if (own !== undefined) {
     row.dataset.ruleResult = own.criterionId;
     row.append(
@@ -1731,6 +1736,7 @@ function sessionBody(
   for (const test of session.tests) {
     const box = el("div", "ck");
     box.dataset.crit = test.criterionId;
+    box.id = ruleAddress(session.conversationId, test.criterionId);
     box.dataset.critVerdict = test.verdict;
     // Where the first screen's counts land on this claim (6.2, #769).
     if (test.claim !== undefined) box.dataset.claimRef = test.claim.id;
@@ -1777,7 +1783,6 @@ function sessionBody(
     ),
   );
   const spotInput: SpotCheck = {
-    caseId: session.conversationId,
     transcript: session.transcript,
     caseRecord: session.sourceCapsuleId,
     withheldCaseRecord: session.withheldCaseId,
