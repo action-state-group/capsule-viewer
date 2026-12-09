@@ -675,7 +675,9 @@ function envelopeCard(
         "",
         view.unprotectedEntries === 0
           ? w.t(k("record.env.unprotected.empty"))
-          : w.t(k("record.env.unprotected.entries"), {
+          : // An envelope with entries says the evidence caution in full
+            // on its own card, where it matters (#1281).
+            w.t("record.env.unprotected.entries", {
               n: view.unprotectedEntries,
             }),
       ),
