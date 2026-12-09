@@ -139,7 +139,7 @@ it("what the card does not show is said once, not drawn: who produced each messa
     expect.stringContaining("Who produced each message"),
     expect.stringContaining("not when it counts as met"),
     expect.stringContaining(
-      "These cards do not show whether a second, blind judge",
+      "These cards do not show whether a second, blind check",
     ),
   ]);
   expect(card.textContent).not.toMatch(/concur|adjudicator said/i);
