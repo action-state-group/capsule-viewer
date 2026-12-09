@@ -4036,7 +4036,8 @@ const root = {};
     if (model.countersign_reported) parts = parts.concat(this.countersignReported(model.countersign_reported));
     else parts.push(this.p(this.countersign(model), { "data-rung": "countersign" }));
     if (model.after_yes) parts.push(this.p(this.afterYes(model, model.after_yes), { "data-rung": "after-yes", "data-after-yes": model.after_yes.state }));
-    if (model.settlement) parts.push(this.p(this.settlement(model.settlement), { "data-rung": "settlement", "data-settlement": model.settlement.state }));
+    // A bilateral page's seller half already has the headline Payment line; this rung would be a second one (#1266).
+    if (model.settlement && !this.oneSettlementLine) parts.push(this.p(this.settlement(model.settlement), { "data-rung": "settlement", "data-settlement": model.settlement.state }));
     if (testMoney(model)) parts.push(this.p(w("money.test"), { class: "cv-tone--caution", "data-test-money": "true" }));
     return parts;
   };
@@ -6830,7 +6831,11 @@ const root = {};
     var drawn = model.parties.map(function (p) {
       markScope = p.src && p.src.bundle ? p.src.bundle : null;
       try {
-        if (p.seller !== null) return new Drawer(doc, depth, true).sellerLevels(p.seller);
+        if (p.seller !== null) {
+          var half = new Drawer(doc, depth, true);
+          half.oneSettlementLine = true;
+          return half.sellerLevels(p.seller);
+        }
         return new Drawer(doc, depth, false).levels(p.receipt);
       } finally {
         markScope = null;
@@ -7784,7 +7789,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "c01c20301e62cf834a4c4a3537c5c09923cf328b7cd6c8bbd5207d96d6f299c9",
+      "script_sha256": "5f366c860a638aa6eae06062c43bbcfb86ab6ba327a7acd772c68508d651642f",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -7831,7 +7836,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "cd31c50d94e68b29d5d62b6144243ab01faca9b2b069edea5c4fd328b7afa85f",
+      "script_sha256": "46230612dd41250d8aa042ee3b2fc9f00472d2a0fa249cad3d1d8adf14de3b19",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -7877,7 +7882,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "ebfb48397c7ace05eea306cf030642ebede1f49c953ada97ef61d721cfa7e28f",
+      "script_sha256": "fd73cf8304405bb0090b86b0b22cd8428ed718e17d6d0a3da0754f20e32af4bb",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -7925,7 +7930,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "cb974130cb26ef7af479bf8412fe642facecc2b67d3dde80d19244c8e62ef272",
+      "script_sha256": "a9cfde4cae6502d1547f2db8a904b847dcc0629b22b730308e8e58a8e61605c9",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -7967,7 +7972,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "b1906efe1720adc14644e2d6bd89722bc29ac8c34b4e2b60c9becf66bfec27ed",
+      "script_sha256": "dcf07582ac555f89ace757aece0b2f556c1ca54d72ad593b349861b0fb122c4d",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
