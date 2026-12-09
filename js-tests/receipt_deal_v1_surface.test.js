@@ -1659,7 +1659,11 @@ describe("#556 step 2: the R1 template, one page with four modes", () => {
     const text = host.L2.textContent;
     expect(text).toContain("capsuleviewer.receipt.wording.en/v1");
     expect(text).toContain(PACK.id);
-    expect(text).toContain(createHash("sha256").update(readFileSync(join(ROOT, "ts", "src", "wording", "dealing.en.json"))).digest("hex"));
+    // The page shows the first eight characters (v15's "210dc132…"); the whole digest stays in the node's title for a checker (#1293).
+    const sha = createHash("sha256").update(readFileSync(join(ROOT, "ts", "src", "wording", "dealing.en.json"))).digest("hex");
+    expect(text).toContain(sha.slice(0, 8) + "\u2026");
+    expect(text).not.toContain(sha);
+    expect(host.L2.querySelector('[data-inventory="facts"] [title="' + sha + '"]')).not.toBeNull();
   });
 
   it("the tiles carry the dispute window as 'Challenge until', said in UTC on a shared copy", async () => {

@@ -521,7 +521,7 @@ describe.each(ENTRIES)(
       const labels = [...rows.keys()];
       expect(labels[0]).toBe("Your book");
       expect(rows.get("Your book")).toMatch(
-        /^deal\/[0-9a-f]{32} · 5 records · your key …[0-9a-f]{4}$/u,
+        /^deal\/ca679a6f8b8bb9d512ed04fd758ca1c8 · 5 records · your key …[0-9a-f]{4}$/u,
       );
       expect(rows.has("Log")).toBe(false);
       // Both wording packs, by id and sha256, in one row.
@@ -530,6 +530,22 @@ describe.each(ENTRIES)(
       );
       expect(rows.get("Words")).toContain("capsuleviewer.dealing.wording/v0");
       expect(section(host).textContent).not.toContain("This page's words:");
+      // The sha is shown as v15 does (first eight characters), the whole digest kept in the node's title for a checker.
+      const words = dts.find(
+        (dt) => dt.textContent === "Words",
+      )!.nextElementSibling!;
+      for (const sha of words.querySelectorAll("[title]"))
+        expect(sha.textContent).toBe(
+          `${sha.getAttribute("title")!.slice(0, 8)}…`,
+        );
+      expect(words.querySelectorAll("[title]")).toHaveLength(2);
+      // The log sizes the book rows already say are not said again under the block.
+      expect(section(host).textContent).not.toContain(
+        "The holder's own log held",
+      );
+      expect(section(host).textContent).not.toContain(
+        "The other side's log was counted",
+      );
       expect(labels.indexOf("Words")).toBeLessThan(
         labels.indexOf("Producer version"),
       );

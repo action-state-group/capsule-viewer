@@ -2164,7 +2164,21 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 <PACK_SHA256> · capsuleviewer.dealing.wording/v0 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    "text": "capsuleviewer.receipt.wording.en/v1 263ad0c2… · capsuleviewer.dealing.wording/v0 6fec536c…"
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "<PACK_SHA256>"
+    }
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    }
    },
    {
     "at": "data-td-module=",
@@ -2201,14 +2215,6 @@
    {
     "at": ".cv-mono",
     "text": "9aef28983015abb8f9dcf62d00d0f8cd3300073289612558e10ea690264a7999"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "The holder's own log held 5 records."
-   },
-   {
-    "at": ".cv-muted",
-    "text": "The other side's log was counted to 4 records."
    },
    {
     "at": ".cv-muted",
@@ -4344,7 +4350,21 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 <PACK_SHA256> · capsuleviewer.dealing.wording/v0 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    "text": "capsuleviewer.receipt.wording.en/v1 263ad0c2… · capsuleviewer.dealing.wording/v0 6fec536c…"
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "<PACK_SHA256>"
+    }
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    }
    },
    {
     "at": "data-td-module=",
@@ -6520,7 +6540,21 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 <PACK_SHA256> · capsuleviewer.dealing.wording/v0 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    "text": "capsuleviewer.receipt.wording.en/v1 263ad0c2… · capsuleviewer.dealing.wording/v0 6fec536c…"
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "<PACK_SHA256>"
+    }
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    }
    },
    {
     "at": "data-td-module=",
@@ -7931,7 +7965,21 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 <PACK_SHA256> · capsuleviewer.dealing.wording/v0 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    "text": "capsuleviewer.receipt.wording.en/v1 263ad0c2… · capsuleviewer.dealing.wording/v0 6fec536c…"
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "<PACK_SHA256>"
+    }
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    }
    },
    {
     "at": "data-td-module=",
@@ -7968,10 +8016,6 @@
    {
     "at": ".cv-mono",
     "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "The holder's own log held 1 record."
    },
    {
     "at": ".cv-muted",
@@ -9191,7 +9235,21 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 <PACK_SHA256> · capsuleviewer.dealing.wording/v0 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    "text": "capsuleviewer.receipt.wording.en/v1 263ad0c2… · capsuleviewer.dealing.wording/v0 6fec536c…"
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "<PACK_SHA256>"
+    }
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    }
    },
    {
     "at": "data-td-module=",
@@ -10455,7 +10513,21 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 <PACK_SHA256> · capsuleviewer.dealing.wording/v0 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    "text": "capsuleviewer.receipt.wording.en/v1 263ad0c2… · capsuleviewer.dealing.wording/v0 6fec536c…"
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "<PACK_SHA256>"
+    }
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    }
    },
    {
     "at": "data-td-module=",
@@ -12266,7 +12338,21 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 <PACK_SHA256> · capsuleviewer.dealing.wording/v0 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    "text": "capsuleviewer.receipt.wording.en/v1 263ad0c2… · capsuleviewer.dealing.wording/v0 6fec536c…"
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "<PACK_SHA256>"
+    }
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    }
    },
    {
     "at": "data-td-module=",
@@ -14081,7 +14167,21 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 <PACK_SHA256> · capsuleviewer.dealing.wording/v0 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    "text": "capsuleviewer.receipt.wording.en/v1 263ad0c2… · capsuleviewer.dealing.wording/v0 6fec536c…"
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "<PACK_SHA256>"
+    }
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    }
    },
    {
     "at": "data-td-module=",
@@ -15896,7 +15996,21 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 <PACK_SHA256> · capsuleviewer.dealing.wording/v0 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    "text": "capsuleviewer.receipt.wording.en/v1 263ad0c2… · capsuleviewer.dealing.wording/v0 6fec536c…"
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "<PACK_SHA256>"
+    }
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    }
    },
    {
     "at": "data-td-module=",
@@ -17383,7 +17497,21 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 <PACK_SHA256> · capsuleviewer.dealing.wording/v0 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    "text": "capsuleviewer.receipt.wording.en/v1 263ad0c2… · capsuleviewer.dealing.wording/v0 6fec536c…"
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "<PACK_SHA256>"
+    }
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    }
    },
    {
     "at": "data-td-module=",
@@ -17420,14 +17548,6 @@
    {
     "at": ".cv-mono",
     "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "The holder's own log held 1 record."
-   },
-   {
-    "at": ".cv-muted",
-    "text": "The other side's log was counted to 1 record."
    },
    {
     "at": ".cv-muted",
@@ -18873,7 +18993,21 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 <PACK_SHA256> · capsuleviewer.dealing.wording/v0 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    "text": "capsuleviewer.receipt.wording.en/v1 263ad0c2… · capsuleviewer.dealing.wording/v0 6fec536c…"
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "<PACK_SHA256>"
+    }
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    }
    },
    {
     "at": "data-td-module=",
@@ -20359,7 +20493,21 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 <PACK_SHA256> · capsuleviewer.dealing.wording/v0 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    "text": "capsuleviewer.receipt.wording.en/v1 263ad0c2… · capsuleviewer.dealing.wording/v0 6fec536c…"
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "<PACK_SHA256>"
+    }
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    }
    },
    {
     "at": "data-td-module=",
@@ -21939,7 +22087,21 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 <PACK_SHA256> · capsuleviewer.dealing.wording/v0 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    "text": "capsuleviewer.receipt.wording.en/v1 263ad0c2… · capsuleviewer.dealing.wording/v0 6fec536c…"
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "<PACK_SHA256>"
+    }
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    }
    },
    {
     "at": "data-td-module=",
@@ -21976,14 +22138,6 @@
    {
     "at": ".cv-mono",
     "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "The holder's own log held 1 record."
-   },
-   {
-    "at": ".cv-muted",
-    "text": "The other side's log was counted to 1 record."
    },
    {
     "at": ".cv-muted",
@@ -23429,7 +23583,21 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 <PACK_SHA256> · capsuleviewer.dealing.wording/v0 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    "text": "capsuleviewer.receipt.wording.en/v1 263ad0c2… · capsuleviewer.dealing.wording/v0 6fec536c…"
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "<PACK_SHA256>"
+    }
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    }
    },
    {
     "at": "data-td-module=",
@@ -24915,7 +25083,21 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 <PACK_SHA256> · capsuleviewer.dealing.wording/v0 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    "text": "capsuleviewer.receipt.wording.en/v1 263ad0c2… · capsuleviewer.dealing.wording/v0 6fec536c…"
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "<PACK_SHA256>"
+    }
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    }
    },
    {
     "at": "data-td-module=",
@@ -26475,7 +26657,21 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 <PACK_SHA256> · capsuleviewer.dealing.wording/v0 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    "text": "capsuleviewer.receipt.wording.en/v1 263ad0c2… · capsuleviewer.dealing.wording/v0 6fec536c…"
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "<PACK_SHA256>"
+    }
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    }
    },
    {
     "at": "data-td-module=",
@@ -26512,14 +26708,6 @@
    {
     "at": ".cv-mono",
     "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "The holder's own log held 1 record."
-   },
-   {
-    "at": ".cv-muted",
-    "text": "The other side's log was counted to 1 record."
    },
    {
     "at": ".cv-muted",
@@ -27965,7 +28153,21 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 <PACK_SHA256> · capsuleviewer.dealing.wording/v0 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    "text": "capsuleviewer.receipt.wording.en/v1 263ad0c2… · capsuleviewer.dealing.wording/v0 6fec536c…"
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "<PACK_SHA256>"
+    }
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    }
    },
    {
     "at": "data-td-module=",
@@ -29451,7 +29653,21 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 <PACK_SHA256> · capsuleviewer.dealing.wording/v0 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    "text": "capsuleviewer.receipt.wording.en/v1 263ad0c2… · capsuleviewer.dealing.wording/v0 6fec536c…"
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "<PACK_SHA256>"
+    }
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    }
    },
    {
     "at": "data-td-module=",
@@ -31128,7 +31344,21 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 <PACK_SHA256> · capsuleviewer.dealing.wording/v0 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    "text": "capsuleviewer.receipt.wording.en/v1 263ad0c2… · capsuleviewer.dealing.wording/v0 6fec536c…"
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "<PACK_SHA256>"
+    }
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    }
    },
    {
     "at": "data-td-module=",
@@ -31165,14 +31395,6 @@
    {
     "at": ".cv-mono",
     "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "The holder's own log held 2 records."
-   },
-   {
-    "at": ".cv-muted",
-    "text": "The other side's log was counted to 1 record."
    },
    {
     "at": ".cv-muted",
@@ -32735,7 +32957,21 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 <PACK_SHA256> · capsuleviewer.dealing.wording/v0 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    "text": "capsuleviewer.receipt.wording.en/v1 263ad0c2… · capsuleviewer.dealing.wording/v0 6fec536c…"
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "<PACK_SHA256>"
+    }
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    }
    },
    {
     "at": "data-td-module=",
@@ -34338,7 +34574,21 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 <PACK_SHA256> · capsuleviewer.dealing.wording/v0 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    "text": "capsuleviewer.receipt.wording.en/v1 263ad0c2… · capsuleviewer.dealing.wording/v0 6fec536c…"
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "<PACK_SHA256>"
+    }
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    }
    },
    {
     "at": "data-td-module=",
@@ -36251,7 +36501,21 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 <PACK_SHA256> · capsuleviewer.dealing.wording/v0 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    "text": "capsuleviewer.receipt.wording.en/v1 263ad0c2… · capsuleviewer.dealing.wording/v0 6fec536c…"
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "<PACK_SHA256>"
+    }
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    }
    },
    {
     "at": "data-td-module=",
@@ -36288,14 +36552,6 @@
    {
     "at": ".cv-mono",
     "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "The holder's own log held 3 records."
-   },
-   {
-    "at": ".cv-muted",
-    "text": "The other side's log was counted to 2 records."
    },
    {
     "at": ".cv-muted",
@@ -38093,7 +38349,21 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 <PACK_SHA256> · capsuleviewer.dealing.wording/v0 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    "text": "capsuleviewer.receipt.wording.en/v1 263ad0c2… · capsuleviewer.dealing.wording/v0 6fec536c…"
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "<PACK_SHA256>"
+    }
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    }
    },
    {
     "at": "data-td-module=",
@@ -39931,7 +40201,21 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 <PACK_SHA256> · capsuleviewer.dealing.wording/v0 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    "text": "capsuleviewer.receipt.wording.en/v1 263ad0c2… · capsuleviewer.dealing.wording/v0 6fec536c…"
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "<PACK_SHA256>"
+    }
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    }
    },
    {
     "at": "data-td-module=",
@@ -41360,7 +41644,21 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 <PACK_SHA256> · capsuleviewer.dealing.wording/v0 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    "text": "capsuleviewer.receipt.wording.en/v1 263ad0c2… · capsuleviewer.dealing.wording/v0 6fec536c…"
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "<PACK_SHA256>"
+    }
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    }
    },
    {
     "at": "data-td-module=",
@@ -42716,7 +43014,21 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 <PACK_SHA256> · capsuleviewer.dealing.wording/v0 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    "text": "capsuleviewer.receipt.wording.en/v1 263ad0c2… · capsuleviewer.dealing.wording/v0 6fec536c…"
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "<PACK_SHA256>"
+    }
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    }
    },
    {
     "at": "data-td-module=",
@@ -44072,7 +44384,21 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 <PACK_SHA256> · capsuleviewer.dealing.wording/v0 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    "text": "capsuleviewer.receipt.wording.en/v1 263ad0c2… · capsuleviewer.dealing.wording/v0 6fec536c…"
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "<PACK_SHA256>"
+    }
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    }
    },
    {
     "at": "data-td-module=",
@@ -45522,7 +45848,21 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 <PACK_SHA256> · capsuleviewer.dealing.wording/v0 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    "text": "capsuleviewer.receipt.wording.en/v1 263ad0c2… · capsuleviewer.dealing.wording/v0 6fec536c…"
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "<PACK_SHA256>"
+    }
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    }
    },
    {
     "at": "data-td-module=",
@@ -46968,7 +47308,21 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 <PACK_SHA256> · capsuleviewer.dealing.wording/v0 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    "text": "capsuleviewer.receipt.wording.en/v1 263ad0c2… · capsuleviewer.dealing.wording/v0 6fec536c…"
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "<PACK_SHA256>"
+    }
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    }
    },
    {
     "at": "data-td-module=",
@@ -48414,7 +48768,21 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 <PACK_SHA256> · capsuleviewer.dealing.wording/v0 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    "text": "capsuleviewer.receipt.wording.en/v1 263ad0c2… · capsuleviewer.dealing.wording/v0 6fec536c…"
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "<PACK_SHA256>"
+    }
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    }
    },
    {
     "at": "data-td-module=",
@@ -50242,7 +50610,21 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 <PACK_SHA256> · capsuleviewer.dealing.wording/v0 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    "text": "capsuleviewer.receipt.wording.en/v1 263ad0c2… · capsuleviewer.dealing.wording/v0 6fec536c…"
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "<PACK_SHA256>"
+    }
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    }
    },
    {
     "at": "data-td-module=",
@@ -50279,14 +50661,6 @@
    {
     "at": ".cv-mono",
     "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "The holder's own log held 3 records."
-   },
-   {
-    "at": ".cv-muted",
-    "text": "The other side's log was counted to 2 records."
    },
    {
     "at": ".cv-muted",
@@ -52076,7 +52450,21 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 <PACK_SHA256> · capsuleviewer.dealing.wording/v0 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    "text": "capsuleviewer.receipt.wording.en/v1 263ad0c2… · capsuleviewer.dealing.wording/v0 6fec536c…"
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "<PACK_SHA256>"
+    }
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    }
    },
    {
     "at": "data-td-module=",
@@ -53906,7 +54294,21 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 <PACK_SHA256> · capsuleviewer.dealing.wording/v0 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    "text": "capsuleviewer.receipt.wording.en/v1 263ad0c2… · capsuleviewer.dealing.wording/v0 6fec536c…"
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "<PACK_SHA256>"
+    }
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    }
    },
    {
     "at": "data-td-module=",
@@ -55811,7 +56213,21 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 <PACK_SHA256> · capsuleviewer.dealing.wording/v0 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    "text": "capsuleviewer.receipt.wording.en/v1 263ad0c2… · capsuleviewer.dealing.wording/v0 6fec536c…"
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "<PACK_SHA256>"
+    }
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    }
    },
    {
     "at": "data-td-module=",
@@ -55848,14 +56264,6 @@
    {
     "at": ".cv-mono",
     "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "The holder's own log held 3 records."
-   },
-   {
-    "at": ".cv-muted",
-    "text": "The other side's log was counted to 2 records."
    },
    {
     "at": ".cv-muted",
@@ -57645,7 +58053,21 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 <PACK_SHA256> · capsuleviewer.dealing.wording/v0 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    "text": "capsuleviewer.receipt.wording.en/v1 263ad0c2… · capsuleviewer.dealing.wording/v0 6fec536c…"
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "<PACK_SHA256>"
+    }
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    }
    },
    {
     "at": "data-td-module=",
@@ -59475,7 +59897,21 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 <PACK_SHA256> · capsuleviewer.dealing.wording/v0 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    "text": "capsuleviewer.receipt.wording.en/v1 263ad0c2… · capsuleviewer.dealing.wording/v0 6fec536c…"
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "<PACK_SHA256>"
+    }
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    }
    },
    {
     "at": "data-td-module=",
@@ -61380,7 +61816,21 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 <PACK_SHA256> · capsuleviewer.dealing.wording/v0 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    "text": "capsuleviewer.receipt.wording.en/v1 263ad0c2… · capsuleviewer.dealing.wording/v0 6fec536c…"
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "<PACK_SHA256>"
+    }
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    }
    },
    {
     "at": "data-td-module=",
@@ -61417,14 +61867,6 @@
    {
     "at": ".cv-mono",
     "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "The holder's own log held 3 records."
-   },
-   {
-    "at": ".cv-muted",
-    "text": "The other side's log was counted to 2 records."
    },
    {
     "at": ".cv-muted",
@@ -63214,7 +63656,21 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 <PACK_SHA256> · capsuleviewer.dealing.wording/v0 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    "text": "capsuleviewer.receipt.wording.en/v1 263ad0c2… · capsuleviewer.dealing.wording/v0 6fec536c…"
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "<PACK_SHA256>"
+    }
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    }
    },
    {
     "at": "data-td-module=",
@@ -65044,7 +65500,21 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 <PACK_SHA256> · capsuleviewer.dealing.wording/v0 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    "text": "capsuleviewer.receipt.wording.en/v1 263ad0c2… · capsuleviewer.dealing.wording/v0 6fec536c…"
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "<PACK_SHA256>"
+    }
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    }
    },
    {
     "at": "data-td-module=",
@@ -66986,7 +67456,21 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 <PACK_SHA256> · capsuleviewer.dealing.wording/v0 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    "text": "capsuleviewer.receipt.wording.en/v1 263ad0c2… · capsuleviewer.dealing.wording/v0 6fec536c…"
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "<PACK_SHA256>"
+    }
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    }
    },
    {
     "at": "data-td-module=",
@@ -67023,14 +67507,6 @@
    {
     "at": ".cv-mono",
     "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "The holder's own log held 3 records."
-   },
-   {
-    "at": ".cv-muted",
-    "text": "The other side's log was counted to 1 record."
    },
    {
     "at": ".cv-muted",
@@ -68834,7 +69310,21 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 <PACK_SHA256> · capsuleviewer.dealing.wording/v0 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    "text": "capsuleviewer.receipt.wording.en/v1 263ad0c2… · capsuleviewer.dealing.wording/v0 6fec536c…"
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "<PACK_SHA256>"
+    }
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    }
    },
    {
     "at": "data-td-module=",
@@ -70678,7 +71168,21 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 <PACK_SHA256> · capsuleviewer.dealing.wording/v0 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    "text": "capsuleviewer.receipt.wording.en/v1 263ad0c2… · capsuleviewer.dealing.wording/v0 6fec536c…"
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "<PACK_SHA256>"
+    }
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    }
    },
    {
     "at": "data-td-module=",
@@ -72620,7 +73124,21 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 <PACK_SHA256> · capsuleviewer.dealing.wording/v0 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    "text": "capsuleviewer.receipt.wording.en/v1 263ad0c2… · capsuleviewer.dealing.wording/v0 6fec536c…"
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "<PACK_SHA256>"
+    }
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    }
    },
    {
     "at": "data-td-module=",
@@ -72657,14 +73175,6 @@
    {
     "at": ".cv-mono",
     "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "The holder's own log held 3 records."
-   },
-   {
-    "at": ".cv-muted",
-    "text": "The other side's log was counted to 1 record."
    },
    {
     "at": ".cv-muted",
@@ -74468,7 +74978,21 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 <PACK_SHA256> · capsuleviewer.dealing.wording/v0 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    "text": "capsuleviewer.receipt.wording.en/v1 263ad0c2… · capsuleviewer.dealing.wording/v0 6fec536c…"
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "<PACK_SHA256>"
+    }
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    }
    },
    {
     "at": "data-td-module=",
@@ -76312,7 +76836,21 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 <PACK_SHA256> · capsuleviewer.dealing.wording/v0 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    "text": "capsuleviewer.receipt.wording.en/v1 263ad0c2… · capsuleviewer.dealing.wording/v0 6fec536c…"
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "<PACK_SHA256>"
+    }
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    }
    },
    {
     "at": "data-td-module=",
@@ -78229,7 +78767,21 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 <PACK_SHA256> · capsuleviewer.dealing.wording/v0 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    "text": "capsuleviewer.receipt.wording.en/v1 263ad0c2… · capsuleviewer.dealing.wording/v0 6fec536c…"
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "<PACK_SHA256>"
+    }
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    }
    },
    {
     "at": "data-td-module=",
@@ -78266,14 +78818,6 @@
    {
     "at": ".cv-mono",
     "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "The holder's own log held 3 records."
-   },
-   {
-    "at": ".cv-muted",
-    "text": "The other side's log was counted to 2 records."
    },
    {
     "at": ".cv-muted",
@@ -80067,7 +80611,21 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 <PACK_SHA256> · capsuleviewer.dealing.wording/v0 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    "text": "capsuleviewer.receipt.wording.en/v1 263ad0c2… · capsuleviewer.dealing.wording/v0 6fec536c…"
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "<PACK_SHA256>"
+    }
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    }
    },
    {
     "at": "data-td-module=",
@@ -81901,7 +82459,21 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 <PACK_SHA256> · capsuleviewer.dealing.wording/v0 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    "text": "capsuleviewer.receipt.wording.en/v1 263ad0c2… · capsuleviewer.dealing.wording/v0 6fec536c…"
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "<PACK_SHA256>"
+    }
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    }
    },
    {
     "at": "data-td-module=",
@@ -83503,7 +84075,21 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 <PACK_SHA256> · capsuleviewer.dealing.wording/v0 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    "text": "capsuleviewer.receipt.wording.en/v1 263ad0c2… · capsuleviewer.dealing.wording/v0 6fec536c…"
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "<PACK_SHA256>"
+    }
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    }
    },
    {
     "at": "data-td-module=",
@@ -85044,7 +85630,21 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 <PACK_SHA256> · capsuleviewer.dealing.wording/v0 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    "text": "capsuleviewer.receipt.wording.en/v1 263ad0c2… · capsuleviewer.dealing.wording/v0 6fec536c…"
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "<PACK_SHA256>"
+    }
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    }
    },
    {
     "at": "data-td-module=",
@@ -86585,7 +87185,21 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 <PACK_SHA256> · capsuleviewer.dealing.wording/v0 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    "text": "capsuleviewer.receipt.wording.en/v1 263ad0c2… · capsuleviewer.dealing.wording/v0 6fec536c…"
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "<PACK_SHA256>"
+    }
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    }
    },
    {
     "at": "data-td-module=",
@@ -88110,7 +88724,21 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 <PACK_SHA256> · capsuleviewer.dealing.wording/v0 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    "text": "capsuleviewer.receipt.wording.en/v1 263ad0c2… · capsuleviewer.dealing.wording/v0 6fec536c…"
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "<PACK_SHA256>"
+    }
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    }
    },
    {
     "at": "data-td-module=",
@@ -89635,7 +90263,21 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 <PACK_SHA256> · capsuleviewer.dealing.wording/v0 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    "text": "capsuleviewer.receipt.wording.en/v1 263ad0c2… · capsuleviewer.dealing.wording/v0 6fec536c…"
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "<PACK_SHA256>"
+    }
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    }
    },
    {
     "at": "data-td-module=",
@@ -91160,7 +91802,21 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 <PACK_SHA256> · capsuleviewer.dealing.wording/v0 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    "text": "capsuleviewer.receipt.wording.en/v1 263ad0c2… · capsuleviewer.dealing.wording/v0 6fec536c…"
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "<PACK_SHA256>"
+    }
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    }
    },
    {
     "at": "data-td-module=",
@@ -92832,7 +93488,21 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 <PACK_SHA256> · capsuleviewer.dealing.wording/v0 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    "text": "capsuleviewer.receipt.wording.en/v1 263ad0c2… · capsuleviewer.dealing.wording/v0 6fec536c…"
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "<PACK_SHA256>"
+    }
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    }
    },
    {
     "at": "data-td-module=",
@@ -94508,7 +95178,21 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 <PACK_SHA256> · capsuleviewer.dealing.wording/v0 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    "text": "capsuleviewer.receipt.wording.en/v1 263ad0c2… · capsuleviewer.dealing.wording/v0 6fec536c…"
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "<PACK_SHA256>"
+    }
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    }
    },
    {
     "at": "data-td-module=",
@@ -96184,7 +96868,21 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 <PACK_SHA256> · capsuleviewer.dealing.wording/v0 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    "text": "capsuleviewer.receipt.wording.en/v1 263ad0c2… · capsuleviewer.dealing.wording/v0 6fec536c…"
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "<PACK_SHA256>"
+    }
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    }
    },
    {
     "at": "data-td-module=",
@@ -98336,7 +99034,21 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 <PACK_SHA256> · capsuleviewer.dealing.wording/v0 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    "text": "capsuleviewer.receipt.wording.en/v1 263ad0c2… · capsuleviewer.dealing.wording/v0 6fec536c…"
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "<PACK_SHA256>"
+    }
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    }
    },
    {
     "at": "data-td-module=",
@@ -100484,7 +101196,21 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 <PACK_SHA256> · capsuleviewer.dealing.wording/v0 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    "text": "capsuleviewer.receipt.wording.en/v1 263ad0c2… · capsuleviewer.dealing.wording/v0 6fec536c…"
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "<PACK_SHA256>"
+    }
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    }
    },
    {
     "at": "data-td-module=",
@@ -102632,7 +103358,21 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 <PACK_SHA256> · capsuleviewer.dealing.wording/v0 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    "text": "capsuleviewer.receipt.wording.en/v1 263ad0c2… · capsuleviewer.dealing.wording/v0 6fec536c…"
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "<PACK_SHA256>"
+    }
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    }
    },
    {
     "at": "data-td-module=",
@@ -104178,7 +104918,21 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 <PACK_SHA256> · capsuleviewer.dealing.wording/v0 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    "text": "capsuleviewer.receipt.wording.en/v1 263ad0c2… · capsuleviewer.dealing.wording/v0 6fec536c…"
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "<PACK_SHA256>"
+    }
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    }
    },
    {
     "at": "data-td-module=",
@@ -104219,14 +104973,6 @@
    {
     "at": ".cv-mono",
     "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "The holder's own log held 1 record."
-   },
-   {
-    "at": ".cv-muted",
-    "text": "The other side's log was counted to 1 record."
    },
    {
     "at": ".cv-muted",
@@ -105684,7 +106430,21 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 <PACK_SHA256> · capsuleviewer.dealing.wording/v0 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    "text": "capsuleviewer.receipt.wording.en/v1 263ad0c2… · capsuleviewer.dealing.wording/v0 6fec536c…"
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "<PACK_SHA256>"
+    }
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    }
    },
    {
     "at": "data-td-module=",
@@ -107186,7 +107946,21 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 <PACK_SHA256> · capsuleviewer.dealing.wording/v0 6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    "text": "capsuleviewer.receipt.wording.en/v1 263ad0c2… · capsuleviewer.dealing.wording/v0 6fec536c…"
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "<PACK_SHA256>"
+    }
+   },
+   {
+    "at": "span",
+    "text": "",
+    "attrs": {
+     "title": "6fec536c8ad54166ecd3c62ec45a478f2184d7cd584c1884c4c714352562e878"
+    }
    },
    {
     "at": "data-td-module=",

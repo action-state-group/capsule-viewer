@@ -3408,6 +3408,8 @@
   }
   // The closed list of formatters a value node's text comes from; each is unit-tested (ts/test).
   var FORMATS = {
+    // A digest's first eight characters and an ellipsis (v15's "210dc132…"); the node's title carries the whole value.
+    head: function (v) { var s = String(v); return s.length > 8 ? s.slice(0, 8) + "\u2026" : s; },
     // As recorded.
     text: function (v) { return String(v); },
     // As recorded, with surrounding white space left out.
@@ -5010,6 +5012,8 @@
     // v15's rows, in its order: the books (where this copy keeps them, the holder's carrying the log it was formerly listed as), the two
     // shared rows, the pair of wording packs and the producer. Each row is [label, value, shared name, book].
     var books = this.bookRows(model), mine = books.some(function (b) { return b[3] === "holder"; });
+    // The two log-size lines below are said once: a book row that already gives the same count leaves its line out.
+    var holderRow = books.find(function (b) { return b[3] === "holder"; }), otherRow = books.some(function (b) { return b[3] === "other"; });
     var facts = books.concat(
       mine ? [] : [[w("deal.inventory.log"), model.log_id !== null ? d.el("span", { class: "cv-mono" }, [this.val(model.log_id, S.log_id)]) : w("deal.inventory.not_recorded"), null, null]],
       [
@@ -5034,9 +5038,9 @@
     notes = notes.concat(this.copyNotes(model, false));
     if (model.pack_digest) notes.push(this.note(w("deal.pack_digest"), { "data-pack": "true" }), d.el("p", { class: "cv-mono" }, [this.val(model.pack_digest, S.pack_digest)]));
     var r = model.rests_on;
-    if (r.own_size !== null) notes.push(this.note(w(r.own_size === 1 ? "deal.rests.own.one" : "deal.rests.own", { size: this.val(r.own_size, S.own_size) })));
+    if (r.own_size !== null && !(holderRow && holderRow[4] === r.own_size)) notes.push(this.note(w(r.own_size === 1 ? "deal.rests.own.one" : "deal.rests.own", { size: this.val(r.own_size, S.own_size) })));
     if (r.counterparty !== null) {
-      notes.push(this.note(w(r.counterparty.counted === 1 ? "deal.rests.counterparty.one" : "deal.rests.counterparty", { counted: r.counterparty.counted === null ? this.dash() : this.val(r.counterparty.counted, S.counted) })));
+      if (!(otherRow && r.counterparty.counted !== null)) notes.push(this.note(w(r.counterparty.counted === 1 ? "deal.rests.counterparty.one" : "deal.rests.counterparty", { counted: r.counterparty.counted === null ? this.dash() : this.val(r.counterparty.counted, S.counted) })));
       if (r.counterparty.fork_at) notes.push(this.note(w("deal.rests.fork", { at: this.val(r.counterparty.fork_at, S.fork_at) })));
     }
     // On the holder's own page the "whose records" line above, where it is drawn, already says the other side keeps its own copy.
@@ -5854,7 +5858,7 @@
           ? w(mine.length === 1 ? "deal.happened.chip.other.one" : "deal.happened.chip.other", { n: count, total: self.val(model.rests_on.counterparty.counted, model.sources.counted), key: keyNode })
           : w("deal.happened.chip.other.nototal", { n: count, key: keyNode })]);
       var log = book === "holder" ? [model.log_id !== null ? d.el("span", { class: "cv-mono" }, [self.val(model.log_id, S.log_id)]) : w("deal.inventory.not_recorded")] : [];
-      return [nameWords, log.length ? self.joined(log.concat([said]), "dot") : said, null, book];
+      return [nameWords, log.length ? self.joined(log.concat([said]), "dot") : said, null, book, mine.length];
     };
     var other = model.role === "buyer" && model.seller !== null
       ? w("deal.happened.book.other.named", { name: this.val(model.seller.name.value, model.seller.name.src, "text") })
@@ -5863,7 +5867,7 @@
   };
   // One wording pack as the "Words" row names it: its id and its sha256 in short form, each marked with the member it was read from.
   P.packWords = function (pack, idName, shaName) {
-    return w("deal.words.pack", { id: this.val(pack.id, { pack: idName }), sha: pack.sha256 ? this.val(pack.sha256, { pack: shaName }) : this.dash() });
+    return w("deal.words.pack", { id: this.val(pack.id, { pack: idName }), sha: pack.sha256 ? this.val(pack.sha256, { pack: shaName }, "head", { title: pack.sha256 }) : this.dash() });
   };
   // The glyph in a step's who-mark (the v3 target: M for the holder, the other side's initial, a star for the adjudicator): the holder
   // is B or S by role (the page has no name for its own side), the other side its seller's initial when named, else the opposite role's letter,
