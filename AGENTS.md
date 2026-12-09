@@ -29,6 +29,23 @@ hand edit (capsule-viewer#1294): take either side of each generated file
 the page PNGs and the page HTML goldens beside them, and needs Chrome), `git add` what it wrote, and
 `git rebase --continue`. A conflict in a source file is resolved by hand first.
 
+The receipt's generated files (`go/receipt/receipt_*.js` but not `receipt_core.js`,
+`go/receipt/manifest-*.json`, `go/receipt/kit*.css`, `ts/src/receipt-core.generated.ts`,
+`ts/src/receipt-core-words.generated.ts`, `ts/src/seal-shapes.ts`) are the
+outputs of `go generate` in `go/receipt`, and two pull requests that change
+its inputs (`receipt_core.js`, `wording-en.json`, `receipt.css`, the kit
+stylesheets) can conflict in them (capsule-viewer#1308). They stay committed
+(`go/receipt` embeds them for `go get`) and CI still fails when one disagrees with
+its inputs. After such a conflict, run `scripts/regen-receipt.sh` (Go and python3
+only; `scripts/regen-goldens.sh` runs it first): it merges each conflicted manifest
+three ways with its `executable` digests blanked, runs `go generate` (which
+overwrites every generated file whole, so no side of one needs taking), and lists
+what to `git add` before `git rebase --continue`. It refuses, before writing anything, while an input of the
+generator is still conflicted (resolve that by hand and `git add` it first) or
+while two hand-edited fields of a manifest conflict (resolve that manifest by
+hand, leave `executable` alone, `git add` it, run again).
+A receipt change that alters a rendered page also needs `scripts/regen-goldens.sh --pages`, which redraws the receipt page goldens (it needs Chrome).
+
 ## Changing shipped wording
 
 A pull request that removes or changes a wording string the pages ship

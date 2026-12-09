@@ -4,6 +4,10 @@
 # go/emitter/runtime-style-hashes.txt, go/emitter/testdata/*, the vectors the
 # Go and TS suites share and ts/test/goldens/contract-report/*.html.
 #
+# It first runs scripts/regen-receipt.sh, which rewrites the receipt's generated
+# files (go/receipt, ts/src/receipt-core*.generated.ts, ts/src/seal-shapes.ts)
+# and clears a conflict in them.
+#
 # After a rebase conflict in any of those files (or after a wording or style
 # change), do not merge them by hand:
 #
@@ -35,8 +39,14 @@ case "${1:-}" in
   *) echo "usage: scripts/regen-goldens.sh [--pages]" >&2; exit 2 ;;
 esac
 
+# The install is checked first, so a missing one stops before any file is written.
+[ -d "$(git rev-parse --show-toplevel)/ts/node_modules" ] || { echo "regen-goldens: run 'npm ci' in ts/ first" >&2; exit 1; }
+
+# 0. The receipt's own generated files (go generate in go/receipt, capsule-viewer#1308):
+# the ts tests and goldens below read what it writes.
+"$(git rev-parse --show-toplevel)/scripts/regen-receipt.sh" --ignore-others
+
 cd "$(git rev-parse --show-toplevel)/ts"
-[ -d node_modules ] || { echo "regen-goldens: run 'npm ci' in ts/ first" >&2; exit 1; }
 
 # Each stage reads what the one before it wrote, so the order is the point:
 # 1. digests of the wording packs (the report goldens quote them);

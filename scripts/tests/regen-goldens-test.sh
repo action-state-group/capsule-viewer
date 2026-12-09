@@ -21,7 +21,7 @@ git clone -q --local "$root" "$tmp/r"
 cd "$tmp/r"
 git config user.email t@example.com; git config user.name t
 # The files under test, as they are in the checkout (committed or not).
-files=(scripts/regen-goldens.sh scripts/tests/regen-goldens-test.sh ts/scripts/write-pack-digests.mjs ts/test/emitter-csp.test.ts)
+files=(scripts/regen-goldens.sh scripts/regen-receipt.sh scripts/tests/regen-goldens-test.sh ts/scripts/write-pack-digests.mjs ts/test/emitter-csp.test.ts)
 for f in "${files[@]}"; do cp "$root/$f" "$f"; done
 ln -s "$root/ts/node_modules" ts/node_modules
 echo "ts/node_modules" >> .git/info/exclude

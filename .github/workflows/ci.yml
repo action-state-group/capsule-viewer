@@ -195,6 +195,9 @@ jobs:
           go mod tidy
           git -C .. status --porcelain -- go
           test -z "$(git -C .. status --porcelain -- go)"
+      # scripts/regen-receipt.sh clears a rebase conflict in the receipt's
+      # generated files with no hand edit (#1308); the test runs it on a clone.
+      - run: ../scripts/tests/regen-receipt-test.sh
       # After the clean-tree check above: a page-code pull request's tests
       # read a runtime built from this checkout (#623), not a committed one.
       - run: ../scripts/pageruntime.sh --stage
