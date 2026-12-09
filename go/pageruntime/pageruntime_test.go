@@ -53,16 +53,22 @@ func TestNoticesShipWithTheRuntime(t *testing.T) {
 		require.NoError(t, err, name)
 		assert.Contains(t, string(text), "evidence-graph.iife.js", name)
 	}
-	// Every package esbuild bundled from node_modules has a notice. The
-	// build lists them in a trailing `/* bundled-packages: a, @b/c */`
-	// comment (a minified bundle has no per-module markers).
+	// Every package esbuild bundled from node_modules has a notice. A
+	// minified build lists them in a trailing `/* bundled-packages: a, @b/c */`
+	// comment (#1284); a runtime built before that still has esbuild's
+	// per-module `// node_modules/<package>/` markers, until the refresh pull
+	// request replaces it.
 	notices, err := os.ReadFile("THIRD_PARTY_NOTICES.md")
 	require.NoError(t, err)
 	bundled := map[string]bool{}
-	listed := regexp.MustCompile(`(?m)^/\* bundled-packages: ([^*]*) \*/$`).FindStringSubmatch(string(IIFE))
-	require.NotNil(t, listed, "the runtime names its bundled packages")
-	for _, name := range strings.Split(listed[1], ", ") {
-		bundled[name] = true
+	if listed := regexp.MustCompile(`(?m)^/\* bundled-packages: ([^*]*) \*/$`).FindStringSubmatch(string(IIFE)); listed != nil {
+		for _, name := range strings.Split(listed[1], ", ") {
+			bundled[name] = true
+		}
+	} else {
+		for _, match := range regexp.MustCompile(`(?m)^\s*// node_modules/((?:@[^/]+/)?[^/]+)/`).FindAllStringSubmatch(string(IIFE), -1) {
+			bundled[match[1]] = true
+		}
 	}
 	require.NotEmpty(t, bundled)
 	for name := range bundled {
