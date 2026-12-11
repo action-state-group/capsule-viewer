@@ -9,7 +9,9 @@ Before adding a new component, page, pack, format or pin, name the existing one 
 Before every push: `scripts/ci-local.sh`, the light check. It runs the lint,
 format, type and vet checks, the downstream wording check, and the python, root
 js, go and `ts/` tests the diff against origin/main touches
-(`scripts/ts-touched.sh`). When `vitest related` would run more than 100 `ts/`
+(`scripts/ts-touched.sh`). Once a commit of the branch has passed,
+`asg-local-check` sets `ASG_CHECK_BASE` to it and only what changed since then
+selects tests; the other checks still judge the whole branch. When `vitest related` would run more than 100 `ts/`
 test files, it runs only those that changed, name a changed file or import one
 directly, and says how many it left to the `ts` job (a dependency or config
 change still runs them all). It needs Google Chrome or
