@@ -104,8 +104,12 @@ mkdir -p "$repo/scripts" "$repo/ts/src" "$repo/ts/test" "$repo/go/pageruntime" "
 cp "$root/scripts/ci-local.sh" "$root/scripts/ts-touched.sh" "$repo/scripts/"
 printf '#!/bin/sh\n' > "$repo/scripts/pageruntime.sh"
 printf '#!/bin/sh\n' > "$repo/scripts/downstream-wording-check.sh"
-for tool in pip ruff pytest; do printf '#!/bin/sh\n' > "$repo/.venv/bin/$tool"; done
-for tool in npm python3 go gofmt; do printf '#!/bin/sh\n' > "$bin/$tool"; done
+for tool in pip ruff; do printf '#!/bin/sh\n' > "$repo/.venv/bin/$tool"; done
+for tool in python3 gofmt; do printf '#!/bin/sh\n' > "$bin/$tool"; done
+# These record what they were asked to run, when $FAKE_SUITES names a file.
+for tool in "$repo/.venv/bin/pytest" "$bin/npm" "$bin/go"; do
+  printf '#!/bin/sh\necho "%s $*" >> "${FAKE_SUITES:-/dev/null}"\n' "$(basename "$tool")" > "$tool"
+done
 # npx: the listing writes $FAKE_RELATED, a vitest run records its arguments,
 # one a line, and its worker count, and everything else passes.
 cat > "$bin/npx" <<'EOF'
@@ -216,7 +220,7 @@ cat > "$repo/scripts/downstream-wording-check.sh" <<'STUB'
 #!/bin/sh
 base=$(git merge-base HEAD origin/main)
 [ "${1:-}" != --base ] || base=$2
-! git diff "$base" HEAD -- ts | grep -q '^+.*wording-violation'
+! git diff "$base" HEAD -- ts | grep -q '^+.*wording-violation' || exit 42
 STUB
 commit() { # message
   git -C "$repo" add -A
@@ -237,18 +241,40 @@ local_run
 local_run ASG_CHECK_BASE="$first"
 [ "$status" = 0 ] && [ "$args" = $'related\n--run\n--passWithNoTests\nsrc/b.ts' ] \
   || fail "ASG_CHECK_BASE: not only what changed since it (exit $status)"
-flags=(--full)
-mkdir "$repo/scripts/tests"
-for t in tests/downstream-wording-check-test tests/ts-touched-test tests/visual-run-memory-test \
-  pageruntime-squash-test pageruntime-refresh-test; do
-  printf '#!/bin/sh\n' > "$repo/scripts/$t.sh"
-  chmod +x "$repo/scripts/$t.sh"
+# --full runs every suite whatever ASG_CHECK_BASE says. Stand-ins for what only
+# it reaches: the script tests, the pixel run, and agent-action-capsule, which
+# git is told to fetch from this repository.
+mkdir "$repo/scripts/tests" "$repo/ci" "$repo/ci/visual"
+for t in scripts/tests/downstream-wording-check-test scripts/tests/ts-touched-test \
+  scripts/tests/visual-run-memory-test scripts/tests/regen-receipt-test \
+  scripts/pageruntime-squash-test scripts/pageruntime-refresh-test ci/visual/run; do
+  printf '#!/bin/sh\n' > "$repo/$t.sh"
+  chmod +x "$repo/$t.sh"
 done
-local_run ASG_CHECK_BASE="$first"
-# The other suites need tools this repository has no stand-ins for.
-[ "$args" = run ] || fail "--full with ASG_CHECK_BASE: not every ts/ test"
-rm -r "$repo/scripts/tests" "$repo/scripts/pageruntime-squash-test.sh" "$repo/scripts/pageruntime-refresh-test.sh"
+printf '#!/bin/sh\necho main\n' > "$repo/.venv/bin/python"
+printf '#!/bin/sh\necho 1\n' > "$bin/node"
+chmod +x "$repo/.venv/bin/python" "$bin/node"
+git -C "$repo" tag ts/v1 main
+flags=(--full)
+local_run ASG_CHECK_BASE="$first" FAKE_SUITES="$tmp/suites" GIT_CONFIG_COUNT=1 \
+  GIT_CONFIG_KEY_0="url.$repo.insteadOf" \
+  GIT_CONFIG_VALUE_0=https://github.com/action-state-group/agent-action-capsule.git
+[ "$status" = 0 ] && [ "$args" = run ] || fail "--full with ASG_CHECK_BASE: exit $status, or not every ts/ test"
+for want in 'pytest -q' 'npm test -- --minWorkers=1 --maxWorkers=1' 'go test ./...' 'go test -race ./...'; do
+  grep -qxF -- "$want" "$tmp/suites" || fail "--full with ASG_CHECK_BASE: no '$want' in: $(cat "$tmp/suites")"
+done
+rm -r "$repo/scripts/tests" "$repo/ci" "$repo/scripts/pageruntime-squash-test.sh" \
+  "$repo/scripts/pageruntime-refresh-test.sh" "$repo/.venv/bin/python" "$bin/node"
 flags=()
+
+# HEAD itself: only what is not committed, tracked or new.
+echo 'export const a = 4;' > "$repo/ts/src/a.ts"
+echo 'export const c = 1;' > "$repo/ts/src/c.ts"
+local_run ASG_CHECK_BASE="$(git -C "$repo" rev-parse HEAD)"
+[ "$status" = 0 ] && [ "$args" = $'related\n--run\n--passWithNoTests\nsrc/a.ts\nsrc/c.ts' ] \
+  || fail "ASG_CHECK_BASE=HEAD: not the uncommitted work (exit $status)"
+git -C "$repo" checkout -q ts/src/a.ts
+rm "$repo/ts/src/c.ts"
 
 aside="$(git -C "$repo" -c user.name=t -c user.email=t@example.test commit-tree -m aside 'HEAD^{tree}')"
 for bad in scripts/ci-local.sh 'HEAD^{tree}' "$aside" 0000000; do
@@ -265,5 +291,5 @@ first="$(git -C "$repo" rev-parse HEAD)"
 echo 'export const b = 1;' > "$repo/ts/src/b.ts"
 commit fix
 local_run ASG_CHECK_BASE="$first"
-[ "$status" != 0 ] || fail "ASG_CHECK_BASE hid a whole-branch violation"
+[ "$status" = 42 ] || fail "ASG_CHECK_BASE hid a whole-branch violation (exit $status)"
 echo "ts-touched-test: passed"
