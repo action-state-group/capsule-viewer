@@ -925,7 +925,7 @@ CONTRACT_REPORT_MODULE = Move(
         # The EU compliance alias reader is removed (capsule-viewer#97 step 4, #55), and a pack describes a record's own output (capsule-viewer#1322).
         (
             "of page words only over a bundle that still carries an earlier block) the page is drawn as before,\nfrom that block, until the block's reader is removed.",
-            'of page words only over a bundle that still carries an `outcome-report/v1` block) the page is drawn\nas before, from that block, until its reader is removed. The EU blocks (`eu-ai-act-compliance/v1`\nand `eu-ai-act-obligations-report/v2`) are no longer read: such a block never selects a layout and\nthe verification page lists it as not interpreted. A Result that carries one and no pack-laid-out\n`contract-report/v1` block draws the generic report.',
+            'of page words only over a bundle that still carries an `outcome-report/v1` block) the page is drawn\nas before, from that block, until its reader is removed. The EU blocks (`eu-ai-act-compliance/v1`\nand `eu-ai-act-obligations-report/v2`) are no longer read: such a block never selects a layout and\nthe verification page lists it as not interpreted. A Result that carries one and neither a\npack-laid-out `contract-report/v1` block nor a valid `outcome-report/v1` block draws the generic report.',
             'capsule-viewer#97, #55 and #1322',
         ),
         (

@@ -244,3 +244,30 @@ it("the record page holds the full payload in its fold; a page whose record body
   expect(copies(root)).toHaveLength(1);
   expect(copies(root)[0]!.closest(".l3-full")).toBeNull();
 });
+
+it("a report page whose record body draws only a conversation keeps the card's full-payload fold", async () => {
+  const chat = {
+    ...DECISION,
+    agent_interaction: { messages: [{ role: "user", content: "hello" }] },
+  };
+  const { bundle } = await sealEvidenceBundle({
+    root: "dec",
+    records: [{ capsule_id: "dec", action_type: "decide" }],
+    disclosures: {
+      dec: { agent_input: { claim_id: "C-1042" }, agent_output: chat },
+    },
+  } as Obj);
+  const pack = JSON.stringify({
+    wording_pack_version: "aac.wording-pack/v0",
+    id: "test/decision@1",
+    locale: "en",
+    entries: { "layout.grouping": "generic", ...PACK },
+  });
+  const root = document.body.appendChild(document.createElement("main"));
+  await renderEvidenceGraph(bundle, root, undefined, {
+    depth: "L2",
+    wording: { pack, sha256: createHash("sha256").update(pack).digest("hex") },
+  });
+  fillForNoScript(root);
+  expect(root.querySelector('[data-l3="decision"] .l3-full')).not.toBeNull();
+});

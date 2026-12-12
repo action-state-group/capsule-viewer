@@ -2276,4 +2276,8 @@ it("a Result whose every requirement is not yet in force draws each as readiness
   expect(
     root.querySelector('tbody[data-section="not-yet-in-force"]'),
   ).not.toBeNull();
+  expect(root.querySelectorAll("article[data-obligation]")).toHaveLength(0);
+  expect(root.querySelector("[data-evaluations]")!.textContent).toContain(
+    "rule checks sealed",
+  );
 });

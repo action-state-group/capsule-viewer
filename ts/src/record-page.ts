@@ -8,6 +8,7 @@ import {
   type ResultRoot,
   type VerifiedBundleContext,
 } from "@action-state-group/agent-action-capsule";
+import { conversationTurns } from "./record-content.js";
 import { DEFAULT_PACKS, type Words } from "./contract-report-wording.js";
 import type { CountersignedCopyStamp } from "./countersigned-copy.js";
 
@@ -796,7 +797,6 @@ function decisionCard(
   // its full payload then says it is not exactly what was sealed.
   const payload =
     input.timesWithheld === true ? withoutRecordTimes(sealed) : sealed;
-  const trimmed = JSON.stringify(payload) !== JSON.stringify(sealed);
   if (payload === null || typeof payload !== "object" || Array.isArray(payload))
     return undefined;
   const members = Object.entries(payload as Record<string, unknown>).sort(
@@ -840,7 +840,11 @@ function decisionCard(
     dl.append(dt, dd);
   }
   card.append(dl);
-  if (fold) {
+  // The record body shows the payload in full unless it is drawn as a
+  // conversation, which carries only some of its members.
+  if (fold || conversationTurns(payload) !== undefined) {
+    const trimmed =
+      payload !== sealed && JSON.stringify(payload) !== JSON.stringify(sealed);
     const full = el("details", "l3-full");
     full.append(
       el(
