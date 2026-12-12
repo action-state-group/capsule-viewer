@@ -1470,7 +1470,17 @@ function witnessLineOf(
   shared: boolean,
 ): { witnessLine?: NonNullable<PageLadderInput["witnessLine"]> } {
   const book = receipt.bookWitness;
-  if (book === undefined) return {};
+  if (book === undefined) {
+    // The verifier gave no answer for the book's witness check: rung 7 says the page did not check, not that none is present.
+    if (!witnessCheckWithheld(receipt)) return {};
+    return {
+      witnessLine: {
+        node: element("p", WITNESS_NOT_CHECKED_LINE),
+        status: "NOT_CHECKED",
+        answer: "withheld",
+      },
+    };
+  }
   return {
     witnessLine: {
       node: bookWitnessLine(book, shared),
@@ -2354,15 +2364,33 @@ function verifierNode(line: {
 }
 
 /**
+ * A checkpoint with no transparency-service receipt was witnessed by nobody but the log that produced it, stated in those
+ * words; on the holder's own page whose verifier gave no witness answer the page cannot say that, so it says it did not
+ * check (hand run of #1444, point 3).
+ */
+function selfWitnessedLine(receipt: ReceiptCore | undefined): HTMLElement {
+  const unchecked = witnessCheckWithheld(receipt);
+  const line = element(
+    "p",
+    unchecked
+      ? WITNESS_NOT_CHECKED_LINE
+      : "self-witnessed: no transparency-service receipt",
+  );
+  line.dataset.witness = unchecked ? "not-checked" : "self";
+  return line;
+}
+
+/**
  * The witnesses of the checkpoint, as one "About this file" row: the receipts the file carries, the parent log
  * that witnessed it, or the plain statement that nobody but the log did (kept from the old verification body).
  */
 function witnessRows(
   w: Words,
   model: ReturnType<typeof buildVerificationPageModel>,
-  book: { status: string } | undefined,
+  receipt: ReceiptCore | undefined,
   shared: boolean,
 ): (readonly [string, HTMLElement])[] {
+  const book = receipt?.bookWitness;
   const box = element("div");
   if (model.receipts.length > 0) {
     const list = element("ul");
@@ -2382,14 +2410,8 @@ function witnessRows(
       model.parentWitness,
       shared ? "shared" : "private",
     );
-  if (model.selfWitnessed && book?.status !== "verified") {
-    const witness = element(
-      "p",
-      "self-witnessed: no transparency-service receipt",
-    );
-    witness.dataset.witness = "self";
-    box.append(witness);
-  }
+  if (model.selfWitnessed && book?.status !== "verified")
+    box.append(selfWitnessedLine(receipt));
   return box.childElementCount === 0
     ? []
     : [[w.t("technical.about.witness"), inSectionForm(box, shared)]];
@@ -2932,14 +2954,7 @@ async function renderVerificationPage(
     model.selfWitnessed &&
     book?.status !== "verified"
   ) {
-    // A checkpoint with no transparency-service receipt was witnessed by
-    // nobody but the log that produced it -- stated here in those words.
-    const witness = element(
-      "p",
-      "self-witnessed: no transparency-service receipt",
-    );
-    witness.dataset.witness = "self";
-    page.append(witness);
+    page.append(selfWitnessedLine(receipt));
   }
   // A copy made for someone else shows no record's own time (u239, #482).
   if (receipt?.shared === true) {
@@ -3103,7 +3118,7 @@ async function renderVerificationPage(
                 : `${chart.sha256} (not drawn: ${chart.refused})`,
             ] as const,
         ),
-        ...witnessRows(w, model, receipt?.bookWitness, utc),
+        ...witnessRows(w, model, receipt, utc),
         // A missing receipt is said, not left to a blank rung (Sherlock2 on #693): the witness row says it for a
         // self-witnessed checkpoint, and this line wherever it draws none.
         ...(tail === "page" &&
@@ -3280,7 +3295,7 @@ async function renderVerificationPage(
           completeness: model.completeness,
           extensions,
           notices: presentationRefusalNotices(refused),
-          witness: witnessRows(l3.words, model, receipt.bookWitness, utc),
+          witness: witnessRows(l3.words, model, receipt, utc),
           verifier: verifierNode(verifierLine(bundle)),
           independent: model.verifyIndependentlyLine,
           fingerprint: model.bundleDigest,

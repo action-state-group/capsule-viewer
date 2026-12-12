@@ -248,7 +248,12 @@ describe("the one witness line is the core's", () => {
           n.textContent?.includes(line),
         ),
       ).toHaveLength(1);
-      expect(section.querySelector('[data-witness="self"]')).not.toBeNull();
+      // A withheld answer is not "self-witnessed": the page says it did not check (hand run of #1444, point 3).
+      expect(
+        section.querySelector(
+          `[data-witness="${witnessed.status === "withheld" ? "not-checked" : "self"}"]`,
+        ),
+      ).not.toBeNull();
       expect(
         section
           .querySelector("[data-witness-line]")
@@ -340,6 +345,44 @@ describe("the one witness line is the core's", () => {
       { carrier: "page" },
     );
     expect(carried.textContent).not.toContain(WITNESS_NOT_CHECKED_LINE);
+  });
+
+  // Hand run of #1444, point 3: Technical details must not assert an absence the page did not check either.
+  it("technical details say the witness was not checked where the verifier gave no answer, and keep the absence where the page checked", async () => {
+    for (const witnessed of [undefined, { status: "withheld" }]) {
+      const own = await page(
+        "keep-copy",
+        withWitness(json("keep-copy.verify.json"), witnessed),
+        { depth: "L2" },
+      );
+      const text = own.textContent ?? "";
+      expect(text).not.toContain("self-witnessed");
+      expect(text).not.toContain("only its producer vouches");
+      const rung = own.querySelector('[data-rung="7"]')!;
+      expect(rung.getAttribute("data-rung-status")).toBe("NOT_CHECKED");
+      // No answer at all says the page did not check; a withheld one is said in capsulectl's voice (#693 step 5).
+      expect(rung.textContent).toContain(
+        witnessed === undefined
+          ? WITNESS_NOT_CHECKED_LINE
+          : "No time-stamp was reported for your book.",
+      );
+      expect(rung.textContent).not.toContain("carries no witness receipt");
+    }
+    // No report at all, and a copy carried as a page: the page checked the file and found no receipt.
+    for (const root of [
+      await page("keep-copy", undefined, { depth: "L2" }),
+      await page(
+        "keep-copy",
+        withWitness(json("keep-copy.verify.json"), undefined),
+        { carrier: "page", depth: "L2" },
+      ),
+    ]) {
+      const rung = root.querySelector('[data-rung="7"]')!;
+      expect(rung.getAttribute("data-rung-status")).toBe("NOT_PRESENT");
+      expect(root.textContent).toContain(
+        "self-witnessed: no transparency-service receipt",
+      );
+    }
   });
 
   // The hosted ARD demo's guest receipt (evidencebook-skills demo/ard/receipt.py): the guest's own keep copy of a
