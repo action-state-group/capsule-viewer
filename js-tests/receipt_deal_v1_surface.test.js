@@ -244,7 +244,7 @@ describe("the tiles and the badges", () => {
   const tile = (host, key) => q(host.L0, `[data-tile="${key}"]`);
   const badge = (host, key) => q(host.L0, `[data-badge="${key}"]`).getAttribute("data-badge-state");
   // A badge's state is its trust row's state: both come from the one checks list (V6).
-  const row = (host, key) => q(host.L0, `[data-trust-row="${key}"]`).getAttribute("data-check-state");
+  const row = (host, key) => q(host.L0, `[data-trust-row="${key}"]`)?.getAttribute("data-check-state") ?? null;
 
   it("the amount the holder's own payment record states, once, in its recorded unit with the other beside it in grey (D2)", async () => {
     const { host } = await draw(bundleOf(SELLER, asKeep));
@@ -298,7 +298,8 @@ describe("the tiles and the badges", () => {
     for (const [badgeKey, rowKey] of [["counterparty_half", "counterparty_half"], ["witnesses", "witnesses"]]) expect(badge(host, badgeKey)).toBe(row(host, rowKey));
     // This copy carries no countersignature: the Checks section says it as a fact, not a row (#1027), and so does its circle (#1034).
     expect(q(host.L0, '[data-trust-row="countersigned"]')).toBeNull();
-    expect(q(host.L0, '[data-surface="trust"] [data-trust-fact="countersigned"]').textContent).toBe("No countersignature");
+    // ...and the strip's circle is the one place that says it: Checks has no line of its own (hand run 0.36.0, F1).
+    expect(q(host.L0, '[data-surface="trust"] [data-trust-fact="countersigned"]')).toBeNull();
     expect(q(host.L0, '[data-badge="countersigned"] [data-fact-words]').textContent).toBe("No countersignature");
     expect(q(host.L0, '[data-trust-row="counterparty_half"]').textContent).toContain("Both sides signed the agreement, not its outcome.");
     // States by the failing check: each is its own.
@@ -329,12 +330,13 @@ describe("the tiles and the badges", () => {
     // The carrier is the page's, known only when it draws (#556 plan review, P1): the same model drawn on a shared page shows no witness time.
     for (const carrier of ["report", "page"]) {
       const shown = await draw(bundleOf(SELLER, asKeep), { assurance: witnessed, carrier });
-      expect(row(shown.host, "witnesses")).toBe("not_checked");
+      expect(row(shown.host, "witnesses")).toBeNull(); // the strip's circle says it once (F1)
       expect(badge(shown.host, "witnesses")).toBe("not_checked");
       expect(shown.host.L0.textContent).not.toContain("Action State's witness");
     }
     const theirs = await draw(bundleOf(SELLER), { assurance: witnessed });
-    expect(row(theirs.host, "witnesses")).toBe("not_checked");
+    expect(row(theirs.host, "witnesses")).toBeNull();
+    expect(badge(theirs.host, "witnesses")).toBe("not_checked");
     const failed = await draw(bundleOf(SELLER, asKeep), { assurance: { book_witnessed: { status: "failed" } } });
     expect(row(failed.host, "witnesses")).toBe("failed");
   });
@@ -363,8 +365,9 @@ describe("the tiles and the badges", () => {
     const fact = (host) => q(host.L0, '[data-surface="trust"] [data-trust-fact="countersigned"]');
     const trustRow = (host) => q(host.L0, '[data-surface="trust"] [data-trust-row="countersigned"]');
     const absent = await draw(bundleOf(SELLER, asKeep));
-    expect(fact(absent.host).textContent).toBe("No countersignature");
-    expect(fact(absent.host).closest("ul, [data-trust-fold]")).toBeNull();
+    // The strip's circle says the absence once; Checks has no line for it (hand run 0.36.0, F1; Steven on #1298: "State trust once, in the trust strip").
+    expect(fact(absent.host)).toBeNull();
+    expect(q(absent.host.L0, '[data-badge="countersigned"] [data-fact-words]').textContent).toBe("No countersignature");
     expect(trustRow(absent.host)).toBeNull();
     // An empty classification is the same absence.
     expect(trustRow((await draw(bundleOf(SELLER, asKeep), { assurance: { countersigned: [] } })).host)).toBeNull();
@@ -414,7 +417,6 @@ describe("the tiles and the badges", () => {
     // Under the label, the Checks section's fact line's words, from the same node kind.
     const words = q(c, "[data-fact-words]");
     expect(words.textContent).toBe("No countersignature");
-    expect(words.textContent).toBe(q(fact(host), "[data-fact-words]").textContent);
     // The button says no check state and no "check" anywhere, to a screen reader or on screen.
     const button = q(c, "button");
     expect(button.textContent).toBe("CountersignedNo countersignatureWhat this means");
@@ -617,7 +619,7 @@ describe("is this record intact, and check it yourself", () => {
       // The reported rows fold into their own row after it, except the other side's half and the witness, which stay rows (step 6b).
       ["words_sealed", "passed"], ["checkpoint", "reported"],
       ["producer_signatures", "reported"], ["interval_coverage", "reported"], ["graph_closure", "reported"],
-      ["per_record_membership", "reported"], ["counterparty_half", "reported"], ["witnesses", "not_checked"], ["history", "not_checked"], ["key_owner", "not_checked"],
+      ["per_record_membership", "reported"], ["counterparty_half", "reported"], ["history", "not_checked"], ["key_owner", "not_checked"],
     ]);
     // The long sentence is kept for the cases that need it; here the chips and the one line say it (Sherlock2 on #699).
     expect(q(host.L0, "[data-proof]").hasAttribute("hidden")).toBe(true);
@@ -725,7 +727,7 @@ describe("review round 1: payments, the summary, countersignatures and withheld 
     expect((await state([{ kind: "unresolved-signer", name: null, at: null }]))[0]).toBe("not_checked");
     expect((await state([{ kind: "unverified", name: null, at: null }]))[0]).toBe("not_checked");
     // No countersignature at all is a fact on the holder's own copy, not a row (#1027).
-    expect(q((await draw(bundleOf(SELLER, asKeep), { assurance: { countersigned: [] } })).host.L0, '[data-trust-fact="countersigned"]')).not.toBeNull();
+    expect(q((await draw(bundleOf(SELLER, asKeep), { assurance: { countersigned: [] } })).host.L0, '[data-trust-fact="countersigned"]')).toBeNull();
   });
 
   it("the trust row says what the Technical details line says when the page carries a countersigned copy (#544)", async () => {
@@ -965,22 +967,20 @@ describe.skipIf(!chromePath)("space above every divider, in headless Chromium (#
         const button = action && action.querySelector('.cv-rcpt-button');
         if (!about || !problem || !label || !button) return { missing: [!about, !problem, !label, !button] };
         const top = (e) => e.getBoundingClientRect().top, bottom = (e) => e.getBoundingClientRect().bottom;
-        const fact = one('[data-surface="trust"] [data-trust-fact]'), legend = one('[data-trust-legend]');
         const fold = one('[data-trust-fold] > details > summary .cv-rcpt-proof__label');
-        if (!fact || !legend || !fold) return { missing: [!fact, !legend, !fold] };
+        if (!fold) return { missing: [!fold] };
         // The fold's words start after its mark and space; they line up with the other rows' words.
         const walker = document.createTreeWalker(fold, NodeFilter.SHOW_TEXT);
         let node, seen = '', x = null;
         while ((node = walker.nextNode()) && x === null) for (let i = 0; i < node.data.length; i++) { if (seen.length >= 2) { const r = document.createRange(); r.setStart(node, i); r.setEnd(node, i + 1); x = r.getBoundingClientRect().left; break; } seen += node.data[i]; }
         return {
           fold: Math.abs(x - label.getBoundingClientRect().left),
-          fact: top(fact) - bottom(legend),
           adjacent: [about.previousElementSibling.contains(label), problem.previousElementSibling === action],
           problems: top(about) - bottom(label), button: top(problem) - bottom(button), action: top(problem) - bottom(action),
         };
       })()`);
       expect(gaps.adjacent).toEqual([true, true]);
-      for (const key of ["problems", "button", "action", "fact"]) expect(gaps[key], key).toBeGreaterThanOrEqual(8);
+      for (const key of ["problems", "button", "action"]) expect(gaps[key], key).toBeGreaterThanOrEqual(8);
       // Their own steps: 0.5rem over the About row's divider, 0.75rem under Save proof's block.
       expect(Math.abs(gaps.problems - 8), "problems").toBeLessThanOrEqual(1);
       expect(Math.abs(gaps.action - 12), "action").toBeLessThanOrEqual(1);
@@ -1665,12 +1665,14 @@ describe("#556 step 2: the R1 template, one page with four modes", () => {
     expect(adj.host.L0.textContent).not.toMatch(/\bholder\b/i);
   });
 
-  it("#1352 F11: a copy with no time-stamp says so once in the Witnessed row, with no History card sentence or gloss", async () => {
+  it("#1352 F11, hand run 0.36.0 F1: a copy with no time-stamp says so once, in the strip's Witnessed circle and its tip, not again in Checks, with no History card sentence or gloss", async () => {
     const { host } = await draw(BUYER_PAID(), { assurance: BUYER_OFFER() });
-    const row = q(host.L0, '[data-trust-row="witnesses"]');
-    expect(q(row, ".cv-rcpt-proof__more").textContent).toContain("This copy carries none.");
-    expect(row.textContent).not.toContain("History card");
+    expect(q(host.L0, '[data-trust-row="witnesses"]')).toBeNull();
+    const tip = q(host.L0, '[data-tip-for="witnesses"]');
+    expect(tip.textContent).toContain("This copy carries none.");
+    expect(tip.textContent).not.toContain("History card");
     expect(q(host.L0, '[data-gloss="history-card"]')).toBeNull();
+    expect(q(host.L0, '[data-surface="trust"]').textContent).not.toContain("Witness time-stamp");
   });
 
   it("the party line: a keep copy says the other side is not named until a sealed record names them; a shared copy leaves names out", async () => {

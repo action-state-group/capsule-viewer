@@ -6380,7 +6380,9 @@
       if (this.core) witnessTitle = this.d.el("a", { href: "#" + this.core, "data-cites-core": "witness" }, [witnessTitle]);
     }
     out.push({ key: "witnesses", by: "capsulectl", stamp: "time_stamped", detail: stamp.state, badge: "witnessed", state: stampState, text: witnessText, title: witnessTitle, sub: witnessSub,
-      note: null,
+      // An unchecked witness has no Checks row (trustSection): what the row's drawer said, what a stamp shows and that this copy carries
+      // none, is the strip's circle tip's second line, so nothing it said is lost (hand run 0.36.0, F1).
+      note: stampState === "not_checked" ? w("deal.row.witnesses.none.more") : null,
       stated: stamp.state === "open" });
     var counter = this.countersigned(model);
     // The page checks a countersignature itself (its runtime classifies it, #456), so Countersigned is the one stamp that
@@ -6603,7 +6605,7 @@
     return rowItems;
   };
   P.trustSection = function (model, list, verdict, after) {
-    var d = this.d, self = this;
+    var d = this.d;
     // The holder's own copy says the verifier is theirs; capsulectl itself is named once, above (Steven's #461 bar).
     var ownCopy = this.ownPage(model);
     var failedPage = verdict.line === "failed";
@@ -6614,8 +6616,12 @@
     // A failed copy's trust section holds only what failed (#557): no answer in another state, no gloss on Sealed.
     if (failedPage) shown = shown.filter(function (c) { return c.state === "failed"; });
     // A fact (an absence on the holder's own copy, checkList) is a line of its own outside the rows and their folds (#1027).
-    var facts = shown.filter(function (c) { return c.fact === true; });
-    var rowItems = this.trustRows(shown.filter(function (c) { return c.fact !== true; }));
+    // The strip's circles state an absence and an unchecked witness once ("State trust once, in the trust strip", Steven on #1298):
+    // the Checks section draws neither a fact line nor an unchecked witness row, which would say the strip's words a second time
+    // (the hand run of 0.36.0, F1). Each is still in the list, so the circle, its tip and the counts read the same states.
+    var inStrip = function (c) { return c.fact === true || (c.key === "witnesses" && c.state === "not_checked"); };
+    shown = shown.filter(function (c) { return !inStrip(c); });
+    var rowItems = this.trustRows(shown);
     // The summary names the verifier whose answers the rows show, and says the page did not re-check them (V12).
     var checks = model.checks;
     var statuses = PROOF_ROWS.map(function (name) { return checks !== null && own(checks, name) ? checks[name].status : null; });
@@ -6647,7 +6653,6 @@
     if (!failedPage && this.closingKey(model, list, verdict) === "deal.closing.unchecked") parts.push(this.note(w("deal.seal.short"), { "data-trust-disclaimer": "" }));
     // A fact keeps the stamp's hooks (its detailed state, "open"), so what reads the stamp from the list still finds it. Its words are
     // the owner pages' and the provider's fact line, "No countersignature" (Sherlock2's u332 item 1: not "not countersigned").
-    facts.forEach(function (c) { parts.push(d.el("p", { "data-trust-fact": c.key, "data-stamp": c.stamp, "data-stamp-state": c.detail }, [self.factWord(c, "cv-rcpt-stamp__text")])); });
     // A failed copy lists only what failed (#557): no problems row either.
     if (!failedPage) rowItems.push(this.problemsRow(model));
     parts.push(d.el("ul", { class: "cv-rcpt-proof" }, rowItems));

@@ -209,10 +209,6 @@
     "text": "Every test passed when this page was made. A ✓ is a test this page or your verifier checked; a ◐ is one someone else reported."
    },
    {
-    "at": ".cv-rcpt-stamp__text data-fact-words=countersigned",
-    "text": "No countersignature"
-   },
-   {
     "at": ".cv-rcpt-proof__label data-pill=passed",
     "text": "✓ 7 other checks passed"
    },
@@ -2180,7 +2176,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 560e8d58… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 f819cc3a… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -2490,6 +2486,10 @@
     "text": "Witness time-stamp: not checked here"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
     "text": "Not countersigned"
    },
@@ -2793,37 +2793,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Witness time-stamp: not checked here"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=7",
-    "text": "Witness receipt · registration"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -4354,7 +4323,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 560e8d58… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 f819cc3a… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -4668,6 +4637,10 @@
     "text": "Witness time-stamp: not checked here"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
     "text": "Not countersigned"
    },
@@ -4971,37 +4944,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Witness time-stamp: not checked here"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=7",
-    "text": "Witness receipt · registration"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -6532,7 +6474,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 560e8d58… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 f819cc3a… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -6849,6 +6791,10 @@
     "text": "Witness time-stamp: not checked here"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
     "text": "Not countersigned in this copy. Another copy of this deal may carry its own countersignature."
    },
@@ -6863,10 +6809,6 @@
    {
     "at": ".cv-rcpt-lede data-proof=passed",
     "text": "Every test passed when this page was made. A ✓ is a test this page or your verifier checked; a ◐ is one someone else reported."
-   },
-   {
-    "at": ".cv-rcpt-stamp__text data-fact-words=countersigned",
-    "text": "No countersignature"
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
@@ -7156,37 +7098,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Witness time-stamp: not checked here"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=7",
-    "text": "Witness receipt · registration"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -7945,7 +7856,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 560e8d58… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 f819cc3a… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -8152,6 +8063,10 @@
    {
     "at": ".cv-rcpt-tip data-tip-for=witnesses",
     "text": "Witness time-stamp: not checked here"
+   },
+   {
+    "at": ".cv-rcpt-sub",
+    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -8457,37 +8372,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Witness time-stamp: not checked here"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=7",
-    "text": "Witness receipt · registration"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -9203,7 +9087,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 560e8d58… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 f819cc3a… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -9420,6 +9304,10 @@
     "text": "Witness time-stamp: not checked here"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
     "text": "Not countersigned"
    },
@@ -9723,37 +9611,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Witness time-stamp: not checked here"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=7",
-    "text": "Witness receipt · registration"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -10469,7 +10326,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 560e8d58… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 f819cc3a… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -10700,6 +10557,10 @@
    {
     "at": ".cv-rcpt-tip data-tip-for=witnesses",
     "text": "Witness time-stamp: not checked here"
+   },
+   {
+    "at": ".cv-rcpt-sub",
+    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -11005,37 +10866,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Witness time-stamp: not checked here"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=7",
-    "text": "Witness receipt · registration"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -12282,7 +12112,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 560e8d58… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 f819cc3a… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -12519,6 +12349,10 @@
     "text": "Witness time-stamp: not checked here"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
     "text": "Not countersigned"
    },
@@ -12822,37 +12656,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Witness time-stamp: not checked here"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=7",
-    "text": "Witness receipt · registration"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -14099,7 +13902,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 560e8d58… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 f819cc3a… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -14336,6 +14139,10 @@
     "text": "Witness time-stamp: not checked here"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
     "text": "Not countersigned"
    },
@@ -14639,37 +14446,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Witness time-stamp: not checked here"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=7",
-    "text": "Witness receipt · registration"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -15916,7 +15692,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 560e8d58… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 f819cc3a… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -16156,6 +15932,10 @@
     "text": "Witness time-stamp: not checked here"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
     "text": "Not countersigned in this copy. Another copy of this deal may carry its own countersignature."
    },
@@ -16170,10 +15950,6 @@
    {
     "at": ".cv-rcpt-lede data-proof=passed",
     "text": "Every test passed when this page was made. A ✓ is a test this page or your verifier checked; a ◐ is one someone else reported."
-   },
-   {
-    "at": ".cv-rcpt-stamp__text data-fact-words=countersigned",
-    "text": "No countersignature"
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
@@ -16463,37 +16239,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Witness time-stamp: not checked here"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=7",
-    "text": "Witness receipt · registration"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -17405,7 +17150,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 560e8d58… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 f819cc3a… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -17693,6 +17438,10 @@
    {
     "at": ".cv-rcpt-tip data-tip-for=witnesses",
     "text": "Witness time-stamp: not checked here"
+   },
+   {
+    "at": ".cv-rcpt-sub",
+    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -17998,37 +17747,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Witness time-stamp: not checked here"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=7",
-    "text": "Witness receipt · registration"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -18889,7 +18607,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 560e8d58… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 f819cc3a… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -19183,6 +18901,10 @@
     "text": "Witness time-stamp: not checked here"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
     "text": "Not countersigned"
    },
@@ -19486,37 +19208,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Witness time-stamp: not checked here"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=7",
-    "text": "Witness receipt · registration"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -20377,7 +20068,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 560e8d58… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 f819cc3a… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -20702,6 +20393,10 @@
     "text": "Witness time-stamp: not checked here"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
     "text": "Not countersigned in this copy. Another copy of this deal may carry its own countersignature."
    },
@@ -20716,10 +20411,6 @@
    {
     "at": ".cv-rcpt-lede data-proof=passed",
     "text": "Every test passed when this page was made. A ✓ is a test this page or your verifier checked; a ◐ is one someone else reported."
-   },
-   {
-    "at": ".cv-rcpt-stamp__text data-fact-words=countersigned",
-    "text": "No countersignature"
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
@@ -21009,37 +20700,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Witness time-stamp: not checked here"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=7",
-    "text": "Witness receipt · registration"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -21959,7 +21619,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 560e8d58… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 f819cc3a… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -22247,6 +21907,10 @@
    {
     "at": ".cv-rcpt-tip data-tip-for=witnesses",
     "text": "Witness time-stamp: not checked here"
+   },
+   {
+    "at": ".cv-rcpt-sub",
+    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -22552,37 +22216,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Witness time-stamp: not checked here"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=7",
-    "text": "Witness receipt · registration"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -23443,7 +23076,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 560e8d58… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 f819cc3a… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -23737,6 +23370,10 @@
     "text": "Witness time-stamp: not checked here"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
     "text": "Not countersigned"
    },
@@ -24040,37 +23677,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Witness time-stamp: not checked here"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=7",
-    "text": "Witness receipt · registration"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -24931,7 +24537,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 560e8d58… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 f819cc3a… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -25244,6 +24850,10 @@
     "text": "Witness time-stamp: not checked here"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
     "text": "Not countersigned in this copy. Another copy of this deal may carry its own countersignature."
    },
@@ -25258,10 +24868,6 @@
    {
     "at": ".cv-rcpt-lede data-proof=passed",
     "text": "Every test passed when this page was made. A ✓ is a test this page or your verifier checked; a ◐ is one someone else reported."
-   },
-   {
-    "at": ".cv-rcpt-stamp__text data-fact-words=countersigned",
-    "text": "No countersignature"
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
@@ -25551,37 +25157,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Witness time-stamp: not checked here"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=7",
-    "text": "Witness receipt · registration"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -26493,7 +26068,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 560e8d58… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 f819cc3a… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -26781,6 +26356,10 @@
    {
     "at": ".cv-rcpt-tip data-tip-for=witnesses",
     "text": "Witness time-stamp: not checked here"
+   },
+   {
+    "at": ".cv-rcpt-sub",
+    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -27086,37 +26665,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Witness time-stamp: not checked here"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=7",
-    "text": "Witness receipt · registration"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -27977,7 +27525,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 560e8d58… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 f819cc3a… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -28271,6 +27819,10 @@
     "text": "Witness time-stamp: not checked here"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
     "text": "Not countersigned"
    },
@@ -28574,37 +28126,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Witness time-stamp: not checked here"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=7",
-    "text": "Witness receipt · registration"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -29465,7 +28986,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 560e8d58… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 f819cc3a… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -29770,6 +29291,10 @@
     "text": "Witness time-stamp: not checked here"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
     "text": "Not countersigned in this copy. Another copy of this deal may carry its own countersignature."
    },
@@ -29784,10 +29309,6 @@
    {
     "at": ".cv-rcpt-lede data-proof=passed",
     "text": "Every test passed when this page was made. A ✓ is a test this page or your verifier checked; a ◐ is one someone else reported."
-   },
-   {
-    "at": ".cv-rcpt-stamp__text data-fact-words=countersigned",
-    "text": "No countersignature"
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
@@ -30077,37 +29598,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Witness time-stamp: not checked here"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=7",
-    "text": "Witness receipt · registration"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -31144,7 +30634,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 560e8d58… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 f819cc3a… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -31432,6 +30922,10 @@
    {
     "at": ".cv-rcpt-tip data-tip-for=witnesses",
     "text": "Witness time-stamp: not checked here"
+   },
+   {
+    "at": ".cv-rcpt-sub",
+    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -31737,37 +31231,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Witness time-stamp: not checked here"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=7",
-    "text": "Witness receipt · registration"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -32745,7 +32208,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 560e8d58… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 f819cc3a… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -33039,6 +32502,10 @@
     "text": "Witness time-stamp: not checked here"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
     "text": "Not countersigned"
    },
@@ -33342,37 +32809,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Witness time-stamp: not checked here"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=7",
-    "text": "Witness receipt · registration"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -34350,7 +33786,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 560e8d58… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 f819cc3a… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -34687,6 +34123,10 @@
     "text": "Witness time-stamp: not checked here"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
     "text": "Not countersigned in this copy. Another copy of this deal may carry its own countersignature."
    },
@@ -34701,10 +34141,6 @@
    {
     "at": ".cv-rcpt-lede data-proof=passed",
     "text": "Every test passed when this page was made. A ✓ is a test this page or your verifier checked; a ◐ is one someone else reported."
-   },
-   {
-    "at": ".cv-rcpt-stamp__text data-fact-words=countersigned",
-    "text": "No countersignature"
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
@@ -34994,37 +34430,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Witness time-stamp: not checked here"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=7",
-    "text": "Witness receipt · registration"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -36265,7 +35670,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 560e8d58… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 f819cc3a… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -36565,6 +35970,10 @@
    {
     "at": ".cv-rcpt-tip data-tip-for=witnesses",
     "text": "Witness time-stamp: not checked here"
+   },
+   {
+    "at": ".cv-rcpt-sub",
+    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -36870,37 +36279,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Witness time-stamp: not checked here"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=7",
-    "text": "Witness receipt · registration"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -38101,7 +37479,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 560e8d58… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 f819cc3a… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -38407,6 +37785,10 @@
     "text": "Witness time-stamp: not checked here"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
     "text": "Not countersigned"
    },
@@ -38710,37 +38092,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Witness time-stamp: not checked here"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=7",
-    "text": "Witness receipt · registration"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -39941,7 +39292,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 560e8d58… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 f819cc3a… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -40246,6 +39597,10 @@
     "text": "Witness time-stamp: not checked here"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
     "text": "Not countersigned"
    },
@@ -40549,37 +39904,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Witness time-stamp: not checked here"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=7",
-    "text": "Witness receipt · registration"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -41368,7 +40692,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 560e8d58… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 f819cc3a… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -41600,6 +40924,10 @@
     "text": "Witness time-stamp: not checked here"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
     "text": "Not countersigned"
    },
@@ -41903,37 +41231,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Witness time-stamp: not checked here"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=7",
-    "text": "Witness receipt · registration"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -42722,7 +42019,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 560e8d58… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 f819cc3a… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -42954,6 +42251,10 @@
     "text": "Witness time-stamp: not checked here"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
     "text": "Not countersigned"
    },
@@ -43257,37 +42558,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Witness time-stamp: not checked here"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=7",
-    "text": "Witness receipt · registration"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -44076,7 +43346,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 560e8d58… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 f819cc3a… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -44308,6 +43578,10 @@
     "text": "Witness time-stamp: not checked here"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
     "text": "Not countersigned"
    },
@@ -44611,37 +43885,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Witness time-stamp: not checked here"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=7",
-    "text": "Witness receipt · registration"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -45524,7 +44767,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 560e8d58… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 f819cc3a… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -45752,6 +44995,10 @@
     "text": "Witness time-stamp: not checked here"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
     "text": "Not countersigned"
    },
@@ -46055,37 +45302,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Witness time-stamp: not checked here"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=7",
-    "text": "Witness receipt · registration"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -46968,7 +46184,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 560e8d58… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 f819cc3a… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -47196,6 +46412,10 @@
     "text": "Witness time-stamp: not checked here"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
     "text": "Not countersigned"
    },
@@ -47499,37 +46719,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Witness time-stamp: not checked here"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=7",
-    "text": "Witness receipt · registration"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -48412,7 +47601,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 560e8d58… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 f819cc3a… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -48672,6 +47861,10 @@
     "text": "Witness time-stamp: not checked here"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
     "text": "Not countersigned in this copy. Another copy of this deal may carry its own countersignature."
    },
@@ -48686,10 +47879,6 @@
    {
     "at": ".cv-rcpt-lede data-proof=passed",
     "text": "Every test passed when this page was made. A ✓ is a test this page or your verifier checked; a ◐ is one someone else reported."
-   },
-   {
-    "at": ".cv-rcpt-stamp__text data-fact-words=countersigned",
-    "text": "No countersignature"
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
@@ -48979,37 +48168,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Witness time-stamp: not checked here"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=7",
-    "text": "Witness receipt · registration"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -50242,7 +49400,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 560e8d58… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 f819cc3a… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -50542,6 +49700,10 @@
    {
     "at": ".cv-rcpt-tip data-tip-for=witnesses",
     "text": "Witness time-stamp: not checked here"
+   },
+   {
+    "at": ".cv-rcpt-sub",
+    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -50847,37 +50009,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Witness time-stamp: not checked here"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=7",
-    "text": "Witness receipt · registration"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -52070,7 +51201,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 560e8d58… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 f819cc3a… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -52376,6 +51507,10 @@
     "text": "Witness time-stamp: not checked here"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
     "text": "Not countersigned"
    },
@@ -52679,37 +51814,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Witness time-stamp: not checked here"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=7",
-    "text": "Witness receipt · registration"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -53902,7 +53006,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 560e8d58… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 f819cc3a… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -54239,6 +53343,10 @@
     "text": "Witness time-stamp: not checked here"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
     "text": "Not countersigned in this copy. Another copy of this deal may carry its own countersignature."
    },
@@ -54253,10 +53361,6 @@
    {
     "at": ".cv-rcpt-lede data-proof=passed",
     "text": "Every test passed when this page was made. A ✓ is a test this page or your verifier checked; a ◐ is one someone else reported."
-   },
-   {
-    "at": ".cv-rcpt-stamp__text data-fact-words=countersigned",
-    "text": "No countersignature"
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
@@ -54546,37 +53650,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Witness time-stamp: not checked here"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=7",
-    "text": "Witness receipt · registration"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -55809,7 +54882,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 560e8d58… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 f819cc3a… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -56109,6 +55182,10 @@
    {
     "at": ".cv-rcpt-tip data-tip-for=witnesses",
     "text": "Witness time-stamp: not checked here"
+   },
+   {
+    "at": ".cv-rcpt-sub",
+    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -56414,37 +55491,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Witness time-stamp: not checked here"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=7",
-    "text": "Witness receipt · registration"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -57637,7 +56683,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 560e8d58… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 f819cc3a… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -57943,6 +56989,10 @@
     "text": "Witness time-stamp: not checked here"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
     "text": "Not countersigned"
    },
@@ -58246,37 +57296,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Witness time-stamp: not checked here"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=7",
-    "text": "Witness receipt · registration"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -59469,7 +58488,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 560e8d58… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 f819cc3a… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -59806,6 +58825,10 @@
     "text": "Witness time-stamp: not checked here"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
     "text": "Not countersigned in this copy. Another copy of this deal may carry its own countersignature."
    },
@@ -59820,10 +58843,6 @@
    {
     "at": ".cv-rcpt-lede data-proof=passed",
     "text": "Every test passed when this page was made. A ✓ is a test this page or your verifier checked; a ◐ is one someone else reported."
-   },
-   {
-    "at": ".cv-rcpt-stamp__text data-fact-words=countersigned",
-    "text": "No countersignature"
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
@@ -60113,37 +59132,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Witness time-stamp: not checked here"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=7",
-    "text": "Witness receipt · registration"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -61376,7 +60364,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 560e8d58… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 f819cc3a… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -61676,6 +60664,10 @@
    {
     "at": ".cv-rcpt-tip data-tip-for=witnesses",
     "text": "Witness time-stamp: not checked here"
+   },
+   {
+    "at": ".cv-rcpt-sub",
+    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -61981,37 +60973,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Witness time-stamp: not checked here"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=7",
-    "text": "Witness receipt · registration"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -63204,7 +62165,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 560e8d58… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 f819cc3a… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -63510,6 +62471,10 @@
     "text": "Witness time-stamp: not checked here"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
     "text": "Not countersigned"
    },
@@ -63813,37 +62778,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Witness time-stamp: not checked here"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=7",
-    "text": "Witness receipt · registration"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -65036,7 +63970,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 560e8d58… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 f819cc3a… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -65353,6 +64287,10 @@
     "text": "Witness time-stamp: not checked here"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
     "text": "Not countersigned in this copy. Another copy of this deal may carry its own countersignature."
    },
@@ -65367,10 +64305,6 @@
    {
     "at": ".cv-rcpt-lede data-proof=passed",
     "text": "Every test passed when this page was made. A ✓ is a test this page or your verifier checked; a ◐ is one someone else reported."
-   },
-   {
-    "at": ".cv-rcpt-stamp__text data-fact-words=countersigned",
-    "text": "No countersignature"
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
@@ -65660,37 +64594,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Witness time-stamp: not checked here"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=7",
-    "text": "Witness receipt · registration"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -66980,7 +65883,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 560e8d58… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 f819cc3a… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -67268,6 +66171,10 @@
    {
     "at": ".cv-rcpt-tip data-tip-for=witnesses",
     "text": "Witness time-stamp: not checked here"
+   },
+   {
+    "at": ".cv-rcpt-sub",
+    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -67573,37 +66480,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Witness time-stamp: not checked here"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=7",
-    "text": "Witness receipt · registration"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -68822,7 +67698,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 560e8d58… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 f819cc3a… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -69116,6 +67992,10 @@
     "text": "Witness time-stamp: not checked here"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
     "text": "Not countersigned"
    },
@@ -69419,37 +68299,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Witness time-stamp: not checked here"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=7",
-    "text": "Witness receipt · registration"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -70668,7 +69517,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 560e8d58… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 f819cc3a… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -70985,6 +69834,10 @@
     "text": "Witness time-stamp: not checked here"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
     "text": "Not countersigned in this copy. Another copy of this deal may carry its own countersignature."
    },
@@ -70999,10 +69852,6 @@
    {
     "at": ".cv-rcpt-lede data-proof=passed",
     "text": "Every test passed when this page was made. A ✓ is a test this page or your verifier checked; a ◐ is one someone else reported."
-   },
-   {
-    "at": ".cv-rcpt-stamp__text data-fact-words=countersigned",
-    "text": "No countersignature"
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
@@ -71292,37 +70141,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Witness time-stamp: not checked here"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=7",
-    "text": "Witness receipt · registration"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -72612,7 +71430,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 560e8d58… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 f819cc3a… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -72900,6 +71718,10 @@
    {
     "at": ".cv-rcpt-tip data-tip-for=witnesses",
     "text": "Witness time-stamp: not checked here"
+   },
+   {
+    "at": ".cv-rcpt-sub",
+    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -73205,37 +72027,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Witness time-stamp: not checked here"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=7",
-    "text": "Witness receipt · registration"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -74454,7 +73245,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 560e8d58… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 f819cc3a… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -74748,6 +73539,10 @@
     "text": "Witness time-stamp: not checked here"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
     "text": "Not countersigned"
    },
@@ -75051,37 +73846,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Witness time-stamp: not checked here"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=7",
-    "text": "Witness receipt · registration"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -76300,7 +75064,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 560e8d58… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 f819cc3a… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -76641,6 +75405,10 @@
     "text": "Witness time-stamp: not checked here"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
     "text": "Not countersigned in this copy. Another copy of this deal may carry its own countersignature."
    },
@@ -76655,10 +75423,6 @@
    {
     "at": ".cv-rcpt-lede data-proof=passed",
     "text": "Every test passed when this page was made. A ✓ is a test this page or your verifier checked; a ◐ is one someone else reported."
-   },
-   {
-    "at": ".cv-rcpt-stamp__text data-fact-words=countersigned",
-    "text": "No countersignature"
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
@@ -76948,37 +75712,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Witness time-stamp: not checked here"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=7",
-    "text": "Witness receipt · registration"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -78219,7 +76952,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 560e8d58… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 f819cc3a… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -78519,6 +77252,10 @@
    {
     "at": ".cv-rcpt-tip data-tip-for=witnesses",
     "text": "Witness time-stamp: not checked here"
+   },
+   {
+    "at": ".cv-rcpt-sub",
+    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -78824,37 +77561,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Witness time-stamp: not checked here"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=7",
-    "text": "Witness receipt · registration"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -80051,7 +78757,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 560e8d58… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 f819cc3a… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -80357,6 +79063,10 @@
     "text": "Witness time-stamp: not checked here"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
     "text": "Not countersigned"
    },
@@ -80660,37 +79370,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Witness time-stamp: not checked here"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=7",
-    "text": "Witness receipt · registration"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -81887,7 +80566,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 560e8d58… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 f819cc3a… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -82224,6 +80903,10 @@
     "text": "Witness time-stamp: left out of this copy"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
     "text": "Not countersigned"
    },
@@ -82527,37 +81210,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Witness time-stamp: left out of this copy"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=7",
-    "text": "Witness receipt · registration"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -83511,7 +82163,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 560e8d58… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 f819cc3a… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -83787,6 +82439,10 @@
     "text": "Witness time-stamp: left out of this copy"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
     "text": "Not countersigned"
    },
@@ -84090,37 +82746,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Witness time-stamp: left out of this copy"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=7",
-    "text": "Witness receipt · registration"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -85074,7 +83699,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 560e8d58… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 f819cc3a… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -85350,6 +83975,10 @@
     "text": "Witness time-stamp: left out of this copy"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
     "text": "Not countersigned"
    },
@@ -85653,37 +84282,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Witness time-stamp: left out of this copy"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=7",
-    "text": "Witness receipt · registration"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -86637,7 +85235,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 560e8d58… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 f819cc3a… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -86905,6 +85503,10 @@
     "text": "Witness time-stamp: left out of this copy"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
     "text": "Not countersigned"
    },
@@ -87208,37 +85810,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Witness time-stamp: left out of this copy"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=7",
-    "text": "Witness receipt · registration"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -88184,7 +86755,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 560e8d58… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 f819cc3a… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -88452,6 +87023,10 @@
     "text": "Witness time-stamp: left out of this copy"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
     "text": "Not countersigned"
    },
@@ -88755,37 +87330,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Witness time-stamp: left out of this copy"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=7",
-    "text": "Witness receipt · registration"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -89731,7 +88275,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 560e8d58… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 f819cc3a… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -89999,6 +88543,10 @@
     "text": "Witness time-stamp: left out of this copy"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
     "text": "Not countersigned"
    },
@@ -90302,37 +88850,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Witness time-stamp: left out of this copy"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=7",
-    "text": "Witness receipt · registration"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -91278,7 +89795,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 560e8d58… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 f819cc3a… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -91559,6 +90076,10 @@
    {
     "at": ".cv-rcpt-tip data-tip-for=witnesses",
     "text": "Witness time-stamp: left out of this copy"
+   },
+   {
+    "at": ".cv-rcpt-sub",
+    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -91864,37 +90385,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Witness time-stamp: left out of this copy"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=7",
-    "text": "Witness receipt · registration"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -92972,7 +91462,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 560e8d58… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 f819cc3a… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -93259,6 +91749,10 @@
     "text": "Witness time-stamp: left out of this copy"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
     "text": "Not countersigned"
    },
@@ -93562,37 +92056,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Witness time-stamp: left out of this copy"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=7",
-    "text": "Witness receipt · registration"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -94670,7 +93133,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 560e8d58… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 f819cc3a… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -94957,6 +93420,10 @@
     "text": "Witness time-stamp: left out of this copy"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
     "text": "Not countersigned"
    },
@@ -95260,37 +93727,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Witness time-stamp: left out of this copy"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=7",
-    "text": "Witness receipt · registration"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -96368,7 +94804,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 560e8d58… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 f819cc3a… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -96675,6 +95111,10 @@
     "text": "Witness time-stamp: left out of this copy"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
     "text": "Not countersigned"
    },
@@ -96978,37 +95418,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Witness time-stamp: left out of this copy"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=7",
-    "text": "Witness receipt · registration"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -98542,7 +96951,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 560e8d58… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 f819cc3a… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -98845,6 +97254,10 @@
     "text": "Witness time-stamp: left out of this copy"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
     "text": "Not countersigned"
    },
@@ -99148,37 +97561,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Witness time-stamp: left out of this copy"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=7",
-    "text": "Witness receipt · registration"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -100712,7 +99094,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 560e8d58… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 f819cc3a… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -101015,6 +99397,10 @@
     "text": "Witness time-stamp: left out of this copy"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
     "text": "Not countersigned"
    },
@@ -101318,37 +99704,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Witness time-stamp: left out of this copy"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=7",
-    "text": "Witness receipt · registration"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -102882,7 +101237,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 560e8d58… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 f819cc3a… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -103136,6 +101491,10 @@
    {
     "at": ".cv-rcpt-tip data-tip-for=witnesses",
     "text": "Witness time-stamp: not checked here"
+   },
+   {
+    "at": ".cv-rcpt-sub",
+    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -103484,37 +101843,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Witness time-stamp: not checked here"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=7",
-    "text": "Witness receipt · registration"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -104434,7 +102762,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 560e8d58… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 f819cc3a… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -104726,6 +103054,10 @@
    {
     "at": ".cv-rcpt-tip data-tip-for=witnesses",
     "text": "Witness time-stamp: not checked here"
+   },
+   {
+    "at": ".cv-rcpt-sub",
+    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
    },
    {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
@@ -105074,37 +103406,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Witness time-stamp: not checked here"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=7",
-    "text": "Witness receipt · registration"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -105938,7 +104239,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 560e8d58… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 f819cc3a… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -106236,6 +104537,10 @@
     "text": "Witness time-stamp: not checked here"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-tip data-tip-for=countersigned",
     "text": "Countersigned by Example Countersigner at , through record 1 of 1. Its directory entry does not list it as independent of the parties."
    },
@@ -106582,37 +104887,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Witness time-stamp: not checked here"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none."
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=7",
-    "text": "Witness receipt · registration"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -107446,7 +105720,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 560e8d58… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 f819cc3a… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",

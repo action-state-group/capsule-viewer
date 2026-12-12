@@ -66,7 +66,7 @@ it("separates recomputed Met results from judged ones, in the singular for one, 
 it("says beside the totals what the producer says about quality sampling, and that this page cannot check it ran (#541.4)", async () => {
   const root = await page();
   expect(caveat(root, "quality")).toBe(
-    '6 of the rule checks in the sealed totals were judged by a model. The producer\'s note on its quality sampling: "Not run in this mock build.". This page cannot check that a sampling ran; the protocol is under "Quality of judged results" below.',
+    '6 of the rule checks in the sealed totals were judged by a model. The producer\'s note on its quality sampling: "Not run in this mock build." This page cannot check that a sampling ran; the protocol is under "Quality of judged results" below.',
   );
 });
 
@@ -256,7 +256,7 @@ it("says a mock judge's evaluations are placeholders, in each quality sampling b
     (source.extensions as Obj)["eu-ai-act-compliance/v1"] as Obj;
   const noted = await reportPins(() => ({ model: MOCK }));
   expect(caveat(noted, "quality")).toBe(
-    `${ALL_MOCK} The producer's note on its quality sampling: "Not run in this mock build.". This page cannot check that a sampling ran; the protocol is under "Quality of judged results" below.`,
+    `${ALL_MOCK} The producer's note on its quality sampling: "Not run in this mock build." This page cannot check that a sampling ran; the protocol is under "Quality of judged results" below.`,
   );
   const nonote = await reportPins(
     () => ({ model: MOCK }),
