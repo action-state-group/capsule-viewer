@@ -6434,7 +6434,7 @@
       var status = checks !== null && own(checks, name) ? checks[name].status : null;
       // The holder's own verifier ran it and says who and when: a pass on the holder's own page, named in the row (never for a received copy).
       var named = status === "pass" && own(checks, name) && namedCheck(checks[name]) && self.ownPage(model) && !drawShared;
-      out.push({ key: name, by: "capsulectl", ownRan: named && !ranHere(name), ownBy: named ? checks[name].by : null, ownAt: named ? wholeSecond(checks[name].at) : null, badge: null, state: status === "pass" && (ranHere(name) || named) ? "passed" : stateOf(status), text: w(own(WORDS, "deal.row." + name) ? "deal.row." + name : "deal.proof." + name), note: status === "withheld" ? w("deal.proof.status.withheld") : null, stated: status === "withheld" });
+      out.push({ key: name, by: "capsulectl", ranPage: ranHere(name), ownRan: named && !ranHere(name), ownBy: named ? checks[name].by : null, ownAt: named ? wholeSecond(checks[name].at) : null, badge: null, state: status === "pass" && (ranHere(name) || named) ? "passed" : stateOf(status), text: w(own(WORDS, "deal.row." + name) ? "deal.row." + name : "deal.proof." + name), note: status === "withheld" ? w("deal.proof.status.withheld") : null, stated: status === "withheld" });
     });
     // What each row says under its title and when opened (v14/v11): a line computed from the copy, what the check does, what it
     // does not prove and, where the mocks give one, the command. A row whose state is not passed or reported keeps its reason.
@@ -6916,7 +6916,13 @@
       // A record check not run at all (withheld, no answer) beside ones that ran: the footer claims nothing it has no row for (a withheld
       // signatures check never lets it say "signed").
       if (records.some(function (c) { return c.state === "not_checked"; }) && records.some(function (c) { return c.state === "reported" || c.state === "passed"; })) key = "deal.closing.partial";
-      else if (records.length && records.every(function (c) { return c.state === "passed"; })) key = records.some(function (c) { return c.ownRan; }) ? "deal.closing.reported.own" : "deal.closing." + tail;
+      // The un-named footer ("These records are unchanged ... signed") only where this page itself ran the signatures check; a result that came
+      // from a verifier, however it passed, says "The verifier reported" or names the holder's own verifier (Sherlock2 on 4d2302e33).
+      else if (records.length && records.every(function (c) { return c.state === "passed"; })) {
+        var signing = records.find(function (c) { return c.key === "producer_signatures"; });
+        var pageSigned = signing !== undefined && signing.state === "passed" && signing.ranPage === true;
+        key = records.some(function (c) { return c.ownRan; }) ? "deal.closing.reported.own" : pageSigned || tail !== "keep" ? "deal.closing." + tail : "deal.closing.reported." + tail;
+      }
       else if (records.some(function (c) { return c.state === "reported" || c.state === "passed"; })) key = "deal.closing.reported." + tail;
       else key = "deal.closing.unchecked";
     }

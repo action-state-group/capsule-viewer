@@ -183,7 +183,7 @@ describe("the header and the top line", () => {
       "Done: recorded as settled",
     );
     expect(q(host.L0, '[data-surface="closing"]').textContent).toContain(
-      "Not the other side's countersignature, that what they say is true",
+      "It does not cover the other side's countersignature, whether what they say is true",
     );
   });
 
@@ -3088,7 +3088,7 @@ describe("#556 step 2: the R1 template, one page with four modes", () => {
         }),
       ),
     ).toBe(
-      "Your verifier checked that these records are unchanged since sealed and that each is signed by a key the deal names. Not the other side's countersignature, that what they say is true, that the goods arrived, or who owns each key.",
+      "Your verifier checked that these records are unchanged since sealed and that each is signed by a key the deal names. It does not cover the other side's countersignature, whether what they say is true, whether the goods arrived, or who owns each key.",
     );
     expect(await closing(await draw(bundleOf(SELLER)))).toBe(
       "The verifier reported these records unchanged and signed by the keys named in the deal. Not that what they say is true. This copy leaves out names, payees and contact.",
@@ -3233,7 +3233,7 @@ describe("#556 step 2: the R1 template, one page with four modes", () => {
       "Intact, not true: the seal says the records are unchanged, not that what they say is true.",
     );
     expect(q(host.L0, '[data-surface="closing"]').textContent).toContain(
-      "Not the other side's countersignature, that what they say is true",
+      "It does not cover the other side's countersignature, whether what they say is true",
     );
     expect(trust.querySelector("[data-trust-sub]")).toBeNull();
     expect(q(trust, "[data-trust-legend]").textContent).toBe(
@@ -3500,7 +3500,7 @@ describe("#556 step 2: review round 1 (Codex)", () => {
     );
     // The footer and the signatures row cover the records and a key the deal names, never the other side's signature (hand re-check of 42f1b478).
     expect(closing(named)).not.toContain("keys named in the deal");
-    expect(closing(named)).toContain("Not the other side's countersignature");
+    expect(closing(named)).toContain("It does not cover the other side's countersignature");
     expect(named.host.L0.textContent).not.toContain(
       "Signed by the keys named in the deal",
     );

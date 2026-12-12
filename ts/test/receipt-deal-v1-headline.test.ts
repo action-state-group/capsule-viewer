@@ -483,6 +483,7 @@ describe("without the strict (Ed25519) result the seal rows are only reported (S
   // The module built from the run's ruled copy, given capsulectl's passing answers and a page verification with or without the
   // strict result (`here`: the runtime has Ed25519). A runtime with no crypto at all draws no receipt (the "unable to verify"
   // page), so the state this checks is the one with SHA-256 but no Ed25519, which the core hands the module as `here: false`.
+  let lastClosing: string | null = null;
   async function seals(
     signatures: boolean,
     checkpoint: boolean,
@@ -534,12 +535,26 @@ describe("without the strict (Ed25519) result the seal rows are only reported (S
       host.L0.querySelector(`[data-trust-row="${key}"]`)?.getAttribute(
         "data-check-state",
       ) ?? null;
+    lastClosing =
+      host.L0.querySelector('[data-surface="closing"]')?.firstChild
+        ?.textContent ?? null;
     return {
       checkpoint: state("checkpoint"),
       producer_signatures: state("producer_signatures"),
       graph_closure: state("graph_closure"),
     };
   }
+
+  it("the keep copy's un-named footer is for a page that ran the signatures check itself; a verifier's result alone says 'The verifier reported' (Sherlock2 on 4d2302e33)", async () => {
+    await seals(true, true);
+    expect(lastClosing).toBe(
+      "These records are unchanged since sealed and each is signed by a key the deal names. It does not cover the other side's countersignature, whether what they say is true, whether the goods arrived, or who owns each key.",
+    );
+    await seals(false, true);
+    expect(lastClosing).toMatch(
+      /^The verifier reported these records unchanged since sealed and each signed by a key the deal names\. It does not cover the other side's countersignature,/u,
+    );
+  });
 
   it("a seal row is ✓ only where the strict claim for it passed: with both, one, or none (and the page's own graph check stays ✓)", async () => {
     expect(await seals(true, true)).toEqual({
