@@ -587,7 +587,7 @@ describe("capsulectl's report of an x-deal-v1 copy, on a receipt page (#405)", (
       // With capsulectl's report the Witnessed row says it was not checked here; with none the page draws no row.
       if (r !== undefined)
         expect(
-          root.querySelector('[data-trust-row="witnesses"]')?.textContent,
+          root.querySelector('[data-tip-for="witnesses"]')?.textContent,
         ).toContain("not checked here");
     }
   });
@@ -654,7 +654,7 @@ describe("capsulectl's report of an x-deal-v1 copy, on a receipt page (#405)", (
       const root = await page(rr);
       expect(root.querySelector("[data-witness-notice]")).toBeNull();
       expect(
-        root.querySelector('[data-trust-row="witnesses"]')?.textContent,
+        root.querySelector('[data-tip-for="witnesses"]')?.textContent,
       ).toMatch(/not checked here|didn't verify/u);
     }
   });

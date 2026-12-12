@@ -6381,7 +6381,8 @@
     out.push({ key: "witnesses", by: "capsulectl", stamp: "time_stamped", detail: stamp.state, badge: "witnessed", state: stampState, text: witnessText, title: witnessTitle, sub: witnessSub,
       // An unchecked witness has no Checks row (trustSection): what the row's drawer said, what a stamp shows and that this copy carries
       // none, is the strip's circle tip's second line, so nothing it said is lost (hand run 0.36.0, F1).
-      note: stampState === "not_checked" ? w("deal.row.witnesses.none.more") : null,
+      quiet: stampState === "not_checked" && stamp.witness === undefined && stamp.words !== "audit",
+      note: stampState === "not_checked" && stamp.witness === undefined && stamp.words !== "audit" ? w("deal.row.witnesses.none.more") : null,
       stated: stamp.state === "open" });
     var counter = this.countersigned(model);
     // The page checks a countersignature itself (its runtime classifies it, #456), so Countersigned is the one stamp that
@@ -6616,9 +6617,9 @@
     if (failedPage) shown = shown.filter(function (c) { return c.state === "failed"; });
     // A fact (an absence on the holder's own copy, checkList) is a line of its own outside the rows and their folds (#1027).
     // The strip's circles state an absence and an unchecked witness once ("State trust once, in the trust strip", Steven on #1298):
-    // the Checks section draws neither a fact line nor an unchecked witness row, which would say the strip's words a second time
+    // the Checks section draws neither a fact line nor the row of a witness that is plainly absent, which would say the strip's words a second time
     // (the hand run of 0.36.0, F1). Each is still in the list, so the circle, its tip and the counts read the same states.
-    var inStrip = function (c) { return c.fact === true || (c.key === "witnesses" && c.state === "not_checked"); };
+    var inStrip = function (c) { return c.fact === true || c.quiet === true; };
     shown = shown.filter(function (c) { return !inStrip(c); });
     var rowItems = this.trustRows(shown);
     // The summary names the verifier whose answers the rows show, and says the page did not re-check them (V12).

@@ -6385,7 +6385,8 @@ const root = {};
     out.push({ key: "witnesses", by: "capsulectl", stamp: "time_stamped", detail: stamp.state, badge: "witnessed", state: stampState, text: witnessText, title: witnessTitle, sub: witnessSub,
       // An unchecked witness has no Checks row (trustSection): what the row's drawer said, what a stamp shows and that this copy carries
       // none, is the strip's circle tip's second line, so nothing it said is lost (hand run 0.36.0, F1).
-      note: stampState === "not_checked" ? w("deal.row.witnesses.none.more") : null,
+      quiet: stampState === "not_checked" && stamp.witness === undefined && stamp.words !== "audit",
+      note: stampState === "not_checked" && stamp.witness === undefined && stamp.words !== "audit" ? w("deal.row.witnesses.none.more") : null,
       stated: stamp.state === "open" });
     var counter = this.countersigned(model);
     // The page checks a countersignature itself (its runtime classifies it, #456), so Countersigned is the one stamp that
@@ -6620,9 +6621,9 @@ const root = {};
     if (failedPage) shown = shown.filter(function (c) { return c.state === "failed"; });
     // A fact (an absence on the holder's own copy, checkList) is a line of its own outside the rows and their folds (#1027).
     // The strip's circles state an absence and an unchecked witness once ("State trust once, in the trust strip", Steven on #1298):
-    // the Checks section draws neither a fact line nor an unchecked witness row, which would say the strip's words a second time
+    // the Checks section draws neither a fact line nor the row of a witness that is plainly absent, which would say the strip's words a second time
     // (the hand run of 0.36.0, F1). Each is still in the list, so the circle, its tip and the counts read the same states.
-    var inStrip = function (c) { return c.fact === true || (c.key === "witnesses" && c.state === "not_checked"); };
+    var inStrip = function (c) { return c.fact === true || c.quiet === true; };
     shown = shown.filter(function (c) { return !inStrip(c); });
     var rowItems = this.trustRows(shown);
     // The summary names the verifier whose answers the rows show, and says the page did not re-check them (V12).
@@ -8017,7 +8018,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "7e958cf99dbb147577e545516b379a3c948aebf57383cc902c254b556eabbcc9",
+      "script_sha256": "c663669ac96424c493f8be9a27f1e94e4a5b907bf4edece260124f24d831bad2",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -8064,7 +8065,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "245907ac05feeffeba39725c2622ca9a12e36e4e1b645ea1c60a3fdd682741fd",
+      "script_sha256": "844fd23ce781ddd1c4c10e4e8c19d1b0168e2bfa89661be7053055cf30005f26",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -8110,7 +8111,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "d441bb4b7dc96d9f2f9ebc6aac15da69caf6e483da0ac3095b37bf3a5aab7938",
+      "script_sha256": "dcafeb2653cacdc59b0309f51bc60e48473cf3b19486c1fd84e895ee5f0adc94",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -8158,7 +8159,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "21dc5b683abd20039669b79ccfcaa6f0ea36d3acaa02dc91316fe808914e7403",
+      "script_sha256": "0b07b6dd63a6087407bc3a23ac3613ba260176ea078d216036bbfbba83c0214f",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -8200,7 +8201,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "3929a311c25cd9fa7d5b8c1ebd3d076ff69713206777c691d944b279744806f2",
+      "script_sha256": "557fe2dda8a894bfc5060f209815b9cd5881d05212b54a88e4864331929f1c03",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
