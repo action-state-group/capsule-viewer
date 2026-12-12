@@ -371,7 +371,7 @@ describe("the layout and the rows Sherlock2 named against v14 and v11 (#691)", (
     expect(root.querySelectorAll(".cv-rcpt-pill")).toHaveLength(0);
     expect(root.querySelectorAll("[data-trust-fold]")).toHaveLength(1);
     expect(text(root.querySelector("[data-trust-fold] [data-pill]"))).toMatch(
-      /^✓ \d+ other checks? passed$/u,
+      /^✓ \d+ checks? passed$/u,
     );
     const lede = root.querySelector(".cv-rcpt-lede");
     expect(lede?.hasAttribute("hidden")).toBe(true);
@@ -483,12 +483,10 @@ describe("round 5: countersignature wording by state, rows with no verifier answ
       text(own.querySelector('[data-badge="countersigned"] [data-fact-words]')),
     ).toBe("No countersignature");
     const none = await drawPage(run("kestrel-ruled"), "page");
+    // Once, in the strip: Checks has no row, the circle's tip says it.
+    expect(none.querySelector('[data-trust-row="countersigned"]')).toBeNull();
     expect(
-      text(
-        none.querySelector(
-          '[data-trust-row="countersigned"] .cv-rcpt-proof__more',
-        ),
-      ),
+      text(none.querySelector('[data-tip-for="countersigned"]')),
     ).toContain("This copy carries none");
   });
   it("the three circles keep their order whatever their states", async () => {

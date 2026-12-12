@@ -183,7 +183,7 @@ describe("the header and the top line", () => {
       "Done: recorded as settled",
     );
     expect(q(host.L0, '[data-surface="closing"]').textContent).toContain(
-      "Not that what they say is true",
+      "Not the other side's countersignature, that what they say is true",
     );
   });
 
@@ -738,12 +738,14 @@ describe("the tiles and the badges", () => {
     expect(trustRow(failed.host).getAttribute("data-check-state")).toBe(
       "failed",
     );
+    // A shared copy says it once, in the strip's circle ("Not checked here", with the row's explanation in its tip): Checks draws no row.
     const shared = await draw(bundleOf(SELLER));
     expect(fact(shared.host)).toBeNull();
-    expect(trustRow(shared.host).getAttribute("data-check-state")).toBe(
-      "not_checked",
-    );
-    // A holder's copy the page says is shared (trust.copy "shared") keeps the row too.
+    expect(trustRow(shared.host)).toBeNull();
+    expect(
+      q(shared.host.L0, '[data-tip-for="countersigned"]').textContent,
+    ).toContain("This copy carries none");
+    // A holder's copy the page says is shared (trust.copy "shared") says it the same way.
     const lib = loadScript("deal");
     const module = lib.api.createModule("deal", envOf());
     const b = bundleOf(SELLER, asKeep);
@@ -763,8 +765,8 @@ describe("the tiles and the badges", () => {
     };
     module.render(model, host, {});
     expect(fact(host)).toBeNull();
-    expect(trustRow(host).getAttribute("data-check-state")).toBe("not_checked");
-    // Its circle keeps its check state too (#1034).
+    expect(trustRow(host)).toBeNull();
+    // Its circle keeps its check state (#1034).
     expect(
       q(host.L0, '[data-badge="countersigned"]').getAttribute(
         "data-badge-state",
@@ -916,7 +918,7 @@ describe("claims the page makes that a run contradicted (#733)", () => {
     ).toBe(fold.querySelectorAll('[data-check-state="passed"]').length);
     // Sherlock2 (#733): the label says what it counts, "other checks", and the fold's n plus the half's own row is every passed row of the section.
     expect(q(fold, '[data-pill="passed"]').textContent).toMatch(
-      /^✓ \d+ other checks? passed$/u,
+      /^✓ \d+ checks? passed$/u,
     );
     expect(
       Number(
@@ -1239,7 +1241,7 @@ describe("is this record intact, and check it yourself", () => {
       [
         ...host.L0.querySelectorAll("[data-trust-fold] > details > summary"),
       ].map((p) => p.textContent),
-    ).toEqual(["✓ 1 other check passed", "◐ 5 reported, not checked here"]);
+    ).toEqual(["✓ 1 check passed", "◐ 5 reported, not checked here"]);
     expect(host.L0.querySelectorAll("[data-trust-fold] details")).toHaveLength(
       2,
     );
@@ -1267,7 +1269,7 @@ describe("is this record intact, and check it yourself", () => {
           '[data-trust-fold] [data-pill="passed"]',
         ),
       ].map((p) => p.textContent),
-    ).toEqual(["✓ 1 other check passed"]);
+    ).toEqual(["✓ 1 check passed"]);
     const failed = await draw(bundleOf(SELLER, asKeep), {
       assurance: {
         checks: {
@@ -1567,11 +1569,10 @@ describe("review round 1: payments, the summary, countersignatures and withheld 
       /^No countersignature in this copy/,
     );
     const shared = await draw(bundleOf(SELLER));
-    const sharedRow = q(shared.host.L0, '[data-trust-row="countersigned"]');
-    expect(sharedRow.getAttribute("data-check-state")).toBe("not_checked");
-    expect(q(sharedRow, ".cv-rcpt-proof__more").textContent).toContain(
-      "This copy carries none",
-    );
+    expect(q(shared.host.L0, '[data-trust-row="countersigned"]')).toBeNull();
+    expect(
+      q(shared.host.L0, '[data-tip-for="countersigned"]').textContent,
+    ).toContain("This copy carries none");
   });
 
   it("an adjudicator's copy, whose terms are withheld, never reads as having no problems", async () => {
@@ -1914,7 +1915,7 @@ describe.skipIf(!chromePath)(
         // Narrowed until the fold's words wrap: every later line starts under the first line's words, not under the mark.
         const wrapped = await tab.evaluate(`(() => {
         const fold = document.querySelector('[data-trust-fold] > details > summary .cv-rcpt-proof__label');
-        fold.style.width = '9rem';
+        fold.style.width = '4rem';
         const words = document.querySelector('[data-problems-row] .cv-rcpt-proof__label').getBoundingClientRect().left;
         const range = document.createRange();
         range.selectNodeContents(fold);
@@ -3087,7 +3088,7 @@ describe("#556 step 2: the R1 template, one page with four modes", () => {
         }),
       ),
     ).toBe(
-      "Your verifier checked these records unchanged since sealed and signed by the keys named in the deal. Not that what they say is true, that the goods arrived, or who owns each key.",
+      "Your verifier checked that these records are unchanged since sealed and that each is signed by a key the deal names. Not the other side's countersignature, that what they say is true, that the goods arrived, or who owns each key.",
     );
     expect(await closing(await draw(bundleOf(SELLER)))).toBe(
       "The verifier reported these records unchanged and signed by the keys named in the deal. Not that what they say is true. This copy leaves out names, payees and contact.",
@@ -3232,7 +3233,7 @@ describe("#556 step 2: the R1 template, one page with four modes", () => {
       "Intact, not true: the seal says the records are unchanged, not that what they say is true.",
     );
     expect(q(host.L0, '[data-surface="closing"]').textContent).toContain(
-      "Not that what they say is true",
+      "Not the other side's countersignature, that what they say is true",
     );
     expect(trust.querySelector("[data-trust-sub]")).toBeNull();
     expect(q(trust, "[data-trust-legend]").textContent).toBe(
@@ -3455,7 +3456,7 @@ describe("#556 step 2: review round 1 (Codex)", () => {
     });
     const received = await draw(bundleOf(SELLER));
     expect(closing(own)).toMatch(
-      /^Your verifier checked these records unchanged/,
+      /^Your verifier checked that these records are unchanged/,
     );
     expect(closing(received)).toMatch(
       /^The verifier reported these records unchanged/,
@@ -3495,8 +3496,16 @@ describe("#556 step 2: review round 1 (Codex)", () => {
       "Checked by your capsulectl at",
     );
     expect(closing(named)).toMatch(
-      /^Your verifier checked these records unchanged/,
+      /^Your verifier checked that these records are unchanged/,
     );
+    // The footer and the signatures row cover the records and a key the deal names, never the other side's signature (hand re-check of 42f1b478).
+    expect(closing(named)).not.toContain("keys named in the deal");
+    expect(closing(named)).toContain("Not the other side's countersignature");
+    expect(named.host.L0.textContent).not.toContain(
+      "Signed by the keys named in the deal",
+    );
+    // The fold reads "N checks passed": no "other" beside a fold with nothing passed above it.
+    expect(folds(named).join("|")).not.toMatch(/other/);
     // none carry them: the rows stay ◐ and the footer says reported, never checked.
     const bare = await draw(bundleOf(SELLER, asKeep));
     for (const k of PROOF) expect(states(bare)[k], k).toBe("reported");
@@ -3615,7 +3624,7 @@ describe("#556 step 2: review round 1 (Codex)", () => {
       assurance: { ...witnessedOk, checks: ALL_OWN },
     });
     expect(closing(ok)).toMatch(
-      /^Your verifier checked these records unchanged/,
+      /^Your verifier checked that these records are unchanged/,
     );
     for (const assurance of [
       {

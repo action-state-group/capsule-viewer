@@ -441,6 +441,19 @@ describe.skipIf(executablePath === undefined)(
             ALL_CHECKS.V6!(await open(synthetic(witness(tip)))),
             tip,
           ).toEqual(["V6:badge witnesses has no trust row"]);
+        // A shared copy's absent countersignature has no row only where the circle's tip says the copy carries none.
+        const counter = (tip: string) =>
+          `<b data-badge="countersigned" data-state="not-checked"><button aria-controls="c"></button></b><div id="c" data-tip-for="countersigned">${tip}</div>`;
+        expect(
+          ALL_CHECKS.V6!(
+            await open(
+              synthetic(counter("Not countersigned. This copy carries none.")),
+            ),
+          ),
+        ).toEqual([]);
+        expect(
+          ALL_CHECKS.V6!(await open(synthetic(counter("Not checked here")))),
+        ).toEqual(["V6:badge countersigned has no trust row"]);
         // Two receipts on one page: each badge reads its own tip, by aria-controls, never the first of the same name.
         const own = (id: string, state: string, tip: string) =>
           `<li data-badge="witnesses" data-state="${state}"><button aria-controls="${id}"></button></li><div id="${id}" data-tip-for="witnesses">${tip}</div>`;

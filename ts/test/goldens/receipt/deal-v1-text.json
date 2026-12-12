@@ -210,7 +210,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
-    "text": "✓ 7 other checks passed"
+    "text": "✓ 7 checks passed"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--passed",
@@ -358,7 +358,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label",
-    "text": "Signed by the keys named in the deal"
+    "text": "Each record is signed by a key the deal names"
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
@@ -1189,7 +1189,7 @@
    },
    {
     "at": ".cv-rcpt-closing data-surface=closing",
-    "text": "These records are unchanged since sealed and signed by the keys named in the deal. Not that what they say is true, that the goods arrived, or who owns each key."
+    "text": "These records are unchanged since sealed and each is signed by a key the deal names. Not the other side's countersignature, that what they say is true, that the goods arrived, or who owns each key."
    },
    {
     "at": "data-surface=payment-note",
@@ -2176,7 +2176,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 c3dac260… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 aa1f8015… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -2494,6 +2494,10 @@
     "text": "Not countersigned"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-h",
     "text": "Checks"
    },
@@ -2507,7 +2511,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
-    "text": "✓ 6 other checks passed"
+    "text": "✓ 6 checks passed"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--passed",
@@ -2616,7 +2620,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label",
-    "text": "Signed by the keys named in the deal"
+    "text": "Each record is signed by a key the deal names"
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
@@ -2793,41 +2797,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Not countersigned"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
-   },
-   {
-    "at": "data-command=row",
-    "text": "capsulectl countersign verify --profile NAME --directory URL_OR_FILE bundle.json"
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=11",
-    "text": "Countersign"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -4323,7 +4292,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 c3dac260… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 aa1f8015… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -4645,6 +4614,10 @@
     "text": "Not countersigned"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-h",
     "text": "Checks"
    },
@@ -4658,7 +4631,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
-    "text": "✓ 6 other checks passed"
+    "text": "✓ 6 checks passed"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--passed",
@@ -4767,7 +4740,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label",
-    "text": "Signed by the keys named in the deal"
+    "text": "Each record is signed by a key the deal names"
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
@@ -4944,41 +4917,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Not countersigned"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
-   },
-   {
-    "at": "data-command=row",
-    "text": "capsulectl countersign verify --profile NAME --directory URL_OR_FILE bundle.json"
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=11",
-    "text": "Countersign"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -6474,7 +6412,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 c3dac260… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 aa1f8015… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -6812,7 +6750,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
-    "text": "✓ 6 other checks passed"
+    "text": "✓ 6 checks passed"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--passed",
@@ -6921,7 +6859,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label",
-    "text": "Signed by the keys named in the deal"
+    "text": "Each record is signed by a key the deal names"
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
@@ -7323,7 +7261,7 @@
    },
    {
     "at": ".cv-rcpt-closing data-surface=closing",
-    "text": "These records are unchanged since sealed and signed by the keys named in the deal. Not that what they say is true, that the goods arrived, or who owns each key."
+    "text": "These records are unchanged since sealed and each is signed by a key the deal names. Not the other side's countersignature, that what they say is true, that the goods arrived, or who owns each key."
    }
   ],
   [],
@@ -7856,7 +7794,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 c3dac260… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 aa1f8015… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -8073,6 +8011,10 @@
     "text": "Not countersigned"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-h",
     "text": "Checks"
    },
@@ -8086,7 +8028,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
-    "text": "✓ 6 other checks passed"
+    "text": "✓ 6 checks passed"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--passed",
@@ -8195,7 +8137,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label",
-    "text": "Signed by the keys named in the deal"
+    "text": "Each record is signed by a key the deal names"
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
@@ -8372,41 +8314,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Not countersigned"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
-   },
-   {
-    "at": "data-command=row",
-    "text": "capsulectl countersign verify --profile NAME --directory URL_OR_FILE bundle.json"
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=11",
-    "text": "Countersign"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -9087,7 +8994,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 c3dac260… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 aa1f8015… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -9312,6 +9219,10 @@
     "text": "Not countersigned"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-h",
     "text": "Checks"
    },
@@ -9325,7 +9236,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
-    "text": "✓ 6 other checks passed"
+    "text": "✓ 6 checks passed"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--passed",
@@ -9434,7 +9345,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label",
-    "text": "Signed by the keys named in the deal"
+    "text": "Each record is signed by a key the deal names"
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
@@ -9611,41 +9522,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Not countersigned"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
-   },
-   {
-    "at": "data-command=row",
-    "text": "capsulectl countersign verify --profile NAME --directory URL_OR_FILE bundle.json"
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=11",
-    "text": "Countersign"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -10326,7 +10202,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 c3dac260… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 aa1f8015… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -10567,6 +10443,10 @@
     "text": "Not countersigned"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-h",
     "text": "Checks"
    },
@@ -10580,7 +10460,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
-    "text": "✓ 6 other checks passed"
+    "text": "✓ 6 checks passed"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--passed",
@@ -10689,7 +10569,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label",
-    "text": "Signed by the keys named in the deal"
+    "text": "Each record is signed by a key the deal names"
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
@@ -10866,41 +10746,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Not countersigned"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
-   },
-   {
-    "at": "data-command=row",
-    "text": "capsulectl countersign verify --profile NAME --directory URL_OR_FILE bundle.json"
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=11",
-    "text": "Countersign"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -12112,7 +11957,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 c3dac260… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 aa1f8015… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -12357,6 +12202,10 @@
     "text": "Not countersigned"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-h",
     "text": "Checks"
    },
@@ -12370,7 +12219,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
-    "text": "✓ 6 other checks passed"
+    "text": "✓ 6 checks passed"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--passed",
@@ -12479,7 +12328,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label",
-    "text": "Signed by the keys named in the deal"
+    "text": "Each record is signed by a key the deal names"
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
@@ -12656,41 +12505,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Not countersigned"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
-   },
-   {
-    "at": "data-command=row",
-    "text": "capsulectl countersign verify --profile NAME --directory URL_OR_FILE bundle.json"
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=11",
-    "text": "Countersign"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -13902,7 +13716,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 c3dac260… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 aa1f8015… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -14147,6 +13961,10 @@
     "text": "Not countersigned"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-h",
     "text": "Checks"
    },
@@ -14160,7 +13978,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
-    "text": "✓ 6 other checks passed"
+    "text": "✓ 6 checks passed"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--passed",
@@ -14269,7 +14087,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label",
-    "text": "Signed by the keys named in the deal"
+    "text": "Each record is signed by a key the deal names"
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
@@ -14446,41 +14264,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Not countersigned"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
-   },
-   {
-    "at": "data-command=row",
-    "text": "capsulectl countersign verify --profile NAME --directory URL_OR_FILE bundle.json"
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=11",
-    "text": "Countersign"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -15692,7 +15475,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 c3dac260… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 aa1f8015… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -15953,7 +15736,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
-    "text": "✓ 6 other checks passed"
+    "text": "✓ 6 checks passed"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--passed",
@@ -16062,7 +15845,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label",
-    "text": "Signed by the keys named in the deal"
+    "text": "Each record is signed by a key the deal names"
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
@@ -16521,7 +16304,7 @@
    },
    {
     "at": ".cv-rcpt-closing data-surface=closing",
-    "text": "These records are unchanged since sealed and signed by the keys named in the deal. Not that what they say is true, that the goods arrived, or who owns each key."
+    "text": "These records are unchanged since sealed and each is signed by a key the deal names. Not the other side's countersignature, that what they say is true, that the goods arrived, or who owns each key."
    }
   ],
   [],
@@ -17150,7 +16933,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 c3dac260… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 aa1f8015… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -17448,6 +17231,10 @@
     "text": "Not countersigned"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-h",
     "text": "Checks"
    },
@@ -17461,7 +17248,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
-    "text": "✓ 6 other checks passed"
+    "text": "✓ 6 checks passed"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--passed",
@@ -17570,7 +17357,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label",
-    "text": "Signed by the keys named in the deal"
+    "text": "Each record is signed by a key the deal names"
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
@@ -17747,41 +17534,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Not countersigned"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
-   },
-   {
-    "at": "data-command=row",
-    "text": "capsulectl countersign verify --profile NAME --directory URL_OR_FILE bundle.json"
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=11",
-    "text": "Countersign"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -18607,7 +18359,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 c3dac260… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 aa1f8015… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -18909,6 +18661,10 @@
     "text": "Not countersigned"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-h",
     "text": "Checks"
    },
@@ -18922,7 +18678,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
-    "text": "✓ 6 other checks passed"
+    "text": "✓ 6 checks passed"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--passed",
@@ -19031,7 +18787,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label",
-    "text": "Signed by the keys named in the deal"
+    "text": "Each record is signed by a key the deal names"
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
@@ -19208,41 +18964,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Not countersigned"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
-   },
-   {
-    "at": "data-command=row",
-    "text": "capsulectl countersign verify --profile NAME --directory URL_OR_FILE bundle.json"
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=11",
-    "text": "Countersign"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -20068,7 +19789,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 c3dac260… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 aa1f8015… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -20414,7 +20135,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
-    "text": "✓ 6 other checks passed"
+    "text": "✓ 6 checks passed"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--passed",
@@ -20523,7 +20244,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label",
-    "text": "Signed by the keys named in the deal"
+    "text": "Each record is signed by a key the deal names"
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
@@ -20990,7 +20711,7 @@
    },
    {
     "at": ".cv-rcpt-closing data-surface=closing",
-    "text": "These records are unchanged since sealed and signed by the keys named in the deal. Not that what they say is true, that the goods arrived, or who owns each key."
+    "text": "These records are unchanged since sealed and each is signed by a key the deal names. Not the other side's countersignature, that what they say is true, that the goods arrived, or who owns each key."
    }
   ],
   [],
@@ -21619,7 +21340,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 c3dac260… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 aa1f8015… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -21917,6 +21638,10 @@
     "text": "Not countersigned"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-h",
     "text": "Checks"
    },
@@ -21930,7 +21655,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
-    "text": "✓ 6 other checks passed"
+    "text": "✓ 6 checks passed"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--passed",
@@ -22039,7 +21764,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label",
-    "text": "Signed by the keys named in the deal"
+    "text": "Each record is signed by a key the deal names"
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
@@ -22216,41 +21941,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Not countersigned"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
-   },
-   {
-    "at": "data-command=row",
-    "text": "capsulectl countersign verify --profile NAME --directory URL_OR_FILE bundle.json"
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=11",
-    "text": "Countersign"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -23076,7 +22766,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 c3dac260… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 aa1f8015… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -23378,6 +23068,10 @@
     "text": "Not countersigned"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-h",
     "text": "Checks"
    },
@@ -23391,7 +23085,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
-    "text": "✓ 6 other checks passed"
+    "text": "✓ 6 checks passed"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--passed",
@@ -23500,7 +23194,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label",
-    "text": "Signed by the keys named in the deal"
+    "text": "Each record is signed by a key the deal names"
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
@@ -23677,41 +23371,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Not countersigned"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
-   },
-   {
-    "at": "data-command=row",
-    "text": "capsulectl countersign verify --profile NAME --directory URL_OR_FILE bundle.json"
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=11",
-    "text": "Countersign"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -24537,7 +24196,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 c3dac260… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 aa1f8015… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -24871,7 +24530,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
-    "text": "✓ 6 other checks passed"
+    "text": "✓ 6 checks passed"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--passed",
@@ -24980,7 +24639,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label",
-    "text": "Signed by the keys named in the deal"
+    "text": "Each record is signed by a key the deal names"
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
@@ -25439,7 +25098,7 @@
    },
    {
     "at": ".cv-rcpt-closing data-surface=closing",
-    "text": "These records are unchanged since sealed and signed by the keys named in the deal. Not that what they say is true, that the goods arrived, or who owns each key."
+    "text": "These records are unchanged since sealed and each is signed by a key the deal names. Not the other side's countersignature, that what they say is true, that the goods arrived, or who owns each key."
    }
   ],
   [],
@@ -26068,7 +25727,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 c3dac260… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 aa1f8015… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -26366,6 +26025,10 @@
     "text": "Not countersigned"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-h",
     "text": "Checks"
    },
@@ -26379,7 +26042,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
-    "text": "✓ 6 other checks passed"
+    "text": "✓ 6 checks passed"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--passed",
@@ -26488,7 +26151,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label",
-    "text": "Signed by the keys named in the deal"
+    "text": "Each record is signed by a key the deal names"
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
@@ -26665,41 +26328,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Not countersigned"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
-   },
-   {
-    "at": "data-command=row",
-    "text": "capsulectl countersign verify --profile NAME --directory URL_OR_FILE bundle.json"
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=11",
-    "text": "Countersign"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -27525,7 +27153,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 c3dac260… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 aa1f8015… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -27827,6 +27455,10 @@
     "text": "Not countersigned"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-h",
     "text": "Checks"
    },
@@ -27840,7 +27472,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
-    "text": "✓ 6 other checks passed"
+    "text": "✓ 6 checks passed"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--passed",
@@ -27949,7 +27581,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label",
-    "text": "Signed by the keys named in the deal"
+    "text": "Each record is signed by a key the deal names"
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
@@ -28126,41 +27758,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Not countersigned"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
-   },
-   {
-    "at": "data-command=row",
-    "text": "capsulectl countersign verify --profile NAME --directory URL_OR_FILE bundle.json"
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=11",
-    "text": "Countersign"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -28986,7 +28583,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 c3dac260… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 aa1f8015… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -29312,7 +28909,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
-    "text": "✓ 6 other checks passed"
+    "text": "✓ 6 checks passed"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--passed",
@@ -29421,7 +29018,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label",
-    "text": "Signed by the keys named in the deal"
+    "text": "Each record is signed by a key the deal names"
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
@@ -29942,7 +29539,7 @@
    },
    {
     "at": ".cv-rcpt-closing data-surface=closing",
-    "text": "These records are unchanged since sealed and signed by the keys named in the deal. Not that what they say is true, that the goods arrived, or who owns each key."
+    "text": "These records are unchanged since sealed and each is signed by a key the deal names. Not the other side's countersignature, that what they say is true, that the goods arrived, or who owns each key."
    }
   ],
   [],
@@ -30634,7 +30231,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 c3dac260… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 aa1f8015… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -30932,6 +30529,10 @@
     "text": "Not countersigned"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-h",
     "text": "Checks"
    },
@@ -30945,7 +30546,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
-    "text": "✓ 6 other checks passed"
+    "text": "✓ 6 checks passed"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--passed",
@@ -31054,7 +30655,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label",
-    "text": "Signed by the keys named in the deal"
+    "text": "Each record is signed by a key the deal names"
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
@@ -31231,41 +30832,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Not countersigned"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
-   },
-   {
-    "at": "data-command=row",
-    "text": "capsulectl countersign verify --profile NAME --directory URL_OR_FILE bundle.json"
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=11",
-    "text": "Countersign"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -32208,7 +31774,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 c3dac260… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 aa1f8015… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -32510,6 +32076,10 @@
     "text": "Not countersigned"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-h",
     "text": "Checks"
    },
@@ -32523,7 +32093,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
-    "text": "✓ 6 other checks passed"
+    "text": "✓ 6 checks passed"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--passed",
@@ -32632,7 +32202,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label",
-    "text": "Signed by the keys named in the deal"
+    "text": "Each record is signed by a key the deal names"
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
@@ -32809,41 +32379,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Not countersigned"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
-   },
-   {
-    "at": "data-command=row",
-    "text": "capsulectl countersign verify --profile NAME --directory URL_OR_FILE bundle.json"
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=11",
-    "text": "Countersign"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -33786,7 +33321,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 c3dac260… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 aa1f8015… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -34144,7 +33679,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
-    "text": "✓ 6 other checks passed"
+    "text": "✓ 6 checks passed"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--passed",
@@ -34253,7 +33788,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label",
-    "text": "Signed by the keys named in the deal"
+    "text": "Each record is signed by a key the deal names"
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
@@ -34856,7 +34391,7 @@
    },
    {
     "at": ".cv-rcpt-closing data-surface=closing",
-    "text": "These records are unchanged since sealed and signed by the keys named in the deal. Not that what they say is true, that the goods arrived, or who owns each key."
+    "text": "These records are unchanged since sealed and each is signed by a key the deal names. Not the other side's countersignature, that what they say is true, that the goods arrived, or who owns each key."
    },
    {
     "at": "data-surface=payment-note",
@@ -35670,7 +35205,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 c3dac260… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 aa1f8015… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -35980,6 +35515,10 @@
     "text": "Not countersigned"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-h",
     "text": "Checks"
    },
@@ -35993,7 +35532,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
-    "text": "✓ 6 other checks passed"
+    "text": "✓ 6 checks passed"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--passed",
@@ -36102,7 +35641,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label",
-    "text": "Signed by the keys named in the deal"
+    "text": "Each record is signed by a key the deal names"
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
@@ -36279,41 +35818,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Not countersigned"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
-   },
-   {
-    "at": "data-command=row",
-    "text": "capsulectl countersign verify --profile NAME --directory URL_OR_FILE bundle.json"
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=11",
-    "text": "Countersign"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -37479,7 +36983,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 c3dac260… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 aa1f8015… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -37793,6 +37297,10 @@
     "text": "Not countersigned"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-h",
     "text": "Checks"
    },
@@ -37806,7 +37314,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
-    "text": "✓ 6 other checks passed"
+    "text": "✓ 6 checks passed"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--passed",
@@ -37915,7 +37423,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label",
-    "text": "Signed by the keys named in the deal"
+    "text": "Each record is signed by a key the deal names"
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
@@ -38092,41 +37600,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Not countersigned"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
-   },
-   {
-    "at": "data-command=row",
-    "text": "capsulectl countersign verify --profile NAME --directory URL_OR_FILE bundle.json"
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=11",
-    "text": "Countersign"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -39292,7 +38765,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 c3dac260… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 aa1f8015… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -39605,6 +39078,10 @@
     "text": "Not countersigned"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-h",
     "text": "Checks"
    },
@@ -39618,7 +39095,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
-    "text": "✓ 6 other checks passed"
+    "text": "✓ 6 checks passed"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--passed",
@@ -39727,7 +39204,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label",
-    "text": "Signed by the keys named in the deal"
+    "text": "Each record is signed by a key the deal names"
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
@@ -39904,41 +39381,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Not countersigned"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
-   },
-   {
-    "at": "data-command=row",
-    "text": "capsulectl countersign verify --profile NAME --directory URL_OR_FILE bundle.json"
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=11",
-    "text": "Countersign"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -40692,7 +40134,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 c3dac260… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 aa1f8015… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -40932,6 +40374,10 @@
     "text": "Not countersigned"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-h",
     "text": "Checks"
    },
@@ -40945,7 +40391,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
-    "text": "✓ 6 other checks passed"
+    "text": "✓ 6 checks passed"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--passed",
@@ -41054,7 +40500,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label",
-    "text": "Signed by the keys named in the deal"
+    "text": "Each record is signed by a key the deal names"
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
@@ -41231,41 +40677,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Not countersigned"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
-   },
-   {
-    "at": "data-command=row",
-    "text": "capsulectl countersign verify --profile NAME --directory URL_OR_FILE bundle.json"
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=11",
-    "text": "Countersign"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -42019,7 +41430,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 c3dac260… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 aa1f8015… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -42259,6 +41670,10 @@
     "text": "Not countersigned"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-h",
     "text": "Checks"
    },
@@ -42272,7 +41687,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
-    "text": "✓ 6 other checks passed"
+    "text": "✓ 6 checks passed"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--passed",
@@ -42381,7 +41796,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label",
-    "text": "Signed by the keys named in the deal"
+    "text": "Each record is signed by a key the deal names"
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
@@ -42558,41 +41973,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Not countersigned"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
-   },
-   {
-    "at": "data-command=row",
-    "text": "capsulectl countersign verify --profile NAME --directory URL_OR_FILE bundle.json"
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=11",
-    "text": "Countersign"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -43346,7 +42726,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 c3dac260… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 aa1f8015… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -43586,6 +42966,10 @@
     "text": "Not countersigned"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-h",
     "text": "Checks"
    },
@@ -43599,7 +42983,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
-    "text": "✓ 6 other checks passed"
+    "text": "✓ 6 checks passed"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--passed",
@@ -43708,7 +43092,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label",
-    "text": "Signed by the keys named in the deal"
+    "text": "Each record is signed by a key the deal names"
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
@@ -43885,41 +43269,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Not countersigned"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
-   },
-   {
-    "at": "data-command=row",
-    "text": "capsulectl countersign verify --profile NAME --directory URL_OR_FILE bundle.json"
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=11",
-    "text": "Countersign"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -44767,7 +44116,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 c3dac260… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 aa1f8015… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -45003,6 +44352,10 @@
     "text": "Not countersigned"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-h",
     "text": "Checks"
    },
@@ -45016,7 +44369,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
-    "text": "✓ 6 other checks passed"
+    "text": "✓ 6 checks passed"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--passed",
@@ -45125,7 +44478,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label",
-    "text": "Signed by the keys named in the deal"
+    "text": "Each record is signed by a key the deal names"
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
@@ -45302,41 +44655,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Not countersigned"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
-   },
-   {
-    "at": "data-command=row",
-    "text": "capsulectl countersign verify --profile NAME --directory URL_OR_FILE bundle.json"
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=11",
-    "text": "Countersign"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -46184,7 +45502,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 c3dac260… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 aa1f8015… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -46420,6 +45738,10 @@
     "text": "Not countersigned"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-h",
     "text": "Checks"
    },
@@ -46433,7 +45755,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
-    "text": "✓ 6 other checks passed"
+    "text": "✓ 6 checks passed"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--passed",
@@ -46542,7 +45864,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label",
-    "text": "Signed by the keys named in the deal"
+    "text": "Each record is signed by a key the deal names"
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
@@ -46719,41 +46041,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Not countersigned"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
-   },
-   {
-    "at": "data-command=row",
-    "text": "capsulectl countersign verify --profile NAME --directory URL_OR_FILE bundle.json"
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=11",
-    "text": "Countersign"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -47601,7 +46888,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 c3dac260… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 aa1f8015… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -47882,7 +47169,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
-    "text": "✓ 6 other checks passed"
+    "text": "✓ 6 checks passed"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--passed",
@@ -47991,7 +47278,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label",
-    "text": "Signed by the keys named in the deal"
+    "text": "Each record is signed by a key the deal names"
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
@@ -48594,7 +47881,7 @@
    },
    {
     "at": ".cv-rcpt-closing data-surface=closing",
-    "text": "These records are unchanged since sealed and signed by the keys named in the deal. Not that what they say is true, that the goods arrived, or who owns each key."
+    "text": "These records are unchanged since sealed and each is signed by a key the deal names. Not the other side's countersignature, that what they say is true, that the goods arrived, or who owns each key."
    },
    {
     "at": "data-surface=payment-note",
@@ -49400,7 +48687,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 c3dac260… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 aa1f8015… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -49710,6 +48997,10 @@
     "text": "Not countersigned"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-h",
     "text": "Checks"
    },
@@ -49723,7 +49014,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
-    "text": "✓ 6 other checks passed"
+    "text": "✓ 6 checks passed"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--passed",
@@ -49832,7 +49123,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label",
-    "text": "Signed by the keys named in the deal"
+    "text": "Each record is signed by a key the deal names"
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
@@ -50009,41 +49300,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Not countersigned"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
-   },
-   {
-    "at": "data-command=row",
-    "text": "capsulectl countersign verify --profile NAME --directory URL_OR_FILE bundle.json"
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=11",
-    "text": "Countersign"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -51201,7 +50457,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 c3dac260… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 aa1f8015… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -51515,6 +50771,10 @@
     "text": "Not countersigned"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-h",
     "text": "Checks"
    },
@@ -51528,7 +50788,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
-    "text": "✓ 6 other checks passed"
+    "text": "✓ 6 checks passed"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--passed",
@@ -51637,7 +50897,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label",
-    "text": "Signed by the keys named in the deal"
+    "text": "Each record is signed by a key the deal names"
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
@@ -51814,41 +51074,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Not countersigned"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
-   },
-   {
-    "at": "data-command=row",
-    "text": "capsulectl countersign verify --profile NAME --directory URL_OR_FILE bundle.json"
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=11",
-    "text": "Countersign"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -53006,7 +52231,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 c3dac260… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 aa1f8015… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -53364,7 +52589,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
-    "text": "✓ 6 other checks passed"
+    "text": "✓ 6 checks passed"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--passed",
@@ -53473,7 +52698,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label",
-    "text": "Signed by the keys named in the deal"
+    "text": "Each record is signed by a key the deal names"
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
@@ -54076,7 +53301,7 @@
    },
    {
     "at": ".cv-rcpt-closing data-surface=closing",
-    "text": "These records are unchanged since sealed and signed by the keys named in the deal. Not that what they say is true, that the goods arrived, or who owns each key."
+    "text": "These records are unchanged since sealed and each is signed by a key the deal names. Not the other side's countersignature, that what they say is true, that the goods arrived, or who owns each key."
    },
    {
     "at": "data-surface=payment-note",
@@ -54882,7 +54107,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 c3dac260… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 aa1f8015… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -55192,6 +54417,10 @@
     "text": "Not countersigned"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-h",
     "text": "Checks"
    },
@@ -55205,7 +54434,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
-    "text": "✓ 6 other checks passed"
+    "text": "✓ 6 checks passed"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--passed",
@@ -55314,7 +54543,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label",
-    "text": "Signed by the keys named in the deal"
+    "text": "Each record is signed by a key the deal names"
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
@@ -55491,41 +54720,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Not countersigned"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
-   },
-   {
-    "at": "data-command=row",
-    "text": "capsulectl countersign verify --profile NAME --directory URL_OR_FILE bundle.json"
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=11",
-    "text": "Countersign"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -56683,7 +55877,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 c3dac260… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 aa1f8015… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -56997,6 +56191,10 @@
     "text": "Not countersigned"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-h",
     "text": "Checks"
    },
@@ -57010,7 +56208,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
-    "text": "✓ 6 other checks passed"
+    "text": "✓ 6 checks passed"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--passed",
@@ -57119,7 +56317,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label",
-    "text": "Signed by the keys named in the deal"
+    "text": "Each record is signed by a key the deal names"
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
@@ -57296,41 +56494,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Not countersigned"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
-   },
-   {
-    "at": "data-command=row",
-    "text": "capsulectl countersign verify --profile NAME --directory URL_OR_FILE bundle.json"
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=11",
-    "text": "Countersign"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -58488,7 +57651,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 c3dac260… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 aa1f8015… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -58846,7 +58009,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
-    "text": "✓ 6 other checks passed"
+    "text": "✓ 6 checks passed"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--passed",
@@ -58955,7 +58118,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label",
-    "text": "Signed by the keys named in the deal"
+    "text": "Each record is signed by a key the deal names"
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
@@ -59558,7 +58721,7 @@
    },
    {
     "at": ".cv-rcpt-closing data-surface=closing",
-    "text": "These records are unchanged since sealed and signed by the keys named in the deal. Not that what they say is true, that the goods arrived, or who owns each key."
+    "text": "These records are unchanged since sealed and each is signed by a key the deal names. Not the other side's countersignature, that what they say is true, that the goods arrived, or who owns each key."
    },
    {
     "at": "data-surface=payment-note",
@@ -60364,7 +59527,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 c3dac260… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 aa1f8015… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -60674,6 +59837,10 @@
     "text": "Not countersigned"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-h",
     "text": "Checks"
    },
@@ -60687,7 +59854,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
-    "text": "✓ 6 other checks passed"
+    "text": "✓ 6 checks passed"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--passed",
@@ -60796,7 +59963,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label",
-    "text": "Signed by the keys named in the deal"
+    "text": "Each record is signed by a key the deal names"
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
@@ -60973,41 +60140,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Not countersigned"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
-   },
-   {
-    "at": "data-command=row",
-    "text": "capsulectl countersign verify --profile NAME --directory URL_OR_FILE bundle.json"
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=11",
-    "text": "Countersign"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -62165,7 +61297,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 c3dac260… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 aa1f8015… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -62479,6 +61611,10 @@
     "text": "Not countersigned"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-h",
     "text": "Checks"
    },
@@ -62492,7 +61628,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
-    "text": "✓ 6 other checks passed"
+    "text": "✓ 6 checks passed"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--passed",
@@ -62601,7 +61737,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label",
-    "text": "Signed by the keys named in the deal"
+    "text": "Each record is signed by a key the deal names"
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
@@ -62778,41 +61914,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Not countersigned"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
-   },
-   {
-    "at": "data-command=row",
-    "text": "capsulectl countersign verify --profile NAME --directory URL_OR_FILE bundle.json"
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=11",
-    "text": "Countersign"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -63970,7 +63071,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 c3dac260… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 aa1f8015… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -64308,7 +63409,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
-    "text": "✓ 6 other checks passed"
+    "text": "✓ 6 checks passed"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--passed",
@@ -64417,7 +63518,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label",
-    "text": "Signed by the keys named in the deal"
+    "text": "Each record is signed by a key the deal names"
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
@@ -65093,7 +64194,7 @@
    },
    {
     "at": ".cv-rcpt-closing data-surface=closing",
-    "text": "These records are unchanged since sealed and signed by the keys named in the deal. Not that what they say is true, that the goods arrived, or who owns each key."
+    "text": "These records are unchanged since sealed and each is signed by a key the deal names. Not the other side's countersignature, that what they say is true, that the goods arrived, or who owns each key."
    }
   ],
   [],
@@ -65883,7 +64984,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 c3dac260… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 aa1f8015… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -66181,6 +65282,10 @@
     "text": "Not countersigned"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-h",
     "text": "Checks"
    },
@@ -66194,7 +65299,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
-    "text": "✓ 6 other checks passed"
+    "text": "✓ 6 checks passed"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--passed",
@@ -66303,7 +65408,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label",
-    "text": "Signed by the keys named in the deal"
+    "text": "Each record is signed by a key the deal names"
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
@@ -66480,41 +65585,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Not countersigned"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
-   },
-   {
-    "at": "data-command=row",
-    "text": "capsulectl countersign verify --profile NAME --directory URL_OR_FILE bundle.json"
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=11",
-    "text": "Countersign"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -67698,7 +66768,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 c3dac260… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 aa1f8015… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -68000,6 +67070,10 @@
     "text": "Not countersigned"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-h",
     "text": "Checks"
    },
@@ -68013,7 +67087,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
-    "text": "✓ 6 other checks passed"
+    "text": "✓ 6 checks passed"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--passed",
@@ -68122,7 +67196,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label",
-    "text": "Signed by the keys named in the deal"
+    "text": "Each record is signed by a key the deal names"
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
@@ -68299,41 +67373,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Not countersigned"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
-   },
-   {
-    "at": "data-command=row",
-    "text": "capsulectl countersign verify --profile NAME --directory URL_OR_FILE bundle.json"
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=11",
-    "text": "Countersign"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -69517,7 +68556,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 c3dac260… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 aa1f8015… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -69855,7 +68894,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
-    "text": "✓ 6 other checks passed"
+    "text": "✓ 6 checks passed"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--passed",
@@ -69964,7 +69003,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label",
-    "text": "Signed by the keys named in the deal"
+    "text": "Each record is signed by a key the deal names"
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
@@ -70640,7 +69679,7 @@
    },
    {
     "at": ".cv-rcpt-closing data-surface=closing",
-    "text": "These records are unchanged since sealed and signed by the keys named in the deal. Not that what they say is true, that the goods arrived, or who owns each key."
+    "text": "These records are unchanged since sealed and each is signed by a key the deal names. Not the other side's countersignature, that what they say is true, that the goods arrived, or who owns each key."
    }
   ],
   [],
@@ -71430,7 +70469,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 c3dac260… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 aa1f8015… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -71728,6 +70767,10 @@
     "text": "Not countersigned"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-h",
     "text": "Checks"
    },
@@ -71741,7 +70784,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
-    "text": "✓ 6 other checks passed"
+    "text": "✓ 6 checks passed"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--passed",
@@ -71850,7 +70893,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label",
-    "text": "Signed by the keys named in the deal"
+    "text": "Each record is signed by a key the deal names"
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
@@ -72027,41 +71070,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Not countersigned"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
-   },
-   {
-    "at": "data-command=row",
-    "text": "capsulectl countersign verify --profile NAME --directory URL_OR_FILE bundle.json"
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=11",
-    "text": "Countersign"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -73245,7 +72253,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 c3dac260… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 aa1f8015… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -73547,6 +72555,10 @@
     "text": "Not countersigned"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-h",
     "text": "Checks"
    },
@@ -73560,7 +72572,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
-    "text": "✓ 6 other checks passed"
+    "text": "✓ 6 checks passed"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--passed",
@@ -73669,7 +72681,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label",
-    "text": "Signed by the keys named in the deal"
+    "text": "Each record is signed by a key the deal names"
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
@@ -73846,41 +72858,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Not countersigned"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
-   },
-   {
-    "at": "data-command=row",
-    "text": "capsulectl countersign verify --profile NAME --directory URL_OR_FILE bundle.json"
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=11",
-    "text": "Countersign"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -75064,7 +74041,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 c3dac260… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 aa1f8015… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -75426,7 +74403,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
-    "text": "✓ 6 other checks passed"
+    "text": "✓ 6 checks passed"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--passed",
@@ -75535,7 +74512,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label",
-    "text": "Signed by the keys named in the deal"
+    "text": "Each record is signed by a key the deal names"
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
@@ -76142,7 +75119,7 @@
    },
    {
     "at": ".cv-rcpt-closing data-surface=closing",
-    "text": "These records are unchanged since sealed and signed by the keys named in the deal. Not that what they say is true, that the goods arrived, or who owns each key."
+    "text": "These records are unchanged since sealed and each is signed by a key the deal names. Not the other side's countersignature, that what they say is true, that the goods arrived, or who owns each key."
    },
    {
     "at": "data-surface=payment-note",
@@ -76952,7 +75929,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 c3dac260… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 aa1f8015… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -77262,6 +76239,10 @@
     "text": "Not countersigned"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-h",
     "text": "Checks"
    },
@@ -77275,7 +76256,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
-    "text": "✓ 6 other checks passed"
+    "text": "✓ 6 checks passed"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--passed",
@@ -77384,7 +76365,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label",
-    "text": "Signed by the keys named in the deal"
+    "text": "Each record is signed by a key the deal names"
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
@@ -77561,41 +76542,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Not countersigned"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
-   },
-   {
-    "at": "data-command=row",
-    "text": "capsulectl countersign verify --profile NAME --directory URL_OR_FILE bundle.json"
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=11",
-    "text": "Countersign"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -78757,7 +77703,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 c3dac260… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 aa1f8015… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -79071,6 +78017,10 @@
     "text": "Not countersigned"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-h",
     "text": "Checks"
    },
@@ -79084,7 +78034,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
-    "text": "✓ 6 other checks passed"
+    "text": "✓ 6 checks passed"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--passed",
@@ -79193,7 +78143,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label",
-    "text": "Signed by the keys named in the deal"
+    "text": "Each record is signed by a key the deal names"
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
@@ -79370,41 +78320,6 @@
    {
     "at": "data-opens-rung=9",
     "text": "References · the other side"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Not countersigned"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
-   },
-   {
-    "at": "data-command=row",
-    "text": "capsulectl countersign verify --profile NAME --directory URL_OR_FILE bundle.json"
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=11",
-    "text": "Countersign"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -80566,7 +79481,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 c3dac260… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 aa1f8015… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -80907,6 +79822,10 @@
     "text": "Not countersigned"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-h",
     "text": "Checks"
    },
@@ -80920,7 +79839,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
-    "text": "✓ 6 other checks passed"
+    "text": "✓ 6 checks passed"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--passed",
@@ -81029,7 +79948,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label",
-    "text": "Signed by the keys named in the deal"
+    "text": "Each record is signed by a key the deal names"
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
@@ -81237,41 +80156,6 @@
    {
     "at": "data-opens-rung=7",
     "text": "Witness receipt · registration"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Not countersigned"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
-   },
-   {
-    "at": "data-command=row",
-    "text": "capsulectl countersign verify --profile NAME --directory URL_OR_FILE bundle.json"
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=11",
-    "text": "Countersign"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -82190,7 +81074,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 c3dac260… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 aa1f8015… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -82470,6 +81354,10 @@
     "text": "Not countersigned"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-h",
     "text": "Checks"
    },
@@ -82483,7 +81371,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
-    "text": "✓ 6 other checks passed"
+    "text": "✓ 6 checks passed"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--passed",
@@ -82592,7 +81480,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label",
-    "text": "Signed by the keys named in the deal"
+    "text": "Each record is signed by a key the deal names"
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
@@ -82800,41 +81688,6 @@
    {
     "at": "data-opens-rung=7",
     "text": "Witness receipt · registration"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Not countersigned"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
-   },
-   {
-    "at": "data-command=row",
-    "text": "capsulectl countersign verify --profile NAME --directory URL_OR_FILE bundle.json"
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=11",
-    "text": "Countersign"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -83753,7 +82606,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 c3dac260… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 aa1f8015… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -84033,6 +82886,10 @@
     "text": "Not countersigned"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-h",
     "text": "Checks"
    },
@@ -84046,7 +82903,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
-    "text": "✓ 6 other checks passed"
+    "text": "✓ 6 checks passed"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--passed",
@@ -84155,7 +83012,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label",
-    "text": "Signed by the keys named in the deal"
+    "text": "Each record is signed by a key the deal names"
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
@@ -84363,41 +83220,6 @@
    {
     "at": "data-opens-rung=7",
     "text": "Witness receipt · registration"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Not countersigned"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
-   },
-   {
-    "at": "data-command=row",
-    "text": "capsulectl countersign verify --profile NAME --directory URL_OR_FILE bundle.json"
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=11",
-    "text": "Countersign"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -85316,7 +84138,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 c3dac260… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 aa1f8015… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -85588,6 +84410,10 @@
     "text": "Not countersigned"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-h",
     "text": "Checks"
    },
@@ -85601,7 +84427,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
-    "text": "✓ 6 other checks passed"
+    "text": "✓ 6 checks passed"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--passed",
@@ -85710,7 +84536,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label",
-    "text": "Signed by the keys named in the deal"
+    "text": "Each record is signed by a key the deal names"
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
@@ -85918,41 +84744,6 @@
    {
     "at": "data-opens-rung=7",
     "text": "Witness receipt · registration"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Not countersigned"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
-   },
-   {
-    "at": "data-command=row",
-    "text": "capsulectl countersign verify --profile NAME --directory URL_OR_FILE bundle.json"
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=11",
-    "text": "Countersign"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -86863,7 +85654,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 c3dac260… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 aa1f8015… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -87135,6 +85926,10 @@
     "text": "Not countersigned"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-h",
     "text": "Checks"
    },
@@ -87148,7 +85943,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
-    "text": "✓ 6 other checks passed"
+    "text": "✓ 6 checks passed"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--passed",
@@ -87257,7 +86052,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label",
-    "text": "Signed by the keys named in the deal"
+    "text": "Each record is signed by a key the deal names"
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
@@ -87465,41 +86260,6 @@
    {
     "at": "data-opens-rung=7",
     "text": "Witness receipt · registration"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Not countersigned"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
-   },
-   {
-    "at": "data-command=row",
-    "text": "capsulectl countersign verify --profile NAME --directory URL_OR_FILE bundle.json"
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=11",
-    "text": "Countersign"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -88410,7 +87170,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 c3dac260… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 aa1f8015… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -88682,6 +87442,10 @@
     "text": "Not countersigned"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-h",
     "text": "Checks"
    },
@@ -88695,7 +87459,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
-    "text": "✓ 6 other checks passed"
+    "text": "✓ 6 checks passed"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--passed",
@@ -88804,7 +87568,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label",
-    "text": "Signed by the keys named in the deal"
+    "text": "Each record is signed by a key the deal names"
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
@@ -89012,41 +87776,6 @@
    {
     "at": "data-opens-rung=7",
     "text": "Witness receipt · registration"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Not countersigned"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
-   },
-   {
-    "at": "data-command=row",
-    "text": "capsulectl countersign verify --profile NAME --directory URL_OR_FILE bundle.json"
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=11",
-    "text": "Countersign"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -89957,7 +88686,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 c3dac260… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 aa1f8015… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -90244,6 +88973,10 @@
     "text": "Not countersigned"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-h",
     "text": "Checks"
    },
@@ -90257,7 +88990,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
-    "text": "✓ 6 other checks passed"
+    "text": "✓ 6 checks passed"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--passed",
@@ -90366,7 +89099,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label",
-    "text": "Signed by the keys named in the deal"
+    "text": "Each record is signed by a key the deal names"
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
@@ -90574,41 +89307,6 @@
    {
     "at": "data-opens-rung=7",
     "text": "Witness receipt · registration"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Not countersigned"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
-   },
-   {
-    "at": "data-command=row",
-    "text": "capsulectl countersign verify --profile NAME --directory URL_OR_FILE bundle.json"
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=11",
-    "text": "Countersign"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -91651,7 +90349,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 c3dac260… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 aa1f8015… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -91942,6 +90640,10 @@
     "text": "Not countersigned"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-h",
     "text": "Checks"
    },
@@ -91955,7 +90657,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
-    "text": "✓ 6 other checks passed"
+    "text": "✓ 6 checks passed"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--passed",
@@ -92064,7 +90766,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label",
-    "text": "Signed by the keys named in the deal"
+    "text": "Each record is signed by a key the deal names"
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
@@ -92272,41 +90974,6 @@
    {
     "at": "data-opens-rung=7",
     "text": "Witness receipt · registration"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Not countersigned"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
-   },
-   {
-    "at": "data-command=row",
-    "text": "capsulectl countersign verify --profile NAME --directory URL_OR_FILE bundle.json"
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=11",
-    "text": "Countersign"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -93349,7 +92016,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 c3dac260… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 aa1f8015… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -93640,6 +92307,10 @@
     "text": "Not countersigned"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-h",
     "text": "Checks"
    },
@@ -93653,7 +92324,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
-    "text": "✓ 6 other checks passed"
+    "text": "✓ 6 checks passed"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--passed",
@@ -93762,7 +92433,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label",
-    "text": "Signed by the keys named in the deal"
+    "text": "Each record is signed by a key the deal names"
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
@@ -93970,41 +92641,6 @@
    {
     "at": "data-opens-rung=7",
     "text": "Witness receipt · registration"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Not countersigned"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
-   },
-   {
-    "at": "data-command=row",
-    "text": "capsulectl countersign verify --profile NAME --directory URL_OR_FILE bundle.json"
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=11",
-    "text": "Countersign"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -95047,7 +93683,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 c3dac260… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 aa1f8015… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -95358,6 +93994,10 @@
     "text": "Not countersigned"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-h",
     "text": "Checks"
    },
@@ -95371,7 +94011,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
-    "text": "✓ 6 other checks passed"
+    "text": "✓ 6 checks passed"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--passed",
@@ -95480,7 +94120,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label",
-    "text": "Signed by the keys named in the deal"
+    "text": "Each record is signed by a key the deal names"
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
@@ -95688,41 +94328,6 @@
    {
     "at": "data-opens-rung=7",
     "text": "Witness receipt · registration"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Not countersigned"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
-   },
-   {
-    "at": "data-command=row",
-    "text": "capsulectl countersign verify --profile NAME --directory URL_OR_FILE bundle.json"
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=11",
-    "text": "Countersign"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -97221,7 +95826,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 c3dac260… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 aa1f8015… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -97528,6 +96133,10 @@
     "text": "Not countersigned"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-h",
     "text": "Checks"
    },
@@ -97541,7 +96150,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
-    "text": "✓ 6 other checks passed"
+    "text": "✓ 6 checks passed"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--passed",
@@ -97650,7 +96259,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label",
-    "text": "Signed by the keys named in the deal"
+    "text": "Each record is signed by a key the deal names"
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
@@ -97858,41 +96467,6 @@
    {
     "at": "data-opens-rung=7",
     "text": "Witness receipt · registration"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Not countersigned"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
-   },
-   {
-    "at": "data-command=row",
-    "text": "capsulectl countersign verify --profile NAME --directory URL_OR_FILE bundle.json"
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=11",
-    "text": "Countersign"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -99391,7 +97965,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 c3dac260… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 aa1f8015… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -99698,6 +98272,10 @@
     "text": "Not countersigned"
    },
    {
+    "at": ".cv-rcpt-sub",
+    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
+   },
+   {
     "at": ".cv-rcpt-h",
     "text": "Checks"
    },
@@ -99711,7 +98289,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
-    "text": "✓ 6 other checks passed"
+    "text": "✓ 6 checks passed"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--passed",
@@ -99820,7 +98398,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label",
-    "text": "Signed by the keys named in the deal"
+    "text": "Each record is signed by a key the deal names"
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
@@ -100028,41 +98606,6 @@
    {
     "at": "data-opens-rung=7",
     "text": "Witness receipt · registration"
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "",
-    "attrs": {
-     "aria-hidden": "true"
-    }
-   },
-   {
-    "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
-    "text": "○"
-   },
-   {
-    "at": ".cv-rcpt-sr",
-    "text": "○ not checked here"
-   },
-   {
-    "at": ".cv-rcpt-proof__label cv-rcpt-stamp__text",
-    "text": "Not countersigned"
-   },
-   {
-    "at": ".cv-muted",
-    "text": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none."
-   },
-   {
-    "at": "data-command=row",
-    "text": "capsulectl countersign verify --profile NAME --directory URL_OR_FILE bundle.json"
-   },
-   {
-    "at": ".cv-rcpt-proof__note",
-    "text": "○ not checked here"
-   },
-   {
-    "at": "data-opens-rung=11",
-    "text": "Countersign"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--not_checked",
@@ -101561,7 +100104,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 c3dac260… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 aa1f8015… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -101842,7 +100385,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
-    "text": "✓ 7 other checks passed"
+    "text": "✓ 7 checks passed"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--passed",
@@ -101990,7 +100533,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label",
-    "text": "Signed by the keys named in the deal"
+    "text": "Each record is signed by a key the deal names"
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
@@ -102449,7 +100992,7 @@
    },
    {
     "at": ".cv-rcpt-closing data-surface=closing",
-    "text": "These records are unchanged since sealed and signed by the keys named in the deal. Not that what they say is true, that the goods arrived, or who owns each key."
+    "text": "These records are unchanged since sealed and each is signed by a key the deal names. Not the other side's countersignature, that what they say is true, that the goods arrived, or who owns each key."
    }
   ],
   [],
@@ -103086,7 +101629,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 c3dac260… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 aa1f8015… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -103405,7 +101948,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
-    "text": "✓ 7 other checks passed"
+    "text": "✓ 7 checks passed"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--passed",
@@ -103553,7 +102096,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label",
-    "text": "Signed by the keys named in the deal"
+    "text": "Each record is signed by a key the deal names"
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
@@ -104563,7 +103106,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 c3dac260… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 aa1f8015… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",
@@ -104886,7 +103429,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label data-pill=passed",
-    "text": "✓ 7 other checks passed"
+    "text": "✓ 7 checks passed"
    },
    {
     "at": ".cv-rcpt-mark cv-rcpt-mark--passed",
@@ -105034,7 +103577,7 @@
    },
    {
     "at": ".cv-rcpt-proof__label",
-    "text": "Signed by the keys named in the deal"
+    "text": "Each record is signed by a key the deal names"
    },
    {
     "at": ".cv-rcpt-proof__note data-row-detail=",
@@ -106044,7 +104587,7 @@
    },
    {
     "at": "data-td-module=",
-    "text": "capsuleviewer.receipt.wording.en/v1 c3dac260… · capsuleviewer.dealing.wording/v0 064dccc1…"
+    "text": "capsuleviewer.receipt.wording.en/v1 aa1f8015… · capsuleviewer.dealing.wording/v0 064dccc1…"
    },
    {
     "at": "span",

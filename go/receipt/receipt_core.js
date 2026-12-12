@@ -6406,7 +6406,11 @@
     // line for it (hand run 0.36.0, F1; the provider's own Checks still draws one). One it carries but could not check or use (a countersigned copy with no valid time
     // included), or that failed, stays a row; a shared copy (an audience, a carrier, or the page's trust.copy "shared") keeps
     // the row. The status circle reads the same entry and keeps its state.
-    out.push({ key: "countersigned", by: "page", stamp: "countersigned", detail: counter.state, badge: "countersigned", state: counterState, text: counter.at !== undefined ? this.timed(counterKey, counter.at, counterValues, counter.at_src) : w(counterKey, counterValues), note: null, fact: counter.state === "open" && !model.countersigned_copy && this.ownPage(model) && !drawShared });
+    out.push({ key: "countersigned", by: "page", stamp: "countersigned", detail: counter.state, badge: "countersigned", state: counterState, text: counter.at !== undefined ? this.timed(counterKey, counter.at, counterValues, counter.at_src) : w(counterKey, counterValues), note: counter.state === "open" && !model.countersigned_copy && !(this.ownPage(model) && !drawShared) ? w("deal.row.countersigned.more") : null,
+      // A copy that carries no countersignature at all is said once, in the strip's circle: the holder's own copy as a fact, a shared one as "not checked here"
+      // with the row's explanation in the circle's tip; Checks draws neither a line nor a row for it (hand re-check of 42f1b478).
+      fact: counter.state === "open" && !model.countersigned_copy && this.ownPage(model) && !drawShared,
+      quiet: counter.state === "open" && !model.countersigned_copy && !(this.ownPage(model) && !drawShared) });
     // The three checks this page runs itself in the browser (its verifier's graph closure, interval coverage and per-record
     // membership) are the same tests capsulectl reports: where both passed, the row is "passed" (checked here), not only reported.
     var PAGE_RAN = { graph_closure: "graph closure", interval_coverage: "interval coverage", per_record_membership: "per record membership" };

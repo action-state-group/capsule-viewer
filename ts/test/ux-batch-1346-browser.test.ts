@@ -67,6 +67,22 @@ describe("capsule-viewer#1346", () => {
     await page.close();
   }, 120000);
 
+  it("at 393px the tiles share one number column: the labels start at one x and sit beside a narrow number (hand run 0.36.0, F11)", async () => {
+    const page = await open("report-airline-week", 393);
+    const boxes = await page.locator(".agg-bucket").evaluateAll((tiles) =>
+      tiles.map((t) => {
+        const b = t.querySelector("b")!.getBoundingClientRect();
+        const c = t.querySelector(".agg-cap")!.getBoundingClientRect();
+        return { number: Math.round(b.width), label: Math.round(c.left) };
+      }),
+    );
+    expect(boxes.length).toBeGreaterThan(2);
+    expect(new Set(boxes.map((x) => x.label)).size).toBe(1);
+    // A two-digit count leaves no wide gap before its label.
+    expect(Math.max(...boxes.map((x) => x.number))).toBeLessThanOrEqual(64);
+    await page.close();
+  }, 120000);
+
   it("the deal receipt names Technical details, never For checkers", async () => {
     const page = await open("receipt-deal", 393);
     // Every row opened: one of the old pointers sat in an expanded row.

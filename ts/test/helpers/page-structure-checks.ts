@@ -424,9 +424,13 @@ export const v6Badges: Check = (s) =>
     }
     const row = s.trustRows.find((r) => r.id === b.id);
     if (row === undefined)
-      return b.id === "witnesses" &&
-        /^not[-_]checked$/.test(b.state) &&
-        /^Witness time-stamp: not checked here/.test(b.tip ?? "")
+      // A plain absence is said once, by the circle and its tip (hand run 0.36.0, F1): a witness "not checked here", or a countersignature
+      // a shared copy does not carry, whose tip says "This copy carries none".
+      return /^not[-_]checked$/.test(b.state) &&
+        ((b.id === "witnesses" &&
+          /^Witness time-stamp: not checked here/.test(b.tip ?? "")) ||
+          (b.id === "countersigned" &&
+            /This copy carries none/.test(b.tip ?? "")))
         ? []
         : [`V6:badge ${b.id} has no trust row`];
     return row.state === b.state
