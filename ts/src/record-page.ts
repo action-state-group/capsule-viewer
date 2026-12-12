@@ -774,8 +774,8 @@ function capsuleCard(
 
 /**
  * The producer's own description of a record's disclosed output (#1322): the
- * members its wording pack names (`payload.<member>.label`, optionally
- * `payload.<member>.format` as `text`, `amount` or `list`) as labelled lines,
+ * members its wording pack names (`record.payload.<member>.label`, optionally
+ * `record.payload.<member>.format` as `text`, `amount` or `list`) as labelled lines,
  * each label marked as the producer's words, never as something this page
  * checked. A member the pack does not name is drawn raw and marked as not
  * described by the producer: the page never guesses a label. The full payload
@@ -791,17 +791,19 @@ function decisionCard(
     input.capsuleId,
     "agent_output",
   );
-  // A shared copy leaves a record's own times out of every view of it.
+  // A shared copy leaves a record's own times out of every view of it, and
+  // its full payload then says it is not exactly what was sealed.
   const payload =
     input.timesWithheld === true ? withoutRecordTimes(sealed) : sealed;
+  const trimmed = JSON.stringify(payload) !== JSON.stringify(sealed);
   if (payload === null || typeof payload !== "object" || Array.isArray(payload))
     return undefined;
   const members = Object.entries(payload as Record<string, unknown>).sort(
     ([a], [b]) => (a < b ? -1 : a > b ? 1 : 0),
   );
   const label = (key: string): string | undefined =>
-    Object.hasOwn(w.entries, `payload.${key}.label`)
-      ? w.entries[`payload.${key}.label`]
+    Object.hasOwn(w.entries, `record.payload.${key}.label`)
+      ? w.entries[`record.payload.${key}.label`]
       : undefined;
   if (!members.some(([key]) => label(key) !== undefined)) return undefined;
   const card = el("section", "l3-card");
@@ -824,7 +826,9 @@ function decisionCard(
       "",
       payloadValue(
         value,
-        words === undefined ? undefined : w.entries[`payload.${key}.format`],
+        words === undefined
+          ? undefined
+          : w.entries[`record.payload.${key}.format`],
       ),
     );
     if (words === undefined) {
@@ -836,7 +840,13 @@ function decisionCard(
   }
   card.append(dl);
   const full = el("details", "l3-full");
-  full.append(el("summary", "", w.t("record.decision.full")));
+  full.append(
+    el(
+      "summary",
+      "",
+      w.t(trimmed ? "record.decision.full.withheld" : "record.decision.full"),
+    ),
+  );
   full.append(el("pre", "", JSON.stringify(payload, sortedKeys, 2)));
   card.append(full);
   return card;

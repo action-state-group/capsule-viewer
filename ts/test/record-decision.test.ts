@@ -73,12 +73,12 @@ async function page(
 }
 
 const PACK = {
-  "payload.decision.label": "Outcome",
-  "payload.reason.label": "Why",
-  "payload.payout.label": "Payout (USD)",
-  "payload.payout.format": "amount",
-  "payload.reviewers.label": "Checked by",
-  "payload.reviewers.format": "list",
+  "record.payload.decision.label": "Outcome",
+  "record.payload.reason.label": "Why",
+  "record.payload.payout.label": "Payout (USD)",
+  "record.payload.payout.format": "amount",
+  "record.payload.reviewers.label": "Checked by",
+  "record.payload.reviewers.format": "list",
 };
 
 const lines = (root: HTMLElement) =>
@@ -128,7 +128,7 @@ it("draws nothing new when no pack names a member of the payload", async () => {
     (await page(undefined)).querySelector('[data-l3="decision"]'),
   ).toBeNull();
   expect(
-    (await page({ "payload.unrelated.label": "X" })).querySelector(
+    (await page({ "record.payload.unrelated.label": "X" })).querySelector(
       '[data-l3="decision"]',
     ),
   ).toBeNull();
@@ -167,8 +167,8 @@ it("a pack that rewords the lines saying the labels are the producer's own and u
 it("draws a member the pack does not name as sealed, whatever format the pack gives it", async () => {
   const shown = lines(
     await page({
-      "payload.decision.label": "Outcome",
-      "payload.reviewers.format": "list",
+      "record.payload.decision.label": "Outcome",
+      "record.payload.reviewers.format": "list",
     }),
   );
   const reviewers = shown.find((l) => l.label === "reviewers")!;
@@ -178,7 +178,7 @@ it("draws a member the pack does not name as sealed, whatever format the pack gi
 
 it("draws labels and values as text, never as markup", async () => {
   const root = await page(
-    { "payload.decision.label": "<img src=x onerror=1>" },
+    { "record.payload.decision.label": "<img src=x onerror=1>" },
     { decision: "<b>approved</b>" },
   );
   expect(
@@ -196,7 +196,13 @@ it("a shared copy leaves a record's own times out of the lines and the full payl
     "2026-12-12T10:00:00Z",
   );
   const withheld = await page(PACK, output, true);
-  expect(
-    withheld.querySelector('[data-l3="decision"]')!.textContent,
-  ).not.toContain("2026-12-12T10:00:00Z");
+  const card = withheld.querySelector('[data-l3="decision"]')!;
+  expect(card.textContent).not.toContain("2026-12-12T10:00:00Z");
+  // The fold no longer claims to be exactly what was sealed.
+  expect(card.querySelector("summary")!.textContent).toBe(
+    "The full payload, with this copy's record times left out",
+  );
+  expect(kept.querySelector('[data-l3="decision"] summary')!.textContent).toBe(
+    "The full payload, as sealed",
+  );
 });

@@ -852,6 +852,7 @@ export const LOCKED_ENTRIES: ReadonlySet<string> = new Set([
   "record.capsule.recomputed",
   // The decision lines (#1322): the producer's labels are its own words, and the page says it did not check them.
   "record.decision.full",
+  "record.decision.full.withheld",
   "record.decision.producer",
   "record.decision.raw",
   "record.decision.title",
@@ -1743,9 +1744,9 @@ export interface WordingSource {
 export const DEFAULT_PACK_SHA256: Readonly<
   Record<ContractReportGrouping, string>
 > = Object.freeze({
-  lines: "e31758a3a4e28fdca047e1aecfbfad4d02b741cb8ee01432a54f5401cff368d5",
-  groups: "d8c0c636c6f32f0e870bf4101169f2c18537052660a229690b32f9c2a0e510d5",
-  generic: "853b08d266aa4e3cefada2d3f8621ba1b274a20d39d80707ed14810dcc858846",
+  lines: "8927e3fb1bec6419c9e65680e7cef4c425533fc8b52ba4952cbde2c8e59ddfdc",
+  groups: "3488b818b97a09749d06b47664981350a64436c544931bbcc059a09cd82457b0",
+  generic: "6f14f1fbc110b04d991ab155c29fb606aa4f277bd913c8e3fff79b43763d07f8",
 });
 
 export interface Words {

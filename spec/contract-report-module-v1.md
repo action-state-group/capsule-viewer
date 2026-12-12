@@ -314,7 +314,7 @@ module's own.
 
 **A record's own output (capsule-viewer#1322).** A producer's pack may describe the disclosed
 `agent_output` of a record it sealed, so the record page reads as labelled lines instead of raw
-JSON: `payload.<member>.label` names a member of that payload, and `payload.<member>.format` is
+JSON: `record.payload.<member>.label` names a member of that payload, and `record.payload.<member>.format` is
 `text` (the default), `amount` (a decimal string shown exactly as sealed, never parsed or rounded) or
 `list` (an array shown comma-separated). The page draws the lines only when the pack names at least
 one member and the payload is a verified object. Each label is drawn as the producer's words, never

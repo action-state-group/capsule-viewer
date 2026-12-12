@@ -2249,3 +2249,31 @@ it("a date not yet in force is never drawn without its conditions (D3)", async (
   expect(copied?.dataset.asOf).toMatch(/^\d{4}-\d{2}-\d{2}$/u);
   expect(copied?.textContent).toContain("producer's copy of the contract");
 });
+
+it("a Result whose every requirement is not yet in force draws each as readiness only, with none in force", async () => {
+  const source = fixture("compliance-bundle.json");
+  const doc = ((source.disclosures as Obj).result as Obj).agent_input as Obj;
+  const claims = doc.claims as Obj[];
+  for (const claim of claims) claim.applies_from = "2099-01-01";
+  const aggregate = doc.aggregate as Obj;
+  const buckets = aggregate.buckets as Record<string, string[]>;
+  for (const key of Object.keys(buckets)) buckets[key] = [];
+  const coverage = aggregate.coverage as Obj;
+  coverage.evaluated_population = 0;
+  coverage.unknown_count = 0;
+  coverage.not_yet_in_force = claims.length;
+  const { bundle } = await sealEvidenceBundle(source);
+  const root = document.createElement("main");
+  await renderEvidenceGraph(bundle, root, undefined, { depth: "L2" });
+  document.body.append(root);
+  root.querySelector<HTMLInputElement>('input[value="obligation"]')!.click();
+  const rows = [...root.querySelectorAll<HTMLElement>("tr.test")];
+  expect(rows.length).toBeGreaterThan(0);
+  for (const row of rows) expect(row.textContent).toContain("Not yet in force");
+  expect(
+    root.querySelector('[data-section="summary"] .lede')!.textContent,
+  ).toContain("(0 in force)");
+  expect(
+    root.querySelector('tbody[data-section="not-yet-in-force"]'),
+  ).not.toBeNull();
+});

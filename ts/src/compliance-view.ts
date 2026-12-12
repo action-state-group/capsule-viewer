@@ -2184,21 +2184,9 @@ function renderObligationDetails(
   const part = el("div", "rp-s");
   part.dataset.section = "obligation-detail";
   part.append(el("h3", "", w.t("groups.od.h")));
-  // Said once, above the first of the producer's italics (#1092).
-  if (w.contractText === "pack" || model.obligations.some((o) => o.mapped))
-    part.append(
-      el(
-        "p",
-        "na",
-        w.t(
-          w.contractText === "pack"
-            ? "groups.od.mapped.pack"
-            : packTitlesOnPage(model, w)
-              ? "groups.od.mapped.pack-titles"
-              : "groups.od.mapped",
-        ),
-      ),
-    );
+  // Said once, above the first of the producer's italics (#1092). The EU page
+  // is always laid out by a pack (#97), so the line is always the pack's.
+  part.append(el("p", "na", w.t("groups.od.mapped.pack")));
   // Where every rule's wording is withheld, that is said once here (#1220).
   const allWithheld = model.obligations.every((o) =>
     o.rows.every(
