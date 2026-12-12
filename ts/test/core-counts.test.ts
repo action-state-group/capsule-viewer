@@ -154,6 +154,12 @@ describe("the first screen's check counts", () => {
     expect(Number(node.dataset.failed)).toBeGreaterThanOrEqual(
       rows.filter((s) => s === "failed").length,
     );
+    // Each check is counted once: the ladder's two rungs not checked (6, 8) and the three trust rows, none of them twice.
+    expect([
+      node.dataset.passed,
+      node.dataset.failed,
+      node.dataset.notChecked,
+    ]).toEqual(["8", "0", "5"]);
   });
 
   it("a row link opens its row with the not_met claims visible and puts focus on the first (generic page)", async () => {

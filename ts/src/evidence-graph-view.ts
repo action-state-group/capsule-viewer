@@ -827,6 +827,10 @@ function withTrustRows(
     readonly failed: number;
     readonly notChecked: number;
   },
+  listed: {
+    readonly notChecked: readonly string[];
+    readonly failed: readonly string[];
+  },
 ): { passed: number; failed: number; notChecked: number } {
   let { notChecked, failed } = counts;
   for (const row of root.querySelectorAll<HTMLElement>(
@@ -840,9 +844,16 @@ function withTrustRows(
           .querySelector<HTMLElement>(`[data-rung="${rung}"]`)
           ?.dataset.rungStatus?.split(" ") ?? []
       ).includes(word);
+    const id = row.dataset.trustRow ?? "";
     if (state === "not-checked" || state === "reported") {
-      if (!counted("NOT_CHECKED")) notChecked += 1;
-    } else if (state === "failed" && !counted("FAIL")) failed += 1;
+      if (!counted("NOT_CHECKED") && !listed.notChecked.includes(id))
+        notChecked += 1;
+    } else if (
+      state === "failed" &&
+      !counted("FAIL") &&
+      !listed.failed.includes(id)
+    )
+      failed += 1;
   }
   return { passed: counts.passed, failed, notChecked };
 }
@@ -2724,6 +2735,11 @@ async function renderVerificationPage(
   readonly line: string;
   /** The check counts the first screen shows (#605). */
   readonly counts: ReturnType<typeof checkCounts>;
+  /** The page's own checks the counts name, by id, so a row that answers the same check is not counted twice (hand run 0.36.0, F5). */
+  readonly listed: {
+    readonly notChecked: readonly string[];
+    readonly failed: readonly string[];
+  };
   /** On a report page, the scope of the checks and what the file does not carry, for under the banner (#757). */
   readonly scope?: HTMLElement;
 }> {
@@ -3420,6 +3436,10 @@ async function renderVerificationPage(
       ? { ...rungs, notChecked: 1 }
       : rungs;
   const shownCounts = () => pageCounts ?? checkCounts(counted);
+  const countedLists = () => ({
+    notChecked: counted.checkLists.notChecked,
+    failed: counted.checkLists.failed,
+  });
   const line =
     pageCounts !== undefined
       ? pageCountsLine(pageCounts)
@@ -3456,7 +3476,9 @@ async function renderVerificationPage(
       plainBannerDetail(
         receipt?.bookWitness?.status === "verified"
           ? scopedWitnessDetail(verifierDetail)
-          : verifierDetail,
+          : receipt?.bookWitness?.status === "withheld"
+            ? verifierDetail.replace(AAC_NO_WITNESS_SENTENCE, "").trim()
+            : verifierDetail,
       ),
     );
     said.dataset.checkedDetail = verifierDetail;
@@ -3491,7 +3513,7 @@ async function renderVerificationPage(
   // who ran it; a number here would be a second count that the section does not show. The section's own line keeps the
   // full count.
   if (receipt?.countFreeBanner === true)
-    return { line: "", counts: shownCounts() };
+    return { line: "", counts: shownCounts(), listed: countedLists() };
   return {
     // Where the withheld signature is counted, the banner says the same three
     // figures as the Checks line, never "10 of 10" beside "1 not checked".
@@ -3501,6 +3523,7 @@ async function renderVerificationPage(
         ? checkedSummaryLine(passed, { ...counted, omitRecords: true })
         : line,
     counts: shownCounts(),
+    listed: countedLists(),
     ...(explain && passed
       ? {
           scope: reportScope(
@@ -7707,10 +7730,11 @@ async function drawVerifiedContext(
       detail = scopedWitnessDetail(detail);
     // The verifier was not given the witness's directory (or found no stamp it could accept), so the page cannot say none
     // vouched, and "only its producer vouches" would be a claim it did not check (hand run 0.36.0, N1).
+    const bookWitnessWithheld = receipt?.bookWitness?.status === "withheld";
     const witnessUnchecked =
-      receipt?.bookWitness?.status === "withheld" &&
+      bookWitnessWithheld &&
       bannerModel.line === VERIFICATION_BANNER_LINES.noWitness;
-    if (witnessUnchecked)
+    if (bookWitnessWithheld)
       detail = detail.replace(AAC_NO_WITNESS_SENTENCE, "").trim();
     // A producer's selection with nothing else unchecked is said in words,
     // not in the verifier's reason code (capsule-viewer#1346).
@@ -8584,7 +8608,7 @@ async function drawVerifiedContext(
   if (countsNode !== undefined)
     fillCoreCounts(
       countsNode,
-      withTrustRows(root, checked.counts),
+      withTrustRows(root, checked.counts, checked.listed),
       await notMetRowLinks(root, CHECKED_SECTION_ID, strip!.result),
     );
   // The receipt's links to the core's check list (#489) open it, as the
