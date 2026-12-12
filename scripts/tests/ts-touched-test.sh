@@ -242,8 +242,8 @@ local_run ASG_CHECK_BASE="$first"
 [ "$status" = 0 ] && [ "$args" = $'related\n--run\n--passWithNoTests\nsrc/b.ts' ] \
   || fail "ASG_CHECK_BASE: not only what changed since it (exit $status)"
 # --full runs every suite whatever ASG_CHECK_BASE says. Stand-ins for what only
-# it reaches: the script tests, the pixel run, and agent-action-capsule, which
-# git is told to fetch from this repository.
+# it reaches: the script tests, the pixel run, and agent-action-capsule and
+# evidencebook, which git is told to fetch from this repository.
 mkdir "$repo/scripts/tests" "$repo/ci" "$repo/ci/visual"
 for t in scripts/tests/downstream-wording-check-test scripts/tests/ts-touched-test \
   scripts/tests/visual-run-memory-test scripts/tests/regen-receipt-test \
@@ -256,9 +256,11 @@ printf '#!/bin/sh\necho 1\n' > "$bin/node"
 chmod +x "$repo/.venv/bin/python" "$bin/node"
 git -C "$repo" tag ts/v1 main
 flags=(--full)
-local_run ASG_CHECK_BASE="$first" FAKE_SUITES="$tmp/suites" GIT_CONFIG_COUNT=1 \
+local_run ASG_CHECK_BASE="$first" FAKE_SUITES="$tmp/suites" GIT_CONFIG_COUNT=2 \
   GIT_CONFIG_KEY_0="url.$repo.insteadOf" \
-  GIT_CONFIG_VALUE_0=https://github.com/action-state-group/agent-action-capsule.git
+  GIT_CONFIG_VALUE_0=https://github.com/action-state-group/agent-action-capsule.git \
+  GIT_CONFIG_KEY_1="url.$repo.insteadOf" \
+  GIT_CONFIG_VALUE_1=https://github.com/action-state-group/evidencebook.git
 [ "$status" = 0 ] && [ "$args" = run ] || fail "--full with ASG_CHECK_BASE: exit $status, or not every ts/ test"
 for want in 'pytest -q' 'npm test -- --minWorkers=1 --maxWorkers=1' 'go test ./...' 'go test -race ./...'; do
   grep -qxF -- "$want" "$tmp/suites" || fail "--full with ASG_CHECK_BASE: no '$want' in: $(cat "$tmp/suites")"
