@@ -3524,9 +3524,11 @@ describe("#556 step 2: review round 1 (Codex)", () => {
         '[data-trust-row="producer_signatures"] [data-row-detail]',
       )?.textContent ?? null;
     expect(sigLine(bare)).toBe(
-      "The verifier reported: Every record in this copy is signed by a key the deal names",
+      "The verifier reported: Covers every record in this copy",
     );
     expect(sigLine(named)).toMatch(/^Checked by your capsulectl at /u);
+    // The row title already says "signed by a key the deal names"; its detail line never says it again (hand re-check of c76a0cdb5).
+    expect(sigLine(bare)).not.toContain("signed by a key");
     // by without at (or at without by), or a token that is not one: no pass.
     for (const half of [
       { by: "capsulectl" },

@@ -484,6 +484,7 @@ describe("without the strict (Ed25519) result the seal rows are only reported (S
   // strict result (`here`: the runtime has Ed25519). A runtime with no crypto at all draws no receipt (the "unable to verify"
   // page), so the state this checks is the one with SHA-256 but no Ed25519, which the core hands the module as `here: false`.
   let lastClosing: string | null = null;
+  let lastSigRow = "";
   async function seals(
     signatures: boolean,
     checkpoint: boolean,
@@ -531,6 +532,9 @@ describe("without the strict (Ed25519) result the seal rows are only reported (S
       depth: "L0",
     };
     mod.render(m, host);
+    lastSigRow =
+      host.L0.querySelector('[data-trust-row="producer_signatures"]')
+        ?.textContent ?? "";
     const state = (key: string) =>
       host.L0.querySelector(`[data-trust-row="${key}"]`)?.getAttribute(
         "data-check-state",
@@ -549,6 +553,11 @@ describe("without the strict (Ed25519) result the seal rows are only reported (S
     await seals(true, true);
     expect(lastClosing).toBe(
       "These records are unchanged since sealed and each is signed by a key the deal names. It does not cover whether the other side signed its own copy, whether what they say is true, whether the goods arrived, or who owns each key.",
+    );
+    // A page-ran ✓ row says "signed by a key the deal names" once, in its title (hand re-check of c76a0cdb5).
+    await seals(true, true);
+    expect(lastSigRow.split("signed by a key the deal names").length - 1).toBe(
+      1,
     );
     await seals(false, true);
     expect(lastClosing).toMatch(

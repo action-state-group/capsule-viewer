@@ -1237,7 +1237,7 @@
     "deal.row.checkpoint.doesnt": "Doesn't prove: that what a record says is true.",
     "deal.row.checkpoint.cmd": "agent-action-capsule verify capsule.json",
     "deal.row.detail.reported": "The verifier reported:",
-    "deal.row.producer_signatures.detail": "Every record in this copy is signed by a key the deal names",
+    "deal.row.producer_signatures.detail": "Covers every record in this copy",
     "deal.row.producer_signatures.more": "Each record carries an Ed25519 signature over its fingerprint.",
     "deal.row.producer_signatures.doesnt": "Doesn't prove: who owns a key. That needs a key-owner check (below).",
     "deal.row.producer_signatures.cmd": "capsulectl verify --profile NAME --capsule capsule.json",
