@@ -41,6 +41,9 @@ RUNTIME_VERSION = "0.1.0"
 # core reader decides (``readOutcomeReportPresentation``). A kind not listed is
 # engaged whenever present, the removed eu-ai-act-compliance/v1 alias included.
 _DECLINING_READERS: Mapping[str, Callable[[object], bool]] = {
+    # contract-report/v1 section 1: the block is an empty object; a member, an
+    # array or a string is declined, as the TypeScript and Go readers decline it.
+    "contract-report/v1": lambda block: isinstance(block, Mapping) and len(block) == 0,
     "outcome-report/v1": lambda block: isinstance(block, Mapping) and block.get("enabled") is True,
 }
 

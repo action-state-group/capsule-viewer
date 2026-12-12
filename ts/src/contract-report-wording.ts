@@ -853,6 +853,8 @@ export const LOCKED_ENTRIES: ReadonlySet<string> = new Set([
   // The decision lines (#1322): the producer's labels are its own words, and the page says it did not check them.
   "record.decision.full",
   "record.decision.producer",
+  "record.decision.raw",
+  "record.decision.title",
   "record.env.covered",
   "record.env.not-signed",
   "record.envelope.foot.own",

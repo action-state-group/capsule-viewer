@@ -28,6 +28,7 @@ const DECISION = {
 async function page(
   entries: Record<string, string> | undefined,
   output: unknown = DECISION,
+  timesWithheld = false,
 ): Promise<HTMLElement> {
   const { bundle } = await sealEvidenceBundle({
     root: "dec",
@@ -57,7 +58,14 @@ async function page(
   const root = document.createElement("main");
   root.append(
     renderRecordPage(
-      { context, capsuleId, stamps: [], result: undefined, voice: "shared" },
+      {
+        context,
+        capsuleId,
+        stamps: [],
+        result: undefined,
+        voice: "shared",
+        timesWithheld,
+      },
       words,
     ),
   );
@@ -141,4 +149,54 @@ it("a payload that is not an object draws no decision lines", async () => {
   expect(
     (await page(PACK, "approved")).querySelector('[data-l3="decision"]'),
   ).toBeNull();
+});
+
+it("a pack that rewords the lines saying the labels are the producer's own and unchecked is refused, so no label is drawn as verified", async () => {
+  for (const key of [
+    "record.decision.title",
+    "record.decision.raw",
+    "record.decision.producer",
+    "record.decision.full",
+  ]) {
+    const root = await page({ ...PACK, [key]: "Verified" });
+    expect(root.querySelector('[data-l3="decision"]'), key).toBeNull();
+    expect(root.textContent, key).not.toContain("Verified");
+  }
+});
+
+it("draws a member the pack does not name as sealed, whatever format the pack gives it", async () => {
+  const shown = lines(
+    await page({
+      "payload.decision.label": "Outcome",
+      "payload.reviewers.format": "list",
+    }),
+  );
+  const reviewers = shown.find((l) => l.label === "reviewers")!;
+  expect(reviewers.raw).toBe(true);
+  expect(reviewers.value).toContain('["rule engine","second check"]');
+});
+
+it("draws labels and values as text, never as markup", async () => {
+  const root = await page(
+    { "payload.decision.label": "<img src=x onerror=1>" },
+    { decision: "<b>approved</b>" },
+  );
+  expect(
+    root.querySelector('[data-l3="decision"] img, [data-l3="decision"] b'),
+  ).toBeNull();
+  expect(root.querySelector('[data-l3="decision"]')!.textContent).toContain(
+    "<b>approved</b>",
+  );
+});
+
+it("a shared copy leaves a record's own times out of the lines and the full payload", async () => {
+  const output = { ...DECISION, committed_at: "2026-12-12T10:00:00Z" };
+  const kept = await page(PACK, output);
+  expect(kept.querySelector('[data-l3="decision"]')!.textContent).toContain(
+    "2026-12-12T10:00:00Z",
+  );
+  const withheld = await page(PACK, output, true);
+  expect(
+    withheld.querySelector('[data-l3="decision"]')!.textContent,
+  ).not.toContain("2026-12-12T10:00:00Z");
 });

@@ -301,6 +301,20 @@ def test_the_removed_compliance_alias_is_engaged_whenever_present(block):
     assert "eu-ai-act-compliance/v1" in descriptor(context).extensions
 
 
+def _contract_report_vectors():
+    path = Path(__file__).parent.parent / "vectors" / "presentation-resolution" / "descriptors.json"
+    cases = json.loads(path.read_text(encoding="utf-8"))["cases"]
+    return [c for c in cases if "contract-report/v1" in c.get("extensions", {})]
+
+
+@pytest.mark.parametrize("case", _contract_report_vectors(), ids=lambda c: c["id"])
+def test_contract_report_is_engaged_as_the_shared_vectors_say(case):
+    """The empty object engages the block; a member, an array or a string declines it, beside an old EU block too."""
+    blocks = {kind: block for kind, block in case["extensions"].items() if block is not None}
+    expected = "contract-report/v1" in case["expect"]["descriptor"]["extensions"]
+    assert ("contract-report/v1" in descriptor(_context_with(blocks)).extensions) is expected
+
+
 @pytest.mark.parametrize(("enabled", "engaged"), [(True, True), (False, False), ("true", False)])
 def test_the_outcome_extension_is_engaged_only_when_enabled(enabled, engaged):
     context = _context_with({"outcome-report/v1": {"enabled": enabled}})

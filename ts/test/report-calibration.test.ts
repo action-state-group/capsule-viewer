@@ -59,7 +59,12 @@ function rebuildBuckets(claims: Obj[]): Obj {
 }
 
 /** The fixture with one calibration claim citing each given disclosed summary. */
-function withCalibration(file: string, summaries: Obj[], optIn = false): Obj {
+function withCalibration(
+  file: string,
+  summaries: Obj[],
+  optIn = false,
+  paired = false,
+): Obj {
   const source = JSON.parse(
     readFileSync(resolve(process.cwd(), "test", "testdata", file), "utf8"),
   ) as Obj;
@@ -81,7 +86,11 @@ function withCalibration(file: string, summaries: Obj[], optIn = false): Obj {
   const calClaim = {
     id: "cal::summary",
     type: "calibration",
-    contract_ref: (claims[0] as Obj).contract_ref,
+    // The EU page draws a calibration claim of its own contract's
+    // `<stem>-calibration@1` (pairedCalibration), as a producer seals it.
+    contract_ref: paired
+      ? `${String((claims[0] as Obj).contract_ref).replace(/@.*$/u, "")}-calibration@1`
+      : (claims[0] as Obj).contract_ref,
     requirement_ref: "human-spot-check",
     tier: "recomputed",
     grade: "self-attested",
@@ -119,55 +128,57 @@ async function section(source: Obj): Promise<HTMLElement> {
   return root.querySelector<HTMLElement>('[data-section="human-checks"]')!;
 }
 
-describe.each([["generic", "result-root-bundle.json", true]])(
-  "the %s report",
-  (_name, file, optIn) => {
-    it("draws one row per clause of a calibration summary: k of n as stated, no rate", async () => {
-      const cal = await section(withCalibration(file, [SUMMARY], optIn));
-      const table = cal.querySelector<HTMLElement>(
-        'table[data-calibration="read"]',
-      )!;
-      expect(table.dataset.clauses).toBe("2");
-      const row = table.querySelector<HTMLElement>(
-        '[data-clause="policy_compliance.refund"]',
-      )!;
-      expect(
-        [...row.querySelectorAll("td")].map((td) => td.textContent).slice(0, 3),
-      ).toEqual(["policy_compliance.refund", "7 of 9", "1 of 9"]);
-      // No ratings are cited: nothing is recounted, and the page says so.
-      expect(row.dataset.agreementCheck).toBe("not_recomputable");
-      expect(table.textContent).not.toContain("%");
-    });
+describe.each([
+  ["EU AI Act", "compliance-bundle.json", false, true],
+  ["generic", "result-root-bundle.json", true, false],
+])("the %s report", (_name, file, optIn, paired) => {
+  it("draws one row per clause of a calibration summary: k of n as stated, no rate", async () => {
+    const cal = await section(withCalibration(file, [SUMMARY], optIn, paired));
+    const table = cal.querySelector<HTMLElement>(
+      'table[data-calibration="read"]',
+    )!;
+    expect(table.dataset.clauses).toBe("2");
+    const row = table.querySelector<HTMLElement>(
+      '[data-clause="policy_compliance.refund"]',
+    )!;
+    expect(
+      [...row.querySelectorAll("td")].map((td) => td.textContent).slice(0, 3),
+    ).toEqual(["policy_compliance.refund", "7 of 9", "1 of 9"]);
+    // No ratings are cited: nothing is recounted, and the page says so.
+    expect(row.dataset.agreementCheck).toBe("not_recomputable");
+    expect(table.textContent).not.toContain("%");
+  });
 
-    it("a summary that does not match its schema draws no counts and says so", async () => {
-      const cal = await section(
-        withCalibration(
-          file,
-          [{ ...SUMMARY, agreement: { k: 3, n: 4 } }],
-          optIn,
-        ),
-      );
-      expect(cal.querySelector("table")).toBeNull();
-      expect(
-        cal.querySelector('[data-calibration="not_matching"]')!.textContent,
-      ).toContain("does not match its schema");
-    });
+  it("a summary that does not match its schema draws no counts and says so", async () => {
+    const cal = await section(
+      withCalibration(
+        file,
+        [{ ...SUMMARY, agreement: { k: 3, n: 4 } }],
+        optIn,
+        paired,
+      ),
+    );
+    expect(cal.querySelector("table")).toBeNull();
+    expect(
+      cal.querySelector('[data-calibration="not_matching"]')!.textContent,
+    ).toContain("does not match its schema");
+  });
 
-    it("a claim citing two summaries draws none of them and says so", async () => {
-      const cal = await section(
-        withCalibration(
-          file,
-          [SUMMARY, { ...SUMMARY, record_id: "cal-summary-2" }],
-          optIn,
-        ),
-      );
-      expect(cal.querySelector("table")).toBeNull();
-      expect(
-        cal.querySelector('[data-calibration="ambiguous"]')!.textContent,
-      ).toContain("more than one summary");
-    });
-  },
-);
+  it("a claim citing two summaries draws none of them and says so", async () => {
+    const cal = await section(
+      withCalibration(
+        file,
+        [SUMMARY, { ...SUMMARY, record_id: "cal-summary-2" }],
+        optIn,
+        paired,
+      ),
+    );
+    expect(cal.querySelector("table")).toBeNull();
+    expect(
+      cal.querySelector('[data-calibration="ambiguous"]')!.textContent,
+    ).toContain("more than one summary");
+  });
+});
 
 // capsule-viewer#987: the calendar's Week column already says "Blind check ·
 // none sealed" of every week, so a Result with no calibration claim draws no

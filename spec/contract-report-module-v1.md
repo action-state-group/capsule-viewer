@@ -301,8 +301,9 @@ supplying every word with no earlier kind's block read, when it declares `report
 the bundle carries no earlier block. Otherwise (no pack, a pack with no `layout.grouping`, or a pack
 of page words only over a bundle that still carries an `outcome-report/v1` block) the page is drawn
 as before, from that block, until its reader is removed. The EU blocks (`eu-ai-act-compliance/v1`
-and `eu-ai-act-obligations-report/v2`) are no longer read: a bundle that carries one draws the
-generic report, and the verification page lists the block as not interpreted.
+and `eu-ai-act-obligations-report/v2`) are no longer read: such a block never selects a layout and
+the verification page lists it as not interpreted. A Result that carries one and no pack-laid-out
+`contract-report/v1` block draws the generic report.
 
 **Missing words.** Each layer is checked on its own (PC §7.4), and a refused layer contributes no
 words. When every layer is refused, the core's own fallback labels are shown, and a word with none

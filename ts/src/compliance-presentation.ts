@@ -81,7 +81,7 @@ export interface CompliancePresentation {
   readonly fromPack?: true;
   /** Each text taken from the pack, only these are marked as the pack's. */
   readonly packTexts?: ReadonlySet<string>;
-  /** Which template's block this was read from: 1 for `eu-ai-act-compliance/v1`, 2 for `eu-ai-act-obligations-report/v2`. */
+  /** Which finding template the pack's rows use: 1 carries severity, recommendation and owner; 2 what was observed and the owner. */
   readonly version: 1 | 2;
   readonly regulation: string;
   /** The pack's rubric version, one for the whole pack (v2 `rubric_version`, evidencebook-skills#847 D). */

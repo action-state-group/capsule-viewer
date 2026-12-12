@@ -13,7 +13,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { expect, it } from "vitest";
 import { sha256Hex } from "@action-state-group/agent-action-capsule";
-import { renderEvidenceGraph } from "./helpers/eu-pack.js";
+import { packifyEu, renderEvidenceGraph } from "./helpers/eu-pack.js";
 import {
   checkWordingPackInput,
   DEFAULT_PACK_SHA256,
@@ -2153,4 +2153,99 @@ it("reads the shared wording-pack check cases as the Go check does", () => {
     }
     expect(ok, c.name).toBe(c.valid);
   }
+});
+
+it("a date not yet in force is never drawn without its conditions (D3)", async () => {
+  const source = fixture("compliance-bundle.json");
+  const doc = ((source.disclosures as Obj).result as Obj).agent_input as Obj;
+  const claims = doc.claims as Obj[];
+  const later = "art50.disclosure_before_first_turn";
+  for (const claim of claims)
+    if (claim.requirement_ref === later) claim.applies_from = "2099-01-01";
+  // a later claim is in no bucket and outside the population (ER 4.3)
+  const aggregate = doc.aggregate as Obj;
+  const coverage = aggregate.coverage as Obj;
+  const buckets = aggregate.buckets as Record<string, string[]>;
+  const laterIds = new Set(
+    claims.filter((c) => c.requirement_ref === later).map((c) => c.id),
+  );
+  let moved = 0;
+  for (const key of Object.keys(buckets)) {
+    const kept = buckets[key]!.filter((id) => !laterIds.has(id));
+    moved += buckets[key]!.length - kept.length;
+    buckets[key] = kept;
+  }
+  coverage.evaluated_population =
+    (coverage.evaluated_population as number) - moved;
+  coverage.unknown_count = claims.filter(
+    (c) => !laterIds.has(c.id) && c.sufficiency === "UNKNOWN",
+  ).length;
+  coverage.not_yet_in_force = laterIds.size;
+  const { bundle } = await sealEvidenceBundle(source);
+  // The conditions are the producer's pack's row detail (the EU fixture's
+  // words go in as the host's pack, see eu-pack.ts).
+  const conditions = (
+    JSON.parse(packifyEu(bundle).wording!.pack) as {
+      entries: Record<string, string>;
+    }
+  ).entries[`row.${later}.detail`]!;
+  const root = document.createElement("main");
+  await renderEvidenceGraph(bundle, root, undefined, { depth: "L2" });
+  expect(root.querySelector('[data-verify="incomplete"]')).not.toBeNull();
+  const notes = [
+    ...root.querySelectorAll<HTMLElement>("details.session .applic"),
+  ].filter((n) => n.textContent!.startsWith("Applies from"));
+  expect(notes.length).toBeGreaterThan(0);
+  // the conditions are the pack's words (row.<ref>.detail), never the
+  // presentation block's hint with its own dates (capsule-viewer#1339)
+  for (const note of notes) {
+    expect(note.querySelector('i[data-source="producer"]')).toBeNull();
+    expect(note.textContent).toContain(conditions);
+    expect(note.textContent).not.toContain("are not stated in this report");
+    expect(note.textContent).not.toContain("2 Dec 2027");
+  }
+  // The lede names all requirements and those in force, counted from the
+  // claims as the headline counts them (#1315).
+  const key = (c: Obj) => JSON.stringify([c.contract_ref, c.requirement_ref]);
+  const business = claims.filter((c) => c.type !== "calibration");
+  const total = new Set(business.map(key)).size;
+  const inForce = new Set(business.filter((c) => !laterIds.has(c.id)).map(key))
+    .size;
+  expect(inForce).toBeLessThan(total);
+  const lede = root.querySelector('[data-section="summary"] .lede')!;
+  expect(lede.textContent).toContain(
+    `checked against ${total} requirements (${inForce} in force) under`,
+  );
+  document.body.append(root);
+  root.querySelector<HTMLInputElement>('input[value="obligation"]')!.click();
+  expect(root.querySelector("[data-evaluations]")!.textContent).toContain(
+    "rule checks sealed, including requirements not yet in force",
+  );
+  // the wholly later test is in its own section after every in-force test,
+  // under the pack's applicability title and note, never among them
+  const section = root.querySelector<HTMLElement>(
+    'tbody[data-section="not-yet-in-force"]',
+  );
+  expect(section).not.toBeNull();
+  expect(section!.textContent).toContain("Not yet in force");
+  expect(section!.textContent).toContain("Readiness only");
+  const row = root.querySelector<HTMLElement>(
+    `tr.test[data-criterion="${later}"]`,
+  );
+  expect(row).not.toBeNull();
+  // its result cell carries the readiness label, never a bare verdict
+  expect(row!.textContent).toContain("readiness only");
+  const bodies = [...root.querySelectorAll("table.sum > tbody")];
+  expect(bodies.indexOf(row!.closest("tbody")!)).toBeGreaterThan(
+    bodies.indexOf(section!),
+  );
+  for (const test of root.querySelectorAll<HTMLElement>("tr.test"))
+    if (test.dataset.criterion !== later)
+      expect(bodies.indexOf(test.closest("tbody")!)).toBeLessThan(
+        bodies.indexOf(section!),
+      );
+  // the as-of date and the copied-from-the-contract note sit together
+  const copied = root.querySelector<HTMLElement>("[data-copied-facts]");
+  expect(copied?.dataset.asOf).toMatch(/^\d{4}-\d{2}-\d{2}$/u);
+  expect(copied?.textContent).toContain("producer's copy of the contract");
 });

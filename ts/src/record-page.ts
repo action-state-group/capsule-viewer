@@ -786,11 +786,14 @@ function decisionCard(
   input: RecordPageInput,
   w: Words,
 ): HTMLElement | undefined {
-  const payload = verifiedPayload(
+  const sealed = verifiedPayload(
     input.context,
     input.capsuleId,
     "agent_output",
   );
+  // A shared copy leaves a record's own times out of every view of it.
+  const payload =
+    input.timesWithheld === true ? withoutRecordTimes(sealed) : sealed;
   if (payload === null || typeof payload !== "object" || Array.isArray(payload))
     return undefined;
   const members = Object.entries(payload as Record<string, unknown>).sort(
@@ -814,10 +817,15 @@ function decisionCard(
       mark.dataset.source = "producer";
       dt.append(mark);
     }
+    // A format is the producer's description of a member it labelled: a raw
+    // member keeps its JSON boundaries.
     const dd = el(
       "dd",
       "",
-      payloadValue(value, w.entries[`payload.${key}.format`]),
+      payloadValue(
+        value,
+        words === undefined ? undefined : w.entries[`payload.${key}.format`],
+      ),
     );
     if (words === undefined) {
       const chip = el("span", "l3-chip l3-tag-raw", w.t("record.decision.raw"));
