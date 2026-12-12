@@ -684,6 +684,7 @@ export const WITNESS_NOT_CHECKED_LINE =
 function witnessCheckWithheld(receipt: ReceiptCore | undefined): boolean {
   return (
     receipt?.ownPage === true &&
+    receipt.reading !== null &&
     (receipt.bookWitness === undefined ||
       receipt.bookWitness.status === "withheld")
   );
