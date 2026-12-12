@@ -785,6 +785,7 @@ function capsuleCard(
 function decisionCard(
   input: RecordPageInput,
   w: Words,
+  fold: boolean,
 ): HTMLElement | undefined {
   const sealed = verifiedPayload(
     input.context,
@@ -839,16 +840,18 @@ function decisionCard(
     dl.append(dt, dd);
   }
   card.append(dl);
-  const full = el("details", "l3-full");
-  full.append(
-    el(
-      "summary",
-      "",
-      w.t(trimmed ? "record.decision.full.withheld" : "record.decision.full"),
-    ),
-  );
-  full.append(el("pre", "", JSON.stringify(payload, sortedKeys, 2)));
-  card.append(full);
+  if (fold) {
+    const full = el("details", "l3-full");
+    full.append(
+      el(
+        "summary",
+        "",
+        w.t(trimmed ? "record.decision.full.withheld" : "record.decision.full"),
+      ),
+    );
+    full.append(el("pre", "", JSON.stringify(payload, sortedKeys, 2)));
+    card.append(full);
+  }
   return card;
 }
 
@@ -1000,7 +1003,12 @@ export function footer(w: Words): HTMLElement {
 export function renderRecordPage(
   input: RecordPageInput,
   w: Words,
-  options: { readonly ladder?: boolean; readonly explained?: boolean } = {},
+  options: {
+    readonly ladder?: boolean;
+    readonly explained?: boolean;
+    /** False where the page around the record already shows its payload in full: the decision card then draws no fold of its own. */
+    readonly fullPayload?: boolean;
+  } = {},
 ): HTMLElement {
   const page = el("div", "cv-l3");
   page.dataset.level = "3";
@@ -1013,7 +1021,7 @@ export function renderRecordPage(
     capsuleCard(input, w, explained),
   );
   page.append(cols);
-  const decision = decisionCard(input, w);
+  const decision = decisionCard(input, w, options.fullPayload !== false);
   if (decision !== undefined) page.append(decision);
   if (options.ladder !== false) page.append(ladderCard(input, w), footer(w));
   return page;

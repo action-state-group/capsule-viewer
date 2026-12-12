@@ -1961,7 +1961,8 @@ async function memberRecords(
                   ...(hidden ? { timesWithheld: true } : {}),
                 },
                 words,
-                { ladder: false },
+                // The record body above already shows the payload in full.
+                { ladder: false, fullPayload: false },
               ),
             );
           return body;
@@ -3024,6 +3025,8 @@ async function renderVerificationPage(
             {
               ladder: receipt === undefined && !technical,
               explained: sayAnatomyOnce,
+              // The entry's own body already shows the payload in full.
+              fullPayload: false,
             },
           ),
         );

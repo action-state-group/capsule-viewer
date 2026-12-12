@@ -11,6 +11,8 @@ import { createHash } from "node:crypto";
 import { expect, it } from "vitest";
 import { buildVerifiedBundleContext } from "@action-state-group/agent-action-capsule";
 import { contractReportWords } from "../src/contract-report-wording.js";
+import { renderEvidenceGraph } from "../src/browser.js";
+import { fillForNoScript } from "../src/report-levels.js";
 import { renderRecordPage } from "../src/record-page.js";
 import { sealEvidenceBundle } from "./helpers/sealed-bundle.js";
 
@@ -205,4 +207,40 @@ it("a shared copy leaves a record's own times out of the lines and the full payl
   expect(kept.querySelector('[data-l3="decision"] summary')!.textContent).toBe(
     "The full payload, as sealed",
   );
+});
+
+it("the record page holds the full payload in its fold; a page whose record body already shows it draws no second copy", async () => {
+  const marked = { ...DECISION, reason: "the one payload marker" };
+  const copies = (root: HTMLElement) =>
+    [...root.querySelectorAll("pre")].filter((p) =>
+      p.textContent!.includes("the one payload marker"),
+    );
+  // The standalone record page: the fold is its only full view.
+  const alone = await page(PACK, marked);
+  expect(copies(alone)).toHaveLength(1);
+  expect(copies(alone)[0]!.closest(".l3-full")).not.toBeNull();
+  // The report page: the record body shows agent_output in full, once.
+  const { bundle } = await sealEvidenceBundle({
+    root: "dec",
+    records: [{ capsule_id: "dec", action_type: "decide" }],
+    disclosures: {
+      dec: { agent_input: { claim_id: "C-1042" }, agent_output: marked },
+    },
+  } as Obj);
+  const pack = JSON.stringify({
+    wording_pack_version: "aac.wording-pack/v0",
+    id: "test/decision@1",
+    locale: "en",
+    entries: { "layout.grouping": "generic", ...PACK },
+  });
+  const root = document.body.appendChild(document.createElement("main"));
+  await renderEvidenceGraph(bundle, root, undefined, {
+    depth: "L2",
+    wording: { pack, sha256: createHash("sha256").update(pack).digest("hex") },
+  });
+  // Records are built as they are opened; the static page builds them all.
+  fillForNoScript(root);
+  expect(root.querySelector('[data-l3="decision"]')).not.toBeNull();
+  expect(copies(root)).toHaveLength(1);
+  expect(copies(root)[0]!.closest(".l3-full")).toBeNull();
 });
