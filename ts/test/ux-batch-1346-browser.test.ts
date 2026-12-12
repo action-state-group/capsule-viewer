@@ -80,6 +80,19 @@ describe("capsule-viewer#1346", () => {
     expect(new Set(boxes.map((x) => x.label)).size).toBe(1);
     // A two-digit count leaves no wide gap before its label.
     expect(Math.max(...boxes.map((x) => x.number))).toBeLessThanOrEqual(64);
+    // A third child (the count mismatch note) spans both columns and never widens the number column.
+    const widened = await page.locator(".agg-bucket").evaluateAll((tiles) => {
+      const note = document.createElement("span");
+      note.className = "count mismatch";
+      note.textContent =
+        "The page recounted 1,234,567 here and the totals say another number entirely";
+      tiles[0]!.append(note);
+      return tiles.map((t) =>
+        Math.round(t.querySelector(".agg-cap")!.getBoundingClientRect().left),
+      );
+    });
+    expect(new Set(widened).size).toBe(1);
+    expect(widened[0]).toBe(boxes[0]!.label);
     await page.close();
   }, 120000);
 

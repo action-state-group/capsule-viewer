@@ -441,13 +441,17 @@ describe.skipIf(executablePath === undefined)(
             ALL_CHECKS.V6!(await open(synthetic(witness(tip)))),
             tip,
           ).toEqual(["V6:badge witnesses has no trust row"]);
-        // A shared copy's absent countersignature has no row only where the circle's tip says the copy carries none.
+        // A shared copy's absent countersignature has no row only where the circle's tip says "Not countersigned".
         const counter = (tip: string) =>
           `<b data-badge="countersigned" data-state="not-checked"><button aria-controls="c"></button></b><div id="c" data-tip-for="countersigned">${tip}</div>`;
         expect(
           ALL_CHECKS.V6!(
             await open(
-              synthetic(counter("Not countersigned. This copy carries none.")),
+              synthetic(
+                counter(
+                  "Not countersigned A countersignature is a separate signature.",
+                ),
+              ),
             ),
           ),
         ).toEqual([]);

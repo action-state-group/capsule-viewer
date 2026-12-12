@@ -6406,7 +6406,7 @@
     // line for it (hand run 0.36.0, F1; the provider's own Checks still draws one). One it carries but could not check or use (a countersigned copy with no valid time
     // included), or that failed, stays a row; a shared copy (an audience, a carrier, or the page's trust.copy "shared") keeps
     // the row. The status circle reads the same entry and keeps its state.
-    out.push({ key: "countersigned", by: "page", stamp: "countersigned", detail: counter.state, badge: "countersigned", state: counterState, text: counter.at !== undefined ? this.timed(counterKey, counter.at, counterValues, counter.at_src) : w(counterKey, counterValues), note: counter.state === "open" && !model.countersigned_copy && !(this.ownPage(model) && !drawShared) ? w("deal.row.countersigned.more") : null,
+    out.push({ key: "countersigned", by: "page", stamp: "countersigned", detail: counter.state, badge: "countersigned", state: counterState, text: counter.at !== undefined ? this.timed(counterKey, counter.at, counterValues, counter.at_src) : w(counterKey, counterValues), note: counter.state === "open" && !model.countersigned_copy && !(this.ownPage(model) && !drawShared) ? w("deal.row.countersigned.what") : null,
       // A copy that carries no countersignature at all is said once, in the strip's circle: the holder's own copy as a fact, a shared one as "not checked here"
       // with the row's explanation in the circle's tip; Checks draws neither a line nor a row for it (hand re-check of 42f1b478).
       fact: counter.state === "open" && !model.countersigned_copy && this.ownPage(model) && !drawShared,
@@ -6913,7 +6913,10 @@
       // "Your verifier checked" is said only where every record row is a pass this page ran or the holder's own verifier ran and named
       // (by and at); one row that is only the verifier's report is "The verifier reported", so the footer never says checked beside a ◐
       // (hand run 0.36.0, F2; Sherlock2).
-      if (records.length && records.every(function (c) { return c.state === "passed"; })) key = records.some(function (c) { return c.ownRan; }) ? "deal.closing.reported.own" : "deal.closing." + tail;
+      // A record check not run at all (withheld, no answer) beside ones that ran: the footer claims nothing it has no row for (a withheld
+      // signatures check never lets it say "signed").
+      if (records.some(function (c) { return c.state === "not_checked"; }) && records.some(function (c) { return c.state === "reported" || c.state === "passed"; })) key = "deal.closing.partial";
+      else if (records.length && records.every(function (c) { return c.state === "passed"; })) key = records.some(function (c) { return c.ownRan; }) ? "deal.closing.reported.own" : "deal.closing." + tail;
       else if (records.some(function (c) { return c.state === "reported" || c.state === "passed"; })) key = "deal.closing.reported." + tail;
       else key = "deal.closing.unchecked";
     }

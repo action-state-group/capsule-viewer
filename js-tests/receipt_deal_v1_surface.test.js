@@ -744,7 +744,7 @@ describe("the tiles and the badges", () => {
     expect(trustRow(shared.host)).toBeNull();
     expect(
       q(shared.host.L0, '[data-tip-for="countersigned"]').textContent,
-    ).toContain("This copy carries none");
+    ).toContain("A countersignature is a separate signature");
     // A holder's copy the page says is shared (trust.copy "shared") says it the same way.
     const lib = loadScript("deal");
     const module = lib.api.createModule("deal", envOf());
@@ -1572,7 +1572,7 @@ describe("review round 1: payments, the summary, countersignatures and withheld 
     expect(q(shared.host.L0, '[data-trust-row="countersigned"]')).toBeNull();
     expect(
       q(shared.host.L0, '[data-tip-for="countersigned"]').textContent,
-    ).toContain("This copy carries none");
+    ).toContain("A countersignature is a separate signature");
   });
 
   it("an adjudicator's copy, whose terms are withheld, never reads as having no problems", async () => {
@@ -3605,6 +3605,30 @@ describe("#556 step 2: review round 1 (Codex)", () => {
       },
     });
     expect(closing(withheld)).not.toMatch(/^Your verifier checked/);
+    // a signatures check that did not run, beside ones that did: the footer claims no signing (hand re-check, Codex round 5).
+    const unsigned = await draw(bundleOf(SELLER, asKeep), {
+      assurance: {
+        checks: {
+          ...ALL_OWN,
+          producer_signatures: { status: "withheld", findings: [] },
+        },
+      },
+    });
+    expect(closing(unsigned)).toMatch(
+      /^Only some of the checks on this page ran/,
+    );
+    expect(closing(unsigned)).toContain("does not show that all of these records");
+    const unsignedBare = await draw(bundleOf(SELLER, asKeep), {
+      assurance: {
+        checks: {
+          ...ALL_PASS,
+          producer_signatures: { status: "withheld", findings: [] },
+        },
+      },
+    });
+    expect(closing(unsignedBare)).toMatch(
+      /^Only some of the checks on this page ran/,
+    );
     // a named check that failed is a ✗, whoever ran it.
     const failed = await draw(bundleOf(SELLER, asKeep), {
       assurance: {

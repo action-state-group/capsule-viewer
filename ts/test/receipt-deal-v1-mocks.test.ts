@@ -487,7 +487,7 @@ describe("round 5: countersignature wording by state, rows with no verifier answ
     expect(none.querySelector('[data-trust-row="countersigned"]')).toBeNull();
     expect(
       text(none.querySelector('[data-tip-for="countersigned"]')),
-    ).toContain("This copy carries none");
+    ).toContain("A countersignature is a separate signature");
   });
   it("the three circles keep their order whatever their states", async () => {
     for (const name of [
