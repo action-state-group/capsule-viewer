@@ -232,9 +232,9 @@ describe("the shared layer order and trust line (capsule-viewer#448)", () => {
     );
     // The headline already says the count ("5 not met"), so the hero draws no second as-offered warning (hand run 0.36.0, F4).
     expect(p.querySelector('[data-warning="as_offered"]')).toBeNull();
-    expect(
-      p.querySelector('[data-history="hero"]')!.textContent,
-    ).not.toContain("didn't go as agreed");
+    expect(p.querySelector('[data-history="hero"]')!.textContent).not.toContain(
+      "didn't go as agreed",
+    );
     // A card whose deals all went as agreed answers "Every deal went as agreed" and warns nothing; a card sent to someone says the holder's signature.
     const theirs = page(cases["card-theirs"]);
     expect(
