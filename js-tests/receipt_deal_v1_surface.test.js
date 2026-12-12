@@ -3540,6 +3540,62 @@ describe("#556 step 2: review round 1 (Codex)", () => {
     expect(closing(received)).toMatch(
       /^The verifier reported these records unchanged/,
     );
+    // a copy the page says is shared (trust.copy "shared") never reads the names as the reader's own.
+    const lib = loadScript("deal");
+    const module = lib.api.createModule("deal", envOf({ checks: ALL_OWN }));
+    const keepBundle = bundleOf(SELLER, asKeep);
+    const model = await module.buildModel({
+      bundle: keepBundle,
+      records: keepBundle.records,
+      resolvedDisclosures: new Map(),
+      root: null,
+      completeness: { memberships: {} },
+    });
+    const sharedHost = {
+      L0: lib.document.createElement("div"),
+      L1: lib.document.createElement("div"),
+      L2: lib.document.createElement("div"),
+      depth: "L2",
+      trust: { copy: "shared" },
+    };
+    module.render(model, sharedHost, {});
+    for (const k of PROOF)
+      expect(states({ host: sharedHost })[k], k).toBe("reported");
+    expect(sharedHost.L0.textContent).not.toContain(
+      "Checked by your capsulectl",
+    );
+    expect(closing({ host: sharedHost })).toMatch(/^The verifier reported/);
+    // a time with fractional seconds is a valid time, said to the second.
+    const frac = await draw(bundleOf(SELLER, asKeep), {
+      assurance: {
+        checks: {
+          ...ALL_PASS,
+          graph_closure: { ...OWN, at: "2026-11-25T14:31:31.123Z" },
+        },
+      },
+    });
+    expect(states(frac).graph_closure).toBe("passed");
+    expect(frac.host.L0.textContent).toContain("Checked by your capsulectl at");
+    // an impossible date is not one.
+    const bad = await draw(bundleOf(SELLER, asKeep), {
+      assurance: {
+        checks: {
+          ...ALL_PASS,
+          graph_closure: { ...OWN, at: "2026-02-30T14:31:31Z" },
+        },
+      },
+    });
+    expect(states(bad).graph_closure).toBe("reported");
+    // the footer never says the records were checked and signed while a record check is withheld.
+    const withheld = await draw(bundleOf(SELLER, asKeep), {
+      assurance: {
+        checks: {
+          ...ALL_OWN,
+          producer_signatures: { status: "withheld", findings: [] },
+        },
+      },
+    });
+    expect(closing(withheld)).not.toMatch(/^Your verifier checked/);
     // a named check that failed is a ✗, whoever ran it.
     const failed = await draw(bundleOf(SELLER, asKeep), {
       assurance: {

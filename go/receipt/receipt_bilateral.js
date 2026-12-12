@@ -2717,12 +2717,14 @@
       out[name] = { status: c.status, findings: seq(c.findings).filter(function (f) { return typeof f === "string"; }) };
       // Who ran the check and when (the History page's checks[].by/at, #692, #790): both or neither. Only a check that ran is named; the
       // holder's own page reads one as checked (hand run 0.36.0, F2; Sherlock2 on #790/#794). Without them it stays the verifier's report.
-      if ((c.status === "pass" || c.status === "fail") && namedCheck(c)) { out[name].by = c.by; out[name].at = c.at; }
+      if ((c.status === "pass" || c.status === "fail") && namedCheck(c)) { out[name].by = c.by; out[name].at = wholeSecond(c.at); }
     });
     return out;
   }
   // A check the holder's own verifier ran and names (by: a program token, at: a UTC time; both or neither, History's checks[].by/at).
-  function namedCheck(c) { return isMap(c) && typeof c.by === "string" && /^[a-z0-9][a-z0-9._-]{0,31}$/.test(c.by) && validUtcTime(c.at); }
+  // The time may carry fractional seconds (History's checks[].at does); the page says it to the second.
+  function wholeSecond(t) { return typeof t === "string" ? t.replace(/^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})\.\d+Z$/, "$1Z") : t; }
+  function namedCheck(c) { return isMap(c) && typeof c.by === "string" && /^[a-z0-9][a-z0-9._-]{0,31}$/.test(c.by) && validUtcTime(wholeSecond(c.at)); }
   function reportedEntry(verification, member) {
     var entry = seq(map(verification).extensions).map(map).find(function (e) { return e.kind === EXTENSION_V1 && e.report === "standalone"; });
     return entry !== undefined ? get(entry, member) : null;
@@ -6419,15 +6421,15 @@
     var recorded = this.recordedState(model);
     // The checkpoint is a row of the list, no longer a stamp (#481 dropped the RECORDED stamp): the proof label, and the
     // steps it covers where it covers only some.
-    var cpNamed = recorded.state === "filled" && this.ownPage(model) && model.checks !== null && own(model.checks, "checkpoint") && model.checks.checkpoint.status === "pass" && namedCheck(model.checks.checkpoint);
-    out.push({ key: "checkpoint", by: "capsulectl", ownRan: cpNamed && !ranHere("checkpoint"), ownBy: cpNamed ? model.checks.checkpoint.by : null, ownAt: cpNamed ? model.checks.checkpoint.at : null, badge: null, state: recorded.state === "filled" && (ranHere("checkpoint") || cpNamed) ? "passed" : recorded.state === "filled" || recorded.state === "partial" ? "reported" : recorded.state === "failed" ? "failed" : "not_checked", text: w("deal.row.checkpoint"), note: recorded.state === "partial" ? w("deal.check.checkpoint.partial", { k: recorded.k, n: recorded.n }) : recorded.state === "open" ? w("deal.proof.status.withheld") : null, stated: recorded.state === "open" });
+    var cpNamed = recorded.state === "filled" && this.ownPage(model) && !drawShared && model.checks !== null && own(model.checks, "checkpoint") && model.checks.checkpoint.status === "pass" && namedCheck(model.checks.checkpoint);
+    out.push({ key: "checkpoint", by: "capsulectl", ownRan: cpNamed && !ranHere("checkpoint"), ownBy: cpNamed ? model.checks.checkpoint.by : null, ownAt: cpNamed ? wholeSecond(model.checks.checkpoint.at) : null, badge: null, state: recorded.state === "filled" && (ranHere("checkpoint") || cpNamed) ? "passed" : recorded.state === "filled" || recorded.state === "partial" ? "reported" : recorded.state === "failed" ? "failed" : "not_checked", text: w("deal.row.checkpoint"), note: recorded.state === "partial" ? w("deal.check.checkpoint.partial", { k: recorded.k, n: recorded.n }) : recorded.state === "open" ? w("deal.proof.status.withheld") : null, stated: recorded.state === "open" });
     var checks = model.checks;
     PROOF_ROWS.forEach(function (name) {
       if (name === "checkpoint") return;
       var status = checks !== null && own(checks, name) ? checks[name].status : null;
       // The holder's own verifier ran it and says who and when: a pass on the holder's own page, named in the row (never for a received copy).
-      var named = status === "pass" && own(checks, name) && namedCheck(checks[name]) && self.ownPage(model);
-      out.push({ key: name, by: "capsulectl", ownRan: named && !ranHere(name), ownBy: named ? checks[name].by : null, ownAt: named ? checks[name].at : null, badge: null, state: status === "pass" && (ranHere(name) || named) ? "passed" : stateOf(status), text: w(own(WORDS, "deal.row." + name) ? "deal.row." + name : "deal.proof." + name), note: status === "withheld" ? w("deal.proof.status.withheld") : null, stated: status === "withheld" });
+      var named = status === "pass" && own(checks, name) && namedCheck(checks[name]) && self.ownPage(model) && !drawShared;
+      out.push({ key: name, by: "capsulectl", ownRan: named && !ranHere(name), ownBy: named ? checks[name].by : null, ownAt: named ? wholeSecond(checks[name].at) : null, badge: null, state: status === "pass" && (ranHere(name) || named) ? "passed" : stateOf(status), text: w(own(WORDS, "deal.row." + name) ? "deal.row." + name : "deal.proof." + name), note: status === "withheld" ? w("deal.proof.status.withheld") : null, stated: status === "withheld" });
     });
     // What each row says under its title and when opened (v14/v11): a line computed from the copy, what the check does, what it
     // does not prove and, where the mocks give one, the command. A row whose state is not passed or reported keeps its reason.
@@ -6907,8 +6909,6 @@
       // (by and at); one row that is only the verifier's report is "The verifier reported", so the footer never says checked beside a ◐
       // (hand run 0.36.0, F2; Sherlock2).
       if (records.length && records.every(function (c) { return c.state === "passed"; })) key = records.some(function (c) { return c.ownRan; }) ? "deal.closing.reported.own" : "deal.closing." + tail;
-      // A row not checked at all (a withheld witness) does not make a checked row a report: only a ◐ does.
-      else if (!records.some(function (c) { return c.state === "reported"; }) && records.some(function (c) { return c.ownRan; })) key = "deal.closing.reported.own";
       else if (records.some(function (c) { return c.state === "reported" || c.state === "passed"; })) key = "deal.closing.reported." + tail;
       else key = "deal.closing.unchecked";
     }
