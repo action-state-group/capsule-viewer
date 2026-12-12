@@ -159,21 +159,24 @@ export async function renderEvidenceGraph(
   );
 }
 
-import {
-  buildPresentation as build,
-  type BuildPresentationOptions,
-} from "../../src/presentation-builder.js";
-
-/** `buildPresentation` for an alias-era EU fixture, the same way (see `packifyEu`). */
-export const buildPresentation: typeof build = ((
-  bundle: unknown,
-  options: BuildPresentationOptions,
-) => {
-  const packed = packifyEuWith(bundle, options.wording as PackedWording);
-  return build(
-    packed.bundle as never,
-    packed.wording === undefined
-      ? options
-      : { ...options, wording: packed.wording },
+/**
+ * For a test that hands a bundle and page options to `emitEvidenceGraphHtml`
+ * (rather than rendering in jsdom): the bundle without its alias block and the
+ * options with the block's words as the wording pack (see `packifyEu`).
+ */
+export function packifyEuPage<B, O extends Obj>(
+  bundle: B,
+  options: O,
+): { bundle: B; options: O } {
+  const packed = packifyEuWith(
+    bundle,
+    options.wording as PackedWording | undefined,
   );
-}) as typeof build;
+  return {
+    bundle: packed.bundle as B,
+    options:
+      packed.wording === undefined
+        ? options
+        : { ...options, wording: packed.wording },
+  };
+}

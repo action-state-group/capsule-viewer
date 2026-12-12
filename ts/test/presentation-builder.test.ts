@@ -43,7 +43,7 @@ import {
   type PresentationResolver,
 } from "../src/presentation-registry.js";
 import { withCarriedCapsule } from "./helpers/carried-capsule.js";
-import { buildPresentation } from "./helpers/eu-pack.js";
+import { buildPresentation } from "./helpers/eu-build.js";
 import { sealEvidenceBundle } from "./helpers/sealed-bundle.js";
 import {
   openDom,
