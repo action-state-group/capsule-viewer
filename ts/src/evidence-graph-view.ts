@@ -670,6 +670,13 @@ function renderVerificationBanner(
  * witness to cover. Which notice, from AAC's strict witness status, is
  * `witnessNotice`'s, the decision the "Witnessed by" line draws from too.
  */
+/**
+ * The banner's line on a receipt whose verifier reported its witness check as withheld (it was given no witness
+ * directory, or found no stamp it could accept): the page did not check, so it says that, never that none vouched.
+ */
+export const WITNESS_NOT_CHECKED_LINE =
+  "Whether a witness has vouched for this log was not checked here";
+
 /** AAC's banner sentence for a log with no witness receipt (verification-page `witnessSentence`); a test holds it to AAC's own words. */
 export const AAC_NO_WITNESS_SENTENCE =
   "No witness receipt covers this log's checkpoint, so only its producer vouches for it.";
@@ -800,6 +807,44 @@ function countChecks(model: CheckedModel) {
     (id) => !NUMBERED_CHECK_GROUND.has(id),
   ).length;
   return { total, failed, passed, unanchored, notRun, pageFailed };
+}
+
+/** The numbered check each of the trust section's rows is the answer to (report-trust.ts `TrustCheck.id`): its ladder rung. */
+const REPORT_TRUST_ROW_RUNG: Readonly<Record<string, string>> = {
+  "producer-signatures": "3",
+  "witness-receipts": "7",
+  judge: "10",
+};
+
+/**
+ * A report page's counts line and its "How you can trust this report" section say one count (hand run 0.36.0, F5): a
+ * trust row that is not checked here, or failed, is counted on the line unless the ladder's rung for it already is.
+ */
+function withTrustRows(
+  root: HTMLElement,
+  counts: {
+    readonly passed: number;
+    readonly failed: number;
+    readonly notChecked: number;
+  },
+): { passed: number; failed: number; notChecked: number } {
+  let { notChecked, failed } = counts;
+  for (const row of root.querySelectorAll<HTMLElement>(
+    '[data-section="trust"] [data-trust-row]',
+  )) {
+    const state = row.querySelector<HTMLElement>(".trust-state")?.dataset.state;
+    const rung = REPORT_TRUST_ROW_RUNG[row.dataset.trustRow ?? ""];
+    const counted = (word: string): boolean =>
+      (
+        root
+          .querySelector<HTMLElement>(`[data-rung="${rung}"]`)
+          ?.dataset.rungStatus?.split(" ") ?? []
+      ).includes(word);
+    if (state === "not-checked" || state === "reported") {
+      if (!counted("NOT_CHECKED")) notChecked += 1;
+    } else if (state === "failed" && !counted("FAIL")) failed += 1;
+  }
+  return { passed: counts.passed, failed, notChecked };
 }
 
 /**
@@ -7660,6 +7705,13 @@ async function drawVerifiedContext(
       detail = detail.replace(AAC_NO_WITNESS_SENTENCE, "").trim();
     if (receipt !== undefined && bannerBook?.status === "verified")
       detail = scopedWitnessDetail(detail);
+    // The verifier was not given the witness's directory (or found no stamp it could accept), so the page cannot say none
+    // vouched, and "only its producer vouches" would be a claim it did not check (hand run 0.36.0, N1).
+    const witnessUnchecked =
+      receipt?.bookWitness?.status === "withheld" &&
+      bannerModel.line === VERIFICATION_BANNER_LINES.noWitness;
+    if (witnessUnchecked)
+      detail = detail.replace(AAC_NO_WITNESS_SENTENCE, "").trim();
     // A producer's selection with nothing else unchecked is said in words,
     // not in the verifier's reason code (capsule-viewer#1346).
     if (selectionOnly(context))
@@ -7671,7 +7723,9 @@ async function drawVerifiedContext(
       bannerBook !== undefined &&
       copyOf(options) !== "shared"
         ? VERIFICATION_BANNER_LINES.witnessCheckedByVerifier
-        : said.line;
+        : witnessUnchecked
+          ? WITNESS_NOT_CHECKED_LINE
+          : said.line;
     bar = renderVerificationBanner(
       root,
       // An Evidence Result page and a count-free receipt draw a trust section: their banner carries no token.
@@ -8530,7 +8584,7 @@ async function drawVerifiedContext(
   if (countsNode !== undefined)
     fillCoreCounts(
       countsNode,
-      checked.counts,
+      withTrustRows(root, checked.counts),
       await notMetRowLinks(root, CHECKED_SECTION_ID, strip!.result),
     );
   // The receipt's links to the core's check list (#489) open it, as the

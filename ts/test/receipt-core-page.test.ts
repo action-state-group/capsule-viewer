@@ -16,6 +16,7 @@ import {
 } from "../src/evidence-graph-view.js";
 import { receiptModules, renderReceipt } from "../src/receipt.js";
 import { VERIFICATION_BANNER_LINES } from "@action-state-group/agent-action-capsule";
+import { WITNESS_NOT_CHECKED_LINE } from "../src/evidence-graph-view.js";
 import {
   DEFAULT_PACKS,
   readWordingPack,
@@ -308,6 +309,18 @@ describe("the one witness line is the core's", () => {
     expect(
       own.querySelector('[data-trust-row="witnesses"]')!.textContent,
     ).toMatch(/checked by your verifier at .*, not by this page/u);
+  });
+
+  // Hand run 0.36.0, N1: the verifier was given no witness directory, so it reported the book's witness check as withheld.
+  it("a stamp the verifier did not check is said as not checked here at the top, never as no witness having vouched", async () => {
+    const own = await page(
+      "keep-copy",
+      withWitness(json("keep-copy.verify.json"), { status: "withheld" }),
+    );
+    const top = own.querySelector("[data-verify]")!.textContent;
+    expect(top).toBe(WITNESS_NOT_CHECKED_LINE);
+    expect(own.textContent).not.toContain("No outside witness has vouched");
+    expect(own.textContent).not.toContain("only its producer vouches");
   });
 
   // The hosted ARD demo's guest receipt (evidencebook-skills demo/ard/receipt.py): the guest's own keep copy of a

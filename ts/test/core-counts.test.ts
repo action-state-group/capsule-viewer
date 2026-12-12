@@ -136,6 +136,26 @@ describe("the first screen's check counts", () => {
       expect(node.querySelector("a[data-claim], details")).toBeNull();
     });
 
+  // Hand run 0.36.0, F5: the line said "0 not checked here" over a trust section whose rows said "○ not checked here".
+  it("outcome-report-bundle.json: every trust row not checked here, or failed, is in the line's counts", async () => {
+    const { bundle } = await sealEvidenceBundle(
+      fixture("outcome-report-bundle.json"),
+    );
+    const root = await render(bundle);
+    const node = counts(root)!;
+    const rows = [
+      ...root.querySelectorAll<HTMLElement>(
+        '[data-section="trust"] [data-trust-row] .trust-state',
+      ),
+    ].map((row) => row.dataset.state);
+    const open = rows.filter((s) => s === "not-checked" || s === "reported");
+    expect(open.length).toBeGreaterThan(0);
+    expect(Number(node.dataset.notChecked)).toBeGreaterThanOrEqual(open.length);
+    expect(Number(node.dataset.failed)).toBeGreaterThanOrEqual(
+      rows.filter((s) => s === "failed").length,
+    );
+  });
+
   it("a row link opens its row with the not_met claims visible and puts focus on the first (generic page)", async () => {
     const source = fixture("result-root-bundle.json");
     source.extensions = {
