@@ -6383,7 +6383,7 @@
       // An unchecked witness has no Checks row (trustSection): what the row's drawer said, what a stamp shows and that this copy carries
       // none, is the strip's circle tip's second line, so nothing it said is lost (hand run 0.36.0, F1).
       quiet: stampState === "not_checked" && stamp.witness === undefined && stamp.words !== "audit",
-      note: stampState === "not_checked" && stamp.witness === undefined && stamp.words !== "audit" && stamp.state !== "open" ? w("deal.row.witnesses.none.more") : null,
+      note: stampState === "not_checked" && stamp.witness === undefined && stamp.words !== "audit" ? w(stamp.state === "open" ? "deal.row.witnesses.what" : "deal.row.witnesses.none.more") : null,
       stated: stamp.state === "open" });
     var counter = this.countersigned(model);
     // The page checks a countersignature itself (its runtime classifies it, #456), so Countersigned is the one stamp that

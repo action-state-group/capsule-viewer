@@ -96,7 +96,7 @@ failure.
 
 The markup the page-structure checks read: `data-section="trust"`, `data-row` on a step, `data-badge`, `data-trust-row`,
 `data-state` (passed, reported, not-checked, failed; a badge may also be `fact`), `data-by` (who ran the check),
-`data-trust-fact` (a fact line in the trust section: the provider receipt draws one beside its `fact` badge; the deal receipt
+`data-trust-fact` (a fact line in the trust section: the provider receipt draws one in its Checks section, with no badge; the deal receipt
 draws none, the badge is the one place, hand run 0.36.0 F1), `data-fact-words` (the words a fact badge says, and its fact line
 where there is one), `data-headline`, `data-outcome`.
 

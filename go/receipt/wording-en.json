@@ -1310,6 +1310,7 @@
     "deal.row.key_owner.more": "The page shows which key signed, not the person or company behind it. Checking who owns a key needs a record from the key's controller, which this page does not read yet.",
     "deal.row.countersigned.more": "A countersignature is a separate signature over the whole copy by the countersigner's key. This copy carries none.",
     "deal.row.witnesses.none.more": "A witness's time-stamp shows that the book existed by the stamp's time. This copy carries none.",
+    "deal.row.witnesses.what": "A witness's time-stamp shows that the book existed by the stamp's time.",
     "deal.drawer.explain.statement.holder.shared": "The holder's own sealed statement.",
     "deal.drawer.money.amount": "Payment",
     "deal.drawer.money.received": "Received",

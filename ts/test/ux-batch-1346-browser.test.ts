@@ -51,6 +51,7 @@ describe("capsule-viewer#1346", () => {
     // The banner draws no copy of the figures (hand run 0.36.0, F5), so never "10 of 10" beside them.
     expect(await page.locator("[data-verify-summary]").count()).toBe(0);
     expect(counts).toContain("10 passed");
+    expect(counts).toContain("0 failed");
     // No pass mark beside a check that did not run, on either line.
     expect(counts).not.toContain("✓");
     await page.close();

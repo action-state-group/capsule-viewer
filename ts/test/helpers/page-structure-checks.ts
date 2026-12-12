@@ -59,6 +59,8 @@ export interface PageSnapshot {
     id: string;
     state: string;
     factWords: string | null;
+    /** The text of the badge's tip (`[data-tip-for]`), else null. */
+    tip: string | null;
   }[];
   /** The trust section's fact lines (`[data-trust-fact]`) and their words. */
   readonly trustFacts: readonly { id: string; words: string | null }[];
@@ -251,6 +253,10 @@ export function readSnapshot(
       id: e.dataset.badge ?? "",
       state: e.dataset.state ?? "",
       factWords: factWords(e),
+      tip:
+        q<HTMLElement>("[data-tip-for]").find(
+          (t) => t.dataset.tipFor === e.dataset.badge,
+        )?.textContent ?? null,
     })),
     // Only the trust section's fact lines count: the same words elsewhere on the page are not its fact line.
     trustFacts: q<HTMLElement>('[data-section="trust"] [data-trust-fact]').map(
@@ -413,7 +419,9 @@ export const v6Badges: Check = (s) =>
     }
     const row = s.trustRows.find((r) => r.id === b.id);
     if (row === undefined)
-      return b.id === "witnesses" && /^not[-_]checked$/.test(b.state)
+      return b.id === "witnesses" &&
+        /^not[-_]checked$/.test(b.state) &&
+        /^Witness time-stamp: not checked here/.test(b.tip ?? "")
         ? []
         : [`V6:badge ${b.id} has no trust row`];
     return row.state === b.state
