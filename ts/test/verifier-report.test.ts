@@ -902,6 +902,26 @@ describe("capsulectl's own check results and the verify command reach the receip
     });
   });
 
+  it("carries who ran a check and when (by and at) only as a pair of strings (hand run 0.36.0, F2)", async () => {
+    const b = bundle(),
+      r = report();
+    (r["graph_closure"] as Obj)["by"] = "capsulectl";
+    (r["graph_closure"] as Obj)["at"] = "2026-11-25T14:31:31Z";
+    (r["checkpoint"] as Obj)["by"] = "capsulectl";
+    const reading = await verifierReportReading(contextOf(b, r), r);
+    const entry = entryOf(
+      withVerifierReport(contextOf(b, r), reading as never),
+    );
+    const checks = entry["checks"] as Obj;
+    expect(checks["graph_closure"]).toEqual({
+      status: "pass",
+      findings: [],
+      by: "capsulectl",
+      at: "2026-11-25T14:31:31Z",
+    });
+    expect(checks["checkpoint"]).toEqual({ status: "pass", findings: [] });
+  });
+
   it("another bundle's report carries nothing", async () => {
     const b = bundle(),
       r = report();
