@@ -416,8 +416,9 @@ export function violations(
       if (state === null) out.push(`stamp-missing:${name}`);
       continue;
     }
-    if (m.circleOnly.includes(name)) continue;
     const row = m.rows[name] ?? null;
+    // Only a circle with no ladder rung to compare is exempt: a rung that says "pass" still contradicts an open circle.
+    if (m.circleOnly.includes(name) && row === null) continue;
     if (state === null) out.push(`stamp-missing:${name}`);
     else if (row === null) out.push(`stamp-row-missing:${name}`);
     else if (!stampAgrees(state, row))

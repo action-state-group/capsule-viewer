@@ -253,10 +253,15 @@ export function readSnapshot(
       id: e.dataset.badge ?? "",
       state: e.dataset.state ?? "",
       factWords: factWords(e),
-      tip:
-        q<HTMLElement>("[data-tip-for]").find(
-          (t) => t.dataset.tipFor === e.dataset.badge,
-        )?.textContent ?? null,
+      // The badge's own tip, by its button's aria-controls: two receipts on one page share badge names.
+      tip: (() => {
+        const id = e
+          .querySelector("[aria-controls]")
+          ?.getAttribute("aria-controls");
+        return id === null || id === undefined
+          ? null
+          : (document.getElementById(id)?.textContent ?? null);
+      })(),
     })),
     // Only the trust section's fact lines count: the same words elsewhere on the page are not its fact line.
     trustFacts: q<HTMLElement>('[data-section="trust"] [data-trust-fact]').map(

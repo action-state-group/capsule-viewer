@@ -620,6 +620,14 @@ describe.skipIf(executablePath === undefined)(
           document.body.append(stamp);
         }, "stamp-row-mismatch:countersigned");
       });
+      it("a circle-only stamp still disagrees with a ladder rung that says pass", async () => {
+        const m = await measureKind(keep, phone);
+        expect(m.circleOnly).toContain("countersigned");
+        const bad = { ...m, rows: { ...m.rows, countersigned: "pass" } };
+        expect(
+          violations(bad, phone, { closed: 100, open: 200 }).map(key),
+        ).toContain("stamp-row-mismatch:countersigned");
+      });
       it("a first-screen field gone, empty or pushed below the fold", async () => {
         await fails(() => {
           document.querySelector("[data-receipt-title]")!.remove();

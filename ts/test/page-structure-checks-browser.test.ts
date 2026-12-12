@@ -420,8 +420,10 @@ describe.skipIf(executablePath === undefined)(
         // A witness badge that is not checked has no row only where its tip says so plainly: an audit copy's, a named
         // witness's or a missing tip leaves a row (or its tip) to be drawn.
         const witness = (tip: string) =>
-          `<b data-badge="witnesses" data-state="not-checked"></b>${
-            tip === "" ? "" : `<div data-tip-for="witnesses">${tip}</div>`
+          `<b data-badge="witnesses" data-state="not-checked"><button aria-controls="w"></button></b>${
+            tip === ""
+              ? ""
+              : `<div id="w" data-tip-for="witnesses">${tip}</div>`
           }`;
         expect(
           ALL_CHECKS.V6!(
@@ -439,6 +441,27 @@ describe.skipIf(executablePath === undefined)(
             ALL_CHECKS.V6!(await open(synthetic(witness(tip)))),
             tip,
           ).toEqual(["V6:badge witnesses has no trust row"]);
+        // Two receipts on one page: each badge reads its own tip, by aria-controls, never the first of the same name.
+        const own = (id: string, state: string, tip: string) =>
+          `<li data-badge="witnesses" data-state="${state}"><button aria-controls="${id}"></button></li><div id="${id}" data-tip-for="witnesses">${tip}</div>`;
+        expect(
+          ALL_CHECKS.V6!(
+            await open(
+              synthetic(
+                own(
+                  "a",
+                  "not-checked",
+                  "Witness time-stamp: not checked here",
+                ) +
+                  own(
+                    "b",
+                    "not-checked",
+                    "Witness time-stamp: left out of this copy",
+                  ),
+              ),
+            ),
+          ),
+        ).toEqual(["V6:badge witnesses has no trust row"]);
         // Two fact lines of one id are still a defect.
         const twice = await open(
           synthetic(
