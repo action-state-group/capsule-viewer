@@ -477,9 +477,11 @@ describe("round 5: countersignature wording by state, rows with no verifier answ
     // for someone else keeps the row, which says it.
     const own = await drawPage(run("kestrel-ruled"), null);
     expect(own.querySelector('[data-trust-row="countersigned"]')).toBeNull();
-    expect(text(own.querySelector('[data-trust-fact="countersigned"]'))).toBe(
-      "No countersignature",
-    );
+    // Said once, by the strip's circle: Checks has no line for it (hand run 0.36.0, F1).
+    expect(own.querySelector('[data-trust-fact="countersigned"]')).toBeNull();
+    expect(
+      text(own.querySelector('[data-badge="countersigned"] [data-fact-words]')),
+    ).toBe("No countersignature");
     const none = await drawPage(run("kestrel-ruled"), "page");
     expect(
       text(

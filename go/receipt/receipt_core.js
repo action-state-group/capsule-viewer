@@ -2714,10 +2714,18 @@
     var out = {};
     Object.keys(given).forEach(function (name) {
       var c = map(given[name]);
-      if (typeof c.status === "string") out[name] = { status: c.status, findings: seq(c.findings).filter(function (f) { return typeof f === "string"; }) };
+      if (typeof c.status !== "string") return;
+      out[name] = { status: c.status, findings: seq(c.findings).filter(function (f) { return typeof f === "string"; }) };
+      // Who ran the check and when (the History page's checks[].by/at, #692, #790): both or neither. Only a check that ran is named; the
+      // holder's own page reads one as checked (hand run 0.36.0, F2; Sherlock2 on #790/#794). Without them it stays the verifier's report.
+      if ((c.status === "pass" || c.status === "fail") && namedCheck(c)) { out[name].by = c.by; out[name].at = wholeSecond(c.at); }
     });
     return out;
   }
+  // A check the holder's own verifier ran and names (by: a program token, at: a UTC time; both or neither, History's checks[].by/at).
+  // The time may carry fractional seconds (History's checks[].at does); the page says it to the second.
+  function wholeSecond(t) { return typeof t === "string" ? t.replace(/^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})\.\d+Z$/, "$1Z") : t; }
+  function namedCheck(c) { return isMap(c) && typeof c.by === "string" && /^[a-z0-9][a-z0-9._-]{0,31}$/.test(c.by) && validUtcTime(wholeSecond(c.at)); }
   function reportedEntry(verification, member) {
     var entry = seq(map(verification).extensions).map(map).find(function (e) { return e.kind === EXTENSION_V1 && e.report === "standalone"; });
     return entry !== undefined ? get(entry, member) : null;
@@ -6380,7 +6388,10 @@
       if (this.core) witnessTitle = this.d.el("a", { href: "#" + this.core, "data-cites-core": "witness" }, [witnessTitle]);
     }
     out.push({ key: "witnesses", by: "capsulectl", stamp: "time_stamped", detail: stamp.state, badge: "witnessed", state: stampState, text: witnessText, title: witnessTitle, sub: witnessSub,
-      note: null,
+      // An unchecked witness has no Checks row (trustSection): what the row's drawer said, what a stamp shows and that this copy carries
+      // none, is the strip's circle tip's second line, so nothing it said is lost (hand run 0.36.0, F1).
+      quiet: stampState === "not_checked" && stamp.witness === undefined && stamp.words !== "audit",
+      note: stampState === "not_checked" && stamp.witness === undefined && stamp.words !== "audit" ? w(stamp.state === "open" ? "deal.row.witnesses.what" : "deal.row.witnesses.none.more") : null,
       stated: stamp.state === "open" });
     var counter = this.countersigned(model);
     // The page checks a countersignature itself (its runtime classifies it, #456), so Countersigned is the one stamp that
@@ -6391,8 +6402,8 @@
     if (counter.signer !== undefined) counterValues.signer = counter.signer;
     if (counter.k !== undefined) { counterValues.k = counter.k; counterValues.n = counter.n; }
     // On the holder's own copy, a copy that carries no countersignature at all is a fact, not a check (Steven's #790 ruling:
-    // "no countersignature is shown as a fact and is not counted"): the Checks section says it as a line outside its rows
-    // (#1027), as the provider's does. One it carries but could not check or use (a countersigned copy with no valid time
+    // "no countersignature is shown as a fact and is not counted"): the strip's circle says it, once, and Checks draws no
+    // line for it (hand run 0.36.0, F1; the provider's own Checks still draws one). One it carries but could not check or use (a countersigned copy with no valid time
     // included), or that failed, stays a row; a shared copy (an audience, a carrier, or the page's trust.copy "shared") keeps
     // the row. The status circle reads the same entry and keeps its state.
     out.push({ key: "countersigned", by: "page", stamp: "countersigned", detail: counter.state, badge: "countersigned", state: counterState, text: counter.at !== undefined ? this.timed(counterKey, counter.at, counterValues, counter.at_src) : w(counterKey, counterValues), note: null, fact: counter.state === "open" && !model.countersigned_copy && this.ownPage(model) && !drawShared });
@@ -6411,12 +6422,15 @@
     var recorded = this.recordedState(model);
     // The checkpoint is a row of the list, no longer a stamp (#481 dropped the RECORDED stamp): the proof label, and the
     // steps it covers where it covers only some.
-    out.push({ key: "checkpoint", by: "capsulectl", badge: null, state: recorded.state === "filled" && ranHere("checkpoint") ? "passed" : recorded.state === "filled" || recorded.state === "partial" ? "reported" : recorded.state === "failed" ? "failed" : "not_checked", text: w("deal.row.checkpoint"), note: recorded.state === "partial" ? w("deal.check.checkpoint.partial", { k: recorded.k, n: recorded.n }) : recorded.state === "open" ? w("deal.proof.status.withheld") : null, stated: recorded.state === "open" });
+    var cpNamed = recorded.state === "filled" && this.ownPage(model) && !drawShared && model.checks !== null && own(model.checks, "checkpoint") && model.checks.checkpoint.status === "pass" && namedCheck(model.checks.checkpoint);
+    out.push({ key: "checkpoint", by: "capsulectl", ownRan: cpNamed && !ranHere("checkpoint"), ownBy: cpNamed ? model.checks.checkpoint.by : null, ownAt: cpNamed ? wholeSecond(model.checks.checkpoint.at) : null, badge: null, state: recorded.state === "filled" && (ranHere("checkpoint") || cpNamed) ? "passed" : recorded.state === "filled" || recorded.state === "partial" ? "reported" : recorded.state === "failed" ? "failed" : "not_checked", text: w("deal.row.checkpoint"), note: recorded.state === "partial" ? w("deal.check.checkpoint.partial", { k: recorded.k, n: recorded.n }) : recorded.state === "open" ? w("deal.proof.status.withheld") : null, stated: recorded.state === "open" });
     var checks = model.checks;
     PROOF_ROWS.forEach(function (name) {
       if (name === "checkpoint") return;
       var status = checks !== null && own(checks, name) ? checks[name].status : null;
-      out.push({ key: name, by: "capsulectl", badge: null, state: status === "pass" && ranHere(name) ? "passed" : stateOf(status), text: w(own(WORDS, "deal.row." + name) ? "deal.row." + name : "deal.proof." + name), note: status === "withheld" ? w("deal.proof.status.withheld") : null, stated: status === "withheld" });
+      // The holder's own verifier ran it and says who and when: a pass on the holder's own page, named in the row (never for a received copy).
+      var named = status === "pass" && own(checks, name) && namedCheck(checks[name]) && self.ownPage(model) && !drawShared;
+      out.push({ key: name, by: "capsulectl", ownRan: named && !ranHere(name), ownBy: named ? checks[name].by : null, ownAt: named ? wholeSecond(checks[name].at) : null, badge: null, state: status === "pass" && (ranHere(name) || named) ? "passed" : stateOf(status), text: w(own(WORDS, "deal.row." + name) ? "deal.row." + name : "deal.proof." + name), note: status === "withheld" ? w("deal.proof.status.withheld") : null, stated: status === "withheld" });
     });
     // What each row says under its title and when opened (v14/v11): a line computed from the copy, what the check does, what it
     // does not prove and, where the mocks give one, the command. A row whose state is not passed or reported keeps its reason.
@@ -6469,6 +6483,8 @@
     out.push({ key: "key_owner", by: "page", badge: null, state: "not_checked", text: w("deal.row.key_owner"), note: w("deal.row.key_owner.note"), stated: true });
     // The rows that explain themselves are decided now that every row is here.
     out.forEach(applyExtras);
+    // A row the holder's own verifier ran says who and when in its one line (the witness row's rule, #790), in place of the page's count line.
+    out.forEach(function (c) { if (c.ownBy) c.line = self.timed("deal.proof.checked.own", c.ownAt, { by: c.ownBy }); });
     return out;
   };
   // The markup contract of the page-structure checks (ts/test/helpers/page-structure-checks.ts, #556): a state's name
@@ -6510,7 +6526,7 @@
     var reachedSoFar = true;
     var items = shown.map(function (c, i) {
       // A fact (an absence on the holder's own copy, checkList's `fact`, #1027) is not a check (Steven's #790 ruling): its circle
-      // has no mark and no check state, and says the Checks section's fact line in its words (#1034). It is not a stamp reached.
+      // has no mark and no check state, and says the fact in its words (#1034; the provider's Checks section says the same words in a line of its own). It is not a stamp reached.
       var isFact = c.fact === true;
       var state = isFact ? "fact" : c.state;
       reachedSoFar = reachedSoFar && (state === "passed" || state === "reported");
@@ -6603,7 +6619,7 @@
     return rowItems;
   };
   P.trustSection = function (model, list, verdict, after) {
-    var d = this.d, self = this;
+    var d = this.d;
     // The holder's own copy says the verifier is theirs; capsulectl itself is named once, above (Steven's #461 bar).
     var ownCopy = this.ownPage(model);
     var failedPage = verdict.line === "failed";
@@ -6614,8 +6630,12 @@
     // A failed copy's trust section holds only what failed (#557): no answer in another state, no gloss on Sealed.
     if (failedPage) shown = shown.filter(function (c) { return c.state === "failed"; });
     // A fact (an absence on the holder's own copy, checkList) is a line of its own outside the rows and their folds (#1027).
-    var facts = shown.filter(function (c) { return c.fact === true; });
-    var rowItems = this.trustRows(shown.filter(function (c) { return c.fact !== true; }));
+    // The strip's circles state an absence and an unchecked witness once ("State trust once, in the trust strip", Steven on #1298):
+    // the Checks section draws neither a fact line nor the row of a witness that is plainly absent, which would say the strip's words a second time
+    // (the hand run of 0.36.0, F1). Each is still in the list, so the circle, its tip and the counts read the same states.
+    var inStrip = function (c) { return c.fact === true || c.quiet === true; };
+    shown = shown.filter(function (c) { return !inStrip(c); });
+    var rowItems = this.trustRows(shown);
     // The summary names the verifier whose answers the rows show, and says the page did not re-check them (V12).
     var checks = model.checks;
     var statuses = PROOF_ROWS.map(function (name) { return checks !== null && own(checks, name) ? checks[name].status : null; });
@@ -6647,7 +6667,6 @@
     if (!failedPage && this.closingKey(model, list, verdict) === "deal.closing.unchecked") parts.push(this.note(w("deal.seal.short"), { "data-trust-disclaimer": "" }));
     // A fact keeps the stamp's hooks (its detailed state, "open"), so what reads the stamp from the list still finds it. Its words are
     // the owner pages' and the provider's fact line, "No countersignature" (Sherlock2's u332 item 1: not "not countersigned").
-    facts.forEach(function (c) { parts.push(d.el("p", { "data-trust-fact": c.key, "data-stamp": c.stamp, "data-stamp-state": c.detail }, [self.factWord(c, "cv-rcpt-stamp__text")])); });
     // A failed copy lists only what failed (#557): no problems row either.
     if (!failedPage) rowItems.push(this.problemsRow(model));
     parts.push(d.el("ul", { class: "cv-rcpt-proof" }, rowItems));
@@ -6887,8 +6906,11 @@
     if (verdict.line === "failed" || list.some(function (c) { return c.state === "failed"; })) key = "deal.closing.failed";
     else {
       var records = list.filter(function (c) { return PROOF_ROWS.indexOf(c.key) >= 0; });
-      if (records.length && records.every(function (c) { return c.state === "passed"; })) key = "deal.closing." + tail;
-      else if (records.some(function (c) { return c.state === "reported" || c.state === "passed"; })) key = "deal.closing.reported." + (this.ownPage(model) ? "own" : tail);
+      // "Your verifier checked" is said only where every record row is a pass this page ran or the holder's own verifier ran and named
+      // (by and at); one row that is only the verifier's report is "The verifier reported", so the footer never says checked beside a ◐
+      // (hand run 0.36.0, F2; Sherlock2).
+      if (records.length && records.every(function (c) { return c.state === "passed"; })) key = records.some(function (c) { return c.ownRan; }) ? "deal.closing.reported.own" : "deal.closing." + tail;
+      else if (records.some(function (c) { return c.state === "reported" || c.state === "passed"; })) key = "deal.closing.reported." + tail;
       else key = "deal.closing.unchecked";
     }
     return key;
