@@ -3,6 +3,7 @@ import {
   committedDigest,
   disclosureOf,
   logCoordinates,
+  verifiedPayload,
   type CountersignatureStamp,
   type ResultRoot,
   type VerifiedBundleContext,
@@ -771,6 +772,87 @@ function capsuleCard(
   return card;
 }
 
+/**
+ * The producer's own description of a record's disclosed output (#1322): the
+ * members its wording pack names (`payload.<member>.label`, optionally
+ * `payload.<member>.format` as `text`, `amount` or `list`) as labelled lines,
+ * each label marked as the producer's words, never as something this page
+ * checked. A member the pack does not name is drawn raw and marked as not
+ * described by the producer: the page never guesses a label. The full payload
+ * stays one click away. Nothing is drawn unless the pack names a member, so a
+ * record with no pack reads as it did.
+ */
+function decisionCard(
+  input: RecordPageInput,
+  w: Words,
+): HTMLElement | undefined {
+  const payload = verifiedPayload(
+    input.context,
+    input.capsuleId,
+    "agent_output",
+  );
+  if (payload === null || typeof payload !== "object" || Array.isArray(payload))
+    return undefined;
+  const members = Object.entries(payload as Record<string, unknown>).sort(
+    ([a], [b]) => (a < b ? -1 : a > b ? 1 : 0),
+  );
+  const label = (key: string): string | undefined =>
+    Object.hasOwn(w.entries, `payload.${key}.label`)
+      ? w.entries[`payload.${key}.label`]
+      : undefined;
+  if (!members.some(([key]) => label(key) !== undefined)) return undefined;
+  const card = el("section", "l3-card");
+  card.dataset.l3 = "decision";
+  card.append(el("h4", "l3-k", w.t("record.decision.title")));
+  card.append(el("p", "l3-sub", w.t("record.decision.producer")));
+  const dl = el("dl", "l3-fields");
+  for (const [key, value] of members) {
+    const words = label(key);
+    const dt = words === undefined ? el("dt", "", key) : el("dt");
+    if (words !== undefined) {
+      const mark = el("i", "", words);
+      mark.dataset.source = "producer";
+      dt.append(mark);
+    }
+    const dd = el(
+      "dd",
+      "",
+      payloadValue(value, w.entries[`payload.${key}.format`]),
+    );
+    if (words === undefined) {
+      const chip = el("span", "l3-chip l3-tag-raw", w.t("record.decision.raw"));
+      chip.dataset.tag = "raw";
+      dd.append(" ", chip);
+    }
+    dl.append(dt, dd);
+  }
+  card.append(dl);
+  const full = el("details", "l3-full");
+  full.append(el("summary", "", w.t("record.decision.full")));
+  full.append(el("pre", "", JSON.stringify(payload, sortedKeys, 2)));
+  card.append(full);
+  return card;
+}
+
+/** A payload value as text. Decimal strings stay exactly as sealed: an amount is never rounded or parsed. */
+function payloadValue(value: unknown, format: string | undefined): string {
+  if (format === "list" && Array.isArray(value))
+    return value.map((v) => payloadValue(v, undefined)).join(", ");
+  if (typeof value === "string") return value;
+  if (typeof value === "number" || typeof value === "boolean")
+    return String(value);
+  return JSON.stringify(value, sortedKeys);
+}
+
+/** JSON.stringify replacer: object members in canonical order. */
+function sortedKeys(_key: string, value: unknown): unknown {
+  if (value === null || typeof value !== "object" || Array.isArray(value))
+    return value;
+  return Object.fromEntries(
+    Object.entries(value).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)),
+  );
+}
+
 /** The ladder table. */
 function ladderCard(input: RecordPageInput, w: Words): HTMLElement {
   const voice = input.voice;
@@ -913,6 +995,8 @@ export function renderRecordPage(
     capsuleCard(input, w, explained),
   );
   page.append(cols);
+  const decision = decisionCard(input, w);
+  if (decision !== undefined) page.append(decision);
   if (options.ladder !== false) page.append(ladderCard(input, w), footer(w));
   return page;
 }
