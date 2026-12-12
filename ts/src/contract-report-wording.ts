@@ -850,6 +850,9 @@ export const LOCKED_ENTRIES: ReadonlySet<string> = new Set([
   // proves and does not, what a status means, and what this page did not
   // run. A pack cannot make a rung read as proving more than it does.
   "record.capsule.recomputed",
+  // The decision lines (#1322): the producer's labels are its own words, and the page says it did not check them.
+  "record.decision.full",
+  "record.decision.producer",
   "record.env.covered",
   "record.env.not-signed",
   "record.envelope.foot.own",

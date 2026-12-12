@@ -158,3 +158,22 @@ export async function renderEvidenceGraph(
       : { ...options, wording: packed.wording }) as never,
   );
 }
+
+import {
+  buildPresentation as build,
+  type BuildPresentationOptions,
+} from "../../src/presentation-builder.js";
+
+/** `buildPresentation` for an alias-era EU fixture, the same way (see `packifyEu`). */
+export const buildPresentation: typeof build = ((
+  bundle: unknown,
+  options: BuildPresentationOptions,
+) => {
+  const packed = packifyEuWith(bundle, options.wording as PackedWording);
+  return build(
+    packed.bundle as never,
+    packed.wording === undefined
+      ? options
+      : { ...options, wording: packed.wording },
+  );
+}) as typeof build;
