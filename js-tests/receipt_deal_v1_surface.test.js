@@ -183,7 +183,7 @@ describe("the header and the top line", () => {
       "Done: recorded as settled",
     );
     expect(q(host.L0, '[data-surface="closing"]').textContent).toContain(
-      "It does not cover the other side's countersignature, whether what they say is true",
+      "It does not cover whether the other side signed its own copy, whether what they say is true",
     );
   });
 
@@ -3088,10 +3088,10 @@ describe("#556 step 2: the R1 template, one page with four modes", () => {
         }),
       ),
     ).toBe(
-      "Your verifier checked that these records are unchanged since sealed and that each is signed by a key the deal names. It does not cover the other side's countersignature, whether what they say is true, whether the goods arrived, or who owns each key.",
+      "Your verifier checked that these records are unchanged since sealed and that each is signed by a key the deal names. It does not cover whether the other side signed its own copy, whether what they say is true, whether the goods arrived, or who owns each key.",
     );
     expect(await closing(await draw(bundleOf(SELLER)))).toBe(
-      "The verifier reported these records unchanged and signed by the keys named in the deal. Not that what they say is true. This copy leaves out names, payees and contact.",
+      "The verifier reported these records unchanged since sealed and each signed by a key the deal names. It does not cover whether the other side signed its own copy, whether what they say is true, whether the goods arrived, or who owns each key. This copy leaves out names, payees and contact.",
     );
     const adj = await draw(
       JSON.parse(
@@ -3102,14 +3102,14 @@ describe("#556 step 2: the R1 template, one page with four modes", () => {
       ),
     );
     expect(await closing(adj)).toBe(
-      "The verifier reported both books' records unchanged and signed by the keys named in the deal. Not that what they say is true, or when each record was made. This copy leaves out names, payees, contact and record times.",
+      "The verifier reported both books' records unchanged since sealed and each signed by a key the deal names. It does not cover whether what they say is true, when each record was made, or who owns each key. This copy leaves out names, payees, contact and record times.",
     );
     // With no per-check answer at all the page claims nothing.
     const none = await draw(bundleOf(SELLER, asKeep), {
       assurance: { checks: null },
     });
     expect(await closing(none)).toBe(
-      "Nothing on this page was checked, so it does not show that these records are unchanged. Check the proof file yourself.",
+      "Nothing on this page was checked, so it does not show that these records are unchanged. Download the proof file and run capsulectl deal verify --bundle on it.",
     );
   });
 
@@ -3233,7 +3233,7 @@ describe("#556 step 2: the R1 template, one page with four modes", () => {
       "Intact, not true: the seal says the records are unchanged, not that what they say is true.",
     );
     expect(q(host.L0, '[data-surface="closing"]').textContent).toContain(
-      "It does not cover the other side's countersignature, whether what they say is true",
+      "It does not cover whether the other side signed its own copy, whether what they say is true",
     );
     expect(trust.querySelector("[data-trust-sub]")).toBeNull();
     expect(q(trust, "[data-trust-legend]").textContent).toBe(
@@ -3500,7 +3500,9 @@ describe("#556 step 2: review round 1 (Codex)", () => {
     );
     // The footer and the signatures row cover the records and a key the deal names, never the other side's signature (hand re-check of 42f1b478).
     expect(closing(named)).not.toContain("keys named in the deal");
-    expect(closing(named)).toContain("It does not cover the other side's countersignature");
+    expect(closing(named)).toContain(
+      "It does not cover whether the other side signed its own copy",
+    );
     expect(named.host.L0.textContent).not.toContain(
       "Signed by the keys named in the deal",
     );
@@ -3516,6 +3518,15 @@ describe("#556 step 2: review round 1 (Codex)", () => {
     expect(closing(bare)).toMatch(
       /^The verifier reported these records unchanged/,
     );
+    // The line under a ◐ row says it is the verifier's report; under a ✓ row by a named verifier it says who checked and when (hand re-check of 5a63efde2).
+    const sigLine = (d) =>
+      d.host.L0.querySelector(
+        '[data-trust-row="producer_signatures"] [data-row-detail]',
+      )?.textContent ?? null;
+    expect(sigLine(bare)).toBe(
+      "The verifier reported: Every record in this copy is signed by a key the deal names",
+    );
+    expect(sigLine(named)).toMatch(/^Checked by your capsulectl at /u);
     // by without at (or at without by), or a token that is not one: no pass.
     for (const half of [
       { by: "capsulectl" },
@@ -3617,7 +3628,9 @@ describe("#556 step 2: review round 1 (Codex)", () => {
     expect(closing(unsigned)).toMatch(
       /^Only some of the checks on this page ran/,
     );
-    expect(closing(unsigned)).toContain("does not show that all of these records");
+    expect(closing(unsigned)).toContain(
+      "does not show that all of these records",
+    );
     const unsignedBare = await draw(bundleOf(SELLER, asKeep), {
       assurance: {
         checks: {

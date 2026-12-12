@@ -6471,7 +6471,8 @@
       if (c.key === "counterparty_half" && model.counterparty_half_page === "checkpoint_not_checked" && c.state === "not_checked") x = null;
       if (x === null || (c.state !== "passed" && c.state !== "reported" && !(c.state === "not_checked" && x.always === true) && !(c.key === "witnesses" && c.state === "not_checked"))) return;
       // A line that says "all" is not drawn beside a row whose note says it covers only some (a partial checkpoint).
-      if (x.detail !== null && !c.title && !c.note) c.line = x.detail;
+      // A line that states what the check found, under a ◐ row, says it is the verifier's report (hand re-check of 5a63efde2).
+      if (x.detail !== null && !c.title && !c.note) c.line = c.state === "reported" && c.by === "capsulectl" ? self.d.el("span", {}, [w("deal.row.detail.reported"), " ", x.detail]) : x.detail;
       c.explain = x.more.map(function (k) { return self.note(w(k)); });
       if (x.cmd !== null) c.command = x.cmd;
     };
