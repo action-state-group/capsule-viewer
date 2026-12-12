@@ -111,20 +111,20 @@ describe("withTrustRows", () => {
     expect(withTrustRows(root, base, none)).toEqual({ ...base, notChecked: 3 });
   });
 
-  it("counts a row once when the counts already name its check by id (partial signatures, unauthenticated checkpoint)", () => {
+  it("counts a row once when the counts already name its check by id, and the records row, a roll-up of checks already counted, never adds", () => {
     const root = page(
       [
         ["producer-signatures", "not-checked"],
         ["witness-receipts", "not-checked"],
       ],
       [
-        ["3", "NOT_PRESENT PASS"],
+        ["3", "PASS"],
         ["7", "NOT_PRESENT"],
       ],
     );
     expect(
       withTrustRows(root, base, {
-        notChecked: ["producer-signatures", "witness-receipts"],
+        notChecked: ["witness-receipts"],
         failed: [],
       }),
     ).toEqual(base);
@@ -231,12 +231,12 @@ describe("the first screen's check counts", () => {
     expect(Number(node.dataset.failed)).toBeGreaterThanOrEqual(
       rows.filter((s) => s === "failed").length,
     );
-    // Each check is counted once: the ladder's two rungs not checked (6, 8) and the three trust rows, none of them twice.
+    // Each check is counted once: the ladder's two rungs not checked (6, 8), the witness row and the judge row; the records row rolls up checks already named.
     expect([
       node.dataset.passed,
       node.dataset.failed,
       node.dataset.notChecked,
-    ]).toEqual(["8", "0", "5"]);
+    ]).toEqual(["8", "0", "4"]);
   });
 
   it("a row link opens its row with the not_met claims visible and puts focus on the first (generic page)", async () => {

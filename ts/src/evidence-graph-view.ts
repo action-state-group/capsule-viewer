@@ -822,9 +822,12 @@ function countChecks(model: CheckedModel) {
   return { total, failed, passed, unanchored, notRun, pageFailed };
 }
 
-/** The numbered check each of the trust section's rows is the answer to (report-trust.ts `TrustCheck.id`): its ladder rung. */
+/**
+ * The numbered check a trust row answers (report-trust.ts `TrustCheck.id`): its ladder rung. The records row has none: it
+ * rolls up the strict verifier's record checks (signatures, checkpoint, coverage, membership), which the counts already
+ * name one by one, so it adds nothing of its own.
+ */
 const REPORT_TRUST_ROW_RUNG: Readonly<Record<string, string>> = {
-  "producer-signatures": "3",
   "witness-receipts": "7",
   judge: "10",
 };
@@ -851,6 +854,7 @@ export function withTrustRows(
   )) {
     const state = row.querySelector<HTMLElement>(".trust-state")?.dataset.state;
     const rung = REPORT_TRUST_ROW_RUNG[row.dataset.trustRow ?? ""];
+    if (rung === undefined) continue;
     const counted = (word: string): boolean =>
       (
         root
