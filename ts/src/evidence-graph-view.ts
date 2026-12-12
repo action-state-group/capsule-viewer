@@ -675,7 +675,7 @@ function renderVerificationBanner(
  * directory, or found no stamp it could accept): the page did not check, so it says that, never that none vouched.
  */
 export const WITNESS_NOT_CHECKED_LINE =
-  "Whether a witness has vouched for this log was not checked here";
+  "This page did not check whether a witness vouched for this log";
 
 /**
  * The holder's own page where the verifier reported no answer for the book's witness check, or withheld it:
