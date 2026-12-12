@@ -16,6 +16,7 @@ import { renderEvidenceGraph } from "../src/browser.js";
 import {
   checkCounts,
   renderUnableToVerify,
+  withTrustRows,
 } from "../src/evidence-graph-view.js";
 import { sealEvidenceBundle } from "./helpers/sealed-bundle.js";
 
@@ -76,6 +77,82 @@ describe("checkCounts", () => {
     expect(
       checkCounts(model(["pass"], [], ["checkpoint-signature", "other"])),
     ).toEqual({ passed: 1, failed: 0, notChecked: 2 });
+  });
+});
+
+describe("withTrustRows", () => {
+  const page = (
+    rows: readonly (readonly [string, string])[],
+    rungs: readonly (readonly [string, string])[] = [],
+  ): HTMLElement => {
+    const root = document.createElement("main");
+    root.innerHTML =
+      `<section data-section="trust">` +
+      rows
+        .map(
+          ([id, state]) =>
+            `<div data-trust-row="${id}"><span class="trust-state" data-state="${state}"></span></div>`,
+        )
+        .join("") +
+      `</section>` +
+      rungs
+        .map(
+          ([n, status]) =>
+            `<li data-rung="${n}" data-rung-status="${status}"></li>`,
+        )
+        .join("");
+    return root;
+  };
+  const base = { passed: 8, failed: 0, notChecked: 2 };
+  const none = { notChecked: [], failed: [] };
+
+  it("counts a trust row not checked here that no check the counts name answers", () => {
+    const root = page([["witness-receipts", "not-checked"]]);
+    expect(withTrustRows(root, base, none)).toEqual({ ...base, notChecked: 3 });
+  });
+
+  it("counts a row once when the counts already name its check by id (partial signatures, unauthenticated checkpoint)", () => {
+    const root = page(
+      [
+        ["producer-signatures", "not-checked"],
+        ["witness-receipts", "not-checked"],
+      ],
+      [
+        ["3", "NOT_PRESENT PASS"],
+        ["7", "NOT_PRESENT"],
+      ],
+    );
+    expect(
+      withTrustRows(root, base, {
+        notChecked: ["producer-signatures", "witness-receipts"],
+        failed: [],
+      }),
+    ).toEqual(base);
+  });
+
+  it("counts a row once when the ladder's rung for it is already not checked, and a failed row against FAIL", () => {
+    const root = page(
+      [
+        ["witness-receipts", "reported"],
+        ["judge", "failed"],
+      ],
+      [
+        ["7", "NOT_CHECKED"],
+        ["10", "FAIL"],
+      ],
+    );
+    expect(withTrustRows(root, base, none)).toEqual(base);
+    expect(withTrustRows(page([["judge", "failed"]]), base, none)).toEqual({
+      ...base,
+      failed: 1,
+    });
+  });
+
+  it("leaves a passed row and a page with no trust section alone", () => {
+    expect(withTrustRows(page([["judge", "passed"]]), base, none)).toEqual(
+      base,
+    );
+    expect(withTrustRows(page([]), base, none)).toEqual(base);
   });
 });
 

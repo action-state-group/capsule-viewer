@@ -323,6 +323,25 @@ describe("the one witness line is the core's", () => {
     expect(own.textContent).not.toContain("only its producer vouches");
   });
 
+  // `deal report --html` with no --witness-directory leaves the field out of the verifier's report altogether.
+  it("a verifier report with no witness answer at all is said as not checked here on the holder's own page", async () => {
+    const own = await page(
+      "keep-copy",
+      withWitness(json("keep-copy.verify.json"), undefined),
+    );
+    expect(own.querySelector("[data-verify]")!.textContent).toBe(
+      WITNESS_NOT_CHECKED_LINE,
+    );
+    expect(own.textContent).not.toContain("only its producer vouches");
+    // The same report on a page carrier is the file as a recipient has it: its own statement about the file stands.
+    const carried = await page(
+      "keep-copy",
+      withWitness(json("keep-copy.verify.json"), undefined),
+      { carrier: "page" },
+    );
+    expect(carried.textContent).not.toContain(WITNESS_NOT_CHECKED_LINE);
+  });
+
   // The hosted ARD demo's guest receipt (evidencebook-skills demo/ard/receipt.py): the guest's own keep copy of a
   // guest run, its stamp checked by their verifier.
   it("a guest run's own receipt with a checked stamp takes the same sentence", async () => {

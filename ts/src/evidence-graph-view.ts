@@ -677,6 +677,18 @@ function renderVerificationBanner(
 export const WITNESS_NOT_CHECKED_LINE =
   "Whether a witness has vouched for this log was not checked here";
 
+/**
+ * The holder's own page where the verifier reported no answer for the book's witness check, or withheld it:
+ * `deal report --html` without a witness directory leaves the field out, so absent is the same answer as withheld.
+ */
+function witnessCheckWithheld(receipt: ReceiptCore | undefined): boolean {
+  return (
+    receipt?.ownPage === true &&
+    (receipt.bookWitness === undefined ||
+      receipt.bookWitness.status === "withheld")
+  );
+}
+
 /** AAC's banner sentence for a log with no witness receipt (verification-page `witnessSentence`); a test holds it to AAC's own words. */
 export const AAC_NO_WITNESS_SENTENCE =
   "No witness receipt covers this log's checkpoint, so only its producer vouches for it.";
@@ -820,7 +832,7 @@ const REPORT_TRUST_ROW_RUNG: Readonly<Record<string, string>> = {
  * A report page's counts line and its "How you can trust this report" section say one count (hand run 0.36.0, F5): a
  * trust row that is not checked here, or failed, is counted on the line unless the ladder's rung for it already is.
  */
-function withTrustRows(
+export function withTrustRows(
   root: HTMLElement,
   counts: {
     readonly passed: number;
@@ -3476,7 +3488,7 @@ async function renderVerificationPage(
       plainBannerDetail(
         receipt?.bookWitness?.status === "verified"
           ? scopedWitnessDetail(verifierDetail)
-          : receipt?.bookWitness?.status === "withheld"
+          : witnessCheckWithheld(receipt)
             ? verifierDetail.replace(AAC_NO_WITNESS_SENTENCE, "").trim()
             : verifierDetail,
       ),
@@ -6814,6 +6826,8 @@ interface ReceiptCore {
    * receipts keep their banner.
    */
   readonly dealV1?: boolean;
+  /** The holder's own copy drawn for the holder: the only page that reads the book's witness check from the verifier's report. */
+  readonly ownPage?: boolean;
   /** A receipt whose banner carries no count of checks and no token (COUNT_FREE_BANNER_MODULES). */
   readonly countFreeBanner?: boolean;
   /**
@@ -6850,6 +6864,7 @@ function receiptCoreOf(
   const book = ownPage ? bookWitnessOf(pass) : undefined;
   return {
     reading: pass,
+    ...(ownPage ? { ownPage } : {}),
     // Marked for the x-deal-v1 receipt, whose witness line says one zone (D1); the frozen x-deal-v0 receipts keep theirs.
     ...(book === undefined
       ? {}
@@ -7730,7 +7745,7 @@ async function drawVerifiedContext(
       detail = scopedWitnessDetail(detail);
     // The verifier was not given the witness's directory (or found no stamp it could accept), so the page cannot say none
     // vouched, and "only its producer vouches" would be a claim it did not check (hand run 0.36.0, N1).
-    const bookWitnessWithheld = receipt?.bookWitness?.status === "withheld";
+    const bookWitnessWithheld = witnessCheckWithheld(receipt);
     const witnessUnchecked =
       bookWitnessWithheld &&
       bannerModel.line === VERIFICATION_BANNER_LINES.noWitness;
