@@ -6383,7 +6383,7 @@
       // An unchecked witness has no Checks row (trustSection): what the row's drawer said, what a stamp shows and that this copy carries
       // none, is the strip's circle tip's second line, so nothing it said is lost (hand run 0.36.0, F1).
       quiet: stampState === "not_checked" && stamp.witness === undefined && stamp.words !== "audit",
-      note: stampState === "not_checked" && stamp.witness === undefined && stamp.words !== "audit" ? w("deal.row.witnesses.none.more") : null,
+      note: stampState === "not_checked" && stamp.witness === undefined && stamp.words !== "audit" && stamp.state !== "open" ? w("deal.row.witnesses.none.more") : null,
       stated: stamp.state === "open" });
     var counter = this.countersigned(model);
     // The page checks a countersignature itself (its runtime classifies it, #456), so Countersigned is the one stamp that
@@ -6394,8 +6394,8 @@
     if (counter.signer !== undefined) counterValues.signer = counter.signer;
     if (counter.k !== undefined) { counterValues.k = counter.k; counterValues.n = counter.n; }
     // On the holder's own copy, a copy that carries no countersignature at all is a fact, not a check (Steven's #790 ruling:
-    // "no countersignature is shown as a fact and is not counted"): the Checks section says it as a line outside its rows
-    // (#1027), as the provider's does. One it carries but could not check or use (a countersigned copy with no valid time
+    // "no countersignature is shown as a fact and is not counted"): the strip's circle says it, once, and Checks draws no
+    // line for it (hand run 0.36.0, F1; the provider's own Checks still draws one). One it carries but could not check or use (a countersigned copy with no valid time
     // included), or that failed, stays a row; a shared copy (an audience, a carrier, or the page's trust.copy "shared") keeps
     // the row. The status circle reads the same entry and keeps its state.
     out.push({ key: "countersigned", by: "page", stamp: "countersigned", detail: counter.state, badge: "countersigned", state: counterState, text: counter.at !== undefined ? this.timed(counterKey, counter.at, counterValues, counter.at_src) : w(counterKey, counterValues), note: null, fact: counter.state === "open" && !model.countersigned_copy && this.ownPage(model) && !drawShared });
@@ -6513,7 +6513,7 @@
     var reachedSoFar = true;
     var items = shown.map(function (c, i) {
       // A fact (an absence on the holder's own copy, checkList's `fact`, #1027) is not a check (Steven's #790 ruling): its circle
-      // has no mark and no check state, and says the Checks section's fact line in its words (#1034). It is not a stamp reached.
+      // has no mark and no check state, and says the fact in its words (#1034; the provider's Checks section says the same words in a line of its own). It is not a stamp reached.
       var isFact = c.fact === true;
       var state = isFact ? "fact" : c.state;
       reachedSoFar = reachedSoFar && (state === "passed" || state === "reported");

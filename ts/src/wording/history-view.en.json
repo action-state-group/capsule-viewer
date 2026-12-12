@@ -497,7 +497,7 @@
     "deals.tile.deals.value.other": "{n} deals",
     "deals.tile.ruled": "Ruled against you",
     "deals.sample.tag": "sample · not counted",
-    "deals.backed": "The whole file is backed by",
+    "deals.backed": "Backed by",
     "deals.samples.head.one": "{n} sample deal",
     "deals.samples.head.other": "{n} sample deals",
     "deals.samples.sub": "Made by the operator earlier · {what} · not counted",
