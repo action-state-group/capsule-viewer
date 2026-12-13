@@ -7657,8 +7657,18 @@ async function drawVerifiedContext(
       (witnessSaid === "not-witnessed" || witnessSaid === "file-no-receipt")
     )
       detail = detail.replace(AAC_NO_WITNESS_SENTENCE, "").trim();
+    // A time-stamp the witness gave for the host's log says so in the banner too (Sherlock2, Buzz 08e5e680, host-log-witness-v0 4.3).
+    const viaHost =
+      bannerBook?.status === "verified" &&
+      bannerBook.r1 === true &&
+      bannerBook.via !== undefined;
     if (receipt !== undefined && bannerBook?.status === "verified")
-      detail = scopedWitnessDetail(detail);
+      detail = viaHost
+        ? detail.replace(
+            AAC_NO_WITNESS_SENTENCE,
+            receiptWord("rung.book_witness_banner_host_detail"),
+          )
+        : scopedWitnessDetail(detail);
     // The verifier was not given the witness's directory (or found no stamp it could accept), so the page cannot say none
     // vouched, and "only its producer vouches" would be a claim it did not check (hand run 0.36.0, N1).
     const bookWitnessWithheld = witnessCheckWithheld(receipt);
@@ -7677,7 +7687,9 @@ async function drawVerifiedContext(
       said.line === VERIFICATION_BANNER_LINES.noWitness &&
       bannerBook !== undefined &&
       copyOf(options) !== "shared"
-        ? VERIFICATION_BANNER_LINES.witnessCheckedByVerifier
+        ? viaHost
+          ? receiptWord("rung.book_witness_banner_host")
+          : VERIFICATION_BANNER_LINES.witnessCheckedByVerifier
         : witnessUnchecked
           ? receipt?.bookWitness?.status === "withheld" &&
             receipt.bookWitness.r1 === true

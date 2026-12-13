@@ -1203,6 +1203,8 @@
     "rung.book_witness_failed_named_not_listed.deal_v1": "Your verifier could not confirm {witness}'s time-stamp on your own book. The directory entry for {witness} does not list it as independent of the parties.",
     "rung.book_witness_withheld.deal_v1": "Witness check made, no receipt shown.",
     "rung.book_witness_withheld.deal_v1.reason": "Witness check made, no receipt shown (see reason): {reason}",
+    "rung.book_witness_banner_host": "A witness registered the host's log, not your own book directly.",
+    "rung.book_witness_banner_host_detail": "Witnessed below is the host log's time-stamp, as your verifier checked it; what it covers is stated there.",
     "rung.book_witness_banner_withheld.deal_v1": "The witness check was made; this page has no witness receipt to show for it.",
     "rung.book_witness_banner_withheld.deal_v1.reason": "The witness check was made; this page has no witness receipt to show for it. Reason: {reason}",
     "rung.book_witnessed.deal_v1.host": "Time-stamped by {witness} at {at}. The witness registered the host's log (via {via}), not your own book directly. The witness's receipt is in your book, not in this file, so someone you send this file to can't check it from the file.",

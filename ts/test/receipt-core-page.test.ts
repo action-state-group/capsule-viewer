@@ -400,6 +400,13 @@ describe("the one witness line is the core's", () => {
       const row =
         own.querySelector('[data-trust-row="witnesses"]')!.textContent ?? "";
       expect(row).toContain("host's log");
+      // The banner says the same, in Sherlock2's words (Buzz 08e5e680), with or without bounds.
+      expect(own.querySelector("[data-verify]")!.textContent).toBe(
+        "A witness registered the host's log, not your own book directly.",
+      );
+      expect(own.querySelector("[data-banner-detail]")!.textContent).toContain(
+        "Witnessed below is the host log's time-stamp, as your verifier checked it; what it covers is stated there.",
+      );
       // The drawer does not say the witness stamped the own book directly (review round 1).
       expect(row).toContain("not for your own book directly");
       expect(row).not.toContain("on your own book");
@@ -413,6 +420,9 @@ describe("the one witness line is the core's", () => {
       { depth: "L2" },
     );
     expect(plain.textContent).not.toContain("host's log");
+    expect(plain.querySelector("[data-verify]")!.textContent).not.toContain(
+      "registered the host's log",
+    );
   });
 
   // `deal report --html` with no --witness-directory leaves the field out of the verifier's report altogether.
