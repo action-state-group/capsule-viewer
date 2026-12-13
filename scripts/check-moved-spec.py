@@ -1039,6 +1039,11 @@ CONTRACT_REPORT_MODULE = Move(
             'contract-report module. The built-in Result page forbids\n`contract-report/v1`',
             'capsule-viewer#97, #55 (the outcome-report/v1 alias is no longer read)',
         ),
+        (
+            '`contract-report/v1` block draws the generic report.',
+            '`contract-report/v1` block draws the generic report. A pack that names `lines` or `groups` over a\nResult whose claims do not all fit one card (they cite several contracts, or a claim is not a\nrequirement claim the card can place) draws the built-in Result page, which lists every claim by\nverdict, instead: a card never merges a claim into another or leaves one out.',
+            'capsule-viewer#97, #55 (a card never drops a claim)',
+        ),
     ],
     rewrites=[
         ("# The contract-report/v1 Extension — v1", "# The contract-report/v1 Module — v1"),

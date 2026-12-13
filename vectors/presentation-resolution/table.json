@@ -1,5 +1,5 @@
 {
-  "description": "Appendix A.3 of spec/presentation-contract-v0.md: every (descriptor, audience, format) the built-in page shapes distinguish -- verified or not; four spec_version states; a Result carrier or not; every subset of contract-report/v1, outcome-report/v1 and composed/v1; whether the evaluation-summary graph renders (declines); two audiences; three formats -- resolved over the six built-in manifests registered under the reference runtime.",
+  "description": "Appendix A.3 of spec/presentation-contract-v0.md: every (descriptor, audience, format) the built-in page shapes distinguish -- verified or not; four spec_version states; a Result carrier or not; every subset of contract-report/v1 and composed/v1; whether the evaluation-summary graph renders (declines); two audiences; three formats -- resolved over the five built-in manifests registered under the reference runtime.",
   "registry": "builtin",
   "runtime": {
     "presentation_apis": [

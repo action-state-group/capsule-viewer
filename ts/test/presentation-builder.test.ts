@@ -304,9 +304,10 @@ describe("theme, wording, locale and depth", () => {
         });
         await expect(built, format).rejects.toThrow(PresentationBuildError);
         await expect(built, format).rejects.toThrow(
-          // A misfit pack names no layout the page can use: it is checked
-          // against the generic report, and says so.
-          /wording pack does not fit .*layout\.grouping is "lines"; this report is laid out as "generic"/u,
+          new RegExp(
+            `wording pack does not fit .*${grouping}\\.verdict\\.not_met and ${grouping}\\.verdict\\.met read alike`,
+            "u",
+          ),
         );
         await expect(built, format).rejects.toThrow(
           /prov\.witness\.stated: this line states what the page checked and can't be reworded/u,
@@ -359,7 +360,10 @@ describe("theme, wording, locale and depth", () => {
       });
       await expect(built).rejects.toThrow(PresentationBuildError);
       await expect(built).rejects.toThrow(
-        /wording pack does not fit .*layout\.grouping is "lines"; this report is laid out as "generic"/u,
+        new RegExp(
+          `wording pack does not fit .*${grouping}\\.verdict\\.not_met and ${grouping}\\.verdict\\.met read alike`,
+          "u",
+        ),
       );
       const fits = await buildPresentation(bundle, {
         ...options,

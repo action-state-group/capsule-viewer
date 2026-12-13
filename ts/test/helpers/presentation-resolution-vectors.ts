@@ -291,7 +291,7 @@ async function table(): Promise<Obj> {
           }
   return {
     description:
-      "Appendix A.3 of spec/presentation-contract-v0.md: every (descriptor, audience, format) the built-in page shapes distinguish -- verified or not; four spec_version states; a Result carrier or not; every subset of contract-report/v1, outcome-report/v1 and composed/v1; whether the evaluation-summary graph renders (declines); two audiences; three formats -- resolved over the six built-in manifests registered under the reference runtime.",
+      "Appendix A.3 of spec/presentation-contract-v0.md: every (descriptor, audience, format) the built-in page shapes distinguish -- verified or not; four spec_version states; a Result carrier or not; every subset of contract-report/v1 and composed/v1; whether the evaluation-summary graph renders (declines); two audiences; three formats -- resolved over the five built-in manifests registered under the reference runtime.",
     registry: "builtin",
     runtime: REFERENCE_WIRE_RUNTIME,
     count: cases.length,
@@ -1094,10 +1094,10 @@ async function descriptors(): Promise<Obj> {
   const OUTCOME: Array<[string, unknown]> = [
     ["outcome:absent", null],
     ["outcome:enabled", { enabled: true }],
-    ["outcome:declined", { enabled: false }],
+    ["outcome:disabled", { enabled: false }],
   ];
-  // contract-report/v1 overlays, each beside the deprecated aliases absent
-  // and engaged: an engaged block, and three blocks its reader declines.
+  // contract-report/v1 overlays, each beside the removed outcome alias
+  // absent and present (it selects nothing either way): an engaged block, and three blocks its reader declines.
   const CONTRACT_REPORT: Array<[string, unknown]> = [
     ["contract-report:engaged", {}],
     ["contract-report:declined-member", { enabled: true }],

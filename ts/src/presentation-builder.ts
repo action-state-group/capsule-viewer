@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: BSD-3-Clause
-import { packChoice } from "./contract-pack-text.js";
+import { declaredGrouping } from "./contract-pack-text.js";
 import { checkChartsAgainst } from "./chart-dataset.js";
 import {
   buildVerifiedBundleContext,
@@ -471,7 +471,6 @@ export async function checkContract(
 async function checkWordingFits(
   wording: WordingPackInput,
   module: string | null,
-  bundle: unknown,
 ): Promise<void> {
   // The generic layout, unless the pack names another (below).
   const fallback: ContractReportGrouping = "generic";
@@ -485,7 +484,9 @@ async function checkWordingFits(
     throw e;
   }
   // On a contract report the pack names the layout (module spec section 3).
-  const grouping = (await packChoice(wording, bundle))?.grouping ?? fallback;
+  // A pack that does not fit is checked against the layout it names, so the
+  // reasons it is refused for are the ones its author can act on.
+  const grouping = declaredGrouping(pack) ?? fallback;
   const problems = wordingProblems(pack, DEFAULT_PACKS[grouping]);
   if (problems.length > 0)
     throw new PresentationBuildError(
@@ -719,7 +720,7 @@ async function resolveFor(
       `presentation ${options.presentation} was requested but the registry selected ${module ?? resolution.kind} for audience ${audience} and format ${format}`,
     );
   if (options.wording !== undefined)
-    await checkWordingFits(options.wording, module, context.bundle);
+    await checkWordingFits(options.wording, module);
   await checkCharts(context, options.charts);
   return {
     common: {

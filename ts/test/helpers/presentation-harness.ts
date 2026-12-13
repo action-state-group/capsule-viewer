@@ -4,6 +4,7 @@
 // (bundle, audience) acceptance table, which is split across files
 // (capsule-viewer#466). Each test file calls usePresentationHarness() once,
 // at its top level, so its own hooks build the runtime and close its pages.
+import { packifyEuPage } from "./eu-pack.js";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -484,7 +485,8 @@ export function acceptanceMatrix(part: MatrixPart): void {
           audience,
           ...(disclose === undefined ? {} : { disclose }),
         };
-        const outcome = await showAll(bundle, settings);
+        const packed = packifyEuPage(bundle, settings);
+        const outcome = await showAll(packed.bundle, packed.options);
         const shown = Object.entries(outcome).filter(
           (e): e is [string, Extract<Outcome, { kind: "shown" }>] =>
             e[1].kind === "shown",

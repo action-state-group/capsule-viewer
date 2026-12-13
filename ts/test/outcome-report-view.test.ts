@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: BSD-3-Clause
 // @vitest-environment jsdom
 
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { afterEach, beforeEach, expect, it } from "vitest";
 import { renderEvidenceGraph } from "./helpers/eu-pack.js";
+import { renderEvidenceGraph as renderRaw } from "../src/browser.js";
 import {
   caseHoldsTranscript,
   caseRecordText,
@@ -2405,26 +2407,48 @@ it("an undecided rule whose report is withheld reads 'not decided', with the not
     expect(p.textContent).not.toBe("not checked");
 });
 
-it("chrome rule (presentation contract section 6): result wording never comes from the bundle -- result_words supplied, removed or altered draws the same card", async () => {
-  const page = async (mutate?: (block: Obj) => void): Promise<string> => {
+it("chrome rule (presentation contract section 6): result wording never comes from the bundle -- a removed outcome-report/v1 block carrying result_words changes nothing and is listed as not interpreted", async () => {
+  const pack = JSON.stringify({
+    wording_pack_version: "aac.wording-pack/v0",
+    id: "test/lines@1",
+    locale: "en",
+    entries: { "layout.grouping": "lines" },
+  });
+  const wording = {
+    pack,
+    sha256: createHash("sha256").update(pack).digest("hex"),
+  };
+  // The raw renderer: the helper would turn the old block into a pack.
+  const page = async (
+    mutate?: (block: Obj) => void,
+  ): Promise<{ card: string; row: string | undefined }> => {
     const { bundle } = await sealedOutcomeReportBundle((source) => {
+      (source.extensions as Obj)["contract-report/v1"] = {};
       mutate?.((source.extensions as Obj)["outcome-report/v1"] as Obj);
     });
-    const root = expand(await render(bundle));
+    const root = document.createElement("main");
+    await renderRaw(bundle, root, undefined, { wording });
+    expand(root);
     for (const conv of root.querySelectorAll<HTMLElement>("details.conv"))
       open(conv);
     // The bundle digest covers the extensions, so it changes with them; it
     // is evidence, not wording, and is masked here only.
-    return root
-      .querySelector<HTMLElement>('[data-page="outcome-report"]')!
-      .outerHTML.replace(
-        /(Bundle digest<\/div><div class="v">)[0-9a-f]{64}/u,
-        "$1<digest>",
-      );
+    return {
+      card: root
+        .querySelector<HTMLElement>('[data-page="outcome-report"]')!
+        .outerHTML.replace(
+          /(Bundle digest<\/div><div class="v">)[0-9a-f]{64}/u,
+          "$1<digest>",
+        ),
+      row: root.querySelector<HTMLElement>(
+        '[data-extension-id="outcome-report/v1"]',
+      )?.dataset.semantics,
+    };
   };
   const plain = await page();
-  expect(plain).toContain("Missed");
-  expect(plain).not.toContain("result-words");
+  expect(plain.card).toContain("Missed");
+  expect(plain.card).not.toContain("result-words");
+  expect(plain.row).toBe("uninterpreted");
   for (const mutate of [
     (block: Obj) => {
       block.result_words = "ladder";
@@ -2433,7 +2457,7 @@ it("chrome rule (presentation contract section 6): result wording never comes fr
       block.result_words = "LADDER established failed";
     },
   ])
-    expect(await page(mutate)).toBe(plain);
+    expect(await page(mutate)).toEqual(plain);
 });
 
 // ---------------------------------------------------------------------------

@@ -32,7 +32,7 @@ export interface PackChoice {
 }
 
 /** The layout a pack names, when it is one this module has a default pack for. */
-function declaredGrouping(
+export function declaredGrouping(
   pack: WordingPack,
 ): ContractReportGrouping | undefined {
   const grouping = pack.entries["layout.grouping"];
