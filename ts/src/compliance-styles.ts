@@ -245,7 +245,6 @@ function caseSetComplianceCss(): string {
   return `
 ${S} ${L1} > section{margin: 0 0 var(--rpt-gap); padding: var(--rpt-pad);}
 ${S} ${L1} > section.rp{padding: 0;}
-${S} .cc .pnote{margin: 0 0 var(--rpt-gap); padding: 22px var(--rpt-pad); border: 1px solid var(--rpt-note-line); border-left: 4px solid var(--rpt-accent); border-radius: var(--rpt-radius-card); background: var(--rpt-note-bg);}
 ${S} .cc .l0-card{padding: var(--rpt-pad); margin: 0 0 var(--rpt-gap);}
 ${S} .cc .l0-card .hd h1{font-size: var(--rpt-fs-xl); font-weight: 700; color: var(--rpt-brand);}
 ${S} .cc .l0-card .hd .sub{font-size: var(--rpt-fs-sm); color: var(--rpt-muted);}

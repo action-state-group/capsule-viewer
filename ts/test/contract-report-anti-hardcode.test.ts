@@ -276,13 +276,7 @@ const problemsIn = (d: Drawn): string[] =>
         { ...d.inputs.words.entries },
         reportAdapter(d.inputs),
       ).map((p) => `${p.what} @ ${p.at}`),
-    )
-    // The quality note's text is the pack's, but its placeholder carries no mark
-    // on the pack path (the protocol has no bundle pointer): known, tracked in
-    // capsule-viewer#1442, tolerated until the note is marked as the pack's.
-    .filter((p) => !PACK_NOTE_UNMARKED.test(p));
-const PACK_NOTE_UNMARKED =
-  /^groups\.rtier\.quality[\w.-]*: \{note\} has no source @ /u;
+    );
 
 /** The EU page with one judged report from a mock judge and the rest from a model (#1143): the line's two figures. */
 const EU_MIXED_JUDGES = {
