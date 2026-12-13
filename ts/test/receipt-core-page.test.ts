@@ -16,7 +16,10 @@ import {
 } from "../src/evidence-graph-view.js";
 import { receiptModules, renderReceipt } from "../src/receipt.js";
 import { VERIFICATION_BANNER_LINES } from "@action-state-group/agent-action-capsule";
-import { WITNESS_NOT_CHECKED_LINE } from "../src/evidence-graph-view.js";
+import {
+  drawYouChose,
+  WITNESS_NOT_CHECKED_LINE,
+} from "../src/evidence-graph-view.js";
 import {
   DEFAULT_PACKS,
   readWordingPack,
@@ -53,6 +56,7 @@ async function page(
     carrier?: "page" | "report";
     guestRun?: boolean;
     youChose?: readonly string[];
+    trust?: { copy: "shared" };
   } = {},
 ): Promise<HTMLElement> {
   const registry = createPresentationRegistry();
@@ -70,6 +74,7 @@ async function page(
     ...(report === undefined ? {} : { verifierReport: report }),
     ...(options.guestRun === true ? { guestRun: true } : {}),
     ...(options.youChose === undefined ? {} : { youChose: options.youChose }),
+    ...(options.trust === undefined ? {} : { trust: options.trust }),
   });
   return root;
 }
@@ -870,7 +875,7 @@ describe("what the holder chose, on their own receipt (#1438)", () => {
     });
     const notStarted =
       own.querySelector<HTMLElement>("[data-headline]")!.dataset["topLine"] ===
-      "all.not_started";
+      "state.not_started";
     expect(lines(own)[0]!.endsWith("(no act or payment sealed yet)")).toBe(
       notStarted,
     );
@@ -890,5 +895,29 @@ describe("what the holder chose, on their own receipt (#1438)", () => {
       expect(shown.querySelector("[data-you-chose]")).toBeNull();
       expect(shown.textContent).not.toContain("you chose");
     }
+  });
+  it("a page still on Not started says no act or payment is sealed yet beside the choice, and a page past it does not", () => {
+    const own = { dealV1: true, ownPage: true, shared: false } as never;
+    for (const [line, said] of [
+      ["state.not_started", true],
+      ["settled", false],
+    ] as const) {
+      const root = document.createElement("main");
+      const headline = document.createElement("h2");
+      headline.dataset["headline"] = "";
+      headline.dataset["topLine"] = line;
+      root.append(headline);
+      drawYouChose(root, own, [CHOSE]);
+      expect(lines(root)).toEqual([
+        said ? `${CHOSE} (no act or payment sealed yet)` : CHOSE,
+      ]);
+    }
+  });
+  it("draws nothing for an explicitly shared copy, whatever list it is given", async () => {
+    const shared = await page("keep-copy", json("keep-copy.verify.json"), {
+      youChose: [CHOSE],
+      trust: { copy: "shared" },
+    });
+    expect(shared.querySelector("[data-you-chose]")).toBeNull();
   });
 });

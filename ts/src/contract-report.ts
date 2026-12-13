@@ -645,14 +645,12 @@ export async function renderContractReport(
         note:
           protocol?.note === undefined
             ? ""
-            : // The pack's own text carries no bundle pointer (#1442): its source is the presentation model.
-              sourced(
-                w,
-                protocol.at === undefined
-                  ? "model:/qualityProtocol/note"
-                  : `bundle:${protocol.at}/note`,
-                protocol.note,
-              ),
+            : // The pack's own text carries no bundle pointer (#1442): it is marked as the pack's entry, and where the pack
+              // gives none the note is the presentation model's value.
+              protocol.at !== undefined
+              ? sourced(w, `bundle:${protocol.at}/note`, protocol.note)
+              : (w.section3("report.quality_note") ??
+                sourced(w, "model:/qualityProtocol/note", protocol.note)),
       };
       say(
         "quality",

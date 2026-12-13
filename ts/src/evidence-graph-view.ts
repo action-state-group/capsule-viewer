@@ -6752,7 +6752,7 @@ function receiptCoreOf(
  * the producer's own words and is set as text. The bundle says whether an act or payment is sealed: a page still on
  * "Not started" says none is, and the line says so beside the choice.
  */
-function drawYouChose(
+export function drawYouChose(
   root: HTMLElement,
   receipt: ReceiptCore | undefined,
   youChose: readonly string[] | undefined,
@@ -6769,7 +6769,7 @@ function drawYouChose(
   );
   const headline = root.querySelector<HTMLElement>("[data-headline]");
   if (phrases.length === 0 || headline === null) return;
-  const notStarted = headline.dataset["topLine"] === "all.not_started";
+  const notStarted = headline.dataset["topLine"] === "state.not_started";
   const box = element("div");
   box.dataset["youChose"] = "";
   for (const phrase of phrases) {
@@ -8388,7 +8388,11 @@ async function drawVerifiedContext(
     receipt === undefined || receipt.dealV1 === true
       ? null
       : v0TechnicalSlot(root, depth === "L2");
-  drawYouChose(root, receipt, options.youChose);
+  drawYouChose(
+    root,
+    receipt,
+    copyOf(options) === "shared" ? undefined : options.youChose,
+  );
   const coreSlot =
     receipt === undefined
       ? null

@@ -635,6 +635,17 @@ describe("the judge blind-checked, from the Result's x-human-regrades (#943)", (
     );
   });
 
+  it("calibration claims with no re-grade statement: the tile says not counted here as one figure, not not stated (review round 2)", async () => {
+    const source = withRegrades([
+      { alias: "r1", claim: ART5_S1, report: "s1.art5", label: "met" },
+      { alias: "r2", claim: ART5_S2, report: "s2.art5", label: "met" },
+    ]);
+    delete resultDoc(source)["x-human-regrades"];
+    const { bundle } = await sealEvidenceBundle(source);
+    const root = await draw(bundle);
+    expect(tiles(root).agreement).toBe(UNREAD);
+  });
+
   it("re-grades awaiting a summary never read as none", async () => {
     const source = withRegrades([], "rated_awaiting_summary");
     const doc = resultDoc(source);

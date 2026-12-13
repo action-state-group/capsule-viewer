@@ -2614,6 +2614,7 @@ function renderEuTiles(
   host: HTMLElement,
   model: ComplianceModel,
   w: Words,
+  hasCalibration = false,
 ): void {
   const tiles = el("div", "eu-tiles");
   tiles.dataset.section = "tiles";
@@ -2629,7 +2630,7 @@ function renderEuTiles(
     w.t("groups.eu.tile.sessions"),
   );
   const r = model.statements.regrades;
-  const agreement = agreementTile(r, w);
+  const agreement = agreementTile(r, w, hasCalibration);
   tile("agreement", agreement.value, agreement.label);
   const n = model.statements.bundleRecords;
   tile(
@@ -2654,6 +2655,7 @@ function renderEuTiles(
 function agreementTile(
   r: ComplianceRegrades | undefined,
   w: Words,
+  hasCalibration = false,
 ): { value: string; label: string } {
   const label = w.t("groups.eu.tile.agreement");
   // Who rated, and against what: a mock judge's verdicts are placeholders (#1353).
@@ -2692,7 +2694,16 @@ function agreementTile(
     value,
     label: named(label),
   });
-  if (r === undefined) return plain(w.t("groups.eu.not-stated"));
+  // No re-grade statement, but the blind-check tables below carry per-clause counts: the page cannot add them into one
+  // figure, which is not the same as the report saying nothing (review round 2).
+  if (r === undefined)
+    return plain(
+      w.t(
+        hasCalibration
+          ? "groups.eu.tile.agreement.unread"
+          : "groups.eu.not-stated",
+      ),
+    );
   if (r.compared > 0) {
     const vars = {
       k: modelText(w, r, "agreed", fmt(r.agreed), "number"),
@@ -3663,7 +3674,7 @@ export async function drawGroups(
   renderPins(sheet, model, w);
   levels.L0.append(sheet);
   renderReports(levels.L0, model, w);
-  renderEuTiles(levels.L0, model, w);
+  renderEuTiles(levels.L0, model, w, calibrationOf(result).length > 0);
 
   // L1, why: one card per decided obligation, the tests behind them, the
   // judge blind-checked, then the month day by day (#943). With views
