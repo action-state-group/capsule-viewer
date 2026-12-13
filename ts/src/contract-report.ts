@@ -404,6 +404,18 @@ export interface PageViews {
   readonly coreTitle?: boolean;
 }
 
+/**
+ * The browser tab is named for the report, not "Evidence Graph": the emitter's default title is replaced only when
+ * the report has a name of its own, and a title a producer chose is never replaced (capsule-viewer#1454 F6, #1457
+ * F11). It is the pack's own report name, known before any section is drawn.
+ */
+function nameTheTab(doc: Document, name: string | undefined): void {
+  if (doc.title !== DEFAULT_TAB_TITLE) return;
+  const text = name?.replace(/\s+/gu, " ").trim();
+  if (text !== undefined && text !== "") doc.title = text;
+}
+const DEFAULT_TAB_TITLE = "Evidence Graph";
+
 export async function renderContractReport(
   sealed: ResultRoot,
   input: ContractReportInput,
@@ -820,6 +832,15 @@ export async function renderContractReport(
   regions.L1.append(expandMarksIn(levels.L1));
   regions.L2.append(expandMarksIn(levels.L2));
   applyDepth({ ...levels, depth: regions.depth });
+  nameTheTab(
+    document,
+    w.section3("report.title") ??
+      (input.grouping === "groups"
+        ? w.t("groups.kicker")
+        : input.grouping === "lines"
+          ? w.t("lines.title")
+          : undefined),
+  );
 }
 
 /** The Outcomes report: the contract-report module, `lines`, default pack. Kept for callers of the card's old entry point. */
