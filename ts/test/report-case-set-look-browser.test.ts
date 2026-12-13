@@ -24,7 +24,12 @@ import { chromium, type Browser, type Page } from "playwright-core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { emitEvidenceGraphHtml } from "./helpers/eu-build.js";
 import { packifyEuPage } from "./helpers/eu-pack.js";
-import { launchChromium } from "./helpers/hang-ceiling.js";
+import {
+  launchChromium,
+  RENDERED_MARKER,
+  waitForDrawn,
+  waitForRendered,
+} from "./helpers/hang-ceiling.js";
 import { calibrationBundle, SUMMARY } from "./helpers/calibration-bundle.js";
 import { awaitingTwoWeeks } from "./helpers/awaiting-two-weeks.js";
 
@@ -154,7 +159,7 @@ describe.skipIf(executablePath === undefined)(
         opts as Obj,
       );
       let html = emitEvidenceGraphHtml(drawn.bundle, runtime, {
-        bootstrap: `renderEvidenceGraph(window.__BUNDLE__, document.getElementById("app"), undefined, ${JSON.stringify(drawn.options)});`,
+        bootstrap: `renderEvidenceGraph(window.__BUNDLE__, document.getElementById("app"), undefined, ${JSON.stringify(drawn.options)})${RENDERED_MARKER};`,
       });
       if (notice) {
         const at = html.indexOf("<body>") + "<body>".length;
@@ -173,11 +178,9 @@ describe.skipIf(executablePath === undefined)(
           violations.push(m.text());
       });
       await page.goto(pathToFileURL(file).href);
-      await page.waitForFunction(
-        () =>
-          document.querySelector("[data-refusal]") !== null ||
-          document.querySelector('[data-section="report-proofs"]') !== null,
-      );
+      // The render's own end, not the report module's first section: the
+      // core's sections (Technical details) mount after it (#1456).
+      await waitForRendered(page);
       return { page, violations, close: () => context.close() };
     }
 
@@ -490,7 +493,7 @@ describe.skipIf(executablePath === undefined)(
         const { page, close } = await open(notice, 1280, true);
         try {
           await showView(page, "day");
-          await page.waitForSelector("figure[data-view=calendar] table.cv-cal");
+          await waitForDrawn(page, "figure[data-view=calendar] table.cv-cal");
           return await page.evaluate(() => ({
             refusal:
               document.querySelector("[data-refusal]")?.textContent ?? null,
@@ -521,7 +524,7 @@ describe.skipIf(executablePath === undefined)(
         const { page, close } = await open(notice, 1280);
         try {
           await showView(page, "day");
-          await page.waitForSelector("figure[data-view=calendar] table.cv-cal");
+          await waitForDrawn(page, "figure[data-view=calendar] table.cv-cal");
           return await page.evaluate(() => {
             const cal = document.querySelectorAll(
               '[data-section="human-checks"]',
@@ -567,7 +570,7 @@ describe.skipIf(executablePath === undefined)(
         const { page, close } = await open(true, width);
         try {
           await showView(page, "day");
-          await page.waitForSelector("table.cv-cal td.cv-wk");
+          await waitForDrawn(page, "table.cv-cal td.cv-wk");
           const cells = await page.evaluate(() =>
             [...document.querySelectorAll<HTMLElement>("td.cv-wk")].map(
               (cell) => cell.innerText.replace(/\s+/gu, " ").trim(),
@@ -593,7 +596,7 @@ describe.skipIf(executablePath === undefined)(
         );
         try {
           await showView(page, "day");
-          await page.waitForSelector("[data-week-awaiting]");
+          await waitForDrawn(page, "[data-week-awaiting]");
           const seen = await page.evaluate(() => {
             const notes = [
               ...document.querySelectorAll<HTMLElement>("[data-week-awaiting]"),
@@ -639,7 +642,7 @@ describe.skipIf(executablePath === undefined)(
       );
       try {
         await showView(page, "day");
-        await page.waitForSelector("td.cv-wk .cv-wk-r");
+        await waitForDrawn(page, "td.cv-wk .cv-wk-r");
         const seen = await page.evaluate(() =>
           [...document.querySelectorAll<HTMLElement>("td.cv-wk .cv-wk-r")].map(
             (name) => {
@@ -696,7 +699,7 @@ describe.skipIf(executablePath === undefined)(
           await calibrationBundle(summary),
         );
         try {
-          await page.waitForSelector('[data-section="human-checks"]');
+          await waitForDrawn(page, '[data-section="human-checks"]');
           return await page.evaluate(() => {
             const cal = document.querySelector(
               '[data-section="human-checks"]',
@@ -760,7 +763,7 @@ describe.skipIf(executablePath === undefined)(
         const { page, close } = await open(true, 1280, eu);
         try {
           await showView(page, "day");
-          await page.waitForSelector("figure[data-view=calendar] table.cv-cal");
+          await waitForDrawn(page, "figure[data-view=calendar] table.cv-cal");
           const seen = await page.evaluate(() => {
             const figure = document.querySelector(
               "figure[data-view=calendar]",
