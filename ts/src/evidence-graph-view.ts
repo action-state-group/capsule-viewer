@@ -680,10 +680,13 @@ function witnessCheckWithheld(receipt: ReceiptCore | undefined): boolean {
  * The line for a witness check capsulectl made and reported withheld (#1463): said as its answer, with its reason where
  * it gives one, and that this page did not check it. A report with no witnessed member keeps WITNESS_NOT_CHECKED_LINE.
  */
-function withheldWitnessLine(book: BookWitness): string {
+function withheldWitnessLine(
+  book: BookWitness,
+  where: "banner" | "rung",
+): string {
   const reason = book.status === "verified" ? undefined : book.reason;
   return receiptWord(
-    `rung.book_witness_withheld.deal_v1${reason === undefined ? "" : ".reason"}`,
+    `${where === "banner" ? "rung.book_witness_banner_withheld" : "rung.book_witness_withheld"}.deal_v1${reason === undefined ? "" : ".reason"}`,
     reason === undefined ? {} : { reason },
   );
 }
@@ -6833,7 +6836,7 @@ function bookWitnessLine(book: BookWitness, shared = false): HTMLElement {
     // The x-deal-v1 receipt says it in the holder's own capsulectl's voice (#693 step 5, Sherlock2 on #790).
     const v1 = book.r1 === true ? ".deal_v1" : "";
     if (book.status === "withheld" && book.r1 === true)
-      line.textContent = withheldWitnessLine(book);
+      line.textContent = withheldWitnessLine(book, "rung");
     else if (book.witness === undefined)
       line.textContent = receiptWord(`${key}${v1}`);
     else
@@ -6856,7 +6859,12 @@ function bookWitnessLine(book: BookWitness, shared = false): HTMLElement {
         ? "rung.book_witnessed_not_listed"
         : "rung.book_witnessed"
     }${book.r1 === true ? ".deal_v1" : ""}${book.r1 === true && book.via !== undefined ? ".host" : ""}`,
-    { witness: "\u0001", utc: utcClock(book.at), at: "\u0000" },
+    {
+      witness: "\u0001",
+      utc: utcClock(book.at),
+      at: "\u0000",
+      via: book.via ?? "",
+    },
     (mark) => (mark === "\u0000" ? time : mention()),
   );
   line.dataset.bookWitness = "verified";
@@ -6869,7 +6877,11 @@ function bookWitnessLine(book: BookWitness, shared = false): HTMLElement {
       ["rung.book_witness.bounds", "bounds", book.atBounds],
     ] as const) {
       if (value === undefined) continue;
-      line.append(" ", receiptWord(key, { [name]: value }));
+      // Its own line: the fork check is not part of the time-stamp claim (Sherlock2, Buzz b5a2e2fe).
+      const own = element("span", receiptWord(key, { [name]: value }));
+      own.style.display = "block";
+      own.dataset.bookWitnessDetail = name;
+      line.append(own);
     }
   }
   return line;
@@ -7620,7 +7632,7 @@ async function drawVerifiedContext(
         ? VERIFICATION_BANNER_LINES.witnessCheckedByVerifier
         : witnessUnchecked
           ? receipt?.bookWitness?.status === "withheld"
-            ? withheldWitnessLine(receipt.bookWitness)
+            ? withheldWitnessLine(receipt.bookWitness, "banner")
             : WITNESS_NOT_CHECKED_LINE
           : said.line;
     bar = renderVerificationBanner(

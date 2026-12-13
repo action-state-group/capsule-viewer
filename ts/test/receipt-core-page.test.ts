@@ -32,8 +32,9 @@ const data = (name: string): string =>
 const json = (name: string): Obj => JSON.parse(data(name)) as Obj;
 const v1Entry = (report: Obj): Obj =>
   (report["extensions"] as Obj[]).find((e) => e["kind"] === "x-deal-v1")!;
-const WITHHELD_LINE =
-  "Your verifier checked for a time-stamp on your own book and reported it withheld. This page did not check it.";
+const WITHHELD_BANNER =
+  "The witness check was made; this page has no witness receipt to show for it.";
+const WITHHELD_LINE = "Witness check made, no receipt shown.";
 const withWitness = (report: Obj, witnessed: unknown): Obj => {
   v1Entry(report)["witnessed"] = witnessed;
   return report;
@@ -321,7 +322,7 @@ describe("the one witness line is the core's", () => {
     );
     const top = own.querySelector("[data-verify]")!.textContent;
     // The verifier did make the check, so the banner says that; "not checked here" is for a report with no answer (#1463).
-    expect(top).toBe(WITHHELD_LINE);
+    expect(top).toBe(WITHHELD_BANNER);
     expect(own.textContent).not.toContain("No outside witness has vouched");
     expect(own.textContent).not.toContain("only its producer vouches");
   });
@@ -337,12 +338,16 @@ describe("the one witness line is the core's", () => {
       }),
       { depth: "L2" },
     );
-    const said = `Your verifier checked for a time-stamp on your own book and reported it withheld: ${reason}. This page did not check it.`;
-    expect(own.querySelector("[data-verify]")!.textContent).toBe(said);
-    expect(own.querySelector('[data-rung="7"]')!.textContent).toContain(said);
+    // The banner and rung 7 say the check was made, then the report's reason word for word (Sherlock2, Buzz b5a2e2fe).
+    expect(own.querySelector("[data-verify]")!.textContent).toBe(
+      `${WITHHELD_BANNER} Reason: ${reason}`,
+    );
+    expect(own.querySelector('[data-rung="7"]')!.textContent).toContain(
+      `Witness check made, no receipt shown (see reason): ${reason}`,
+    );
     const row = own.querySelector('[data-trust-row="witnesses"]')!;
     expect(row.textContent).toContain(
-      `your verifier checked and reported it withheld: ${reason}`,
+      `witness check made, no receipt shown (see reason): ${reason}`,
     );
     expect(row.textContent).not.toContain("this copy carries no witness");
     // The reason is the report's own value, drawn from its source.
@@ -367,11 +372,18 @@ describe("the one witness line is the core's", () => {
         { depth: "L2" },
       );
       const rung = own.querySelector('[data-rung="7"]')!.textContent ?? "";
-      expect(rung).toContain("registered your host's log, not your own book");
+      expect(rung).toContain(
+        "The witness registered the host's log (via host log), not your own book directly.",
+      );
+      expect(rung.includes("on your own book")).toBe(false);
       expect(rung).toContain(
         `Fork check, as your verifier reported it: ${fork}.`,
       );
-      expect(rung.includes(bounds)).toBe(prefix);
+      expect(
+        rung.includes(
+          `This receipt covers your book only up to ${bounds}; later entries are not covered.`,
+        ),
+      ).toBe(prefix);
       const row =
         own.querySelector('[data-trust-row="witnesses"]')!.textContent ?? "";
       expect(row).toContain("host's log");

@@ -6390,7 +6390,7 @@
     // a stamp is filled only on the holder's own page, so it is never another party's relayed answer).
     var stampState = stamp.state === "filled" ? "passed" : stamp.state === "failed" ? "failed" : "not_checked";
     var stampKey = "deal.proof.witness." + (stamp.words || stamp.state);
-    var witnessText = stamp.state === "filled" ? this.timed(stampKey, stamp.at, { witness: stamp.witness }, stamp.at_src) : w(stampKey, stamp.witness !== undefined ? { witness: stamp.witness } : stamp.reason ? { reason: this.val(stamp.reason, stamp.reason_src, "text") } : {});
+    var witnessText = stamp.state === "filled" ? this.timed(stampKey, stamp.at, stamp.via ? { witness: stamp.witness, via: this.val(stamp.via, stamp.via_src, "text") } : { witness: stamp.witness }, stamp.at_src) : w(stampKey, stamp.witness !== undefined ? { witness: stamp.witness } : stamp.reason ? { reason: this.val(stamp.reason, stamp.reason_src, "text") } : {});
     // A check capsulectl made and reported withheld (#1463) has its row and says why; "not checked here" is only for none.
     var checkedWithheld = stamp.words === "open_checked" || stamp.words === "open_checked_no_reason";
     // Beside the page core the one witness line is the core's, and this row cites it (#489).
