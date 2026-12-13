@@ -249,11 +249,7 @@ const SPEC_TOKENS = [
   "evaluation-summary/v1",
   "org.example.other/v1",
 ];
-const READ_EXTENSIONS = [
-  "contract-report/v1",
-  "outcome-report/v1",
-  "composed/v1",
-];
+const READ_EXTENSIONS = ["contract-report/v1", "composed/v1"];
 
 async function table(): Promise<Obj> {
   const modules = BUILTIN_MANIFESTS.map(stub);

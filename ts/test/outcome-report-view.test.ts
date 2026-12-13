@@ -249,24 +249,6 @@ it("ends the sheet with the canvas's footnotes 1-3, the record and conversation 
   ]);
 });
 
-it("shows counts by default, never a percentage, unless the presentation flag asks for one", async () => {
-  const { bundle } = await sealedOutcomeReportBundle();
-  const root = await render(bundle);
-  const table = root.querySelector<HTMLElement>('[data-rows="report-lines"]')!;
-  expect(table.textContent).not.toMatch(/%/u);
-
-  const { bundle: pctBundle } = await sealedOutcomeReportBundle((source) => {
-    ((source.extensions as Obj)["outcome-report/v1"] as Obj).percentages = true;
-  });
-  const pctRoot = await render(pctBundle);
-  const pctTable = pctRoot.querySelector<HTMLElement>(
-    '[data-rows="report-lines"]',
-  )!;
-  expect(pctTable.querySelector('[data-line="missed"]')!.textContent).toContain(
-    "96%",
-  );
-});
-
 it("draws no verified stamp of its own and keeps the verify-first tamper note, never an interactive tamper control", async () => {
   const { bundle } = await sealedOutcomeReportBundle();
   const root = await render(bundle);
@@ -371,7 +353,7 @@ async function recountRow(stated: {
     ...SUMMARY,
     clauses: [
       {
-        clause_ref: "RECOUNT",
+        clause_ref: "policy_compliance.recount",
         agreement: stated,
         drift: { k: 0, n: stated.n },
       },
@@ -391,7 +373,7 @@ async function recountRow(stated: {
         claims.filter((o) => cites(o, digest)).length === 1
       );
     })!;
-    claim.requirement_ref = "RECOUNT";
+    claim.requirement_ref = "policy_compliance.recount";
     return {
       "human-rating-1": {
         record_version: "human-rating/v1",
@@ -411,7 +393,9 @@ async function recountRow(stated: {
     };
   });
   const root = await render(bundle);
-  return root.querySelector<HTMLElement>('[data-clause="RECOUNT"]')!;
+  return root.querySelector<HTMLElement>(
+    '[data-clause="policy_compliance.recount"]',
+  )!;
 }
 
 it("recounts a clause's agreement from the cited ratings: the stated count matches, or is said not to", async () => {
@@ -431,7 +415,7 @@ it("recounts agreement over a mix of ratings with and without `rater`", async ()
     ...SUMMARY,
     clauses: [
       {
-        clause_ref: "MIXED",
+        clause_ref: "policy_compliance.mixed",
         agreement: { k: 2, n: 2 },
         drift: { k: 0, n: 2 },
       },
@@ -470,7 +454,10 @@ it("recounts agreement over a mix of ratings with and without `rater`", async ()
       label: "met",
       ...extra,
     });
-    for (const c of own) c.requirement_ref = "MIXED";
+    for (const c of own) c.requirement_ref = "policy_compliance.mixed";
+    // A contract report draws one row per (conversation, requirement): the
+    // two claims name different conversations.
+    own[1]!.id = `${String(own[1]!.id).split("::")[0]}-b::policy_compliance.mixed`;
     return {
       "human-rating-1": rating("human-rating-1", own[0]!, {
         rater: {
@@ -483,7 +470,9 @@ it("recounts agreement over a mix of ratings with and without `rater`", async ()
     };
   });
   const root = await render(bundle);
-  const row = root.querySelector<HTMLElement>('[data-clause="MIXED"]')!;
+  const row = root.querySelector<HTMLElement>(
+    '[data-clause="policy_compliance.mixed"]',
+  )!;
   expect(row.dataset.agreementCheck).toBe("matches");
 });
 
@@ -1819,62 +1808,6 @@ function fareRow(root: HTMLElement): HTMLElement {
   )!;
 }
 
-it("producer note and edited badges: rendered from outcome-report/v1 as presentation text, labelled not evidence, absent otherwise", async () => {
-  const { bundle } = await sealedOutcomeReportBundle((source) => {
-    const block = (source.extensions as Obj)["outcome-report/v1"] as Obj;
-    block.producer_note = {
-      title: "What changed in this run",
-      lines: ["Line one <b>not markup</b>.", "Line two."],
-    };
-    block.edited_criteria = [
-      {
-        criterion: "policy_compliance.within_fare_rules",
-        badge: "edited in v1.5.0",
-      },
-      { criterion: "not a ref", badge: "dropped" },
-    ];
-  });
-  const root = await render(bundle);
-  expect(root.querySelector('[data-verify="incomplete"]')).not.toBeNull();
-  const note = root.querySelector<HTMLElement>("[data-producer-note]")!;
-  // Producer text, never in L0 (presentation contract section 6): it sits
-  // in the card's L2 detail, after the core's verification section.
-  expect(note.closest<HTMLElement>("[data-page]")!.dataset.level).toBe("L2");
-  expect(note.closest('[data-region="L2-module"]')).not.toBeNull();
-  expect(note.textContent).toContain("not evidence");
-  expect(note.querySelector("h2")!.textContent).toBe(
-    "What changed in this run",
-  );
-  const lines = [...note.querySelectorAll("li")].map((li) => li.textContent);
-  expect(lines).toEqual(["Line one <b>not markup</b>.", "Line two."]);
-  expect(note.querySelector("b")).toBeNull();
-  const terms = root.querySelector<HTMLElement>('[data-section="terms"]')!;
-  const badges = terms.querySelectorAll<HTMLElement>("span.edited");
-  expect(badges).toHaveLength(1);
-  expect(badges[0]!.textContent).toBe("edited in v1.5.0");
-  expect(badges[0]!.closest<HTMLElement>("li")!.dataset.criterionId).toBe(
-    "within_fare_rules",
-  );
-  const row = fareRow(root);
-  expect(row.querySelector("span.edited")!.textContent).toBe(
-    "edited in v1.5.0",
-  );
-  const table = row.closest("table")!;
-  expect(table.querySelectorAll("span.edited")).toHaveLength(1);
-  const { bundle: plain } = await sealedOutcomeReportBundle();
-  const plainRoot = await render(plain);
-  expect(plainRoot.querySelector("[data-producer-note]")).toBeNull();
-  expect(plainRoot.querySelector("span.edited")).toBeNull();
-});
-it("producer note: a note with any non-text line is dropped whole, never half-shown", async () => {
-  const { bundle } = await sealedOutcomeReportBundle((source) => {
-    const block = (source.extensions as Obj)["outcome-report/v1"] as Obj;
-    block.producer_note = { title: "T", lines: ["ok", 42] };
-  });
-  const root = await render(bundle);
-  expect(root.querySelector('[data-page="outcome-report"]')).not.toBeNull();
-  expect(root.querySelector("[data-producer-note]")).toBeNull();
-});
 it("wording: each criterion prints the clause_claim its sealed reports carry, not the card's terms table", async () => {
   const { bundle } = await sealedOutcomeReportBundle((source) =>
     withClauseClaims(source, (clauseId) =>

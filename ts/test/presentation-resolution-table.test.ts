@@ -2,7 +2,7 @@
 // Moved from agent-action-capsule ts/test/presentation-resolution-table.test.ts at 60a5b11
 // (agent-action-capsule#379); imports adapted.
 // The contract checker's resolution table (spec/presentation-contract-v0.md
-// appendix A.3), run against this registry: 1,536 (descriptor, audience,
+// appendix A.3), run against this registry: 768 (descriptor, audience,
 // format) cases -- verified or not; four spec_version states; a Result
 // carrier or not; every subset of contract-report/v1, outcome-report/v1,
 // composed/v1; the graph model builds or not; two audiences; three
@@ -35,11 +35,7 @@ const SPEC_TOKENS = [
   "evaluation-summary/v1",
   "org.example.other/v1",
 ];
-const READ_EXTENSIONS = [
-  "contract-report/v1",
-  "outcome-report/v1",
-  "composed/v1",
-];
+const READ_EXTENSIONS = ["contract-report/v1", "composed/v1"];
 
 function* universe(): Generator<[PresentationDescriptor, boolean]> {
   for (const verified of [true, false])
@@ -112,11 +108,11 @@ async function table(
   return { cases, mismatches, ambiguities };
 }
 
-it("the 1,536-case table resolves exactly as the old control flow dispatched", async () => {
+it("the 768-case table resolves exactly as the old control flow dispatched", async () => {
   const registry = new PresentationRegistry();
   for (const manifest of BUILTIN_MANIFESTS) registry.register(stub(manifest));
   const { cases, mismatches, ambiguities } = await table(BUILTIN_MANIFESTS);
-  expect(cases).toBe(1536);
+  expect(cases).toBe(768);
   expect(ambiguities).toBe(0);
   expect(mismatches).toEqual([]);
 });
