@@ -407,6 +407,11 @@ describe("the one witness line is the core's", () => {
       expect(own.querySelector("[data-banner-detail]")!.textContent).toContain(
         "Witnessed below is the host log's time-stamp, as your verifier checked it; what it covers is stated there.",
       );
+      // The line at the bottom says the host log's time-stamp too, not the book's (hand run H1).
+      expect(own.textContent).toContain(
+        "The host log's time-stamp shows it existed by then",
+      );
+      expect(own.textContent).not.toContain("Your book's time-stamp shows");
       // The drawer does not say the witness stamped the own book directly (review round 1).
       expect(row).toContain("not for your own book directly");
       expect(row).not.toContain("on your own book");

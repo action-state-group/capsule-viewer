@@ -5095,7 +5095,7 @@
   P.localKey = function (model) {
     if (model.audience === "audit") return "deal.local.audit";
     var book = this.ownPage(model) ? model.book_witnessed : null;
-    return book !== null && book !== undefined && book.status === "verified" ? "deal.local.stamped" : "deal.local";
+    return book !== null && book !== undefined && book.status === "verified" ? (book.reported === true && book.via !== null ? "deal.local.stamped.host" : "deal.local.stamped") : "deal.local";
   };
   P.rowDetail = function (row, model) {
     var bits = [];
