@@ -209,6 +209,7 @@
     "fact.item": "Item",
     "fact.quantity": "Quantity",
     "fact.price": "Price",
+    "fact.price.payment": "Amount invoiced when the deal was agreed",
     "fact.expect_close_by": "Expected to close by",
     "fact.asked.item": "You asked for (item)",
     "fact.asked.item.report": "The owner asked for (item)",

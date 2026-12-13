@@ -984,6 +984,28 @@ describe("a step the payer's report cites that this receipt does not carry (#146
       expect(item.textContent).not.toContain("NOT PRESENT");
   });
 
+  // The plugin seals terms.price_minor + currency "BTC" on a mesh deal's baseline: the amount invoiced when the deal was
+  // agreed (capsule-viewer#1466, Sherlock2's wording), never "Price" in the payer's "Why". Sealing terms into the
+  // fixture breaks its disclosure hashes (disclosure_mismatch), so this checks the label's route: the pack's words, and
+  // the core choosing them for a mesh payment and "Price" otherwise.
+  it("a mesh payment's baseline amount is labelled the amount invoiced when the deal was agreed", () => {
+    const pack = JSON.parse(
+      readFileSync(
+        resolve(import.meta.dirname, "../../go/receipt/wording-en.json"),
+        "utf8",
+      ),
+    ) as { entries: Record<string, string> };
+    expect(pack.entries["fact.price.payment"]).toBe(
+      "Amount invoiced when the deal was agreed",
+    );
+    expect(pack.entries["fact.price"]).toBe("Price");
+    const core = readFileSync(
+      resolve(import.meta.dirname, "../../go/receipt/receipt_core.js"),
+      "utf8",
+    );
+    expect(core).toContain('this.dealWord("fact.price")');
+  });
+
   it("the closure line names the links between records it checked", async () => {
     const root = await draw(mesh("mesh-payer-selected.bundle.json"));
     expect(text(root)).toContain(

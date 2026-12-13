@@ -4335,7 +4335,7 @@
       var worded = word("seller.fact." + name);
       if (truthy(worded)) return w("seller.fact." + name);
     }
-    return name === "deal_type" ? this.dealWord("fact.deal_type") : w("fact." + name);
+    return name === "deal_type" ? this.dealWord("fact.deal_type") : name === "price" ? this.dealWord("fact.price") : w("fact." + name);
   };
   // A mesh payment is no deal (#1372): the lines that would call it one have a ".payment" wording.
   P.dealWord = function (key) { return w(this.meshPayment ? key + ".payment" : key); };
