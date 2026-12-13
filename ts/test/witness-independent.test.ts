@@ -218,9 +218,9 @@ describe("the witness's directory entry on an x-deal-v1 keep page (#508)", () =>
       ],
       [
         "withheld",
-        "Witness time-stamp from Example Witness: not checked here: this copy carries no witness time-stamp",
-        "Witness time-stamp from Example Witness: not checked here: this copy carries no witness time-stamp",
-        "No time-stamp was reported for your book.",
+        "Witness time-stamp from Example Witness: witness check made, no receipt shown",
+        "Witness time-stamp from Example Witness: witness check made, no receipt shown",
+        "Witness check made, no receipt shown.",
       ],
     ];
     for (const [status, stamp, proof, line] of states)
@@ -320,7 +320,7 @@ describe("a witness the reader's directory marks as its own (u655)", () => {
       expect(checkRow(root), status).toContain(
         status === "failed"
           ? "could not confirm the witness's time-stamp"
-          : "No time-stamp was reported for your book.",
+          : "Witness check made, no receipt shown.",
       );
       expect(root.textContent, status).not.toContain(LINE_NOT_LISTED);
       root.remove();

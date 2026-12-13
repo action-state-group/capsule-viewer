@@ -5794,7 +5794,7 @@
     // A withheld answer on the x-deal-v1 page: capsulectl made the check and says it was withheld, with its reason where it
     // gives one (#1463); the page did not check it. Said apart from a report with no witnessed member ("not checked here").
     if (book.status === "withheld" && book.reported === true)
-      return { state: "open", words: book.reason !== null ? "open_checked" : "open_checked_no_reason", reason: book.reason, reason_src: at(S.book_witness, "/reason") };
+      return { state: "open", words: "open_checked" + (book.witness !== null ? "_named" + (book.independent === false ? "_not_listed" : "") : "") + (book.reason !== null ? "" : "_no_reason"), witness: book.witness !== null ? this.witnessMention(book, at(S.book_witness, "/witness")) : undefined, reason: book.reason, reason_src: at(S.book_witness, "/reason") };
     var state = book.status === "failed" ? "failed" : "open";
     // A failed or withheld time stamp names its witness where capsulectl names it, and says the same of its
     // directory entry.
@@ -6390,9 +6390,9 @@
     // a stamp is filled only on the holder's own page, so it is never another party's relayed answer).
     var stampState = stamp.state === "filled" ? "passed" : stamp.state === "failed" ? "failed" : "not_checked";
     var stampKey = "deal.proof.witness." + (stamp.words || stamp.state);
-    var witnessText = stamp.state === "filled" ? this.timed(stampKey, stamp.at, stamp.via ? { witness: stamp.witness, via: this.val(stamp.via, stamp.via_src, "text") } : { witness: stamp.witness }, stamp.at_src) : w(stampKey, stamp.witness !== undefined ? { witness: stamp.witness } : stamp.reason ? { reason: this.val(stamp.reason, stamp.reason_src, "text") } : {});
+    var witnessText = stamp.state === "filled" ? this.timed(stampKey, stamp.at, stamp.via ? { witness: stamp.witness, via: this.val(stamp.via, stamp.via_src, "text") } : { witness: stamp.witness }, stamp.at_src) : w(stampKey, Object.assign(stamp.witness !== undefined ? { witness: stamp.witness } : {}, stamp.reason ? { reason: this.val(stamp.reason, stamp.reason_src, "text") } : {}));
     // A check capsulectl made and reported withheld (#1463) has its row and says why; "not checked here" is only for none.
-    var checkedWithheld = stamp.words === "open_checked" || stamp.words === "open_checked_no_reason";
+    var checkedWithheld = String(stamp.words).indexOf("open_checked") === 0;
     // Beside the page core the one witness line is the core's, and this row cites it (#489).
     if (this.core && stamp.state !== "not_checked") witnessText = this.d.el("a", { href: "#" + this.core, "data-cites-core": "witness" }, [witnessText]);
     // A stamped witness row says who checked it and when, in one line (Sherlock2 on #790: "Public time-stamp · checked by your
