@@ -98,3 +98,13 @@ it("a negative sum draws from the zero line, with no negative size or opacity", 
       Number(bars[1]!.getAttribute("height")),
   ).toBeCloseTo(zero);
 });
+
+it("a one-day window reads as one date, a longer one as from to (#1460)", () => {
+  const w = DEFAULT_WORDS.lines;
+  expect(
+    w.t("chart.window.day", { from: "2025-06-05", to: "2025-06-05" }),
+  ).toBe("2025-06-05 (UTC)");
+  expect(w.t("chart.window", { from: "2025-06-05", to: "2025-06-06" })).toBe(
+    "2025-06-05 to 2025-06-06 (UTC)",
+  );
+});

@@ -1107,6 +1107,7 @@ export const LOCKED_ENTRIES: ReadonlySet<string> = new Set([
   "chart.population.one",
   "chart.population.other",
   "chart.window",
+  "chart.window.day",
   "chart.derived",
   "chart.not_run",
   "chart.no_cases",
