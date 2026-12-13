@@ -111,7 +111,7 @@ const ART50_S1 =
 
 // The tile for re-grades this page cannot count as one figure (#1454 F2): the tables below carry each clause's own.
 const UNREAD =
-  "not counted here; the blind-check tables give each clause's own count";
+  "not counted here as one figure";
 
 describe("the EU page's six blocks on the real eu-week case set (#943)", () => {
   const week = async (): Promise<HTMLElement> =>

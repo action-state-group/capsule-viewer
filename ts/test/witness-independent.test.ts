@@ -361,6 +361,23 @@ describe("a witness the reader's directory marks as its own (u655)", () => {
   });
 });
 
+describe("an x-deal-v0 copy's banner is frozen (#1463, review round 1)", () => {
+  it("a withheld witness answer keeps the old not-checked banner, not the v1 'check was made' line", async () => {
+    const registry = createPresentationRegistry();
+    for (const module of receiptModules()) registry.register(module);
+    const root = document.createElement("main");
+    document.body.append(root);
+    await renderEvidenceGraph(v0Copy(), root, undefined, {
+      depth: "L2",
+      registry,
+      verifierReport: v0Report({ status: "withheld" }),
+    });
+    const banner = root.querySelector("[data-verify]")?.textContent ?? "";
+    root.remove();
+    expect(banner).not.toContain("The witness check was made");
+  });
+});
+
 describe("the witness's directory entry on an x-deal-v0 keep copy (#508)", () => {
   const witnessRung = (host: HTMLElement): string =>
     host.querySelector('[data-rung="witness"]')?.textContent ?? "";

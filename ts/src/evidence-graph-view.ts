@@ -2375,7 +2375,10 @@ function selfWitnessedLine(receipt: ReceiptCore | undefined): HTMLElement {
   const line = element(
     "p",
     unchecked
-      ? WITNESS_NOT_CHECKED_LINE
+      ? receipt?.bookWitness?.status === "withheld" &&
+        receipt.bookWitness.r1 === true
+        ? withheldWitnessLine(receipt.bookWitness, "rung")
+        : WITNESS_NOT_CHECKED_LINE
       : "self-witnessed: no transparency-service receipt",
   );
   line.dataset.witness = unchecked ? "not-checked" : "self";
@@ -5689,6 +5692,13 @@ export interface RenderEvidenceGraphOptions {
    */
   readonly verifierReport?: unknown;
   /**
+   * What the holder chose, one full phrase for each answer ("you chose Buy anyway"), as `deal report --html` hands it
+   * over (evidencebook `capsulectlDealPage.you_chose`, capsule-viewer#1438). Drawn on the holder's own x-deal-v1 receipt
+   * only: a shared copy, a carried copy or any other page draws none of it. An empty list draws nothing, and does not
+   * say that no act is sealed (a standing intent seals an act with no choice).
+   */
+  readonly youChose?: readonly string[];
+  /**
    * A countersigned copy of the holder's own deal book and the countersigner
    * rows to resolve its signer under (`{bundle, countersigners}`), for an
    * x-deal-v1 copy capsulectl passed (#456). The page checks it itself
@@ -6737,6 +6747,44 @@ function receiptCoreOf(
   };
 }
 
+/**
+ * The holder's choices on their own x-deal-v1 receipt, one line each, straight under the headline (#1438). Each phrase is
+ * the producer's own words and is set as text. The bundle says whether an act or payment is sealed: a page still on
+ * "Not started" says none is, and the line says so beside the choice.
+ */
+function drawYouChose(
+  root: HTMLElement,
+  receipt: ReceiptCore | undefined,
+  youChose: readonly string[] | undefined,
+): void {
+  if (
+    receipt?.dealV1 !== true ||
+    receipt.ownPage !== true ||
+    receipt.shared ||
+    youChose === undefined
+  )
+    return;
+  const phrases = youChose.filter(
+    (phrase): phrase is string => typeof phrase === "string" && phrase !== "",
+  );
+  const headline = root.querySelector<HTMLElement>("[data-headline]");
+  if (phrases.length === 0 || headline === null) return;
+  const notStarted = headline.dataset["topLine"] === "all.not_started";
+  const box = element("div");
+  box.dataset["youChose"] = "";
+  for (const phrase of phrases) {
+    const line = element(
+      "p",
+      notStarted
+        ? `${phrase} ${receiptWord("receipt_page.you_chose.none_sealed")}`
+        : phrase,
+    );
+    line.dataset["youChoseLine"] = "";
+    box.append(line);
+  }
+  headline.after(box);
+}
+
 /** A receipt pack line the core draws, its `{placeholders}` filled. */
 function receiptWord(
   key: string,
@@ -7631,7 +7679,8 @@ async function drawVerifiedContext(
       copyOf(options) !== "shared"
         ? VERIFICATION_BANNER_LINES.witnessCheckedByVerifier
         : witnessUnchecked
-          ? receipt?.bookWitness?.status === "withheld"
+          ? receipt?.bookWitness?.status === "withheld" &&
+            receipt.bookWitness.r1 === true
             ? withheldWitnessLine(receipt.bookWitness, "banner")
             : WITNESS_NOT_CHECKED_LINE
           : said.line;
@@ -8339,6 +8388,7 @@ async function drawVerifiedContext(
     receipt === undefined || receipt.dealV1 === true
       ? null
       : v0TechnicalSlot(root, depth === "L2");
+  drawYouChose(root, receipt, options.youChose);
   const coreSlot =
     receipt === undefined
       ? null

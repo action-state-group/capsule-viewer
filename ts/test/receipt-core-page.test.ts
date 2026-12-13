@@ -52,6 +52,7 @@ async function page(
     depth?: "L0" | "L2";
     carrier?: "page" | "report";
     guestRun?: boolean;
+    youChose?: readonly string[];
   } = {},
 ): Promise<HTMLElement> {
   const registry = createPresentationRegistry();
@@ -68,6 +69,7 @@ async function page(
     registry,
     ...(report === undefined ? {} : { verifierReport: report }),
     ...(options.guestRun === true ? { guestRun: true } : {}),
+    ...(options.youChose === undefined ? {} : { youChose: options.youChose }),
   });
   return root;
 }
@@ -350,6 +352,12 @@ describe("the one witness line is the core's", () => {
       `witness check made, no receipt shown (see reason): ${reason}`,
     );
     expect(row.textContent).not.toContain("this copy carries no witness");
+    // Neither the row's state word nor the badge's say "not checked here" of a check that was made (review round 1).
+    expect(row.textContent).not.toContain("not checked here");
+    expect(row.textContent).toContain("witness check made, no receipt shown");
+    expect(
+      own.querySelector('[data-badge="witnesses"]')!.textContent,
+    ).not.toContain("not checked here");
     // The reason is the report's own value, drawn from its source.
     expect(row.querySelector("[data-src]")).not.toBeNull();
   });
@@ -387,6 +395,9 @@ describe("the one witness line is the core's", () => {
       const row =
         own.querySelector('[data-trust-row="witnesses"]')!.textContent ?? "";
       expect(row).toContain("host's log");
+      // The drawer does not say the witness stamped the own book directly (review round 1).
+      expect(row).toContain("not for your own book directly");
+      expect(row).not.toContain("on your own book");
       expect(row).toContain(fork);
       expect(row.includes(bounds)).toBe(prefix);
     }
@@ -829,5 +840,55 @@ describe("the record words on a mesh payment receipt (#1372)", () => {
       d.dispatchEvent(new Event("toggle"));
     }
     expect(deal.textContent).not.toContain("this payment's own records");
+  });
+});
+
+// capsule-viewer#1438: the holder's own receipt says what they chose, from evidencebook's you_chose array.
+describe("what the holder chose, on their own receipt (#1438)", () => {
+  const CHOSE = "you chose Buy <b>anyway</b>";
+  const lines = (root: HTMLElement): string[] =>
+    [...root.querySelectorAll("[data-you-chose-line]")].map(
+      (l) => l.textContent ?? "",
+    );
+  it("draws one line for each answer under the headline, as text, on the holder's own page", async () => {
+    const own = await page("keep-copy", json("keep-copy.verify.json"), {
+      youChose: [CHOSE, "you chose Hold"],
+    });
+    expect(lines(own).map((l) => l.split(" (no act")[0])).toEqual([
+      CHOSE,
+      "you chose Hold",
+    ]);
+    expect(own.querySelector("[data-you-chose] b")).toBeNull();
+    const headline = own.querySelector("[data-headline]")!;
+    expect(headline.nextElementSibling).toBe(
+      own.querySelector("[data-you-chose]"),
+    );
+  });
+  it("says no act or payment is sealed only from the page's own state, never from the list", async () => {
+    const own = await page("keep-copy", json("keep-copy.verify.json"), {
+      youChose: [CHOSE],
+    });
+    const notStarted =
+      own.querySelector<HTMLElement>("[data-headline]")!.dataset["topLine"] ===
+      "all.not_started";
+    expect(lines(own)[0]!.endsWith("(no act or payment sealed yet)")).toBe(
+      notStarted,
+    );
+  });
+  it("draws nothing for an empty list, a missing one or a copy shown to others", async () => {
+    for (const youChose of [undefined, [] as string[]]) {
+      const own = await page("keep-copy", json("keep-copy.verify.json"), {
+        ...(youChose === undefined ? {} : { youChose }),
+      });
+      expect(own.querySelector("[data-you-chose]")).toBeNull();
+    }
+    for (const carrier of ["page", "report"] as const) {
+      const shown = await page("keep-copy", json("keep-copy.verify.json"), {
+        carrier,
+        youChose: [CHOSE],
+      });
+      expect(shown.querySelector("[data-you-chose]")).toBeNull();
+      expect(shown.textContent).not.toContain("you chose");
+    }
   });
 });

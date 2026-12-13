@@ -4224,6 +4224,8 @@
       // reported name as a plain value, as their Python twin does.
       var named = tagging !== null && model.sources && model.sources.book_witness && book.witness !== null ? this.witnessMention(book, at(model.sources.book_witness, "/witness")) : book.witness;
       if (book.status === "verified") return this.timed(book.independent === false ? "rung.book_witnessed_not_listed" : "rung.book_witnessed", book.at, { witness: named, utc: utcClock(book.at) });
+      // An x-deal-v1 report's withheld answer says the check was made, with the report's reason (#1463).
+      if (book.status === "withheld" && book.reported === true) return w("rung.book_witness_withheld.deal_v1" + (book.reason !== null ? ".reason" : ""), book.reason !== null ? { reason: this.val(book.reason, at(model.sources.book_witness, "/reason"), "text") } : {});
       var bookKey = book.status === "failed" ? "rung.book_witness_failed" : "rung.book_witness_withheld";
       return book.witness !== null ? w(bookKey + (book.independent === false ? "_named_not_listed" : "_named"), { witness: named }) : w(bookKey);
     }
@@ -6412,7 +6414,7 @@
       // none, is the strip's circle tip's second line, so nothing it said is lost (hand run 0.36.0, F1).
       quiet: stampState === "not_checked" && stamp.witness === undefined && stamp.words !== "audit" && !checkedWithheld,
       note: stampState === "not_checked" && stamp.witness === undefined && stamp.words !== "audit" && !checkedWithheld ? w(stamp.state === "open" ? "deal.row.witnesses.what" : "deal.row.witnesses.none.more") : null,
-      stated: stamp.state === "open" });
+      stated: stamp.state === "open", checkedWithheld: checkedWithheld, viaHost: stamp.state === "filled" && !!stamp.via });
     var counter = this.countersigned(model);
     // The page checks a countersignature itself (its runtime classifies it, #456), so Countersigned is the one stamp that
     // fills as a disc (#481); a copy that covers only some of the records is a ring, never a fill: reported.
@@ -6479,10 +6481,10 @@
     var applyExtras = function (c) {
       var x = own(extras, c.key) ? extras[c.key] : null;
       // A row that was not checked opens to what the check would be and why it is not here, not to its state again.
-      if (c.key === "witnesses" && c.state === "not_checked") x = { detail: null, more: ["deal.row.witnesses.none.more"], cmd: null };
+      if (c.key === "witnesses" && c.state === "not_checked") x = { detail: null, more: [c.checkedWithheld ? "deal.row.witnesses.what" : "deal.row.witnesses.none.more"], cmd: null };
       // A stamp the holder's own verifier checked on the holder's own book opens to who checked it and what someone sent the file
       // can't do, the sense of rung.book_witnessed.deal_v1 (#823); "this page can't check it" is only for a row not checked.
-      if (c.key === "witnesses" && c.state === "passed") x = { detail: null, more: ["deal.row.witnesses.more.checked"], cmd: x === null ? null : x.cmd };
+      if (c.key === "witnesses" && c.state === "passed") x = { detail: null, more: [c.viaHost ? "deal.row.witnesses.more.checked.host" : "deal.row.witnesses.more.checked"], cmd: x === null ? null : x.cmd };
       // What a countersignature is, said for the state this copy is in: present and checked, partial, present but not checked here, or none ("has none" only for the detailed state open).
       if (c.key === "countersigned") x = { detail: null, more: [c.state === "passed" ? "deal.row.countersigned.more.passed" : c.state === "reported" ? "deal.row.countersigned.more.partial" : c.detail === "open" ? "deal.row.countersigned.more" : "deal.row.countersigned.more.unchecked"], cmd: "deal.row.countersigned.cmd", always: true };
       // A check the verifier gave no answer for opens to why it is not here, not to its state again.
@@ -6563,7 +6565,7 @@
           d.el("span", { class: "cv-rcpt-circle__label" }, [w("deal.badge." + c.badge)]),
         ]),
         // Under the label, where a check's circle says its state: the fact line's own words, read by a screen reader too.
-        isFact ? self.factWord(c, "cv-rcpt-sr") : srWord("deal.trust.state." + state),
+        isFact ? self.factWord(c, "cv-rcpt-sr") : srWord(c.checkedWithheld ? "deal.trust.state.witness_withheld" : "deal.trust.state." + state),
         // The hint names what opening the button shows; a fact's does not call it a check (Sherlock2 on #1034, part 3).
         srWord(isFact ? "deal.badge.tip.fact" : "deal.badge.tip"),
       ]);
@@ -6612,7 +6614,7 @@
           d.el("span", { class: "cv-rcpt-proof__label" + (c.stamp ? " cv-rcpt-stamp__text" : "") }, [c.title ? c.title : c.text]),
         ].concat(onFace ? inSummary : [])),
       ];
-      var more = (onFace ? [] : inSummary).concat(c.explain || [], c.command ? [d.el("pre", { class: "cv-rcpt-command" }, [d.el("code", { "data-command": "row" }, [w(c.command)])])] : [], [(!inSummary.length || c.line) && c.note ? d.el("span", { class: "cv-rcpt-proof__note" }, [c.note]) : d.el("span", { class: "cv-rcpt-proof__note" }, [w("deal.trust.state." + c.state)])]);
+      var more = (onFace ? [] : inSummary).concat(c.explain || [], c.command ? [d.el("pre", { class: "cv-rcpt-command" }, [d.el("code", { "data-command": "row" }, [w(c.command)])])] : [], [(!inSummary.length || c.line) && c.note ? d.el("span", { class: "cv-rcpt-proof__note" }, [c.note]) : d.el("span", { class: "cv-rcpt-proof__note" }, [w(c.checkedWithheld ? "deal.trust.state.witness_withheld" : "deal.trust.state." + c.state)])]);
       var parts = flat
         ? [d.el("div", { class: "cv-rcpt-proof__flat" }, [d.el("div", { class: "cv-rcpt-proof__head" }, head), d.el("div", { class: "cv-rcpt-proof__more" }, more)])]
         : [d.el("details", { class: "cv-rcpt-proof__details" }, [d.el("summary", { class: "cv-rcpt-proof__summary" }, head), d.el("div", { class: "cv-rcpt-proof__more" }, more)])];
