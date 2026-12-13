@@ -92,13 +92,19 @@ describe.skipIf(executablePath === undefined)(
       const { page, close } = await open(
         `const app = document.getElementById("app");
          app.innerHTML = '<section data-section="report-proofs">proofs</section>';
-         setTimeout(() => { app.insertAdjacentHTML("beforeend", '<section data-technical-details>details</section>'); }, 400);
-         setTimeout(() => { window.__RENDERED__ = true; }, 600);`,
+         window.__finish = () => setTimeout(() => {
+           app.insertAdjacentHTML("beforeend", '<section data-technical-details>details</section>');
+           window.__RENDERED__ = true;
+         }, 200);`,
       );
       try {
         // What the old wait returned on: the module's section, drawn first.
         await page.waitForSelector('[data-section="report-proofs"]');
         expect(await page.$("[data-technical-details]")).toBeNull();
+        // The rest of the render lands after the test has looked, however slow the machine is.
+        await page.evaluate(() =>
+          (window as unknown as { __finish: () => void }).__finish(),
+        );
         await waitForRendered(page);
         expect(await page.$("[data-technical-details]")).not.toBeNull();
       } finally {
