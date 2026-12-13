@@ -4370,11 +4370,14 @@
     var d = this.d, kit = this.kit, self = this;
     return d.el("ol", {}, ids.map(function (cid, k) {
       var step = stepIn(model, cid);
-      if ((step === null || step.disclosure === "not_present") && self.byDesignOmitted) return d.el("li", { "data-by-design": "" }, [d.el("span", {}, [w("step.not_carried")]), " ", d.el("span", { class: "cv-mono" }, [VS(cid, idAt ? idAt(k) : null)])]);
+      if (step === null && self.byDesignOmitted) return d.el("li", { "data-by-design": "" }, [d.el("span", {}, [w("step.not_carried")]), " ", d.el("span", { class: "cv-mono" }, [VS(cid, idAt ? idAt(k) : null)])]);
       if (step === null) return d.el("li", {}, [kit.disclosureBadge("not_present", disclosureSrc(cid)), " ", d.el("span", { class: "cv-mono" }, [VS(cid, idAt ? idAt(k) : null)])]);
       var S = step.sources || {};
       var line = step.line ? VS(step.line, S.line) : "";
       var at = step.at ? [self.timeEl(step.at, S.at), " · "] : "";
+      // A cited step the file does not carry keeps what the report's own entry says of it (its time and line), with the
+      // by-design words in place of the badge.
+      if (step.disclosure === "not_present" && self.byDesignOmitted) return d.el("li", { "data-step": cid, "data-by-design": "" }, [d.el("span", {}, [w("step.not_carried")]), " ", d.el("span", {}, [at, line]), " ", d.el("span", { class: "cv-mono" }, [VS(cid, idAt ? idAt(k) : null)])]);
       return d.el("li", { "data-step": cid }, [kit.disclosureBadge(step.disclosure, disclosureSrc(cid)), " ", d.el("span", {}, [at, line])]);
     }));
   };

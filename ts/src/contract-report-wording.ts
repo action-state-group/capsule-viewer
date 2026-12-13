@@ -901,6 +901,7 @@ export const LOCKED_ENTRIES: ReadonlySet<string> = new Set([
   "groups.eu.pin.suite",
   "groups.eu.pin.suite.name",
   "groups.eu.pin.judge.stated",
+  "groups.eu.statement.stated",
   "groups.eu.reports.uncompared",
   "groups.eu.reports.same.one",
   "groups.eu.reports.same.other",

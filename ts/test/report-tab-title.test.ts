@@ -8,7 +8,11 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { renderEvidenceGraph } from "./helpers/eu-pack.js";
-import { makeCaseSet } from "./helpers/case-set.js";
+import {
+  caseBundleId,
+  conversationsOf,
+  makeCaseSet,
+} from "./helpers/case-set.js";
 import { sealEvidenceBundle } from "./helpers/sealed-bundle.js";
 
 type Obj = Record<string, unknown>;
@@ -47,27 +51,40 @@ describe("the tab names the report (#1454 F6, #1457 F11)", () => {
 });
 
 describe("the tab carries the heading the page draws (#1454 F6, #1457 F11)", () => {
-  async function drawCaseSet(title: string | undefined): Promise<string> {
+  async function drawCaseSet(
+    title: string | undefined,
+  ): Promise<{ tab: string; heading: string | undefined }> {
     const source = testdata("outcome-report-bundle.json");
+    const conversations = conversationsOf(source);
     makeCaseSet(source, { from: "2025-06-01", to: "2025-06-30" });
     if (title !== undefined)
       (source.extensions as Obj)["presentation/v1"] = { title };
-    const { bundle } = await sealEvidenceBundle(source);
+    const { bundle, ids } = await sealEvidenceBundle(source);
+    // The days the cases were run: they make the report a whole month's.
+    const caseDays: Record<string, string> = {};
+    for (const c of conversations)
+      caseDays[ids[caseBundleId(c)]!] = "2025-06-03";
     document.title = "Evidence Graph";
     const root = document.body.appendChild(document.createElement("main"));
-    await renderEvidenceGraph(bundle, root);
-    return document.title;
+    await renderEvidenceGraph(bundle, root, undefined, { caseDays });
+    return {
+      tab: document.title,
+      heading: (
+        root.querySelector("header[data-presentation=header] h1") ??
+        root.querySelector("h1.inv-title")
+      )?.textContent?.trim(),
+    };
   }
 
   it("a case set with its own header title is named by that title", async () => {
-    expect(await drawCaseSet("Airline support")).toBe("Airline support");
+    const { tab, heading } = await drawCaseSet("Airline support");
+    expect(heading).toBe("Airline support");
+    expect(tab).toBe("Airline support");
   });
 
-  it("a case set without one is named by its report's heading", async () => {
-    const tab = await drawCaseSet(undefined);
-    expect(tab).not.toBe("Evidence Graph");
-    expect(document.querySelector("h1.inv-title")?.textContent?.trim()).toBe(
-      tab,
-    );
+  it("a whole month's report is named by its month title, the heading the page draws", async () => {
+    const { tab, heading } = await drawCaseSet(undefined);
+    expect(heading).toBe("Outcome report: conversations of June 2025");
+    expect(tab).toBe(heading);
   });
 });

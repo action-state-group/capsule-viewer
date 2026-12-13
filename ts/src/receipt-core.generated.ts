@@ -4373,11 +4373,14 @@ const root = {};
     var d = this.d, kit = this.kit, self = this;
     return d.el("ol", {}, ids.map(function (cid, k) {
       var step = stepIn(model, cid);
-      if ((step === null || step.disclosure === "not_present") && self.byDesignOmitted) return d.el("li", { "data-by-design": "" }, [d.el("span", {}, [w("step.not_carried")]), " ", d.el("span", { class: "cv-mono" }, [VS(cid, idAt ? idAt(k) : null)])]);
+      if (step === null && self.byDesignOmitted) return d.el("li", { "data-by-design": "" }, [d.el("span", {}, [w("step.not_carried")]), " ", d.el("span", { class: "cv-mono" }, [VS(cid, idAt ? idAt(k) : null)])]);
       if (step === null) return d.el("li", {}, [kit.disclosureBadge("not_present", disclosureSrc(cid)), " ", d.el("span", { class: "cv-mono" }, [VS(cid, idAt ? idAt(k) : null)])]);
       var S = step.sources || {};
       var line = step.line ? VS(step.line, S.line) : "";
       var at = step.at ? [self.timeEl(step.at, S.at), " · "] : "";
+      // A cited step the file does not carry keeps what the report's own entry says of it (its time and line), with the
+      // by-design words in place of the badge.
+      if (step.disclosure === "not_present" && self.byDesignOmitted) return d.el("li", { "data-step": cid, "data-by-design": "" }, [d.el("span", {}, [w("step.not_carried")]), " ", d.el("span", {}, [at, line]), " ", d.el("span", { class: "cv-mono" }, [VS(cid, idAt ? idAt(k) : null)])]);
       return d.el("li", { "data-step": cid }, [kit.disclosureBadge(step.disclosure, disclosureSrc(cid)), " ", d.el("span", {}, [at, line])]);
     }));
   };
@@ -8101,7 +8104,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "0cd85b1bb65f645ca07ff0bc39af05ae2ac6bdf62eeccdc167aac223f4243f12",
+      "script_sha256": "8eeca6075360a343fe1b1b9c977b086109203c03bbd026ac53989c20ba5e647f",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -8148,7 +8151,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "38c1a4e27fed5b8dca14a266db6af9ac5faa1f64806738db37fad1c276dae1d5",
+      "script_sha256": "1100de7ca6daac9ada13c8957161c13e2ce6a7d05c31f1ce66c2f38b7dcf1127",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -8194,7 +8197,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "c59e79e646091d1d70185fb1d5a329df32589c4404d4010da48229c397cb1f82",
+      "script_sha256": "0dafc727c3eab80ab604b8c94cf0442d329c2c68b3ad5713482f312cf88aea19",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -8242,7 +8245,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "1a3f34b73ea5f54b5572ed658d39d1213c9a72ea92fa5858c18eed6a71163235",
+      "script_sha256": "2ea9054c301bd89270da4b34c16e09d1ec77239f7630b91ef01098f20bac1236",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -8284,7 +8287,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "3ff6279307de575818a1266eb26773ac9db36bab8e77ddc599afaa61e1f573a0",
+      "script_sha256": "bd78533f74a032dbc9de3d1d38468afd9879f337bf0faf9f6de0d44a43f1faaf",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
