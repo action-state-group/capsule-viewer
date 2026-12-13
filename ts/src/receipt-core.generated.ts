@@ -4226,6 +4226,13 @@ const root = {};
       // Only the x-deal-v1 drawer (marked) names the witness through a mention; the frozen x-deal-v0 pages keep the
       // reported name as a plain value, as their Python twin does.
       var named = tagging !== null && model.sources && model.sources.book_witness && book.witness !== null ? this.witnessMention(book, at(model.sources.book_witness, "/witness")) : book.witness;
+      // A time-stamp the witness gave for the host's log says so, with the report's own fork and bounds words (#1462).
+      if (book.status === "verified" && book.reported === true && book.via !== null) {
+        var src = model.sources.book_witness, told = [this.timed(book.independent === false ? "rung.book_witnessed_not_listed.deal_v1.host" : "rung.book_witnessed.deal_v1.host", book.at, { witness: named, utc: utcClock(book.at), via: this.val(book.via, at(src, "/via"), "text") })];
+        if (book.forkDetection !== null) told.push(w("rung.book_witness.fork", { fork: this.val(book.forkDetection, at(src, "/fork_detection"), "text") }));
+        if (book.atBounds !== null) told.push(w("rung.book_witness.bounds", { bounds: this.val(book.atBounds, at(src, "/at_bounds"), "text") }));
+        return this.d.el("span", {}, told.reduce(function (out, t, i) { return i === 0 ? [t] : out.concat([" ", t]); }, []));
+      }
       if (book.status === "verified") return this.timed(book.independent === false ? "rung.book_witnessed_not_listed" : "rung.book_witnessed", book.at, { witness: named, utc: utcClock(book.at) });
       // An x-deal-v1 report's withheld answer says the check was made, with the report's reason (#1463).
       if (book.status === "withheld" && book.reported === true) return w("rung.book_witness_withheld.deal_v1" + (book.reason !== null ? ".reason" : ""), book.reason !== null ? { reason: this.val(book.reason, at(model.sources.book_witness, "/reason"), "text") } : {});
@@ -8070,7 +8077,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "3bedb3b6eeb86f47b2634ef00a8f6ce1fa461e69454eb19263d5680d1c703590",
+      "script_sha256": "899c3d812dba8e662e3963c9a4e6f0381c4116a6874f1fd4ed10dd041b11ed4c",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -8117,7 +8124,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "a7148f37ed390b5a0ab06db0625aeea52804659371cb7c6f6151c926bd4a687c",
+      "script_sha256": "f7118678ce66a6f5c97df29365089247d9126808141a3f60ed7a330afae4b81e",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -8163,7 +8170,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "8a00c09d42023bdd8a1ba7ba70d64a50a86a6757169a9f3680ca7e1cfa9f4735",
+      "script_sha256": "9a13b1a3ff3697de5bc634cb91e8d37a7ee506cee3bf283ab9d1a19f825424a3",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -8211,7 +8218,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "49df15c747eaeb95854a17846c2445f2aa4e6a9adcf372cf8c524bb47f68de98",
+      "script_sha256": "368150385ae21fce0b27c2a71c9d570f8dde32874cafc644698d8bbe87bd6f21",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -8253,7 +8260,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "6898f6292ee042dff15764218b9fc0bbdce4d622d3f1afc567d23b7cb3dc7344",
+      "script_sha256": "8190688c1d962fb2ec048eacdf04264c5678202cb0590bfbf1b8bd08ff625d71",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",

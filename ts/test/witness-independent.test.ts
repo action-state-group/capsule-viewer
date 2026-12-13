@@ -361,6 +361,25 @@ describe("a witness the reader's directory marks as its own (u655)", () => {
   });
 });
 
+describe("a receipt drawn on its own says a host-log time-stamp as the host's (#1462, review round 1)", () => {
+  it("names the via the report gave, with its fork and bounds words", async () => {
+    const host = await alone(
+      v1Copy(),
+      v1Report({
+        ...verified({}),
+        via: "registration endpoint",
+        fork_detection: "none: the host's own check",
+        at_bounds: "entry 7",
+      }),
+    );
+    const line = host.querySelector('[data-rung="witness"]')?.textContent ?? "";
+    expect(line).toContain("(via registration endpoint)");
+    expect(line).toContain("not your own book directly");
+    expect(line).toContain("Fork check, as your verifier reported it: none");
+    expect(line).toContain("only up to entry 7");
+  });
+});
+
 describe("an x-deal-v0 copy's banner is frozen (#1463, review round 1)", () => {
   it("a withheld witness answer keeps the old not-checked banner, not the v1 'check was made' line", async () => {
     const registry = createPresentationRegistry();

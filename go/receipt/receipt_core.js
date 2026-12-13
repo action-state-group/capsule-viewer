@@ -4223,6 +4223,13 @@
       // Only the x-deal-v1 drawer (marked) names the witness through a mention; the frozen x-deal-v0 pages keep the
       // reported name as a plain value, as their Python twin does.
       var named = tagging !== null && model.sources && model.sources.book_witness && book.witness !== null ? this.witnessMention(book, at(model.sources.book_witness, "/witness")) : book.witness;
+      // A time-stamp the witness gave for the host's log says so, with the report's own fork and bounds words (#1462).
+      if (book.status === "verified" && book.reported === true && book.via !== null) {
+        var src = model.sources.book_witness, told = [this.timed(book.independent === false ? "rung.book_witnessed_not_listed.deal_v1.host" : "rung.book_witnessed.deal_v1.host", book.at, { witness: named, utc: utcClock(book.at), via: this.val(book.via, at(src, "/via"), "text") })];
+        if (book.forkDetection !== null) told.push(w("rung.book_witness.fork", { fork: this.val(book.forkDetection, at(src, "/fork_detection"), "text") }));
+        if (book.atBounds !== null) told.push(w("rung.book_witness.bounds", { bounds: this.val(book.atBounds, at(src, "/at_bounds"), "text") }));
+        return this.d.el("span", {}, told.reduce(function (out, t, i) { return i === 0 ? [t] : out.concat([" ", t]); }, []));
+      }
       if (book.status === "verified") return this.timed(book.independent === false ? "rung.book_witnessed_not_listed" : "rung.book_witnessed", book.at, { witness: named, utc: utcClock(book.at) });
       // An x-deal-v1 report's withheld answer says the check was made, with the report's reason (#1463).
       if (book.status === "withheld" && book.reported === true) return w("rung.book_witness_withheld.deal_v1" + (book.reason !== null ? ".reason" : ""), book.reason !== null ? { reason: this.val(book.reason, at(model.sources.book_witness, "/reason"), "text") } : {});
