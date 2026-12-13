@@ -268,15 +268,14 @@ async function drawn(c: Case): Promise<Drawn> {
 }
 
 const problemsIn = (d: Drawn): string[] =>
-  d.regions
-    .flatMap((region) =>
-      check(
-        region,
-        d.inputs,
-        { ...d.inputs.words.entries },
-        reportAdapter(d.inputs),
-      ).map((p) => `${p.what} @ ${p.at}`),
-    );
+  d.regions.flatMap((region) =>
+    check(
+      region,
+      d.inputs,
+      { ...d.inputs.words.entries },
+      reportAdapter(d.inputs),
+    ).map((p) => `${p.what} @ ${p.at}`),
+  );
 
 /** The EU page with one judged report from a mock judge and the rest from a model (#1143): the line's two figures. */
 const EU_MIXED_JUDGES = {
