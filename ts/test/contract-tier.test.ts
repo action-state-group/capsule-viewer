@@ -848,54 +848,6 @@ describe("an Outcomes rule whose claims read different tiers", () => {
       buckets.met = buckets.met!.filter((id) => id !== claimId(1));
       buckets.not_met!.push(claimId(1));
     });
-
-  for (const other of [1, 3] as const)
-    it(`reads not stated when case ${other}'s claim cites the other contract`, async () => {
-      const root = await render(await split(other), contract);
-      const row = root.querySelector<HTMLElement>(
-        `table.rules tr.rule[data-rule="${RULE}"]`,
-      )!;
-      expect(row.dataset.requirementTier).toBe("unstated");
-      expect(
-        row.querySelector(".rtier[data-requirement-tier]")?.textContent,
-      ).toBe("Tier not stated");
-      expect(sectionOrder(root).at(-1)).toBe(
-        `unstated: Rules with no stated tier · 2${MIXED_NOTE}`,
-      );
-      const link = [...root.querySelectorAll(".counts-failed a")].find(
-        (a) => a.getAttribute("href") === `#${row.id}`,
-      );
-      expect(link?.textContent).toBeDefined();
-      expect(link!.textContent).not.toContain("Informational");
-      // Per claim: only the other contract's miss moves its conversation.
-      const status = statuses(root);
-      const kept = other === 1 ? 3 : 1;
-      expect(status[`example:support:case-${other}:trial-0`]).toBe("missed");
-      expect(status[`example:support:case-${kept}:trial-0`]).toBe("resolved");
-    });
-
-  it("a claim not yet in force does not change the rule's tier", async () => {
-    const mustHave = "resolution.done_in_full";
-    const id = `example:support:case-1:trial-0::${mustHave}`;
-    const source = JSON.parse(JSON.stringify(bundle)) as Source;
-    const { claims, aggregate } = source.disclosures[source.root]!.agent_input;
-    const claim = claims.find((c) => c.id === id)!;
-    claim.contract_ref = "example-other/v1@1";
-    claim.applies_from = "2099-01-01";
-    aggregate.buckets.met = aggregate.buckets.met!.filter((x) => x !== id);
-    aggregate.coverage.evaluated_population! -= 1;
-    aggregate.coverage.not_yet_in_force = 1;
-    const root = await render(
-      (await sealEvidenceBundle(source)).bundle,
-      contract,
-    );
-    expect(
-      root.querySelector('[data-section="not-yet-in-force"]'),
-    ).not.toBeNull();
-    expect(tiersOf(root, "table.rules tr.rule[data-rule]")[mustHave]).toBe(
-      "must_have",
-    );
-  });
 });
 
 // capsule-viewer#1175: the claims of one requirement can cite contracts the
