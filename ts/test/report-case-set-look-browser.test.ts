@@ -1917,5 +1917,38 @@ describe.skipIf(executablePath === undefined)(
         await context.close();
       }
     });
+
+    // capsule-viewer#1457 F1: on a phone each rule of "Results rule by rule" stacks, its counts under their column's
+    // name, so no count column is clipped off the screen and the rule's name keeps the page's width.
+    it("at 393 px the rule-by-rule table stacks: every count is in the window, headed by its column", async () => {
+      const { page, close } = await open(false, 393);
+      try {
+        const seen = await page.evaluate(() => {
+          const rows = [
+            ...document.querySelectorAll<HTMLElement>(
+              '[data-section="rules"] table.rules tr.rule',
+            ),
+          ];
+          return {
+            rows: rows.length,
+            outside: rows.flatMap((r) =>
+              [...r.querySelectorAll<HTMLElement>("td")]
+                .filter((td) => td.getBoundingClientRect().right > 394)
+                .map((td) => td.dataset.column ?? "name"),
+            ),
+            unheaded: rows.flatMap((r) =>
+              [...r.querySelectorAll<HTMLElement>("td.n")]
+                .filter((td) => (td.dataset.head ?? "") === "")
+                .map((td) => td.dataset.column ?? "?"),
+            ),
+          };
+        });
+        expect(seen.rows).toBeGreaterThan(0);
+        expect(seen.outside).toEqual([]);
+        expect(seen.unheaded).toEqual([]);
+      } finally {
+        await close();
+      }
+    }, 60_000);
   },
 );

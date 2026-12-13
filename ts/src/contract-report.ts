@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: BSD-3-Clause
+import { stripMarks } from "./history-marks.js";
 import { spotCheckGaps } from "./spot-check.js";
 import { registerCaseDays, type CaseDays } from "./case-day.js";
 import { markCaseTextWithheld } from "./case-text-withheld.js";
@@ -411,7 +412,11 @@ export interface PageViews {
  */
 function nameTheTab(doc: Document, name: string | undefined): void {
   if (doc.title !== DEFAULT_TAB_TITLE) return;
-  const text = name?.replace(/\s+/gu, " ").trim();
+  // Marked text carries the check's marks; a tab title is the words alone.
+  const text =
+    name === undefined
+      ? undefined
+      : stripMarks(name).replace(/\s+/gu, " ").trim();
   if (text !== undefined && text !== "") doc.title = text;
 }
 const DEFAULT_TAB_TITLE = "Evidence Graph";
