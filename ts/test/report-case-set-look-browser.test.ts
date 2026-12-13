@@ -22,7 +22,7 @@ import { gunzipSync } from "node:zlib";
 import { build } from "esbuild";
 import { chromium, type Browser, type Page } from "playwright-core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { emitEvidenceGraphHtml } from "../src/emitter.js";
+import { emitEvidenceGraphHtml } from "./helpers/eu-build.js";
 import { packifyEuPage } from "./helpers/eu-pack.js";
 import { launchChromium } from "./helpers/hang-ceiling.js";
 import { calibrationBundle, SUMMARY } from "./helpers/calibration-bundle.js";

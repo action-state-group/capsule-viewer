@@ -240,7 +240,7 @@ export function runtimeRefusal(
 }
 
 // ---------------------------------------------------------------------------
-// table.json: appendix A.3's 1,536 cases
+// table.json: appendix A.3's 768 cases
 // ---------------------------------------------------------------------------
 
 const SPEC_TOKENS = [
@@ -852,22 +852,11 @@ function registrationCases(): RegistrationCase[] {
   for (const [id, field, token] of [
     ["aac.builtin.result/v0", "extensions", "contract-report/v1"],
     [
-      "aac.builtin.result-outcome-report/v0",
-      "extensions",
-      "contract-report/v1",
-    ],
-    [
       "aac.builtin.result-contract-report/v0",
       "profiles",
       "spec_version:report/v1",
     ],
-    ["aac.builtin.result/v0", "extensions", "outcome-report/v1"],
     [ID_GRAPH, "profiles", "result_version:evidence-result-v0"],
-    [
-      "aac.builtin.result-outcome-report/v0",
-      "profiles",
-      "spec_version:report/v1",
-    ],
   ] as const) {
     const mutated = dropForbid(id, field, token);
     const slug = `${id.replace(/^aac\.builtin\.|\/v0$/gu, "")}-${token.replace(/[^a-z0-9]+/gu, "-")}`;

@@ -24,7 +24,6 @@ import {
 import {
   ID_CONTRACT_REPORT,
   ID_GRAPH,
-  ID_OUTCOME,
   ID_RESULT,
   legacyOverDescriptor,
   REFUSAL,
@@ -141,11 +140,8 @@ function dropForbid(
 
 it.each([
   [ID_RESULT, "extensions", "contract-report/v1"],
-  [ID_OUTCOME, "extensions", "contract-report/v1"],
   [ID_CONTRACT_REPORT, "profiles", "spec_version:report/v1"],
-  [ID_RESULT, "extensions", "outcome-report/v1"],
   [ID_GRAPH, "profiles", "result_version:evidence-result-v0"],
-  [ID_OUTCOME, "profiles", "spec_version:report/v1"],
 ] as const)(
   "MUTANT: without %s forbidding %s %s, registration refuses the set and the table meets an ambiguity",
   async (id, field, token) => {
