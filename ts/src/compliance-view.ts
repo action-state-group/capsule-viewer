@@ -2442,11 +2442,21 @@ function renderPins(host: HTMLElement, model: ComplianceModel, w: Words): void {
   );
   effect.dataset.inEffect = st.inEffectOn;
   const deployer = el("div", "deployer");
-  deployer.dataset.deployer = "not-stated";
+  // The producer's own `x-deployment` statement, which no sealed record
+  // checks (module spec §2): it reads as the producer's, never from a file
+  // name, host or signer key (a signer says who sealed, not who deployed).
+  deployer.dataset.deployer =
+    st.deployer === undefined ? "not-stated" : "producer-stated";
   deployer.append(
     el("span", "pk", w.t("groups.eu.deployer")),
     " ",
-    el("span", "pv", w.t("groups.eu.not-stated-producer")),
+    el(
+      "span",
+      "pv",
+      st.deployer === undefined
+        ? w.t("groups.eu.not-stated-producer")
+        : modelText(w, st, "deployer", st.deployer),
+    ),
   );
   meta.append(deployer, effect);
   host.append(meta);
@@ -2477,10 +2487,18 @@ function renderPins(host: HTMLElement, model: ComplianceModel, w: Words): void {
               ),
             }),
     ),
-    // The agent's name is only inside each case's own bundle, which a page
-    // never opens for a case sealed with its payloads withheld
-    // (case-nested.ts): not stated here.
-    pin(w, "agent", undefined, "groups.eu.not-stated-producer"),
+    // The agent's name is the producer's `x-deployment` statement; it is
+    // otherwise only inside each case's own bundle, which a page never opens
+    // for a case sealed with its payloads withheld (case-nested.ts): not
+    // stated here.
+    pin(
+      w,
+      "agent",
+      st.agentUnderTest === undefined
+        ? undefined
+        : modelText(w, st, "agentUnderTest", st.agentUnderTest),
+      "groups.eu.not-stated-producer",
+    ),
     pin(
       w,
       "judge",
