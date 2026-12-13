@@ -4,7 +4,7 @@
 // The contract checker's resolution table (spec/presentation-contract-v0.md
 // appendix A.3), run against this registry: 768 (descriptor, audience,
 // format) cases -- verified or not; four spec_version states; a Result
-// carrier or not; every subset of contract-report/v1, outcome-report/v1,
+// carrier or not; every subset of contract-report/v1 and
 // composed/v1; the graph model builds or not; two audiences; three
 // formats. Each must resolve to the module the old if-chain picked
 // (legacyOverDescriptor, which presentation-oracle.test.ts ties to the real

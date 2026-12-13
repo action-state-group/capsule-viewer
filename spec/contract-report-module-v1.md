@@ -301,8 +301,8 @@ supplying every word. The earlier kinds' blocks (`outcome-report/v1`, `eu-ai-act
 `eu-ai-act-obligations-report/v2`) are no longer read: such a block never selects a layout and the
 verification page lists it as not interpreted. A Result that carries one and no pack-laid-out
 `contract-report/v1` block draws the generic report. A pack that names `lines` or `groups` over a
-Result whose claims do not all fit one card (they cite several contracts, or a claim is not a
-requirement claim the card can place) draws the built-in Result page, which lists every claim by
+Result whose claims do not all fit one card (they cite several contracts, other than the paired
+calibration claims of the one contract, or a claim is not a requirement claim the card can place) draws the built-in Result page, which lists every claim by
 verdict, instead: a card never merges a claim into another or leaves one out.
 
 **Missing words.** Each layer is checked on its own (PC §7.4), and a refused layer contributes no

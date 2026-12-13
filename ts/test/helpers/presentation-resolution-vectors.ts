@@ -469,7 +469,7 @@ function registrationCases(): RegistrationCase[] {
     {
       id: "builtin",
       description:
-        "The seven built-in page manifests under the reference runtime: all registered; one probe per page shape.",
+        "The five built-in page manifests under the reference runtime: all registered; one probe per page shape.",
       manifests: BUILTIN_MANIFESTS,
       probes: builtinProbes,
     },

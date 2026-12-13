@@ -1041,7 +1041,7 @@ CONTRACT_REPORT_MODULE = Move(
         ),
         (
             '`contract-report/v1` block draws the generic report.',
-            '`contract-report/v1` block draws the generic report. A pack that names `lines` or `groups` over a\nResult whose claims do not all fit one card (they cite several contracts, or a claim is not a\nrequirement claim the card can place) draws the built-in Result page, which lists every claim by\nverdict, instead: a card never merges a claim into another or leaves one out.',
+            '`contract-report/v1` block draws the generic report. A pack that names `lines` or `groups` over a\nResult whose claims do not all fit one card (they cite several contracts, other than the paired\ncalibration claims of the one contract, or a claim is not a requirement claim the card can place) draws the built-in Result page, which lists every claim by\nverdict, instead: a card never merges a claim into another or leaves one out.',
             'capsule-viewer#97, #55 (a card never drops a claim)',
         ),
     ],
