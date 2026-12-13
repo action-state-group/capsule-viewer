@@ -76,11 +76,11 @@ describe.skipIf(executablePath === undefined)(
       });
       // Each body is built after its toggle, so wait for what is measured.
       await page
-        .locator('table.pft tbody td, [data-section="session-proofs"] .asv')
+        .locator('table.crit.pft tbody td, [data-section="session-proofs"] .asv')
         .first()
         .waitFor();
       if (process.env.PROOFS_SHOT !== undefined) {
-        const table = page.locator("table.pft, [data-section=session-proofs]");
+        const table = page.locator("table.crit.pft, [data-section=session-proofs]");
         await table.first().evaluate((e) => e.scrollIntoView());
         await page.screenshot({
           path: `${process.env.PROOFS_SHOT}/${week}-${width}.png`,
@@ -91,7 +91,7 @@ describe.skipIf(executablePath === undefined)(
 
     const measure = (page: Page) =>
       page.evaluate(() =>
-        [...document.querySelectorAll<HTMLElement>("table.pft")].map((t) => {
+        [...document.querySelectorAll<HTMLElement>("table.crit.pft")].map((t) => {
           const box = t.parentElement!;
           const heads = [...t.querySelectorAll("th")].map((h) => h.textContent);
           return {
@@ -144,7 +144,7 @@ describe.skipIf(executablePath === undefined)(
     it("wraps a long column head at 393 px", async () => {
       const page = await open("airline-case-set-week", 393);
       const hidden = await page.evaluate(() => {
-        const cell = document.querySelector<HTMLElement>("table.pft td.n")!;
+        const cell = document.querySelector<HTMLElement>("table.crit.pft td.n")!;
         cell.dataset.head = "probability of the sealed verdict ".repeat(4);
         const box = cell.closest("table")!.parentElement!;
         return box.scrollWidth - box.clientWidth;
@@ -173,7 +173,7 @@ describe.skipIf(executablePath === undefined)(
       "leaves the EU week's session Proofs unchanged at %i px",
       async (width) => {
         const page = await open("eu-case-set-week", width);
-        expect(await page.locator("table.pft").count()).toBe(0);
+        expect(await page.locator("table.crit.pft").count()).toBe(0);
         expect(
           await page.evaluate(() => {
             const proofs = document.querySelector<HTMLElement>(

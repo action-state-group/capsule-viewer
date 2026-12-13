@@ -863,7 +863,8 @@ export function withTrustRows(
           ?.dataset.rungStatus?.split(" ") ?? []
       ).includes(word);
     const id = row.dataset.trustRow ?? "";
-    if (state === "not-checked" || state === "reported") {
+    // "none" (no witness receipt in the file) is still a check this page did not run, so the line counts it as before.
+    if (state === "not-checked" || state === "reported" || state === "none") {
       if (!counted("NOT_CHECKED") && !listed.notChecked.includes(id))
         notChecked += 1;
     } else if (

@@ -1395,7 +1395,8 @@ describe.skipIf(executablePath === undefined)(
       {
         name: "the airline case-set week",
         page: () => [true, 393],
-        scrollers: ["div.tscroll:has(> table.rules)"],
+        // The rule-by-rule table stacks on a phone (#1457 F1), so nothing in this page scrolls sideways.
+        scrollers: [],
         sum: false,
       },
       {
@@ -1795,46 +1796,56 @@ describe.skipIf(executablePath === undefined)(
     }, 120_000);
 
     it("at 393 px a report drawn again into a page whose body keeps its size gets its cue before the reader does anything (#994)", async () => {
-      const { page, close } = await open(true, 393);
+      const { page, close } = await open(
+        true,
+        393,
+        false,
+        euWeekBundle,
+        euWeekOptions,
+      );
       try {
-        const cue = await page.evaluate(
-          async (opts) => {
-            const frames = (): Promise<void> =>
-              new Promise((r) =>
-                requestAnimationFrame(() => requestAnimationFrame(() => r())),
-              );
-            // a fixed-size host: the body's own box does not change
-            document.body.style.height = "900px";
-            document.body.style.overflow = "auto";
-            await frames();
-            const fresh = document.createElement("div");
-            fresh.id = "app";
-            document.getElementById("app")!.replaceWith(fresh);
-            await frames();
-            const host = window as unknown as {
-              __BUNDLE__: unknown;
-              renderEvidenceGraph: (
-                b: unknown,
-                e: Element,
-                v: undefined,
-                o: unknown,
-              ) => Promise<unknown>;
-            };
-            await host.renderEvidenceGraph(
-              host.__BUNDLE__,
-              fresh,
-              undefined,
-              opts,
+        await page.evaluate(async (opts) => {
+          const frames = (): Promise<void> =>
+            new Promise((r) =>
+              requestAnimationFrame(() => requestAnimationFrame(() => r())),
             );
-            await frames();
-            return (
-              document.querySelector<HTMLElement>(
-                "div.tscroll:has(> table.rules)",
-              )?.dataset.scrollCue ?? null
-            );
-          },
-          packifyEuPage(bundle, options as Obj).options,
-        );
+          // a fixed-size host: the body's own box does not change
+          document.body.style.height = "900px";
+          document.body.style.overflow = "auto";
+          await frames();
+          const fresh = document.createElement("div");
+          fresh.id = "app";
+          document.getElementById("app")!.replaceWith(fresh);
+          await frames();
+          const host = window as unknown as {
+            __BUNDLE__: unknown;
+            renderEvidenceGraph: (
+              b: unknown,
+              e: Element,
+              v: undefined,
+              o: unknown,
+            ) => Promise<unknown>;
+          };
+          await host.renderEvidenceGraph(
+            host.__BUNDLE__,
+            fresh,
+            undefined,
+            opts,
+          );
+          await frames();
+        }, packifyEuPage(euWeekBundle, euWeekOptions).options);
+        // The week's charts sit in the By day view: the cue is on its table once shown, with no scrolling by the reader.
+        await showView(page, "day");
+        const cue = await page.evaluate(async () => {
+          await new Promise<void>((r) =>
+            requestAnimationFrame(() => requestAnimationFrame(() => r())),
+          );
+          return (
+            document.querySelector<HTMLElement>(
+              ".cv-charts figure.cv-view > .cv-view-table:not(:has(> table.cv-cal))",
+            )?.dataset.scrollCue ?? null
+          );
+        });
         expect(cue).toBe("right");
       } finally {
         await close();
