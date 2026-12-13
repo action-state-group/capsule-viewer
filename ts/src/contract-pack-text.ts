@@ -10,7 +10,6 @@ import {
   readContractReport,
   type ResultRoot,
 } from "@action-state-group/agent-action-capsule";
-import { readOutcomeReportPresentation } from "./outcome-report-presentation.js";
 import type {
   CompliancePresentation,
   ComplianceFinding,
@@ -55,8 +54,7 @@ export async function packChoice(
   bundle: unknown,
 ): Promise<PackChoice | undefined> {
   // Only a bundle that opted into contract-report/v1, as the registry reads
-  // it, reaches the module a pack can take over; an earlier card keeps its own
-  // layout.
+  // it, reaches the module a pack can take over.
   if (wording === undefined || !readContractReport(bundle)) return undefined;
   let pack: WordingPack;
   try {
@@ -68,8 +66,6 @@ export async function packChoice(
   const grouping = declaredGrouping(pack);
   if (
     grouping === undefined ||
-    (pack.entries["report.contract_ref"] === undefined &&
-      readOutcomeReportPresentation(bundle) !== undefined) ||
     wordingProblems(pack, DEFAULT_PACKS[grouping]).length > 0
   )
     return undefined;

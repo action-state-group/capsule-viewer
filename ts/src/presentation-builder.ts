@@ -26,12 +26,10 @@ import {
 } from "./contract-report-wording.js";
 import {
   CONTRACT_REPORT_MANIFEST,
-  contractReportGroupingOf,
   createPresentationRegistry,
   renderEvidenceGraph,
 } from "./evidence-graph-view.js";
 import { jcs, sha256Hex } from "@action-state-group/agent-action-capsule";
-import { BUILTIN_MANIFEST_RESULT_OUTCOME_REPORT } from "./builtin-manifests.js";
 import {
   bundleVerified,
   manifestProblems,
@@ -465,17 +463,6 @@ export async function checkContract(
 }
 
 /**
- * The contract-report grouping each earlier display card draws, by module
- * id. The contract-report module (CONTRACT_REPORT_MANIFEST) draws the
- * grouping its bundle's data supports (`contractReportGroupingOf`).
- */
-const CONTRACT_REPORT_GROUPINGS: Readonly<
-  Record<string, ContractReportGrouping>
-> = {
-  [BUILTIN_MANIFEST_RESULT_OUTCOME_REPORT.id]: "lines",
-};
-
-/**
  * Refuse a wording pack that does not fit the report the registry selected,
  * naming every problem: the check `render-report.mjs` runs, and the one the
  * page would otherwise fail on with no reason ("presentation-failed"). A
@@ -486,13 +473,9 @@ async function checkWordingFits(
   module: string | null,
   bundle: unknown,
 ): Promise<void> {
-  const fallback =
-    module === CONTRACT_REPORT_MANIFEST.id
-      ? contractReportGroupingOf(bundle)
-      : module === null || !Object.hasOwn(CONTRACT_REPORT_GROUPINGS, module)
-        ? undefined
-        : CONTRACT_REPORT_GROUPINGS[module];
-  if (fallback === undefined) return;
+  // The generic layout, unless the pack names another (below).
+  const fallback: ContractReportGrouping = "generic";
+  if (module !== CONTRACT_REPORT_MANIFEST.id) return;
   let pack;
   try {
     pack = await checkWordingPackInput(wording);
@@ -502,10 +485,7 @@ async function checkWordingFits(
     throw e;
   }
   // On a contract report the pack names the layout (module spec section 3).
-  const grouping =
-    module === CONTRACT_REPORT_MANIFEST.id
-      ? ((await packChoice(wording, bundle))?.grouping ?? fallback)
-      : fallback;
+  const grouping = (await packChoice(wording, bundle))?.grouping ?? fallback;
   const problems = wordingProblems(pack, DEFAULT_PACKS[grouping]);
   if (problems.length > 0)
     throw new PresentationBuildError(
