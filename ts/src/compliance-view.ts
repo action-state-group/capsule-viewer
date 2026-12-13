@@ -2719,7 +2719,10 @@ function agreementTile(
     )
   )
     return plain(w.t("groups.eu.tile.agreement.uncompared"));
-  return plain(w.t("groups.eu.not-stated"));
+  // Re-grades are present but this page cannot count them as one figure (one is withheld or unreadable here, a stated
+  // pair is refused, or the state is unknown): the blind-check tables below still give each clause's own count, so the
+  // tile says it is not counted here, never that the page states nothing (#1454 F2).
+  return plain(w.t("groups.eu.tile.agreement.unread"));
 }
 
 /** The id of an obligation's first heading in the tests table, where its card's drill lands. */

@@ -758,6 +758,7 @@
     "groups.eu.tile.agreement.none": "no re-grades yet",
     "groups.eu.tile.agreement.uncounted": "not counted yet",
     "groups.eu.tile.agreement.uncompared": "no comparable pair",
+    "groups.eu.tile.agreement.unread": "not counted here; the blind-check tables give each clause's own count",
     "groups.eu.tile.records": "Sealed records in this bundle",
     "groups.eu.cards.h": "Obligations in scope",
     "groups.eu.cards.lede": "Each obligation in effect on {date} that at least one conversation was decided on: when it applies, the words a rule can't capture, and how each row is checked. Open a row's conversations to read them. That date is when this Result was generated, so an obligation that began after a conversation is still counted against it.",

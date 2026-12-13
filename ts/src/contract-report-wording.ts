@@ -893,6 +893,7 @@ export const LOCKED_ENTRIES: ReadonlySet<string> = new Set([
   // two tiers read as one.
   "groups.eu.not-stated",
   "groups.eu.not-stated-producer",
+  "groups.eu.tile.agreement.unread",
   "groups.eu.reports.absent",
   "groups.eu.reports.lede",
   // The producer's own x- statements no sealed record checks (module spec
@@ -1743,9 +1744,9 @@ export interface WordingSource {
 export const DEFAULT_PACK_SHA256: Readonly<
   Record<ContractReportGrouping, string>
 > = Object.freeze({
-  lines: "577f533d1c05a644c5908cae7290799326187fdafeff398f34141aec625e78d0",
-  groups: "86ba64e3e187ff42a079de0e87c31a78d744111459ef7641caef4dfa74131c13",
-  generic: "bf26e7b245bf96ccc7e92b145dbb424110c7e81ee4cab923b1097eb9c76f837a",
+  lines: "3eb6e852fc3b33fb3eda8a18a63199b052f89e10af0b756e687988b2383e3732",
+  groups: "f54fc3cee4f9ded9227e7723c5d94e85306f05e109e027109d354829e4a3b27b",
+  generic: "21bb37b16552c93587845e4e3720a4e68bc45c50c9dc00405d6c314b5b917d11",
 });
 
 export interface Words {

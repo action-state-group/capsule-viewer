@@ -218,6 +218,9 @@ function coreTableReflowCss(prefix: string): string {
   const t = `${prefix}.cc table.grid.sum`;
   // The cards' own list in each view (capsule-viewer#801), outside the table.
   const c = `${prefix}.cc [data-view-conversations]`;
+  // The blind checks' tables (report-calibration.ts, class `hct pft`) stack as the outcome page's do (#1454 F1): the
+  // outcome page's rule is scoped to `.oi`, so a table on the EU frame was clipped at the card's edge on a phone.
+  const b = `${prefix}.cc table.hct.pft`;
   return `@media screen and (max-width:600px){
 ${t}{display:block;max-width:none;overflow:visible}
 ${t} > thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -231,6 +234,12 @@ ${t} summary{white-space:normal}
 ${t} .ck .h{flex-wrap:wrap}
 ${c} summary{white-space:normal}
 ${c} .ck .h{flex-wrap:wrap}
+${b}{display:block;max-width:none;overflow:visible}
+${b} > thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+${b} > tbody,${b} > tbody > tr,${b} > tbody > tr > td{display:block;min-width:0}
+${b} > tbody > tr{border-bottom:1px solid var(--line);padding:0 0 10px}
+${b} > tbody > tr > td{border-bottom:0;padding:8px 0 0;text-align:left}
+${b} > tbody > tr > td[data-head]::before{content:attr(data-head);display:block;margin:0 0 2px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--slate);white-space:normal;overflow-wrap:anywhere}
 }
 `;
 }
