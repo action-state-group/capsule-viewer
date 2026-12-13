@@ -564,7 +564,7 @@ describe("capsulectl's report of an x-deal-v1 copy, on a receipt page (#405)", (
       "Your verifier could not confirm the time-stamp on your own book.",
     );
     expect(await rung({ status: "withheld" })).toBe(
-      "No time-stamp was reported for your book.",
+      "Your verifier checked for a time-stamp on your own book and reported it withheld. This page did not check it.",
     );
     // Nothing reported, or not a result: no line, never "Time-stamped".
     for (const w of [
@@ -661,7 +661,7 @@ describe("capsulectl's report of an x-deal-v1 copy, on a receipt page (#405)", (
       expect(root.querySelector("[data-witness-notice]")).toBeNull();
       expect(
         root.querySelector('[data-tip-for="witnesses"]')?.textContent,
-      ).toMatch(/not checked here|didn't verify/u);
+      ).toMatch(/not checked here|didn't verify|reported it withheld/u);
     }
   });
 

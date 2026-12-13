@@ -676,6 +676,18 @@ function witnessCheckWithheld(receipt: ReceiptCore | undefined): boolean {
   );
 }
 
+/**
+ * The line for a witness check capsulectl made and reported withheld (#1463): said as its answer, with its reason where
+ * it gives one, and that this page did not check it. A report with no witnessed member keeps WITNESS_NOT_CHECKED_LINE.
+ */
+function withheldWitnessLine(book: BookWitness): string {
+  const reason = book.status === "verified" ? undefined : book.reason;
+  return receiptWord(
+    `rung.book_witness_withheld.deal_v1${reason === undefined ? "" : ".reason"}`,
+    reason === undefined ? {} : { reason },
+  );
+}
+
 /** AAC's banner sentence for a log with no witness receipt (verification-page `witnessSentence`); a test holds it to AAC's own words. */
 export const AAC_NO_WITNESS_SENTENCE =
   "No witness receipt covers this log's checkpoint, so only its producer vouches for it.";
@@ -6820,7 +6832,9 @@ function bookWitnessLine(book: BookWitness, shared = false): HTMLElement {
         : "rung.book_witness_withheld";
     // The x-deal-v1 receipt says it in the holder's own capsulectl's voice (#693 step 5, Sherlock2 on #790).
     const v1 = book.r1 === true ? ".deal_v1" : "";
-    if (book.witness === undefined)
+    if (book.status === "withheld" && book.r1 === true)
+      line.textContent = withheldWitnessLine(book);
+    else if (book.witness === undefined)
       line.textContent = receiptWord(`${key}${v1}`);
     else
       fillNodes(
@@ -6841,12 +6855,23 @@ function bookWitnessLine(book: BookWitness, shared = false): HTMLElement {
       book.independent === false
         ? "rung.book_witnessed_not_listed"
         : "rung.book_witnessed"
-    }${book.r1 === true ? ".deal_v1" : ""}`,
+    }${book.r1 === true ? ".deal_v1" : ""}${book.r1 === true && book.via !== undefined ? ".host" : ""}`,
     { witness: "\u0001", utc: utcClock(book.at), at: "\u0000" },
     (mark) => (mark === "\u0000" ? time : mention()),
   );
   line.dataset.bookWitness = "verified";
   if (book.independent === false) line.dataset.witnessListed = "not";
+  // The report's own words on the fork check and on what a prefix-only receipt covers, said as its (#1462).
+  if (book.r1 === true && book.via !== undefined) {
+    line.dataset.bookWitnessVia = "host";
+    for (const [key, name, value] of [
+      ["rung.book_witness.fork", "fork", book.forkDetection],
+      ["rung.book_witness.bounds", "bounds", book.atBounds],
+    ] as const) {
+      if (value === undefined) continue;
+      line.append(" ", receiptWord(key, { [name]: value }));
+    }
+  }
   return line;
 }
 
@@ -7594,7 +7619,9 @@ async function drawVerifiedContext(
       copyOf(options) !== "shared"
         ? VERIFICATION_BANNER_LINES.witnessCheckedByVerifier
         : witnessUnchecked
-          ? WITNESS_NOT_CHECKED_LINE
+          ? receipt?.bookWitness?.status === "withheld"
+            ? withheldWitnessLine(receipt.bookWitness)
+            : WITNESS_NOT_CHECKED_LINE
           : said.line;
     bar = renderVerificationBanner(
       root,

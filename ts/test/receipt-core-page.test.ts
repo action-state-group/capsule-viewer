@@ -32,6 +32,8 @@ const data = (name: string): string =>
 const json = (name: string): Obj => JSON.parse(data(name)) as Obj;
 const v1Entry = (report: Obj): Obj =>
   (report["extensions"] as Obj[]).find((e) => e["kind"] === "x-deal-v1")!;
+const WITHHELD_LINE =
+  "Your verifier checked for a time-stamp on your own book and reported it withheld. This page did not check it.";
 const withWitness = (report: Obj, witnessed: unknown): Obj => {
   v1Entry(report)["witnessed"] = witnessed;
   return report;
@@ -228,12 +230,7 @@ describe("the one witness line is the core's", () => {
         "fail",
         "Your verifier could not confirm the time-stamp on your own book.",
       ],
-      [
-        { status: "withheld" },
-        "open",
-        "withheld",
-        "No time-stamp was reported for your book.",
-      ],
+      [{ status: "withheld" }, "open", "withheld", WITHHELD_LINE],
     ] as const) {
       const root = await page(
         "keep-copy",
@@ -323,9 +320,71 @@ describe("the one witness line is the core's", () => {
       withWitness(json("keep-copy.verify.json"), { status: "withheld" }),
     );
     const top = own.querySelector("[data-verify]")!.textContent;
-    expect(top).toBe(WITNESS_NOT_CHECKED_LINE);
+    // The verifier did make the check, so the banner says that; "not checked here" is for a report with no answer (#1463).
+    expect(top).toBe(WITHHELD_LINE);
     expect(own.textContent).not.toContain("No outside witness has vouched");
     expect(own.textContent).not.toContain("only its producer vouches");
+  });
+
+  // #1463: a withheld answer names its reason, on the banner, rung 7 and the Witnessed row, as the verifier's own words.
+  it("a withheld answer with a reason says the check was made and why, everywhere the witness is said", async () => {
+    const reason = "no witness receipt is held for this checkpoint yet";
+    const own = await page(
+      "keep-copy",
+      withWitness(json("keep-copy.verify.json"), {
+        status: "withheld",
+        reason,
+      }),
+      { depth: "L2" },
+    );
+    const said = `Your verifier checked for a time-stamp on your own book and reported it withheld: ${reason}. This page did not check it.`;
+    expect(own.querySelector("[data-verify]")!.textContent).toBe(said);
+    expect(own.querySelector('[data-rung="7"]')!.textContent).toContain(said);
+    const row = own.querySelector('[data-trust-row="witnesses"]')!;
+    expect(row.textContent).toContain(
+      `your verifier checked and reported it withheld: ${reason}`,
+    );
+    expect(row.textContent).not.toContain("this copy carries no witness");
+    // The reason is the report's own value, drawn from its source.
+    expect(row.querySelector("[data-src]")).not.toBeNull();
+  });
+
+  // #1462: a time-stamp that went through the host's log says so, with the report's own fork and bounds words.
+  it("a time-stamp through the host's log says it was the host's log, and what the report says of forks and coverage", async () => {
+    const via = "host log";
+    const fork = "none: the host's own check, which is not independent";
+    const bounds =
+      "the log entries up to this checkpoint, not the checkpoint itself";
+    for (const prefix of [false, true]) {
+      const own = await page(
+        "keep-copy",
+        withWitness(json("keep-copy.verify.json"), {
+          ...VERIFIED,
+          via,
+          fork_detection: fork,
+          ...(prefix ? { at_bounds: bounds } : {}),
+        }),
+        { depth: "L2" },
+      );
+      const rung = own.querySelector('[data-rung="7"]')!.textContent ?? "";
+      expect(rung).toContain("registered your host's log, not your own book");
+      expect(rung).toContain(
+        `Fork check, as your verifier reported it: ${fork}.`,
+      );
+      expect(rung.includes(bounds)).toBe(prefix);
+      const row =
+        own.querySelector('[data-trust-row="witnesses"]')!.textContent ?? "";
+      expect(row).toContain("host's log");
+      expect(row).toContain(fork);
+      expect(row.includes(bounds)).toBe(prefix);
+    }
+    // No via: the plain own-book wording stays, with none of the host's.
+    const plain = await page(
+      "keep-copy",
+      withWitness(json("keep-copy.verify.json"), VERIFIED),
+      { depth: "L2" },
+    );
+    expect(plain.textContent).not.toContain("host's log");
   });
 
   // `deal report --html` with no --witness-directory leaves the field out of the verifier's report altogether.
@@ -362,9 +421,7 @@ describe("the one witness line is the core's", () => {
       expect(rung.getAttribute("data-rung-status")).toBe("NOT_CHECKED");
       // No answer at all says the page did not check; a withheld one is said in capsulectl's voice (#693 step 5).
       expect(rung.textContent).toContain(
-        witnessed === undefined
-          ? WITNESS_NOT_CHECKED_LINE
-          : "No time-stamp was reported for your book.",
+        witnessed === undefined ? WITNESS_NOT_CHECKED_LINE : WITHHELD_LINE,
       );
       expect(rung.textContent).not.toContain("carries no witness receipt");
     }

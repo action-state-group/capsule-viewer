@@ -552,8 +552,13 @@
     // The domain the host's directory gives that witness (own_witness_domain, a plain host name), said beside the name
     // and only with the mark; none given, none said (capsule-viewer#782).
     var ownDomain = ownMark && typeof got.own_witness_domain === "string" && /^[A-Za-z0-9]([A-Za-z0-9.-]{0,251}[A-Za-z0-9])?$/.test(got.own_witness_domain) ? got.own_witness_domain : null;
-    if (got.status !== "verified") return { status: got.status, witness: named, independent: independent, own: ownMark, ownDomain: ownDomain };
-    return { status: got.status, witness: named, at: got.at, independent: independent, own: ownMark, ownDomain: ownDomain };
+    // The x-deal-v1 entry's own words about the answer, strings only (capsulectl deal_v1_witnessed.go): why a check was
+    // withheld (reason), and for a time-stamp that went through the host's log, how (via), what fork check there was
+    // (fork_detection) and what a prefix-only receipt covers (at_bounds). The frozen x-deal-v0 pages carry none (#1462, #1463).
+    var told = function (k) { return extension !== EXTENSION && typeof got[k] === "string" && got[k] !== "" ? got[k] : null; };
+    var more = extension === EXTENSION ? {} : { reason: told("reason"), via: told("via"), forkDetection: told("fork_detection"), atBounds: told("at_bounds"), reported: true };
+    if (got.status !== "verified") return Object.assign({ status: got.status, witness: named, independent: independent, own: ownMark, ownDomain: ownDomain }, more);
+    return Object.assign({ status: got.status, witness: named, at: got.at, independent: independent, own: ownMark, ownDomain: ownDomain }, more);
   }
 
   // capsulectl's report of an x-deal-v0 copy, as the page's runtime hands it
@@ -5780,8 +5785,16 @@
     if (book.status === "verified") {
       // Unless the witness's directory entry, as the page read it, lists it as independent of both parties, the
       // line says it does not (#508, as the countersigned copy's does under u650); with no entry read, nothing.
-      return { state: "filled", words: book.independent === false ? "filled_checked_not_listed" : "filled_checked", at: book.at, at_src: at(S.book_witness, "/at"), witness: this.witnessMention(book, at(S.book_witness, "/witness")) };
+      // Through the host's log (#1462): the witness registered the host's log, not this book, and no witness checked the
+      // holder's log for forks; capsulectl's own words for how, the fork check and what a prefix-only receipt covers follow.
+      var host = book.via !== null && book.via !== undefined ? "_host" : "";
+      return { state: "filled", words: "filled_checked" + host + (book.independent === false ? "_not_listed" : ""), at: book.at, at_src: at(S.book_witness, "/at"), witness: this.witnessMention(book, at(S.book_witness, "/witness")),
+        via: host !== "" ? book.via : null, via_src: at(S.book_witness, "/via"), fork: book.forkDetection || null, fork_src: at(S.book_witness, "/fork_detection"), bounds: book.atBounds || null, bounds_src: at(S.book_witness, "/at_bounds") };
     }
+    // A withheld answer on the x-deal-v1 page: capsulectl made the check and says it was withheld, with its reason where it
+    // gives one (#1463); the page did not check it. Said apart from a report with no witnessed member ("not checked here").
+    if (book.status === "withheld" && book.reported === true)
+      return { state: "open", words: book.reason !== null ? "open_checked" : "open_checked_no_reason", reason: book.reason, reason_src: at(S.book_witness, "/reason") };
     var state = book.status === "failed" ? "failed" : "open";
     // A failed or withheld time stamp names its witness where capsulectl names it, and says the same of its
     // directory entry.
@@ -6377,21 +6390,28 @@
     // a stamp is filled only on the holder's own page, so it is never another party's relayed answer).
     var stampState = stamp.state === "filled" ? "passed" : stamp.state === "failed" ? "failed" : "not_checked";
     var stampKey = "deal.proof.witness." + (stamp.words || stamp.state);
-    var witnessText = stamp.state === "filled" ? this.timed(stampKey, stamp.at, { witness: stamp.witness }, stamp.at_src) : w(stampKey, stamp.witness !== undefined ? { witness: stamp.witness } : {});
+    var witnessText = stamp.state === "filled" ? this.timed(stampKey, stamp.at, { witness: stamp.witness }, stamp.at_src) : w(stampKey, stamp.witness !== undefined ? { witness: stamp.witness } : stamp.reason ? { reason: this.val(stamp.reason, stamp.reason_src, "text") } : {});
+    // A check capsulectl made and reported withheld (#1463) has its row and says why; "not checked here" is only for none.
+    var checkedWithheld = stamp.words === "open_checked" || stamp.words === "open_checked_no_reason";
     // Beside the page core the one witness line is the core's, and this row cites it (#489).
     if (this.core && stamp.state !== "not_checked") witnessText = this.d.el("a", { href: "#" + this.core, "data-cites-core": "witness" }, [witnessText]);
     // A stamped witness row says who checked it and when, in one line (Sherlock2 on #790: "Public time-stamp · checked by your
     // capsulectl at {time}"); the witness is named once, on the ladder's rung 7 (#693 step 5).
     var witnessTitle = null, witnessSub = null;
     if (stamp.state === "filled") {
-      witnessTitle = this.timed("deal.proof.witness.checked" + (String(stamp.words).indexOf("not_listed") >= 0 ? ".not_listed" : ""), stamp.at, {}, stamp.at_src);
+      witnessTitle = this.timed("deal.proof.witness.checked" + (stamp.via ? ".host" : "") + (String(stamp.words).indexOf("not_listed") >= 0 ? ".not_listed" : ""), stamp.at, {}, stamp.at_src);
+      // The report's own words, said as its: no witness checked this log for forks, and what a prefix-only receipt covers (#1462).
+      var told = [];
+      if (stamp.fork) told.push(w("deal.proof.witness.fork", { fork: this.val(stamp.fork, stamp.fork_src, "text") }));
+      if (stamp.bounds) told.push(w("deal.proof.witness.bounds", { bounds: this.val(stamp.bounds, stamp.bounds_src, "text") }));
+      if (told.length) witnessSub = this.joined(told, "dot");
       if (this.core) witnessTitle = this.d.el("a", { href: "#" + this.core, "data-cites-core": "witness" }, [witnessTitle]);
     }
     out.push({ key: "witnesses", by: "capsulectl", stamp: "time_stamped", detail: stamp.state, badge: "witnessed", state: stampState, text: witnessText, title: witnessTitle, sub: witnessSub,
       // An unchecked witness has no Checks row (trustSection): what the row's drawer said, what a stamp shows and that this copy carries
       // none, is the strip's circle tip's second line, so nothing it said is lost (hand run 0.36.0, F1).
-      quiet: stampState === "not_checked" && stamp.witness === undefined && stamp.words !== "audit",
-      note: stampState === "not_checked" && stamp.witness === undefined && stamp.words !== "audit" ? w(stamp.state === "open" ? "deal.row.witnesses.what" : "deal.row.witnesses.none.more") : null,
+      quiet: stampState === "not_checked" && stamp.witness === undefined && stamp.words !== "audit" && !checkedWithheld,
+      note: stampState === "not_checked" && stamp.witness === undefined && stamp.words !== "audit" && !checkedWithheld ? w(stamp.state === "open" ? "deal.row.witnesses.what" : "deal.row.witnesses.none.more") : null,
       stated: stamp.state === "open" });
     var counter = this.countersigned(model);
     // The page checks a countersignature itself (its runtime classifies it, #456), so Countersigned is the one stamp that
