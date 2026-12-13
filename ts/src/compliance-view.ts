@@ -3613,7 +3613,8 @@ export async function complianceGiven(
     result.claims.filter((c) => c.type !== "calibration"),
   );
   const one = tally.pins.length === 1 ? tally.pins[0]! : undefined;
-  const judgeModel = one?.model;
+  // The header sets the name as a plain value, without the quote marks the provenance lines put round it (#1454).
+  const judgeModel = one?.modelName;
   // A model that rests, even in part, on the producer's own `x-judge-pin`
   // reads as the producer's statement (module spec §2, #1193).
   const judgeModelStated =

@@ -6843,6 +6843,13 @@ function localTime(at: string, shared = false): string {
 }
 
 /**
+ * capsulectl's "via" for a time-stamp given for the host's log: when it only says "host log" the sentence already says
+ * it, so the raw value is not set beside it (Sherlock2, capsule-viewer#1465 H3); a different path is shown.
+ */
+const viaIsHostLog = (via: string): boolean =>
+  /^host[ _-]?log$/iu.test(via.trim());
+
+/**
  * capsulectl's book-witness line, in the receipt pack's words
  * (rung.book_witness*): the witness named where capsulectl names it, and,
  * for a time stamp, that its directory entry does not list it as
@@ -6906,7 +6913,7 @@ function bookWitnessLine(book: BookWitness, shared = false): HTMLElement {
       book.independent === false
         ? "rung.book_witnessed_not_listed"
         : "rung.book_witnessed"
-    }${book.r1 === true ? ".deal_v1" : ""}${book.r1 === true && book.via !== undefined ? ".host" : ""}`,
+    }${book.r1 === true ? ".deal_v1" : ""}${book.r1 === true && book.via !== undefined ? (viaIsHostLog(book.via) ? ".host_only" : ".host") : ""}`,
     {
       witness: "\u0001",
       utc: utcClock(book.at),

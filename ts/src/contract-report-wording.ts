@@ -968,13 +968,14 @@ export const LOCKED_ENTRIES: ReadonlySet<string> = new Set([
   "groups.ob.worst.unverified",
   "groups.ob.worst.undecided",
   "groups.ob.worst.clean",
-  // The trust section (report-trust.ts): its heading, the four check
+  // The trust section (report-trust.ts): its heading, the five check
   // states, and the closing line say what the page checked and what the
   // report proves, so a pack cannot reword them (#556, Sherlock2's words).
   "front.trust.h",
   "front.trust.state.passed",
   "front.trust.state.reported",
   "front.trust.state.not-checked",
+  "front.trust.state.none",
   "front.trust.state.failed",
   "front.trust.records.passed",
   "front.trust.records.failed",
@@ -1744,9 +1745,9 @@ export interface WordingSource {
 export const DEFAULT_PACK_SHA256: Readonly<
   Record<ContractReportGrouping, string>
 > = Object.freeze({
-  lines: "3eb6e852fc3b33fb3eda8a18a63199b052f89e10af0b756e687988b2383e3732",
-  groups: "45e5e43495a859632d1325cc25f11c295a4decd24d0904ea98404c5f23c83819",
-  generic: "21bb37b16552c93587845e4e3720a4e68bc45c50c9dc00405d6c314b5b917d11",
+  lines: "20952efdabe199060ad36e6ac2fc6d91a7c57236ecc3b29593d38baff24b085f",
+  groups: "175e3ed360ecb7e4280e3e7ce12a2916d0e583add494689bf919ad07615ec60a",
+  generic: "8f2dd251c834ad11282df921db9b56eb4858eef617e693054f0df765d01e0bf3",
 });
 
 export interface Words {

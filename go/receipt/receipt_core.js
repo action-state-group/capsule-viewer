@@ -4225,7 +4225,7 @@
       var named = tagging !== null && model.sources && model.sources.book_witness && book.witness !== null ? this.witnessMention(book, at(model.sources.book_witness, "/witness")) : book.witness;
       // A time-stamp the witness gave for the host's log says so, with the report's own fork and bounds words (#1462).
       if (book.status === "verified" && book.reported === true && book.via !== null) {
-        var src = model.sources.book_witness, told = [this.timed(book.independent === false ? "rung.book_witnessed_not_listed.deal_v1.host" : "rung.book_witnessed.deal_v1.host", book.at, { witness: named, utc: utcClock(book.at), via: this.val(book.via, at(src, "/via"), "text") })];
+        var src = model.sources.book_witness, told = [this.timed((book.independent === false ? "rung.book_witnessed_not_listed.deal_v1.host" : "rung.book_witnessed.deal_v1.host") + (viaIsHostLog(book.via) ? "_only" : ""), book.at, viaIsHostLog(book.via) ? { witness: named, utc: utcClock(book.at) } : { witness: named, utc: utcClock(book.at), via: this.val(book.via, at(src, "/via"), "text") })];
         if (book.forkDetection !== null) told.push(w("rung.book_witness.fork", { fork: this.val(book.forkDetection, at(src, "/fork_detection"), "text") }));
         if (book.atBounds !== null) told.push(w("rung.book_witness.bounds", { bounds: this.val(book.atBounds, at(src, "/at_bounds"), "text") }));
         return this.d.el("span", {}, told.reduce(function (out, t, i) { return i === 0 ? [t] : out.concat([" ", t]); }, []));
@@ -4324,6 +4324,9 @@
       return self.p(text, attrs);
     });
   };
+  // capsulectl's "via" for a time-stamp given for the host's log: when it only says "host log" the sentence already
+  // says it, and the raw value is not set beside it (Sherlock2, #1465 H3); a different path is shown.
+  function viaIsHostLog(via) { return /^host[ _-]?log$/i.test(stripMarks(String(via)).trim()); }
   P.logText = function (log, src) {
     return log ? w("step.log", { seq: V(log.seq, subSrc(src, "/seq"), "text"), leaf: V(log.leaf_index, subSrc(src, "/leaf_index"), "text"), log: V(log.log_id, subSrc(src, "/log_id"), "text") }) : w("step.no_log");
   };
@@ -6407,12 +6410,24 @@
     // A stamp the holder's own capsulectl checked on the holder's own book reads as checked, named (Steven's #790 ruling, item 4;
     // a stamp is filled only on the holder's own page, so it is never another party's relayed answer).
     var stampState = stamp.state === "filled" ? "passed" : stamp.state === "failed" ? "failed" : "not_checked";
-    var stampKey = "deal.proof.witness." + (stamp.words || stamp.state);
-    var witnessText = stamp.state === "filled" ? this.timed(stampKey, stamp.at, stamp.via ? { witness: stamp.witness, via: this.val(stamp.via, stamp.via_src, "text") } : { witness: stamp.witness }, stamp.at_src) : w(stampKey, Object.assign(stamp.witness !== undefined ? { witness: stamp.witness } : {}, stamp.reason ? { reason: this.val(stamp.reason, stamp.reason_src, "text") } : {}));
+    var viaHostOnly = stamp.via && viaIsHostLog(stamp.via);
+    var stampKey = "deal.proof.witness." + (stamp.words || stamp.state) + (viaHostOnly ? "_only" : "");
+    var witnessText = stamp.state === "filled" ? this.timed(stampKey, stamp.at, stamp.via && !viaHostOnly ? { witness: stamp.witness, via: this.val(stamp.via, stamp.via_src, "text") } : { witness: stamp.witness }, stamp.at_src) : w(stampKey, Object.assign(stamp.witness !== undefined ? { witness: stamp.witness } : {}, stamp.reason ? { reason: this.val(stamp.reason, stamp.reason_src, "text") } : {}));
     // A check capsulectl made and reported withheld (#1463) has its row and says why; "not checked here" is only for none.
     var checkedWithheld = String(stamp.words).indexOf("open_checked") === 0;
     // Beside the page core the one witness line is the core's, and this row cites it (#489).
-    if (this.core && stamp.state !== "not_checked") witnessText = this.d.el("a", { href: "#" + this.core, "data-cites-core": "witness" }, [witnessText]);
+    if (this.core && stamp.state !== "not_checked") {
+      // A withheld answer with its reason: only the leading words are the link, the reason follows as text (Sherlock2, #1465 H4).
+      var cite = function (node) { return this.d.el("a", { href: "#" + this.core, "data-cites-core": "witness" }, [node]); }.bind(this);
+      if (checkedWithheld && stamp.reason) {
+        var base = String(stamp.words).replace(/_not_listed$/, "");
+        var who = stamp.witness !== undefined ? { witness: stamp.witness } : {};
+        var parts = [cite(w("deal.proof.witness." + base + "_no_reason", who)), ": ", this.val(stamp.reason, stamp.reason_src, "text")];
+        if (base !== stamp.words) parts.push(w("deal.proof.witness.open_checked_not_listed_tail"));
+        witnessText = this.d.el("span", {}, parts);
+      }
+      else witnessText = cite(witnessText);
+    }
     // A stamped witness row says who checked it and when, in one line (Sherlock2 on #790: "Public time-stamp · checked by your
     // capsulectl at {time}"); the witness is named once, on the ladder's rung 7 (#693 step 5).
     var witnessTitle = null, witnessSub = null;

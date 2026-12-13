@@ -25,12 +25,19 @@ import type { Words } from "./contract-report-wording.js";
 import { levelToggle, withheldCitations } from "./report-levels.js";
 import type { ProvenanceLine } from "./report-provenance.js";
 
-export type CheckState = "passed" | "reported" | "not-checked" | "failed";
+/** `none`: the file carries nothing to check (a witness row with no receipt in the bundle), which is not a check left undone. */
+export type CheckState =
+  | "passed"
+  | "reported"
+  | "not-checked"
+  | "none"
+  | "failed";
 
 export const CHECK_STATES: readonly CheckState[] = [
   "passed",
   "reported",
   "not-checked",
+  "none",
   "failed",
 ];
 
@@ -105,6 +112,9 @@ function witnessCheckState(line: ProvenanceLine): CheckState {
       return "failed";
     case "not-checked":
       return "reported";
+    case "absent":
+      // No receipt in the file: "none in this file", not "not checked here" (Sherlock2, #1454 F3).
+      return "none";
     default:
       return "not-checked";
   }

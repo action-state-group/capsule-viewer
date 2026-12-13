@@ -350,13 +350,19 @@ describe("the one witness line is the core's", () => {
       `${WITHHELD_BANNER} Reason: ${reason}`,
     );
     expect(own.querySelector('[data-rung="7"]')!.textContent).toContain(
-      `Witness check made, no receipt shown (see reason): ${reason}`,
+      `Witness check made, no receipt shown: ${reason}`,
     );
     const row = own.querySelector('[data-trust-row="witnesses"]')!;
     expect(row.textContent).toContain(
-      `witness check made, no receipt shown (see reason): ${reason}`,
+      `witness check made, no receipt shown: ${reason}`,
     );
     expect(row.textContent).not.toContain("this copy carries no witness");
+    // The link is the leading words only; the report's reason follows it as text (Sherlock2, #1465 H4).
+    const cite = row.querySelector("a[data-cites-core]");
+    expect(cite?.textContent).toBe(
+      "Witness time-stamp: witness check made, no receipt shown",
+    );
+    expect(cite?.textContent).not.toContain(reason);
     // Neither the row's state word nor the badge's say "not checked here" of a check that was made (review round 1).
     expect(row.textContent).not.toContain("not checked here");
     expect(row.textContent).toContain("witness check made, no receipt shown");
@@ -386,7 +392,7 @@ describe("the one witness line is the core's", () => {
       );
       const rung = own.querySelector('[data-rung="7"]')!.textContent ?? "";
       expect(rung).toContain(
-        "The witness registered the host's log (via host log), not your own book directly.",
+        "The witness registered the host's log, not your own book directly.",
       );
       expect(rung.includes("on your own book")).toBe(false);
       expect(rung).toContain(
@@ -394,7 +400,7 @@ describe("the one witness line is the core's", () => {
       );
       expect(
         rung.includes(
-          `This receipt covers your book only up to ${bounds}; later entries are not covered.`,
+          `This receipt covers only ${bounds}; later entries are not covered.`,
         ),
       ).toBe(prefix);
       const row =
@@ -981,7 +987,7 @@ describe("a step the payer's report cites that this receipt does not carry (#146
   it("the closure line names the links between records it checked", async () => {
     const root = await draw(mesh("mesh-payer-selected.bundle.json"));
     expect(text(root)).toContain(
-      "Every link from one record to another leads to a record that is included (verified)",
+      "Every record another record links to is included (verified)",
     );
     expect(text(root)).not.toContain(
       "Every record these records point to is included",

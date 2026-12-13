@@ -384,7 +384,7 @@ describe("what an admitted member feeds reads as the producer's statement (#1193
       (resultDoc(src).claims as Obj[])[i]!.tier === "judged" ? "live" : "none",
     );
     expect(pin(await draw(src), "judge")).toBe(
-      '"judge-model-1.2.3", as the producer states',
+      "judge-model-1.2.3, as the producer states",
     );
   });
 
