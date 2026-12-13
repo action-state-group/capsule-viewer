@@ -66,9 +66,15 @@ export async function launchChromium(options: LaunchOptions): Promise<Browser> {
   // (capsule-viewer#1469). Done here, in the caller's hook, that cold start is
   // paid under the hook's hang ceiling instead of inside the first test's own
   // limit.
-  const warm = await browser.newPage();
-  await warm.goto("about:blank");
-  await warm.close();
+  try {
+    const warm = await browser.newPage();
+    await warm.goto("about:blank");
+    await warm.close();
+  } catch (error) {
+    // The caller never gets the handle, so its hook cannot close it.
+    await browser.close();
+    throw error;
+  }
   return browser;
 }
 

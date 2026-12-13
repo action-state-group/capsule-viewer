@@ -2455,7 +2455,9 @@ function renderPins(host: HTMLElement, model: ComplianceModel, w: Words): void {
       "pv",
       st.deployer === undefined
         ? w.t("groups.eu.not-stated-producer")
-        : modelText(w, st, "deployer", st.deployer),
+        : w.t("groups.eu.statement.stated", {
+            value: modelText(w, st, "deployer", st.deployer),
+          }),
     ),
   );
   meta.append(deployer, effect);
@@ -2496,7 +2498,9 @@ function renderPins(host: HTMLElement, model: ComplianceModel, w: Words): void {
       "agent",
       st.agentUnderTest === undefined
         ? undefined
-        : modelText(w, st, "agentUnderTest", st.agentUnderTest),
+        : w.t("groups.eu.statement.stated", {
+            value: modelText(w, st, "agentUnderTest", st.agentUnderTest),
+          }),
       "groups.eu.not-stated-producer",
     ),
     pin(

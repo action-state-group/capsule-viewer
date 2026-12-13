@@ -389,6 +389,12 @@ export interface ProvenanceLine {
   readonly state: ProvenanceState;
   /** The witness line only: AAC's status for the bundle's receipts. */
   readonly witness?: WitnessStatus;
+  /**
+   * The witness line with status "absent": whether the file carries any
+   * witness evidence at all (a chain through a parent log counts), so a row
+   * that says "none in this file" never contradicts one that carries it.
+   */
+  readonly witnessEvidenceCarried?: boolean;
 }
 
 const fmt = (n: number): string => n.toLocaleString();
@@ -1003,6 +1009,7 @@ export function witnessLine(
       brief: w.t("prov.brief.witness.not-stated"),
       state: "not-stated",
       witness: "absent",
+      witnessEvidenceCarried: carriesWitnessEvidence(bundle),
     };
   const name = (e: WitnessEntry): string => {
     // The entry's own members (#533).

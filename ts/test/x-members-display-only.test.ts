@@ -337,18 +337,20 @@ describe("what an admitted member feeds reads as the producer's statement (#1193
   it("the deployer and the agent under test are the producer's x-deployment, each line on its own (#1464)", async () => {
     const root = await draw(await source());
     expect(text(root.querySelector("[data-deployer] .pv"))).toBe(
-      "Example Deployer (synthetic)",
+      "Example Deployer (synthetic), as the producer states",
     );
     expect(
       root.querySelector('[data-deployer="producer-stated"]'),
     ).not.toBeNull();
-    expect(pin(root, "agent")).toBe("example-agent (synthetic)");
+    expect(pin(root, "agent")).toBe(
+      "example-agent (synthetic), as the producer states",
+    );
     document.body.replaceChildren();
     // One valid and one invalid value: the valid one still shows, the other
     // line reads "Not stated by the producer".
     const half = await draw(await source({ replace: true }));
     expect(text(half.querySelector("[data-deployer] .pv"))).toBe(
-      "Other Deployer (synthetic)",
+      "Other Deployer (synthetic), as the producer states",
     );
     expect(pin(half, "agent")).toBe("Not stated by the producer");
     document.body.replaceChildren();

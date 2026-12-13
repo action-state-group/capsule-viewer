@@ -726,6 +726,7 @@
     "groups.eu.not-stated-producer": "Not stated by the producer",
     "groups.eu.in-effect": "Obligations stated as in effect on {date}",
     "groups.eu.deployer": "Deployer",
+    "groups.eu.statement.stated": "{value}, as the producer states",
     "groups.eu.pin.evaluation": "Evaluation",
     "groups.eu.pin.suite": "{name} · revision {revision}, as the producer states",
     "groups.eu.pin.suite.name": "{name}, as the producer states",

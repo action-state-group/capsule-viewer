@@ -4369,7 +4369,7 @@
     var d = this.d, kit = this.kit, self = this;
     return d.el("ol", {}, ids.map(function (cid, k) {
       var step = stepIn(model, cid);
-      if (step === null && self.byDesignOmitted) return d.el("li", { "data-by-design": "" }, [d.el("span", {}, [w("step.not_carried")]), " ", d.el("span", { class: "cv-mono" }, [VS(cid, idAt ? idAt(k) : null)])]);
+      if ((step === null || step.disclosure === "not_present") && self.byDesignOmitted) return d.el("li", { "data-by-design": "" }, [d.el("span", {}, [w("step.not_carried")]), " ", d.el("span", { class: "cv-mono" }, [VS(cid, idAt ? idAt(k) : null)])]);
       if (step === null) return d.el("li", {}, [kit.disclosureBadge("not_present", disclosureSrc(cid)), " ", d.el("span", { class: "cv-mono" }, [VS(cid, idAt ? idAt(k) : null)])]);
       var S = step.sources || {};
       var line = step.line ? VS(step.line, S.line) : "";

@@ -1952,8 +1952,22 @@ describe.skipIf(executablePath === undefined)(
                 .filter((td) => (td.dataset.head ?? "") === "")
                 .map((td) => td.dataset.column ?? "?"),
             ),
+            // A rule's closed detail row stays closed when the table stacks (the stacking rule once made it a block).
+            shownClosed: [
+              ...document.querySelectorAll<HTMLElement>(
+                '[data-section="rules"] table.rules tr.x-detail',
+              ),
+            ].filter(
+              (d) =>
+                !(
+                  d.previousElementSibling?.querySelector<HTMLDetailsElement>(
+                    "details.rx",
+                  )?.open ?? false
+                ) && getComputedStyle(d).display !== "none",
+            ).length,
           };
         });
+        expect(seen.shownClosed).toBe(0);
         expect(seen.rows).toBeGreaterThan(0);
         expect(seen.outside).toEqual([]);
         expect(seen.unheaded).toEqual([]);

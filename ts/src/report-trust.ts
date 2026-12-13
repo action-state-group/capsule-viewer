@@ -114,7 +114,8 @@ function witnessCheckState(line: ProvenanceLine): CheckState {
       return "reported";
     case "absent":
       // No receipt in the file: "none in this file", not "not checked here" (Sherlock2, #1454 F3).
-      return "none";
+      // Unless the file carries a witness chain this page does not check (a parent log's): then it is not checked here.
+      return line.witnessEvidenceCarried === true ? "not-checked" : "none";
     default:
       return "not-checked";
   }

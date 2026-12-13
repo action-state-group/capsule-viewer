@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: BSD-3-Clause
+import { readPresentationBlock } from "@action-state-group/agent-action-capsule";
 import { stripMarks } from "./history-marks.js";
 import { spotCheckGaps } from "./spot-check.js";
 import { registerCaseDays, type CaseDays } from "./case-day.js";
@@ -839,7 +840,11 @@ export async function renderContractReport(
   applyDepth({ ...levels, depth: regions.depth });
   nameTheTab(
     document,
-    w.section3("report.title") ??
+    // The heading the page draws (a producer's own title, a month title), else the pack's name for the report.
+    (readPresentationBlock(bundle)?.title?.trim() ||
+      levels.L0.querySelector("h1.inv-title")?.textContent) ??
+      levels.L1.querySelector("h1.inv-title")?.textContent ??
+      w.section3("report.title") ??
       (input.grouping === "groups"
         ? w.t("groups.kicker")
         : input.grouping === "lines"

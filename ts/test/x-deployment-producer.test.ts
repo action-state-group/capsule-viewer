@@ -34,9 +34,11 @@ it("the Deployer and Agent under test lines read the producer's sealed x-deploym
     root.querySelector(selector)?.textContent?.replace(/\s+/gu, " ").trim() ??
     "";
   expect(text('[data-deployer="producer-stated"] .pv')).toBe(
-    "Example Deployer (synthetic)",
+    "Example Deployer (synthetic), as the producer states",
   );
-  expect(text('[data-pin="agent"] .pv')).toBe("example-agent (synthetic)");
+  expect(text('[data-pin="agent"] .pv')).toBe(
+    "example-agent (synthetic), as the producer states",
+  );
   // The checked judge model is a plain value, no quote marks, and the rubric is the producer's version as given, with no
   // "v" added (Sherlock2, #1454).
   expect(text('[data-pin="judge"] .pv')).toBe(

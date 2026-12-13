@@ -121,6 +121,19 @@ describe("the checks list", () => {
     expect(states(undefined)).toBe("not-checked");
   });
 
+  it("reads a file that carries a witness chain this page does not check as not checked, never none (a parent log's)", () => {
+    const state = trustChecks(
+      [
+        line("judge"),
+        line("witness", { witness: "absent", witnessEvidenceCarried: true }),
+        line("verifier"),
+      ],
+      verifiedWith("valid"),
+      W,
+    ).find((c) => c.key === "witness")!.state;
+    expect(state).toBe("not-checked");
+  });
+
   it("shows a judge the bundle states as reported, never passed", () => {
     const judge = (state: ProvenanceLine["state"]) =>
       trustChecks(

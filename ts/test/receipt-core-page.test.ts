@@ -982,6 +982,9 @@ describe("a step the payer's report cites that this receipt does not carry (#146
     expect(text(root)).toContain("not carried in this receipt (by design)");
     for (const item of root.querySelectorAll("[data-by-design]"))
       expect(item.textContent).not.toContain("NOT PRESENT");
+    // every cited step of every Why list, however it was built
+    for (const li of root.querySelectorAll("[data-item] ol > li"))
+      expect(li.textContent, li.outerHTML).not.toContain("NOT PRESENT");
   });
 
   // The plugin seals terms.price_minor + currency "BTC" on a mesh deal's baseline: the amount invoiced when the deal was
