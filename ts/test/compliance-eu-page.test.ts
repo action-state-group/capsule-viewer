@@ -203,11 +203,11 @@ describe("the EU page's six blocks on the real eu-week case set (#943)", () => {
       "tau2-bench · revision c30d59aa…, as the producer states",
     );
     expect(p.judge).toMatch(/, as the producer states$/u);
-    expect(p.agent).toBe("not stated");
+    expect(p.agent).toBe("Not stated by the producer");
     expect(p.rubric).toBe("v0.2, one for the whole pack");
     expect(p.adjudication).toBe("blind-v2, weekly");
     expect(text(root.querySelector('[data-deployer="not-stated"] .pv'))).toBe(
-      "not stated",
+      "Not stated by the producer",
     );
     expect(text(root.querySelector("[data-in-effect]"))).toMatch(
       /^Obligations stated as in effect on \d{4}-\d{2}-\d{2}$/u,
@@ -527,7 +527,7 @@ describe("the EU page on a single Result and on a case set built over it (#943)"
       // No `x-` statement in this Result: each pin and tile says so.
       expect(pins(root)).toMatchObject({
         evaluation: "not stated",
-        agent: "not stated",
+        agent: "Not stated by the producer",
         rubric: "not stated",
       });
       expect(tiles(root)).toEqual({

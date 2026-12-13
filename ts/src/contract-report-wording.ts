@@ -892,6 +892,7 @@ export const LOCKED_ENTRIES: ReadonlySet<string> = new Set([
   // state (#943): a pack cannot make an absent value read as present, or the
   // two tiers read as one.
   "groups.eu.not-stated",
+  "groups.eu.not-stated-producer",
   "groups.eu.reports.absent",
   "groups.eu.reports.lede",
   // The producer's own x- statements no sealed record checks (module spec

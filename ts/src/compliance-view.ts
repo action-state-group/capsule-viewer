@@ -2410,11 +2410,17 @@ function renderWhatRan(
 // ---------------------------------------------------------------------------
 
 /** A header pin: its label and its value, the value "not stated" when absent. */
-function pin(w: Words, key: string, value: string | undefined): HTMLElement {
+function pin(
+  w: Words,
+  key: string,
+  value: string | undefined,
+  /** The entry the empty value reads from: the producer-worded one for a fact the producer is the only source of. */
+  empty = "groups.eu.not-stated",
+): HTMLElement {
   const chip = el("span", "pin");
   chip.dataset.pin = key;
   chip.append(el("span", "pk", w.t(`groups.eu.pin.${key}`)));
-  const v = el("span", "pv", value ?? w.t("groups.eu.not-stated"));
+  const v = el("span", "pv", value ?? w.t(empty));
   if (value === undefined) v.dataset.notStated = "";
   chip.append(v);
   return chip;
@@ -2440,7 +2446,7 @@ function renderPins(host: HTMLElement, model: ComplianceModel, w: Words): void {
   deployer.append(
     el("span", "pk", w.t("groups.eu.deployer")),
     " ",
-    el("span", "pv", w.t("groups.eu.not-stated")),
+    el("span", "pv", w.t("groups.eu.not-stated-producer")),
   );
   meta.append(deployer, effect);
   host.append(meta);
@@ -2474,7 +2480,7 @@ function renderPins(host: HTMLElement, model: ComplianceModel, w: Words): void {
     // The agent's name is only inside each case's own bundle, which a page
     // never opens for a case sealed with its payloads withheld
     // (case-nested.ts): not stated here.
-    pin(w, "agent", undefined),
+    pin(w, "agent", undefined, "groups.eu.not-stated-producer"),
     pin(
       w,
       "judge",

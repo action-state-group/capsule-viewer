@@ -721,6 +721,7 @@
     "front.cal.recount.mismatch": "does not match the stated count",
     "front.cal.recount.not_recomputable": "not recounted here: the ratings are missing, or not tied to a judged term",
     "groups.eu.not-stated": "not stated",
+    "groups.eu.not-stated-producer": "Not stated by the producer",
     "groups.eu.in-effect": "Obligations stated as in effect on {date}",
     "groups.eu.deployer": "Deployer",
     "groups.eu.pin.evaluation": "Evaluation",
