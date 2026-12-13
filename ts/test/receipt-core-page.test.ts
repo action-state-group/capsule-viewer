@@ -936,3 +936,64 @@ describe("what the holder chose, on their own receipt (#1438)", () => {
     expect(shared.querySelector("[data-you-chose]")).toBeNull();
   });
 });
+
+// capsule-viewer#1466 (Sherlock2's ruling, 2026-12-13): the payer's mesh payment receipt carries the deal's own
+// records only, by rule, so a step its report cites that is outside the file reads "not carried in this receipt (by
+// design)", never "NOT PRESENT"; and the closure line says it checked links between records. A copy whose own links
+// lead nowhere keeps NOT PRESENT.
+describe("a step the payer's report cites that this receipt does not carry (#1466)", () => {
+  const mesh = (name: string): Obj =>
+    JSON.parse(
+      readFileSync(
+        resolve(import.meta.dirname, "../../tests/testdata/receipt", name),
+        "utf8",
+      ),
+    ) as Obj;
+  const draw = async (bundle: Obj): Promise<HTMLElement> => {
+    const registry = createPresentationRegistry();
+    for (const module of receiptModules()) registry.register(module);
+    const root = document.createElement("main");
+    document.body.append(root);
+    await renderEvidenceGraph(bundle, root, undefined, {
+      depth: "L2",
+      registry,
+      verifierReport: mesh("mesh-payer-selected.verify.json"),
+    });
+    for (const d of root.querySelectorAll("details")) {
+      d.open = true;
+      d.dispatchEvent(new Event("toggle"));
+    }
+    return root;
+  };
+  const text = (root: HTMLElement): string =>
+    (root.textContent ?? "").replace(/\s+/gu, " ");
+
+  it("reads not carried by design, with no NOT PRESENT beside a cited step", async () => {
+    const root = await draw(mesh("mesh-payer-selected.bundle.json"));
+    expect(
+      root.querySelectorAll("[data-by-design]").length,
+    ).toBeGreaterThanOrEqual(4);
+    expect(text(root)).toContain("not carried in this receipt (by design)");
+    for (const item of root.querySelectorAll("[data-by-design]"))
+      expect(item.textContent).not.toContain("NOT PRESENT");
+  });
+
+  it("the closure line names the links between records it checked", async () => {
+    const root = await draw(mesh("mesh-payer-selected.bundle.json"));
+    expect(text(root)).toContain(
+      "Every link from one record to another leads to a record that is included (verified)",
+    );
+    expect(text(root)).not.toContain(
+      "Every record these records point to is included",
+    );
+  });
+
+  it("a copy whose records do not verify draws no cited step, so no by-design words stand beside it", async () => {
+    const bundle = mesh("mesh-payer-selected.bundle.json");
+    (bundle["completeness"] as Obj)["records_mode"] = "partial";
+    const root = await draw(bundle);
+    expect(text(root)).toContain("This bundle did not verify");
+    expect(root.querySelector("[data-by-design]")).toBeNull();
+    expect(text(root)).not.toContain("not carried in this receipt (by design)");
+  });
+});

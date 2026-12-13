@@ -4340,6 +4340,10 @@
     var d = this.d, self = this;
     var S = step.sources || {};
     var label = step.n !== null && step.at ? this.timed("step.position", step.at, { n: VS(String(step.n), S.n) }, S.at) : w("step.unnumbered");
+    if (step.disclosure === "not_present" && this.byDesignOmitted) {
+      // Outside the file by design: no badge that reads as a defect, and no "no place in a log" for a step the copy never held.
+      return d.el("div", { "data-record": step.capsule_id, "data-disclosure": "not_present", "data-by-design": "" }, [this.p(label), this.p(w("step.not_carried"), { "data-not-carried": "" }), this.p(VS(step.capsule_id, S.capsule_id), { class: "cv-mono" })]);
+    }
     var parts = [this.kit.evidenceDetails([{ label: label, disclosure: step.disclosure, disclosure_src: disclosureSrc(step.capsule_id), digest: step.capsule_id, digest_src: S.capsule_id, media_type: "", note: this.logText(step.log, S.log) }])];
     if (kindLine(step) !== null) parts.push(this.p(w(kindLine(step)), { "data-step-kind-line": step.line }));
     else if (step.line) parts.push(this.p(w("step.line", { text: VS(step.line, S.line) }), { "data-sealed-text": "step-line" }));
@@ -4363,6 +4367,7 @@
     var d = this.d, kit = this.kit, self = this;
     return d.el("ol", {}, ids.map(function (cid, k) {
       var step = stepIn(model, cid);
+      if (step === null && self.byDesignOmitted) return d.el("li", { "data-by-design": "" }, [d.el("span", {}, [w("step.not_carried")]), " ", d.el("span", { class: "cv-mono" }, [VS(cid, idAt ? idAt(k) : null)])]);
       if (step === null) return d.el("li", {}, [kit.disclosureBadge("not_present", disclosureSrc(cid)), " ", d.el("span", { class: "cv-mono" }, [VS(cid, idAt ? idAt(k) : null)])]);
       var S = step.sources || {};
       var line = step.line ? VS(step.line, S.line) : "";
@@ -4919,6 +4924,10 @@
   function drawUnilateral(doc, depth, model) {
     var dr = new Drawer(doc, depth, false);
     dr.meshPayment = !!model.mesh_payment;
+    // A payment receipt carries the deal's own records only, by rule (Sherlock2, capsule-viewer#1466): a step the
+    // report cites that is outside the file is left out by design. A bundle whose own links lead nowhere does not
+    // verify, and its steps are not drawn at all, so this wording is never beside a broken copy.
+    dr.byDesignOmitted = dr.meshPayment;
     var levels = dr.levels(model);
     var l0 = [];
     if (model.demo) l0.push(dr.d.el("p", { "data-demo": "true" }, [w("badge.demo")]));
