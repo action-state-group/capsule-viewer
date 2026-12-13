@@ -646,6 +646,25 @@ describe("the judge blind-checked, from the Result's x-human-regrades (#943)", (
     expect(tiles(root).agreement).toBe(UNREAD);
   });
 
+  it("a cited calibration claim whose summary cannot be read: the tile says not counted here, not not stated (review round 3)", async () => {
+    const source = withRegrades([
+      { alias: "r1", claim: ART5_S1, report: "s1.art5", label: "met" },
+    ]);
+    delete resultDoc(source)["x-human-regrades"];
+    // Withhold the summary every calibration claim cites: the claims stay, their reading cannot be made.
+    const cited = (resultDoc(source)["claims"] as Obj[]).filter(
+      (c) => c["type"] === "calibration",
+    );
+    expect(cited.length).toBeGreaterThan(0);
+    for (const claim of cited)
+      delete (source["disclosures"] as Obj)[
+        (claim["evidence"] as Obj[])[0]!["digest"] as string
+      ];
+    const { bundle } = await sealEvidenceBundle(source);
+    const root = await draw(bundle);
+    expect(tiles(root).agreement).toBe(UNREAD);
+  });
+
   it("re-grades awaiting a summary never read as none", async () => {
     const source = withRegrades([], "rated_awaiting_summary");
     const doc = resultDoc(source);

@@ -3674,7 +3674,7 @@ export async function drawGroups(
   renderPins(sheet, model, w);
   levels.L0.append(sheet);
   renderReports(levels.L0, model, w);
-  renderEuTiles(levels.L0, model, w, calibrationOf(result).length > 0);
+  renderEuTiles(levels.L0, model, w, calibrationClaimsOf(result) > 0);
 
   // L1, why: one card per decided obligation, the tests behind them, the
   // judge blind-checked, then the month day by day (#943). With views
