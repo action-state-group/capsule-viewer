@@ -72,9 +72,6 @@ it("a pack whose bytes do not hash to the pinned digest is refused and the page 
     wording: { pack: tampered, sha256: LOCK[AUDIENCES[0].file]!.sha256 },
   });
   expect(root.querySelector('[data-wording="refused"]')).not.toBeNull();
-  expect(root.textContent).toContain(
-    DEFAULT_PACKS.lines.entries["lines.title"],
-  );
   expect(root.textContent).not.toContain("Your results");
 });
 

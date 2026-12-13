@@ -807,48 +807,6 @@ describe("mustHaveTotals", () => {
 
 // A rule's tier on the Outcomes card, when its claims cite different
 // contracts (#1183): only the legacy outcome module draws such a Result.
-describe("an Outcomes rule whose claims read different tiers", () => {
-  const bundle = bundleOf("monthly-outcome.bundle.json");
-  const contract = fixtureContract("example-support-outcomes.json");
-  const RULE = "resolution.right_change";
-  const MIXED_NOTE =
-    "For each rule here, the contract given for this page states a tier for only some of its claims, or for none of them. Claims that contract marks informational do not affect the answer.";
-  type Claim = Record<string, string>;
-  type Source = {
-    root: string;
-    disclosures: Record<
-      string,
-      {
-        agent_input: {
-          claims: Claim[];
-          aggregate: {
-            buckets: Record<string, string[]>;
-            coverage: Record<string, number>;
-          };
-        };
-      }
-    >;
-  };
-  const claimId = (n: number) => `example:support:case-${n}:trial-0::${RULE}`;
-  const sealed = async (
-    change: (claim: (n: number) => Claim, source: Source) => void,
-  ): Promise<unknown> => {
-    const source = JSON.parse(JSON.stringify(bundle)) as Source;
-    const { claims } = source.disclosures[source.root]!.agent_input;
-    change((n) => claims.find((c) => c.id === claimId(n))!, source);
-    return (await sealEvidenceBundle(source)).bundle;
-  };
-  /** Cases 1 (the rule's first claim) and 3 both miss it; `other` cites another contract. */
-  const split = (other: 1 | 3) =>
-    sealed((claim, source) => {
-      claim(1).verdict = "not_met";
-      claim(other).contract_ref = "example-other/v1@1";
-      const { buckets } =
-        source.disclosures[source.root]!.agent_input.aggregate;
-      buckets.met = buckets.met!.filter((id) => id !== claimId(1));
-      buckets.not_met!.push(claimId(1));
-    });
-});
 
 // capsule-viewer#1175: the claims of one requirement can cite contracts the
 // page's contract reads differently; the row may not take one claim's tier.

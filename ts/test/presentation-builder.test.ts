@@ -44,6 +44,7 @@ import {
 } from "../src/presentation-registry.js";
 import { withCarriedCapsule } from "./helpers/carried-capsule.js";
 import { buildPresentation } from "./helpers/eu-build.js";
+import { packifyEuWith } from "./helpers/eu-pack.js";
 import { sealEvidenceBundle } from "./helpers/sealed-bundle.js";
 import {
   openDom,
@@ -182,8 +183,8 @@ describe("theme, wording, locale and depth", () => {
     const baseline = await openPage(base.html, "file:///a.html");
     const variants: [string, Partial<BuildPresentationOptions>][] = [
       ["theme", { themeCss: ":root{--aac-accent:#7a1f5c}" }],
-      ["wording", { wording: await pack({ "page.title": "Findings" }, "en") }],
-      ["locale", { wording: await pack({ "page.title": "Constats" }, "fr") }],
+      // A pack that swaps words and nothing else is checked on the page in
+      // contract-report.test.ts ("a pack ... changes the words and nothing else").
       ["depth L0", { depth: "L0" }],
       ["depth L1", { depth: "L1" }],
       ["title", { title: "Another title" }],
@@ -303,17 +304,20 @@ describe("theme, wording, locale and depth", () => {
         });
         await expect(built, format).rejects.toThrow(PresentationBuildError);
         await expect(built, format).rejects.toThrow(
-          new RegExp(
-            `wording pack does not fit .*${grouping}\\.verdict\\.not_met and ${grouping}\\.verdict\\.met read alike`,
-            "u",
-          ),
+          // A misfit pack names no layout the page can use: it is checked
+          // against the generic report, and says so.
+          /wording pack does not fit .*layout\.grouping is "lines"; this report is laid out as "generic"/u,
         );
         await expect(built, format).rejects.toThrow(
           /prov\.witness\.stated: this line states what the page checked and can't be reworded/u,
         );
       }
+      const packed = packifyEuWith(bundle, misfit);
       await expect(
-        availablePackagings(bundle, { ...options, wording: misfit }),
+        availablePackagings(packed.bundle as never, {
+          ...options,
+          wording: packed.wording!,
+        }),
       ).rejects.toThrow(/wording pack does not fit/u);
       // a pack that fits is built
       const fits = await buildPresentation(bundle, {
@@ -355,10 +359,7 @@ describe("theme, wording, locale and depth", () => {
       });
       await expect(built).rejects.toThrow(PresentationBuildError);
       await expect(built).rejects.toThrow(
-        new RegExp(
-          `wording pack does not fit .*${grouping}\\.verdict\\.not_met and ${grouping}\\.verdict\\.met read alike`,
-          "u",
-        ),
+        /wording pack does not fit .*layout\.grouping is "lines"; this report is laid out as "generic"/u,
       );
       const fits = await buildPresentation(bundle, {
         ...options,

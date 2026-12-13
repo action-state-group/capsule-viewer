@@ -152,6 +152,15 @@ export function packifyEuWith(
   const packed = packifyEu(bundle);
   if (packed.wording === undefined || given === undefined)
     return { bundle: packed.bundle, wording: packed.wording ?? given };
+  // A pack whose bytes do not hash to its digest stays as given, to be refused;
+  // so does a pack that names its own layout.
+  if (
+    createHash("sha256").update(given.pack).digest("hex") !== given.sha256 ||
+    (JSON.parse(given.pack) as { entries?: Record<string, string> }).entries?.[
+      "layout.grouping"
+    ] !== undefined
+  )
+    return { bundle: packed.bundle, wording: given };
   const base = JSON.parse(packed.wording.pack) as {
     entries: Record<string, string>;
   };
