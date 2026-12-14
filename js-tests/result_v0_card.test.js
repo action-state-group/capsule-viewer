@@ -1292,7 +1292,7 @@ describe("spec 4.3 and 4.4 checks around a later or out_of_scope claim", () => {
 
   it("labels a later claim as readiness and prints the as-of date it was judged against", async () => {
     const { node } = await render(laterResult());
-    expect(node.querySelector(".rv0-later").textContent).toContain("Applies from 2027-08-02, which is after the as-of date 2026-09-22, so it is not yet in force. It is shown for readiness only and is not counted.");
+    expect(node.querySelector(".rv0-later").textContent).toContain("Applies from 2027-08-02 (copied from the contract; not verified here), which is after the as-of date 2026-09-22, so it is not yet in force. It is shown for readiness only and is not counted.");
     expect(node.textContent).toContain("As-of date: 2026-09-22 (the Result's own generated date, as it states it; not verified here)");
     const withStated = laterResult();
     withStated.applicability_as_of = "2026-03-01";

@@ -941,7 +941,7 @@
         helpers.el(
           "div",
           "rv0-later",
-          "Applies from " + claim.applies_from + ", which is after the as-of date " + laterAsOf + ", so it is not yet in force. It is shown for readiness only and is not counted."
+          "Applies from " + claim.applies_from + " (copied from the contract; not verified here), which is after the as-of date " + laterAsOf + ", so it is not yet in force. It is shown for readiness only and is not counted."
         )
       );
     }
