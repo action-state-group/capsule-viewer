@@ -481,3 +481,54 @@ describe("the shipped script agrees on the plain path", () => {
       }
     });
 });
+
+describe("review round 1: spelled numbers in windows and comparisons", () => {
+  const v1 = load(resolve(SH, "vectors.json"));
+  const c = v1.plain.find((x) => Array.isArray(x.inputs.deals))!;
+  const deals = c.inputs.deals as Record<string, unknown>[];
+  const anchor = (c.inputs.as_of as { anchor_time: string }).anchor_time;
+  const old = [...deals].sort((a, b) =>
+    String(a.agreed_at).localeCompare(String(b.agreed_at)),
+  )[0]!;
+
+  it("a window read with its spelling counts as the plain window does", () => {
+    for (const months of [1, new JsonNumber("1"), new JsonNumber("1.0")])
+      expect(
+        standardHistoryDealCounted(
+          old,
+          "standard_history/1",
+          { months },
+          anchor,
+        ),
+        String(months),
+      ).toBe(false);
+  });
+
+  it("a window with a member it does not have is refused, not counted over", () => {
+    expect(() =>
+      standardHistoryDealCounted(
+        old,
+        "standard_history/1",
+        { months: 1, extra: true },
+        anchor,
+      ),
+    ).toThrow(StandardHistoryInputError);
+  });
+
+  it("window_from_policy compares integers past 2^53 exactly", () => {
+    const base = load(resolve(SH, "vectors.json")).strict.find(
+      (x) => x.id === "person-3-months",
+    )!;
+    const card = {
+      ...(base.inputs.card as object),
+      policy: new JsonNumber("9007199254740993"),
+    };
+    const policy = {
+      digest: new JsonNumber("9007199254740992"),
+      window: (base.inputs.card as { window: unknown }).window,
+    };
+    expect(checkStandardHistoryCard(card, { policy }).window_from_policy).toBe(
+      "FAIL",
+    );
+  });
+});

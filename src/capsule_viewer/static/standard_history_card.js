@@ -724,7 +724,7 @@
     var first = ["card_form", "counts_integral"].every(function (k) { return properties[k] === "PASS"; });
     var skipped = [];
     if (!first) skipped.push("denominator");
-    if (held.policy && held.as_of && held.deals && !(first && properties.denominator === "PASS")) skipped.push("counts_recompute");
+    if (held.as_of && held.deals && !(first && properties.denominator === "PASS")) skipped.push("counts_recompute");
     if (!isStandard(properties)) {
       return { state: "refused", own: ownCopy, properties: properties, held: held, witnessIn: witnessIn, registerIn: registerIn, skipped: skipped, fails: PROPERTIES.filter(function (p) { return properties[p] === "FAIL"; }) };
     }

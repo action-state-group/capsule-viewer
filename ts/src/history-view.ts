@@ -4627,15 +4627,13 @@ function dealStanding(
 ): Pick<CardDeal, "counted" | "why" | "waiting"> {
   if (!isObj(windowFrom) || typeof anchorTime !== "string")
     return { counted: true };
-  const w =
-    windowFrom["all"] === true
-      ? { all: true }
-      : { months: windowFrom["months"] };
   try {
-    const why = dealLeftOutBy(deal as Json, derivation, w as Json, anchorTime);
-    if (why !== undefined) return { counted: false, why };
-    if (dealCounted(deal as Json, derivation, w as Json, anchorTime))
+    // dealCounted refuses a window it cannot read first, so no malformed window labels a row.
+    const w = windowFrom as Json;
+    if (dealCounted(deal as Json, derivation, w, anchorTime))
       return { counted: true };
+    const why = dealLeftOutBy(deal as Json, derivation, w, anchorTime);
+    if (why !== undefined) return { counted: false, why };
     // Only when the missing time is all that leaves it out: without it the deal would count.
     return waitsForTimeStamp(deal, derivation, windowFrom, anchorTime)
       ? { counted: false, waiting: true }

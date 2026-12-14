@@ -28,6 +28,7 @@ work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 export XDG_CONFIG_HOME="$work/config" HOME="$work/home"
 mkdir -p "$HOME" "$out/verify"
+out="$(CDPATH= cd "$out" && pwd)"
 capsulectl() { "$bin" "$@"; }
 
 install_evidencebook "$work"

@@ -261,11 +261,20 @@ function subset(a: readonly unknown[], b: readonly unknown[]): boolean {
 
 // Python's == on JSON values: numbers by value (a boolean is 0 or 1), objects by member set, arrays in order.
 function equal(a: Json, b: Json): boolean {
-  const scalar = (v: unknown): number | undefined =>
-    typeof v === "boolean" ? Number(v) : isNumber(v) ? numberOf(v) : undefined;
+  // An integer spelled past 2^53 is exact (Python's int), so it is compared as a bigint, which JavaScript orders
+  // against a number by value.
+  const scalar = (v: unknown): number | bigint | undefined =>
+    typeof v === "boolean"
+      ? Number(v)
+      : v instanceof JsonNumber && INTEGER_SPELLING.test(v.raw)
+        ? BigInt(v.raw)
+        : isNumber(v)
+          ? numberOf(v)
+          : undefined;
   const x = scalar(a);
   const y = scalar(b);
-  if (x !== undefined || y !== undefined) return x === y;
+  if (x !== undefined || y !== undefined)
+    return x !== undefined && y !== undefined && !(x < y) && !(x > y);
   if (Array.isArray(a) || Array.isArray(b))
     return (
       Array.isArray(a) &&
@@ -358,7 +367,11 @@ export function windowStart(anchor: CardTime, months: number): CardTime | null {
 function inWindow(agreedAt: CardTime, window: Json, anchor: CardTime): boolean {
   if (compare(agreedAt, anchor) > 0) return false;
   if (window.all === true) return true;
-  const start = windowStart(anchor, window.months);
+  // A month count read with its spelling (a JsonNumber) is its value; anything else is left to windowStart as given.
+  const months = isNumber(window.months)
+    ? Math.trunc(numberOf(window.months))
+    : window.months;
+  const start = windowStart(anchor, months);
   return start === null || compare(agreedAt, start) >= 0;
 }
 
@@ -1289,12 +1302,7 @@ export function readStandardHistory(
   );
   const skipped: CardProperty[] = [];
   if (!first) skipped.push("denominator");
-  if (
-    held.policy &&
-    held.as_of &&
-    held.deals &&
-    !(first && properties.denominator === "PASS")
-  )
+  if (held.as_of && held.deals && !(first && properties.denominator === "PASS"))
     skipped.push("counts_recompute");
   if (!isStandard(properties))
     return {
