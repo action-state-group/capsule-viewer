@@ -14,5 +14,6 @@ it("reads the shared backfill-only cases as the Go function does", () => {
     ),
   ) as { name: string; result: unknown; imported: boolean }[];
   expect(cases.length).toBeGreaterThan(0);
-  for (const c of cases) expect(backfillOnly(c.result), c.name).toBe(c.imported);
+  for (const c of cases)
+    expect(backfillOnly(c.result), c.name).toBe(c.imported);
 });
