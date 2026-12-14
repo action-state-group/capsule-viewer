@@ -5,6 +5,7 @@ package presentation
 import (
 	"bytes"
 	"encoding/json"
+	"io"
 	"math"
 	"strconv"
 )
@@ -44,7 +45,11 @@ func BackfillOnly(resultJSON []byte) bool {
 	decoder := json.NewDecoder(bytes.NewReader(resultJSON))
 	decoder.UseNumber()
 	var document any
-	if decoder.Decode(&document) != nil || decoder.More() {
+	if decoder.Decode(&document) != nil {
+		return false
+	}
+	// Anything after the value (a stray "]" or "}") is invalid JSON.
+	if _, err := decoder.Token(); err != io.EOF {
 		return false
 	}
 	root, ok := document.(map[string]any)

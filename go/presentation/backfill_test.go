@@ -32,4 +32,11 @@ func TestBackfillOnlyRefusesInvalidJSON(t *testing.T) {
 	for _, in := range []string{"", "{", "not json", "null"} {
 		require.False(t, BackfillOnly([]byte(in)), in)
 	}
+	genuine := `{"coverage_report":{"requirements":[{"sources":[{"record_count":1,"contemporaneous_count":0,"backfilled_count":1}]}]}}`
+	require.True(t, BackfillOnly([]byte(genuine)))
+	// Text after the value is invalid JSON, which JSON.parse refuses.
+	for _, tail := range []string{"]", "}", " x", "{}"} {
+		require.False(t, BackfillOnly([]byte(genuine+tail)), tail)
+	}
+	require.True(t, BackfillOnly([]byte(" \n"+genuine+"\n ")))
 }

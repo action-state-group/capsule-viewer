@@ -6,6 +6,10 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"strings"
+
+	"golang.org/x/net/html"
+	"golang.org/x/net/html/atom"
 )
 
 // ErrNoBundle is returned (wrapped, with the reason) by ExtractBundle for a
@@ -27,46 +31,60 @@ const (
 //
 // It extracts and verifies nothing: the bytes are valid JSON and no more, and
 // a caller must verify the bundle itself before it relies on it. It never
-// executes or evaluates the page's script, it only reads the text.
+// executes or evaluates the page's script, it only reads the page's markup.
 //
-// Two shell forms are read: the current one, the bundle as the text of the
-// <script type="application/json"> element the page's loader script follows
-// (every "<" in it escaped, so the first "</script" ends it, as in a browser),
-// and the form before capsule-viewer 0.4.0, `window.__BUNDLE__ = <json>;`.
-// Comments are skipped, so a script inside one is not read, and tag names are
-// matched without regard to case. An embedded fragment (the
-// EmbeddedHostAttribute snippet, which has no document) is refused: the
+// The page is parsed as a browser parses it (golang.org/x/net/html), so
+// comments, attribute text, tag case and the end of a script's raw text are
+// read as the browser reads them. Two shell forms are read: the current one,
+// the bundle as the text of the <script type="application/json"> element that
+// is the loader script's previous element sibling (every "<" in it escaped, so
+// the first "</script" ends it), and the form before capsule-viewer 0.4.0,
+// `window.__BUNDLE__ = <json>;`. A document without a doctype, such as an
+// embedded fragment (the EmbeddedHostAttribute snippet), is refused: the
 // function reads whole built pages only.
 func ExtractBundle(page []byte) ([]byte, error) {
 	if !hasDoctype(page) {
 		return nil, fmt.Errorf("%w: not a built page", ErrNoBundle)
 	}
-	scripts := pageScripts(page)
-	for i, s := range scripts {
-		if s.attrs == "" && string(bytes.TrimSpace(s.body)) == bundleLoaderBody {
-			if i == 0 || !isJSONData(scripts[i-1].attrs) {
-				return nil, fmt.Errorf("%w: no JSON data element before its loader", ErrNoBundle)
+	doc, err := html.Parse(bytes.NewReader(page))
+	if err != nil {
+		return nil, fmt.Errorf("%w: %v", ErrNoBundle, err)
+	}
+	var loader, legacy *html.Node
+	var walk func(*html.Node)
+	walk = func(n *html.Node) {
+		if n.Type == html.ElementNode && n.DataAtom == atom.Script && !hasAttr(n, "src") && !hasAttr(n, "type") {
+			text := scriptText(n)
+			switch trimmed := strings.TrimSpace(text); {
+			case loader == nil && trimmed == bundleLoaderBody:
+				loader = n
+			case legacy == nil && strings.HasPrefix(trimmed, legacyPrefix):
+				legacy = n
 			}
-			return validJSON(scripts[i-1].body)
+		}
+		for c := n.FirstChild; c != nil; c = c.NextSibling {
+			walk(c)
 		}
 	}
-	for _, s := range scripts {
-		if s.attrs != "" {
-			continue
+	walk(doc)
+	if loader != nil {
+		prev := loader.PrevSibling
+		for prev != nil && prev.Type != html.ElementNode {
+			prev = prev.PrevSibling
 		}
-		if body := bytes.TrimSpace(s.body); bytes.HasPrefix(body, []byte(legacyPrefix)) {
-			if !bytes.HasSuffix(body, []byte(";")) {
-				return nil, fmt.Errorf("%w: the embedded bundle is not terminated", ErrNoBundle)
-			}
-			return validJSON(body[len(legacyPrefix) : len(body)-1])
+		if prev == nil || prev.DataAtom != atom.Script || !strings.EqualFold(attr(prev, "type"), "application/json") {
+			return nil, fmt.Errorf("%w: no JSON data element before its loader", ErrNoBundle)
 		}
+		return validJSON(scriptText(prev))
+	}
+	if legacy != nil {
+		body := strings.TrimSpace(scriptText(legacy))
+		if !strings.HasSuffix(body, ";") {
+			return nil, fmt.Errorf("%w: the embedded bundle is not terminated", ErrNoBundle)
+		}
+		return validJSON(body[len(legacyPrefix) : len(body)-1])
 	}
 	return nil, fmt.Errorf("%w: no bundle loader", ErrNoBundle)
-}
-
-type pageScript struct {
-	attrs string // the start tag's text after "<script", trimmed
-	body  []byte // the raw text up to the first "</script"
 }
 
 func hasDoctype(page []byte) bool {
@@ -75,119 +93,41 @@ func hasDoctype(page []byte) bool {
 	return len(p) >= 9 && bytes.EqualFold(p[:9], []byte("<!doctype"))
 }
 
-// pageScripts lists a document's script elements in order, skipping comments
-// and the raw text of style elements. A script's text ends at the first
-// "</script" followed by a space, "/" or ">", whatever the JSON inside says.
-func pageScripts(page []byte) []pageScript {
-	var out []pageScript
-	for i := 0; i < len(page); {
-		if page[i] != '<' {
-			i++
-			continue
-		}
-		rest := page[i:]
-		switch {
-		case bytes.HasPrefix(rest, []byte("<!--")):
-			end := bytes.Index(rest[4:], []byte("-->"))
-			if end < 0 {
-				return out
-			}
-			i += 4 + end + 3
-		case isTag(rest, "script"):
-			tagEnd := startTagEnd(rest)
-			if tagEnd < 0 {
-				return out
-			}
-			attrs := string(bytes.TrimSpace(rest[len("<script"):tagEnd]))
-			attrs = trimSelfClose(attrs)
-			bodyStart := i + tagEnd + 1
-			end := closeIndex(page[bodyStart:], "script")
-			if end < 0 {
-				return out
-			}
-			out = append(out, pageScript{attrs: attrs, body: page[bodyStart : bodyStart+end]})
-			i = bodyStart + end + len("</script")
-		case isTag(rest, "style"):
-			tagEnd := startTagEnd(rest)
-			if tagEnd < 0 {
-				return out
-			}
-			end := closeIndex(page[i+tagEnd+1:], "style")
-			if end < 0 {
-				return out
-			}
-			i += tagEnd + 1 + end + len("</style")
-		default:
-			i++
-		}
-	}
-	return out
-}
-
-func trimSelfClose(attrs string) string {
-	return string(bytes.TrimSpace(bytes.TrimSuffix([]byte(attrs), []byte("/"))))
-}
-
-// isTag reports whether b starts with "<name" and the name ends there.
-func isTag(b []byte, name string) bool {
-	n := 1 + len(name)
-	if len(b) <= n || !bytes.EqualFold(b[1:n], []byte(name)) {
-		return false
-	}
-	return b[n] == '>' || b[n] == '/' || isSpace(b[n])
-}
-
-func isSpace(c byte) bool { return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f' }
-
-// startTagEnd is the index of the ">" ending the start tag at b[0], with
-// quoted attribute values skipped, or -1.
-func startTagEnd(b []byte) int {
-	var quote byte
-	for i := 1; i < len(b); i++ {
-		switch c := b[i]; {
-		case quote != 0:
-			if c == quote {
-				quote = 0
-			}
-		case c == '"' || c == '\'':
-			quote = c
-		case c == '>':
-			return i
-		}
-	}
-	return -1
-}
-
-// closeIndex is the index of the first "</name" in b that ends the element
-// (followed by a space, "/" or ">"), or -1.
-func closeIndex(b []byte, name string) int {
-	for i := 0; i+2+len(name) < len(b); i++ {
-		if b[i] == '<' && b[i+1] == '/' && bytes.EqualFold(b[i+2:i+2+len(name)], []byte(name)) {
-			if c := b[i+2+len(name)]; c == '>' || c == '/' || isSpace(c) {
-				return i
-			}
-		}
-	}
-	return -1
-}
-
-// isJSONData reports whether a script start tag's attributes make it a
-// <script type="application/json"> data element.
-func isJSONData(attrs string) bool {
-	for _, q := range []string{`type="application/json"`, `type='application/json'`, `type=application/json`} {
-		if bytes.Contains(bytes.ToLower([]byte(attrs)), []byte(q)) {
+func hasAttr(n *html.Node, key string) bool {
+	for _, a := range n.Attr {
+		if a.Key == key {
 			return true
 		}
 	}
 	return false
 }
 
-// validJSON returns the text's bytes without the JSON whitespace JSON.parse
-// ignores, or an error when what is left is not JSON.
-func validJSON(raw []byte) ([]byte, error) {
-	raw = bytes.Trim(raw, " \t\r\n")
+func attr(n *html.Node, key string) string {
+	for _, a := range n.Attr {
+		if a.Key == key {
+			return a.Val
+		}
+	}
+	return ""
+}
+
+// scriptText is a script element's text, which the parser keeps as raw text.
+func scriptText(n *html.Node) string {
+	var b strings.Builder
+	for c := n.FirstChild; c != nil; c = c.NextSibling {
+		if c.Type == html.TextNode {
+			b.WriteString(c.Data)
+		}
+	}
+	return b.String()
+}
+
+// validJSON returns a copy of the text when it is JSON (JSON whitespace
+// around the value allowed, as JSON.parse allows it), else an error.
+func validJSON(text string) ([]byte, error) {
+	raw := []byte(text)
 	if !json.Valid(raw) {
 		return nil, fmt.Errorf("%w: the embedded text is not JSON", ErrNoBundle)
 	}
-	return append([]byte(nil), raw...), nil
+	return raw, nil
 }

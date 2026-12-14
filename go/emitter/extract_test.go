@@ -75,14 +75,40 @@ func TestExtractBundleEndsAtTheFirstCloseTagLikeABrowser(t *testing.T) {
 	require.ErrorIs(t, err, ErrNoBundle)
 }
 
-func TestExtractBundleKeepsAllButJSONWhitespace(t *testing.T) {
-	page := "<!doctype html><script type=\"application/json\"> \r\n" + extractJSON + "\t\n</script>" + extractLoader
+func TestExtractBundleReturnsTheCarriedBytesWithTheirWhitespace(t *testing.T) {
+	page := "<!doctype html><script type=\"application/json\"> \n" + extractJSON + "\t\n</script>" + extractLoader
 	got, err := ExtractBundle([]byte(page))
 	require.NoError(t, err)
-	require.Equal(t, extractJSON, string(got))
+	require.Equal(t, " \n"+extractJSON+"\t\n", string(got), "the text the page carries, not a trimmed copy")
 	nbsp := "<!doctype html><script type=\"application/json\">\u00a0" + extractJSON + "</script>" + extractLoader
 	_, err = ExtractBundle([]byte(nbsp))
 	require.ErrorIs(t, err, ErrNoBundle, "a no-break space is not JSON whitespace, so JSON.parse refuses it too")
+}
+
+func TestExtractBundleReadsTheLoadersPreviousElementLikeABrowser(t *testing.T) {
+	data := `<script type="application/json">` + extractJSON + `</script>`
+	decoy := `<script type="application/json">{"decoy":true}</script>`
+	cases := map[string]struct {
+		page string
+		ok   bool
+	}{
+		"element in between":        {"<!doctype html>" + data + "<div></div>" + extractLoader, false},
+		"comment in between":        {"<!doctype html>" + data + "<!-- c -->" + extractLoader, true},
+		"decoy inside an attribute": {"<!doctype html><div title='" + decoy + extractLoader + "'></div>" + data + extractLoader, true},
+		"data-type is not type":     {"<!doctype html><script data-type=\"application/json\">" + extractJSON + "</script>" + extractLoader, false},
+		"type with a suffix":        {"<!doctype html><script type=application/jsonx>" + extractJSON + "</script>" + extractLoader, false},
+		"spaces around equals":      {"<!doctype html><script type = \"application/json\">" + extractJSON + "</script>" + extractLoader, true},
+		"type in another case":      {"<!doctype html><script type=\"Application/JSON\">" + extractJSON + "</script>" + extractLoader, true},
+	}
+	for name, c := range cases {
+		got, err := ExtractBundle([]byte(c.page))
+		if c.ok {
+			require.NoError(t, err, name)
+			require.Equal(t, extractJSON, string(got), name)
+		} else {
+			require.ErrorIs(t, err, ErrNoBundle, name)
+		}
+	}
 }
 
 func TestExtractBundleBeforeZeroPointFour(t *testing.T) {
