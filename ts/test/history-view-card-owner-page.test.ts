@@ -201,7 +201,8 @@ describe("the owner's deals page from a card (#843)", () => {
     expect(div.querySelector("[data-term]")?.textContent).toBe(
       "Nothing is due yet",
     );
-    expect(t).toContain("3 still open");
+    // deal-310's own term is not_reached: nothing to judge yet, so it is not counted open (the demo's _OPEN), deal-302 is.
+    expect(t).toContain("2 still open, 1 can't be judged");
   });
 
   it("their term ruled met with the holder's own term final takes the holder's result and keeps the ruled line (Sherlock2)", () => {
@@ -264,6 +265,57 @@ describe("the owner's deals page from a card (#843)", () => {
         { owed_by: "counterparty", status: "ruled", value: b },
       ]);
     expect(two("met", "not_met")).toBe(two("not_met", "met"));
+  });
+
+  it("a plain miss beside a ruled-met term is not ruled against the holder; two ruled-met sides still say their ruling", () => {
+    const miss = draw(
+      withRows("deal-302", [
+        { owed_by: "holder", status: "ruled", value: "met" },
+        { owed_by: "holder", status: "agreed", value: "not_met" },
+      ]),
+    );
+    expect(miss.textContent).toContain(
+      "4 not met, 3 ruled against you, 1 ruled for you",
+    );
+    const both = draw(
+      withRows("deal-302", [
+        { owed_by: "holder", status: "ruled", value: "met" },
+        { owed_by: "counterparty", status: "ruled", value: "met" },
+      ]),
+    );
+    expect(both.textContent).toContain("Ruled: their side's term met");
+  });
+
+  it.each([
+    [
+      "holder not due beside their ruled-met term",
+      [
+        { owed_by: "holder", status: "not_due" },
+        { owed_by: "counterparty", status: "ruled", value: "met" },
+      ],
+    ],
+    [
+      "both sides ruled met",
+      [
+        { owed_by: "holder", status: "ruled", value: "met" },
+        { owed_by: "counterparty", status: "ruled", value: "met" },
+      ],
+    ],
+    [
+      "a plain miss beside a ruled-met term",
+      [
+        { owed_by: "holder", status: "ruled", value: "met" },
+        { owed_by: "holder", status: "agreed", value: "not_met" },
+      ],
+    ],
+  ])("%s: the page's marks resolve", (_n, rows) => {
+    const input = withRows("deal-302", rows as Json[]);
+    const region = new JSDOM(historyViewHtml(input)).window.document.body;
+    expect(
+      check(region, { input }, HISTORY_WORDS, historyAdapter()).map(
+        (p) => `${p.what} @ ${p.at}`,
+      ),
+    ).toEqual([]);
   });
 
   it("a card with outcomes and no term rows says each outcome", () => {

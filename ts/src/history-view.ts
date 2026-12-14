@@ -327,7 +327,6 @@ export const HISTORY_CHECK_IDS = [
   "envelope_signature",
   "key_is_node",
   "reply_bound",
-  "card_verify",
   "both_sides_signed",
   "witness",
   "second_signature",
@@ -1493,6 +1492,8 @@ interface CardDeal {
   readonly why?: "window" | "shop";
   /** Left out only until its time-stamp comes (SH 12): the row says so, as the header's count does (#1371). */
   readonly waiting?: boolean;
+  /** The entry says it has no witness time (SH 14): the card's witness is not this deal's. */
+  readonly noWitnessTime?: boolean;
 }
 
 interface DealExtra {
@@ -1994,6 +1995,7 @@ function readCardDoc(r: Reader, doc: Json): CardObject | undefined {
             : undefined,
         terms,
         bothHalves: d["happened"] === "stamped_by_both",
+        ...(d["no_witness_time"] === true ? { noWitnessTime: true } : {}),
         ...dealStanding(d, derivation, windowFrom, anchorTime),
       });
     }
@@ -2236,15 +2238,30 @@ function cardResult(d: CardDeal): {
   const others = t.filter((x) => !x.holder && x.status === "ruled");
   if (!ownRuled && others.some((x) => x.value === "not_met"))
     return { result: "ruled_for_holder", otherRuledMet: false, ownOpen };
-  const otherRuledMet = !ownRuled && others.some((x) => x.value === "met");
+  // The row says their ruling whatever the holder's own side did; it only keeps the deal open while the holder's term is.
+  const otherRuledMet = others.some((x) => x.value === "met");
+  // SH 11.3's undecided is "open" only for rows that are still moving; a term nobody has spoken to (no_statement) or that has
+  // not come due (not_reached) cannot be judged (the demo's _OPEN, evidencebook-skills pages.py:107).
+  const moving = own.some((x) =>
+    [
+      "agreed_so_far",
+      "in_dispute",
+      "in_disagreement",
+      "waiting",
+      "not_due",
+    ].includes(x.status),
+  );
   const result: DealResult =
     base === "held"
       ? "met"
       : base === "did_not_hold"
-        ? own.some((x) => x.status === "ruled")
+        ? own.some((x) => x.status === "ruled" && x.value === "not_met") ||
+          own.some((x) => x.status === "ruled" && x.remedy === "not_honoured")
           ? "ruled_not_met"
           : "not_met"
-        : "open";
+        : moving || (!ownRuled && otherRuledMet)
+          ? "open"
+          : "not_evaluable";
   return { result, otherRuledMet, ownOpen };
 }
 
@@ -2340,9 +2357,10 @@ function cardOwnerPage(f: {
         x?.live !== undefined && ownNotDue(d.terms)
           ? say("card.row.live", { status: say(`card.status.${x.live}`) })
           : undefined,
-      outcomeWord: otherRuledMet
-        ? say("card.row.ruled.met", { term: say("card.term.theirs") })
-        : line,
+      outcomeWord:
+        otherRuledMet && result !== "ruled_not_met"
+          ? say("card.row.ruled.met", { term: say("card.term.theirs") })
+          : line,
       money: undefined,
       amount:
         amount !== undefined && (exact || amount.value !== "0")
@@ -2359,7 +2377,11 @@ function cardOwnerPage(f: {
         : NO_SLOT,
       // The holder's own time-stamp for the deal, else the card's witness for a deal it counts (a counted deal has its time,
       // SH 12; one still waiting for it is not a row here), as the demo's page gave every row the card's witness.
-      witness: x?.witness ?? (d.counted && !d.waiting ? cardWitness : NO_SLOT),
+      witness:
+        x?.witness ??
+        (d.counted && !d.waiting && d.noWitnessTime !== true
+          ? cardWitness
+          : NO_SLOT),
       second: x?.countersigned ?? NO_SLOT,
       sample,
       result,

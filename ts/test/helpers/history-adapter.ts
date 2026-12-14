@@ -189,13 +189,29 @@ function refResult(rows: Record<string, unknown>[]): string {
   )
     out = "undecided";
   else out = "held";
+  const moving = own.some((r) =>
+    [
+      "agreed_so_far",
+      "in_dispute",
+      "in_disagreement",
+      "waiting",
+      "not_due",
+    ].includes(st(r)),
+  );
+  const otherMet = ruledOther.some((r) => r["value"] === "met");
   return out === "held"
     ? "met"
     : out === "did_not_hold"
-      ? ownRuled
+      ? own.some(
+          (r) =>
+            st(r) === "ruled" &&
+            (r["value"] === "not_met" || r["remedy"] === "not_honoured"),
+        )
         ? "ruled_not_met"
         : "not_met"
-      : "open";
+      : moving || (!ownRuled && otherMet)
+        ? "open"
+        : "not_evaluable";
 }
 
 function rowsFrom(values: unknown[]): unknown[] | null {
@@ -242,7 +258,12 @@ function rowsFrom(values: unknown[]): unknown[] | null {
       // The holder's own time-stamp, else the card's witness for a deal the card counts.
       witness: isRecord(e["time_stamped"])
         ? state("time_stamped")
-        : { state: cardWitness ? "passed" : "none" },
+        : {
+            state:
+              cardWitness && deal["no_witness_time"] !== true
+                ? "passed"
+                : "none",
+          },
       second_signature: state("countersigned"),
     };
   });
@@ -592,8 +613,14 @@ const realOf = (rows: unknown[], real: boolean): unknown[] =>
   real ? rows.filter((r) => (r as { sample?: unknown }).sample !== true) : rows;
 
 type Rows = { status?: unknown; value?: unknown }[];
+// Beneath a ruling on the other side's term the page says the holder's own term line (#843): that line is read from the
+// holder's own rows, so the other side's ruled row is not part of what it picks by.
 const termRows = (v: unknown): Rows | undefined =>
-  Array.isArray(v) ? (v as Rows) : undefined;
+  Array.isArray(v)
+    ? (v as (Rows[number] & { owed_by?: unknown })[]).filter(
+        (x) => !(x.owed_by !== "holder" && x.status === "ruled"),
+      )
+    : undefined;
 const some = (t: Rows, status: string): boolean =>
   t.some((x) => x.status === status);
 /** A term ruled not met: the row line says so before any other. */
