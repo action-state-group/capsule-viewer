@@ -12,6 +12,7 @@
  * different digest. This module draws and checks the card's own counting
  * rules; it does not verify a signature or a checkpoint.
  */
+import { bandFloorText } from "./amount-format.js";
 import {
   decodeStrictJson,
   jcs,
@@ -420,7 +421,12 @@ export async function cardFacts(bytes: Uint8Array): Promise<CardResult> {
           decade:
             b["decade"] === null
               ? w("band.zero")
-              : w("band.decade", { n: String(b["decade"]) }),
+              : w("band.tier", {
+                  floor: bandFloorText(
+                    String(b["currency"]),
+                    Number(b["decade"]),
+                  ),
+                }),
         }),
         w("band.value", {
           held: String(b["held"]),
