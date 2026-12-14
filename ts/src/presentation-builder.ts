@@ -31,6 +31,11 @@ import {
 } from "./evidence-graph-view.js";
 import { jcs, sha256Hex } from "@action-state-group/agent-action-capsule";
 import {
+  givenHostOptions,
+  hostRenderOptions,
+  type HostPageOptions,
+} from "./host-page-options.js";
+import {
   bundleVerified,
   manifestProblems,
   PresentationAmbiguityError,
@@ -311,7 +316,7 @@ export class PresentationModuleRefusedError extends PresentationBuildError {
   }
 }
 
-export interface BuildPresentationOptions {
+export interface BuildPresentationOptions extends HostPageOptions {
   /** `"auto"`, or the module id the caller expects; a mismatch is an error. */
   readonly presentation: string;
   /** The audience token; `"*"` is no particular audience. */
@@ -369,6 +374,11 @@ export interface BuildPresentationOptions {
    * STATIC_PAGE_DEFAULT_BUDGET.
    */
   readonly maxStaticBytes?: number;
+  // The members of HostPageOptions (receipts, receiptsWithheld,
+  // receiptsNotClosed, receiptDeals, verifierHint, verifyCommand,
+  // verifierReport, trustCopy) are carried by the `html` and `embedded`
+  // packagings, as Go's OfflineOptions carries them; a `static` page and a
+  // `fragment` carry none of them, so giving one refuses the build.
 }
 
 interface BuiltCommon {
@@ -504,6 +514,8 @@ interface OfflineSettings {
   readonly wording: WordingPackInput | undefined;
   readonly contract?: ContractInput | undefined;
   readonly charts?: readonly unknown[] | undefined;
+  /** The checked host members (hostRenderOptions), merged into the page's options. */
+  readonly host?: Readonly<Record<string, unknown>> | undefined;
 }
 
 // The options a page's bootstrap, an embedded snippet's bootstrap and
@@ -513,7 +525,7 @@ interface OfflineSettings {
 function renderOptions(
   settings: Pick<
     OfflineSettings,
-    "audience" | "depth" | "wording" | "contract" | "charts"
+    "audience" | "depth" | "wording" | "contract" | "charts" | "host"
   >,
   format: "html" | "embedded",
 ): {
@@ -523,8 +535,10 @@ function renderOptions(
   wording?: WordingPackInput;
   contract?: ContractInput;
   charts?: readonly unknown[];
+  [host: string]: unknown;
 } {
   return {
+    ...settings.host,
     audience: settings.audience,
     format,
     ...(settings.charts === undefined || settings.charts.length === 0
@@ -574,7 +588,8 @@ async function packageOffline(
     settings.depth === undefined &&
     settings.wording === undefined &&
     settings.contract === undefined &&
-    (settings.charts === undefined || settings.charts.length === 0);
+    (settings.charts === undefined || settings.charts.length === 0) &&
+    (settings.host === undefined || Object.keys(settings.host).length === 0);
   const bootstrap = isDefault
     ? DEFAULT_EVIDENCE_GRAPH_BOOTSTRAP
     : `renderEvidenceGraph(window.__BUNDLE__, document.getElementById("app"), undefined, ${escapeJsonForHtmlScript(new TextDecoder().decode(jcs(renderOptions(settings, "html"))))});`;
@@ -833,6 +848,29 @@ export async function availablePackagings(
   return out;
 }
 
+const refuseBuild = (message: string): never => {
+  throw new PresentationBuildError(message);
+};
+
+/** The checked host members an html or embedded page's options carry (#846). */
+function hostOptionsOf(
+  options: Omit<BuildPresentationOptions, "format">,
+): Record<string, unknown> {
+  return hostRenderOptions(options, refuseBuild);
+}
+
+/** A fragment and a static page carry none of the host members; one given refuses the build. */
+function refuseHostOptions(
+  options: Omit<BuildPresentationOptions, "format">,
+  format: "fragment" | "static",
+): void {
+  const given = givenHostOptions(options);
+  if (given.length > 0)
+    throw new PresentationBuildError(
+      `a ${format} carries none of ${given.join(", ")}; build the html or embedded packaging to carry them`,
+    );
+}
+
 async function packageAs(
   prepared: Prepared,
   format: PackagingTarget,
@@ -853,6 +891,7 @@ async function packageAs(
         wording: options.wording,
         contract: options.contract,
         charts: options.charts,
+        host: hostOptionsOf(options),
       },
       requireRuntime(options.runtime, format),
       modules,
@@ -861,6 +900,7 @@ async function packageAs(
   }
 
   if (format === "fragment") {
+    refuseHostOptions(options, format);
     if (options.charts !== undefined && options.charts.length > 0)
       throw new PackagingUnavailableError({
         code: "fragment-has-charts",
@@ -918,6 +958,7 @@ async function packageAs(
   }
 
   if (format === "static") {
+    refuseHostOptions(options, format);
     const page = await packageStatic(prepared, options);
     return { ...common, format, ...page };
   }
@@ -929,6 +970,7 @@ async function packageAs(
       wording: options.wording,
       contract: options.contract,
       charts: options.charts,
+      host: hostOptionsOf(options),
     },
     "embedded",
   );
