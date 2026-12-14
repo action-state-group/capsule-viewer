@@ -1383,3 +1383,48 @@ describe("spec 4.3 and 4.4 checks around a later or out_of_scope claim", () => {
     expect(diagnosticsOf((await render(result)).node)).toContain("generated_at must be an RFC 3339 date-time");
   });
 });
+
+describe("a claim's reason (spec 4.4; #1505)", () => {
+  const negatives = [
+    ["neg-reason-uppercase", "claim-3", "is not a lowercase token"],
+    ["neg-reason-trailing-newline", "claim-3", "is not a lowercase token"],
+    ["neg-reason-list", "claim-3", "reason must be one string token"],
+    ["neg-reason-capsule-code-on-satisfied-claim", "claim-2", "reason capsule_signature_did_not_verify is allowed only where sufficiency is not SATISFIED"],
+    ["neg-reason-counterparty-code-on-unavailable-claim", "claim-3", "reason counterparty_leg_signature_did_not_verify is allowed only on a met or not_met claim whose grade is below countersigned"],
+    ["neg-reason-on-countersigned-claim", "claim-1", "reason is allowed only where sufficiency is not SATISFIED, or the verdict is met or not_met and the grade is below countersigned"],
+    ["neg-reason-on-close-claim", "close-1", "a close claim carries no reason"],
+    ["neg-reason-on-out-of-scope-claim", "claim-2", "an out_of_scope claim carries no reason"],
+  ];
+  for (const [name, claimId, reason] of negatives) {
+    it(`NEGATIVE (vendored): ${name} refuses ${claimId} with its reason and no other claim`, async () => {
+      const file = name + ".json";
+      const records = name === "neg-reason-on-close-claim" ? recordsFor(file) : undefined;
+      const result = fixture(file);
+      const { node } = await render(result, records);
+      const refused = refusalOf(node);
+      expect(refused).toHaveLength(1);
+      expect(refused[0]).toContain(claimId);
+      expect(refused[0]).toContain(reason);
+    });
+  }
+
+  for (const name of ["pos-example-org-reason-result", "pos-example-org-reason-unregistered-result"]) {
+    it(`POSITIVE (vendored): ${name} renders with no refusal`, async () => {
+      const { node } = await render(fixture(name + ".json"));
+      expect(refusalOf(node)).toEqual([]);
+    });
+  }
+
+  it("accepts a registered token on the claims its row names, and an unregistered one wherever a reason may be", async () => {
+    const result = clone(fixture("pos-example-org-reason-result.json"));
+    result.claims[2].reason = "capsule_signer_not_trusted";
+    result.claims[0].reason = "later_revision_reason";
+    expect(refusalOf((await render(result)).node)).toEqual([]);
+  });
+
+  it("does not match a token by prefix: capsule_ and counterparty_leg_ codes a later revision adds are unregistered", async () => {
+    const result = clone(fixture("pos-example-org-reason-result.json"));
+    result.claims[1].reason = "capsule_new_code";
+    expect(refusalOf((await render(result)).node)).toEqual([]);
+  });
+});
