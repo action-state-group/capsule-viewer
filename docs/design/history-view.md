@@ -592,6 +592,18 @@ holder's own book does not carry.
 }
 ```
 
+- `page: "deals"` (#843, the holder's own page only) draws the owner's deals page
+  of section 13, unchanged, from this card instead of from a rows input: one row
+  per deal the card counts, plus each deal the holder's record marks `sample`
+  (shown, not counted). The deal's side, outcome line and amount are worded from
+  the card's own term results with the card page's words (a ruling on the other
+  side's term met reads "Ruled: their side's term met" and leaves the deal open; one
+  not met leaves it met on the holder's side); the owner-only deal members
+  `counterparty`, `other_side` (which must cite the deal's own record),
+  `opened_at` with `last_at`, and `sample` come from the holder's record, never from the
+  card, so `machine.text` carries none of them. A card input without `page` is the card
+  page of this section, unchanged. The page offers no card download (the card page's
+  download is not on section 13's page; whether it should be is a separate decision).
 - `machine.text` is the card bundle as capsulectl wrote it, in canonical JSON
   (RFC 8785). `verify` is capsulectl verify's own answer on that bundle. The
   view takes the SHA-256 of `text` and refuses the page unless it is

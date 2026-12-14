@@ -987,6 +987,12 @@ interface ReadDeal {
   readonly at: string;
   readonly asked: string;
   readonly outcome: string;
+  /**
+   * The viewer's own words for `asked` and `outcome`, already marked as pack words, when the row is built from a signed
+   * card (#843) and not read from caller text: drawn as they are, where a caller's text is drawn as input.
+   */
+  readonly askedWord?: string;
+  readonly outcomeWord?: string;
   /** The host's own text, drawn only when `amount` is absent (#841: retired, refused in a later step). */
   readonly money: string | undefined;
   readonly amount: Amount | undefined;
@@ -1058,6 +1064,39 @@ function readChain(r: Reader, v: Json, path: string): ReadChain | undefined {
     anchor: r.string(o["anchor"], `${path}.anchor`, 200) ?? "",
     witness: readSlot(r, o["witness"], `${path}.witness`, false, true),
   };
+}
+
+/** The other side's own statement held in the holder's book (#692): who said it, what, and the record that holds it. */
+function readOtherSide(
+  r: Reader,
+  v: unknown,
+  path: string,
+):
+  | {
+      readonly side: "buyer" | "seller";
+      readonly result: "met" | "not_met";
+      readonly record: string;
+    }
+  | undefined {
+  const so = r.object(
+    v,
+    path,
+    ["side", "result", "record"],
+    ["side", "result", "record"],
+  );
+  if (!so) return undefined;
+  const side = r.oneOf(so["side"], `${path}.side`, [
+    "buyer",
+    "seller",
+  ] as const);
+  const result = r.oneOf(so["result"], `${path}.result`, [
+    "met",
+    "not_met",
+  ] as const);
+  const record = r.string(so["record"], `${path}.record`, 200);
+  return side && result && record !== undefined
+    ? { side, result, record }
+    : undefined;
 }
 
 function readRow(
@@ -1200,25 +1239,7 @@ function readRow(
     // A sample deal's expanded line draws no side, so a member for it would be dropped, not shown.
     if ("sample" in o && o["sample"] === true)
       r.refuse(`${path}.other_side`, "is not for a sample deal");
-    const so = r.object(
-      o["other_side"],
-      `${path}.other_side`,
-      ["side", "result", "record"],
-      ["side", "result", "record"],
-    );
-    if (so) {
-      const side = r.oneOf(so["side"], `${path}.other_side.side`, [
-        "buyer",
-        "seller",
-      ] as const);
-      const result = r.oneOf(so["result"], `${path}.other_side.result`, [
-        "met",
-        "not_met",
-      ] as const);
-      const record = r.string(so["record"], `${path}.other_side.record`, 200);
-      if (side && result && record !== undefined)
-        otherSide = { side, result, record };
-    }
+    otherSide = readOtherSide(r, o["other_side"], `${path}.other_side`);
   }
   return {
     kind: "deal",
@@ -1406,6 +1427,18 @@ interface DealExtra {
   /** The source reference of this deal's extras. */
   readonly at?: string;
   readonly item: string | undefined;
+  /**
+   * The other side's display name, or its key reference when it has none (#843, #713 step 8): the holder's own record
+   * supplies it, since a signed card never names the other side. Owner page only.
+   */
+  readonly counterparty: string | undefined;
+  /** What the other side's own statement in the holder's book says (#692): the deal's own record must be the one it cites. */
+  readonly otherSide: ReturnType<typeof readOtherSide>;
+  /** The deal's first and last record times in the holder's book (#843): the page says the last step when it is later. */
+  readonly opened: Instant | undefined;
+  readonly last: Instant | undefined;
+  /** The operator made this deal before this run (#681, #843): drawn as sample history, not counted. */
+  readonly sample: boolean;
   readonly amount: Amount | undefined;
   readonly recorded: Slot | undefined;
   readonly witness: Slot | undefined;
@@ -1945,6 +1978,7 @@ const CARD_TOP = [
   "deals",
   "sample",
   "sample_outcomes",
+  "page",
 ] as const;
 
 /**
@@ -2082,6 +2116,179 @@ function cardRowLine(
   return { line, mood };
 }
 
+/** The result of the holder's own side of a deal (#681), from the card's term results; the other side's ruling never makes it. */
+function cardResult(t: readonly TermResult[] | undefined): DealResult {
+  const own = t?.find((x) => x.holder);
+  if (own === undefined) return "not_evaluable";
+  const other = t?.find((x) => !x.holder);
+  if (own.status === "ruled")
+    return own.value === "met"
+      ? "met"
+      : own.value === "not_met"
+        ? "ruled_not_met"
+        : "not_evaluable";
+  // A ruling on the other side's term settles that term, not the holder's own (Sherlock2, #843): not met went the
+  // holder's way; met leaves the deal as open as the holder's own term is.
+  if (other?.status === "ruled" && other.value === "not_met")
+    return "ruled_for_holder";
+  if (own.status === "agreed" || own.status === "uncontested")
+    return own.value === "met"
+      ? "met"
+      : own.value === "not_met"
+        ? "not_met"
+        : "not_evaluable";
+  return [
+    "agreed_so_far",
+    "in_dispute",
+    "in_disagreement",
+    "waiting",
+    "not_due",
+  ].includes(own.status)
+    ? "open"
+    : "not_evaluable";
+}
+
+const NO_SLOT: Slot = {
+  state: "none",
+  by: undefined,
+  at: undefined,
+  through: undefined,
+  own: false,
+};
+
+/**
+ * The owner's deals page (section 13) from the signed card and what the holder's own record adds (#843): one row per deal
+ * the card counts (and each deal the record marks as sample), worded by the viewer from the card's own term results.
+ */
+function cardOwnerPage(f: {
+  readonly input: unknown;
+  readonly words: Record<string, string>;
+  readonly surface: "neutral" | "product";
+  readonly name: string;
+  readonly obj: CardObject;
+  readonly extras: ReadonlyMap<string, DealExtra>;
+  readonly built: Instant;
+  readonly checkedBy: string;
+  readonly witnessBy: string | undefined;
+  readonly witnessAt: Instant | undefined;
+}): RowsPageParts {
+  const say = (
+    key: string,
+    values: Readonly<Record<string, string>> = {},
+    ptr?: string,
+    when?: string,
+  ): string => {
+    const text = f.words[key] ?? BASE[key];
+    if (text === undefined)
+      throw new Error(`history-view: no words for ${key}`);
+    return markedWord(key, text, values, PLACEHOLDER, when, ptr);
+  };
+  const cardWitness: Slot =
+    f.witnessBy !== undefined && f.witnessAt !== undefined
+      ? {
+          state: "passed",
+          by: f.witnessBy,
+          at: f.witnessAt,
+          through: undefined,
+          own: false,
+        }
+      : NO_SLOT;
+  const rows: ReadDeal[] = [];
+  for (const d of f.obj.deals ?? []) {
+    const x = f.extras.get(d.id);
+    const sample = x?.sample === true;
+    if (!d.counted && !sample) continue;
+    const { line } = cardRowLine(d, x?.settle !== undefined, say);
+    const result = cardResult(d.terms);
+    const otherRuledMet =
+      result === "open" &&
+      d.terms?.some(
+        (t) => !t.holder && t.status === "ruled" && t.value === "met",
+      ) === true;
+    const amount = x?.amount ?? d.amount;
+    const exact = x?.amount !== undefined || d.terms === undefined;
+    rows.push({
+      kind: "deal",
+      at: `/deals/${seg(d.id)}`,
+      asked: "",
+      outcome: "",
+      askedWord: say(d.role === "bought" ? "card.row.bought" : "card.row.sold"),
+      outcomeWord: otherRuledMet
+        ? say("card.row.ruled.met", { term: say("card.term.theirs") })
+        : line,
+      money: undefined,
+      amount:
+        amount !== undefined && (exact || amount.value !== "0")
+          ? amount
+          : undefined,
+      floor: amount !== undefined && !exact && amount.value !== "0",
+      counterparty: x?.counterparty,
+      receipt: x?.receipt,
+      opened: x?.opened ?? d.agreed,
+      last: x?.last ?? d.agreed,
+      record: d.id.slice(0, 16),
+      signed: d.bothHalves
+        ? { ...NO_SLOT, state: "passed", by: "the other party", at: d.agreed }
+        : NO_SLOT,
+      witness: x?.witness ?? cardWitness,
+      second: x?.countersigned ?? NO_SLOT,
+      sample,
+      result,
+      otherSide: x?.otherSide,
+      band: undefined,
+    });
+  }
+  const real = rows.filter((x) => !x.sample);
+  const checks: RowsPageParts["checks"] = [
+    {
+      id: "both_sides_signed",
+      status:
+        real.length > 0 && real.every((x) => x.signed.state === "passed")
+          ? "pass"
+          : "not_run",
+    },
+    {
+      id: "witness",
+      status: f.witnessBy !== undefined && rows.length > 0 ? "pass" : "not_run",
+    },
+  ];
+  if (rows.some((x) => x.second.state === "passed"))
+    checks.push({ id: "second_signature", status: "pass" });
+  return {
+    input: f.input,
+    words: f.words,
+    surface: f.surface,
+    reader: "owner",
+    isNode: false,
+    node: undefined,
+    name: f.name,
+    site: undefined,
+    siteDemo: undefined,
+    disputes: undefined,
+    shareHref: undefined,
+    audienceKind: "private",
+    audienceFor: undefined,
+    built: f.built,
+    where: "builder",
+    checkedBy: f.checkedBy,
+    drawnWhere: "builder",
+    outcome: "answered",
+    refusedReason: undefined,
+    picked: false,
+    statedCoverage: undefined,
+    producer: undefined,
+    rows,
+    chain: undefined,
+    rowsShared: true,
+    checks,
+    periods: [],
+    sharing: undefined,
+    directory: undefined,
+    period: undefined,
+    options: {},
+  };
+}
+
 /** The card page's element tree, or every reason it is refused. */
 function buildCardPage(
   r: Reader,
@@ -2107,6 +2314,13 @@ function buildCardPage(
       r.refuse("overlay", "a neutral page takes no overlay");
     else words = readOverlay(r, overlay);
   }
+  // #843: the owner's own page drawn as the owner's deals page (section 13) from the signed card and what the holder's own
+  // record adds, not as the card page. Only the holder's own page has it; the card page itself is unchanged.
+  const dealsPage =
+    "page" in o &&
+    r.oneOf(o["page"], "input.page", ["deals"] as const) === "deals";
+  if (dealsPage && reader !== "owner")
+    r.refuse("input.page", "is only for the holder's own page");
   // The holder's name is the reader's own record's (#707): a card someone was sent may come with none, the page then says the
   // card's signing key instead; the holder's own page is always named.
   const ho =
@@ -2345,6 +2559,11 @@ function buildCardPage(
           path,
           [
             "item",
+            "counterparty",
+            "other_side",
+            "opened_at",
+            "last_at",
+            "sample",
             "amount",
             "recorded",
             "time_stamped",
@@ -2381,10 +2600,44 @@ function buildCardPage(
             : undefined;
         if (receipt !== undefined && !FILE_HTML.test(receipt))
           r.refuse(`${path}.receipt`, "is not a plain .html file name");
+        if ("opened_at" in e !== "last_at" in e)
+          r.refuse(path, "gives opened_at and last_at together or neither");
+        const cited =
+          "other_side" in e
+            ? readOtherSide(r, e["other_side"], `${path}.other_side`)
+            : undefined;
+        if (cited !== undefined && !id.startsWith(cited.record))
+          r.refuse(
+            `${path}.other_side.record`,
+            "is not this deal's own record",
+          );
+        const isSample =
+          "sample" in e
+            ? r.bool(e["sample"], `${path}.sample`) === true
+            : false;
+        if (isSample && ("counterparty" in e || "other_side" in e))
+          r.refuse(
+            path,
+            "names a counterparty or the other side for a sample deal",
+          );
         extras.set(id, {
           at: `input:/deals/${seg(id)}`,
           item:
             "item" in e ? r.string(e["item"], `${path}.item`, 300) : undefined,
+          counterparty:
+            "counterparty" in e
+              ? r.string(e["counterparty"], `${path}.counterparty`, 200)
+              : undefined,
+          otherSide: cited,
+          opened:
+            "opened_at" in e
+              ? r.time(e["opened_at"], `${path}.opened_at`)
+              : undefined,
+          last:
+            "last_at" in e
+              ? r.time(e["last_at"], `${path}.last_at`)
+              : undefined,
+          sample: isSample,
           amount:
             "amount" in e
               ? readAmount(
@@ -2455,6 +2708,21 @@ function buildCardPage(
       ok: false,
       reasons: r.reasons.length > 0 ? r.reasons : ["input: no card"],
     };
+  if (dealsPage)
+    return drawRowsPage(
+      cardOwnerPage({
+        input: o,
+        words,
+        surface,
+        name: name ?? "",
+        obj,
+        extras,
+        built,
+        checkedBy: checkedBy ?? "",
+        witnessBy,
+        witnessAt,
+      }),
+    );
   const parts = drawCardParts({
     v3: true,
     owner: reader === "owner",
@@ -6222,7 +6490,7 @@ function drawRowsPage(
   if (drawRows) {
     const items = rows.map((x) => {
       const detail = [
-        inputText(`${x.at}/outcome`, x.outcome),
+        x.outcomeWord ?? inputText(`${x.at}/outcome`, x.outcome),
         ...(x.amount !== undefined
           ? [rowAmount(x)!]
           : x.money !== undefined
@@ -6237,7 +6505,7 @@ function drawRowsPage(
         el(
           "p",
           { class: "cvh-row-title" },
-          inputText(`${x.at}/asked`, x.asked),
+          x.askedWord ?? inputText(`${x.at}/asked`, x.asked),
         ),
         el("p", { class: "cvh-row-detail" }, detail),
         el(
@@ -7046,7 +7314,7 @@ function drawRowsPage(
               el(
                 "li",
                 { "data-coverage": s2.state },
-                inputText(`${x.at}/asked`, x.asked),
+                x.askedWord ?? inputText(`${x.at}/asked`, x.asked),
                 " · ",
                 timeEl(x.opened),
                 ": ",
@@ -7591,7 +7859,7 @@ function drawRowsPage(
     );
     const resultLine = (x: ReadDeal): string =>
       x.result === undefined
-        ? inputText(`${x.at}/outcome`, x.outcome)
+        ? (x.outcomeWord ?? inputText(`${x.at}/outcome`, x.outcome))
         : say(`deals.result.${x.result}`);
     // A deal ruled against the holder is one red line, the caller's own words ("Delivery ruled not met"); every other
     // deal says its result and keeps the caller's words beneath.
@@ -7599,7 +7867,7 @@ function drawRowsPage(
       x.result === "ruled_not_met" || x.result === "ruled_for_holder";
     const mainLine = (x: ReadDeal): string =>
       isRuledResult(x) && x.outcome !== ""
-        ? inputText(`${x.at}/outcome`, x.outcome)
+        ? (x.outcomeWord ?? inputText(`${x.at}/outcome`, x.outcome))
         : resultLine(x);
     // The tier a row's value band names (#692): the band's floor, with the band it stands for in the tip.
     const tierOf = (x: ReadDeal): HistoryElement => {
@@ -7707,7 +7975,7 @@ function drawRowsPage(
             "span",
             { class: "cvh-deal-when" },
             ballSvg(trustGlyph, say(`trust.glyph.${trustGlyph}`), 20),
-            inputText(`${x.at}/asked`, x.asked),
+            x.askedWord ?? inputText(`${x.at}/asked`, x.asked),
             ...(x.counterparty !== undefined
               ? [
                   " · ",
@@ -7773,7 +8041,7 @@ function drawRowsPage(
                 ? say("deals.tile.ruled")
                 : resultLine(x)
               : x.result !== undefined && !isRuledResult(x)
-                ? inputText(`${x.at}/outcome`, x.outcome)
+                ? (x.outcomeWord ?? inputText(`${x.at}/outcome`, x.outcome))
                 : null;
           return status === null && side === null
             ? []

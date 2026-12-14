@@ -251,6 +251,7 @@
     "card.term.yours.label": "Your side's term",
     "card.term.theirs.label": "Their side's term",
     "card.row.ruled": "Ruled: {term} not met",
+    "card.row.ruled.met": "Ruled: {term} met",
     "card.row.remedy.made": ", remedy made",
     "card.row.remedy.due": ", remedy due",
     "card.row.remedy.not_honoured": ", remedy not made in time",
