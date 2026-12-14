@@ -2074,6 +2074,8 @@ function cardRowLine(
     ptr?: string,
     when?: string,
   ) => string,
+  // The owner page's own-term line reads the holder's rows alone, a subset the page's marks name (#843).
+  rowsKey = "rows",
 ): { readonly line: string; readonly mood: string } {
   let line: string;
   let mood = "";
@@ -2096,14 +2098,14 @@ function cardRowLine(
         "card.row.in_dispute",
         {},
         undefined,
-        d.at === undefined ? undefined : `${d.at}/rows`,
+        d.at === undefined ? undefined : `${d.at}/${rowsKey}`,
       );
     else if (t.some((x) => x.status === "in_disagreement"))
       line = say(
         "card.row.in_disagreement",
         {},
         undefined,
-        d.at === undefined ? undefined : `${d.at}/rows`,
+        d.at === undefined ? undefined : `${d.at}/${rowsKey}`,
       );
     else if (
       t.some(
@@ -2131,7 +2133,7 @@ function cardRowLine(
         "card.row.went",
         {},
         undefined,
-        d.at === undefined ? undefined : `${d.at}/rows`,
+        d.at === undefined ? undefined : `${d.at}/${rowsKey}`,
       );
     } else if (
       t.every(
@@ -2146,21 +2148,21 @@ function cardRowLine(
         "card.row.went.final",
         {},
         undefined,
-        d.at === undefined ? undefined : `${d.at}/rows`,
+        d.at === undefined ? undefined : `${d.at}/${rowsKey}`,
       );
     else if (t.every((x) => x.status === "not_due"))
       line = say(
         "card.row.not_due",
         {},
         undefined,
-        d.at === undefined ? undefined : `${d.at}/rows`,
+        d.at === undefined ? undefined : `${d.at}/${rowsKey}`,
       );
     else if (t.every((x) => x.status === "not_reached"))
       line = say(
         "card.row.not_reached",
         {},
         undefined,
-        d.at === undefined ? undefined : `${d.at}/rows`,
+        d.at === undefined ? undefined : `${d.at}/${rowsKey}`,
       );
     else {
       // "Not final yet" is a count label only (#556 Words, #597): a deal's own line names why it is open.
@@ -2259,7 +2261,7 @@ function cardResult(d: CardDeal): {
           own.some((x) => x.status === "ruled" && x.remedy === "not_honoured")
           ? "ruled_not_met"
           : "not_met"
-        : moving || (!ownRuled && otherRuledMet)
+        : moving
           ? "open"
           : "not_evaluable";
   return { result, otherRuledMet, ownOpen };
@@ -2349,10 +2351,13 @@ function cardOwnerPage(f: {
         undefined,
         d.at === undefined ? undefined : `${d.at}/role`,
       ),
+      // Beneath their ruling: the holder's own line while that term is open, or their ruling beside an adverse one of the holder's.
       termWord:
         otherRuledMet && ownOpen
-          ? cardRowLine({ ...d, terms: own }, false, say).line
-          : undefined,
+          ? cardRowLine({ ...d, terms: own }, false, say, "holder_rows").line
+          : otherRuledMet && result === "ruled_not_met"
+            ? say("card.row.ruled.met", { term: say("card.term.theirs") })
+            : undefined,
       liveWord:
         x?.live !== undefined && ownNotDue(d.terms)
           ? say("card.row.live", { status: say(`card.status.${x.live}`) })
@@ -2400,7 +2405,12 @@ function cardOwnerPage(f: {
     },
     {
       id: "witness",
-      status: f.witnessBy !== undefined && rows.length > 0 ? "pass" : "not_run",
+      // The card's witness reads as this page's check only for the deals that carry it: a deal with no witness time does not.
+      status:
+        f.witnessBy !== undefined &&
+        rows.some((x) => x.witness.state === "passed")
+          ? "pass"
+          : "not_run",
     },
   ];
   if (rows.some((x) => x.second.state === "passed"))

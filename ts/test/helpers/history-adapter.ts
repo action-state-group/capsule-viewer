@@ -26,6 +26,16 @@ export function resolveHistory(ref: string, inputs: HistoryInputs): unknown {
   const colon = ref.indexOf(":");
   const scheme = ref.slice(0, colon);
   const path = ref.slice(colon + 1);
+  // The owner page's own-term line reads only the holder's rows of the deal's term results (#843).
+  if (path.endsWith("/holder_rows")) {
+    const all = resolveHistory(
+      `${scheme}:${path.slice(0, -"holder_rows".length)}rows`,
+      inputs,
+    );
+    return Array.isArray(all)
+      ? all.filter((r) => isRecord(r) && r["owed_by"] === "holder")
+      : all;
+  }
   if (scheme === "input") {
     const at = pointer(inputs.input, path);
     if (at !== undefined) return at;
@@ -198,7 +208,6 @@ function refResult(rows: Record<string, unknown>[]): string {
       "not_due",
     ].includes(st(r)),
   );
-  const otherMet = ruledOther.some((r) => r["value"] === "met");
   return out === "held"
     ? "met"
     : out === "did_not_hold"
@@ -209,7 +218,7 @@ function refResult(rows: Record<string, unknown>[]): string {
         )
         ? "ruled_not_met"
         : "not_met"
-      : moving || (!ownRuled && otherMet)
+      : moving
         ? "open"
         : "not_evaluable";
 }
@@ -613,14 +622,8 @@ const realOf = (rows: unknown[], real: boolean): unknown[] =>
   real ? rows.filter((r) => (r as { sample?: unknown }).sample !== true) : rows;
 
 type Rows = { status?: unknown; value?: unknown }[];
-// Beneath a ruling on the other side's term the page says the holder's own term line (#843): that line is read from the
-// holder's own rows, so the other side's ruled row is not part of what it picks by.
 const termRows = (v: unknown): Rows | undefined =>
-  Array.isArray(v)
-    ? (v as (Rows[number] & { owed_by?: unknown })[]).filter(
-        (x) => !(x.owed_by !== "holder" && x.status === "ruled"),
-      )
-    : undefined;
+  Array.isArray(v) ? (v as Rows) : undefined;
 const some = (t: Rows, status: string): boolean =>
   t.some((x) => x.status === status);
 /** A term ruled not met: the row line says so before any other. */

@@ -318,6 +318,53 @@ describe("the owner's deals page from a card (#843)", () => {
     ).toEqual([]);
   });
 
+  it.each(["no_statement", "not_reached"])(
+    "a holder term that is %s beside their ruled-met term cannot be judged, and the ruled line stays",
+    (status) => {
+      const a = draw(
+        withRows("deal-302", [
+          { owed_by: "holder", status },
+          { owed_by: "counterparty", status: "ruled", value: "met" },
+        ]),
+      );
+      expect(a.textContent).toContain("Ruled: their side's term met");
+      expect(a.textContent).toContain("1 still open, 2 can't be judged");
+    },
+  );
+
+  it("an adverse ruling on the holder's term keeps their ruled-met line beside it", () => {
+    const a = draw(
+      withRows("deal-302", [
+        { owed_by: "holder", status: "ruled", value: "not_met" },
+        { owed_by: "counterparty", status: "ruled", value: "met" },
+      ]),
+    );
+    expect(a.textContent).toContain("Ruled: your side's term not met");
+    expect(a.textContent).toContain("Ruled: their side's term met");
+    expect(a.textContent).toContain("4 ruled against you");
+  });
+
+  it("a card page (no page member) with the holder's term met and theirs ruled met still resolves its marks", () => {
+    const input = withRows(
+      "deal-302",
+      [
+        { owed_by: "holder", status: "agreed", value: "met" },
+        { owed_by: "counterparty", status: "ruled", value: "met" },
+      ],
+      (() => {
+        const i = owner();
+        delete i["page"];
+        return i;
+      })(),
+    );
+    const region = new JSDOM(historyViewHtml(input)).window.document.body;
+    expect(
+      check(region, { input }, HISTORY_WORDS, historyAdapter()).map(
+        (p) => `${p.what} @ ${p.at}`,
+      ),
+    ).toEqual([]);
+  });
+
   it("a card with outcomes and no term rows says each outcome", () => {
     const input = {
       ...clone(cases["card-yours-v1"]!),
