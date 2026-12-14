@@ -603,7 +603,9 @@ holder's own book does not carry.
   (agreed or uncontested not met, ruled not met, a remedy not honoured), then a
   row still open (`agreed_so_far`, `in_dispute`, `in_disagreement`, `waiting`,
   `not_due`), then one nobody has spoken to or that is not reached (cannot be
-  judged), else met. `ts/test/history-view-card-owner-result.test.ts` lists every
+  judged), else met. An unmet row still `agreed_so_far` counts as not met unless a
+  row says the deal is undecided (in dispute, in disagreement, no statement, or
+  waiting and not met), as SH 11.3 reads it on the card page. `ts/test/history-view-card-owner-result.test.ts` lists every
   combination with its result written out. A
   ruling on the other side's term settles that term only: not met is
   `ruled_for_holder`; met leaves the deal open only while the holder's own term

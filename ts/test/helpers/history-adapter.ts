@@ -194,6 +194,16 @@ function refResult(rows: Record<string, unknown>[]): string {
     )
   )
     return "not_met";
+  // SH 11.3: an unmet row still agreed_so_far counts only when no row says the deal is undecided.
+  if (
+    own.some((r) => st(r) === "agreed_so_far" && r["value"] === "not_met") &&
+    !own.some(
+      (r) =>
+        ["in_disagreement", "in_dispute", "no_statement"].includes(st(r)) ||
+        (st(r) === "waiting" && r["value"] === "not_met"),
+    )
+  )
+    return "not_met";
   if (
     own.some((r) =>
       [

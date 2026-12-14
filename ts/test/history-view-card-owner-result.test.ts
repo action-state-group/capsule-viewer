@@ -88,7 +88,7 @@ const OWN: [Own, string, string, string][] = [
   [["uncontested", "met"], "met", "met", "ruled_for_holder"],
   [["uncontested", "not_met"], "not_met", "not_met", "ruled_for_holder"],
   [["agreed_so_far", "met"], "open", "open", "ruled_for_holder"],
-  [["agreed_so_far", "not_met"], "open", "open", "ruled_for_holder"],
+  [["agreed_so_far", "not_met"], "not_met", "not_met", "ruled_for_holder"],
   [["waiting", undefined], "open", "open", "ruled_for_holder"],
   [["waiting", "met"], "open", "open", "ruled_for_holder"],
   [["waiting", "not_met"], "open", "open", "ruled_for_holder"],
@@ -173,7 +173,20 @@ describe("the owner page's result, every combination (#843)", () => {
     expect(r(["no_statement", undefined], ["in_dispute", undefined])).toBe(
       "open",
     );
-    expect(r(["agreed_so_far", "not_met"], ["agreed", "met"])).toBe("open");
+    expect(r(["agreed_so_far", "not_met"], ["agreed", "met"])).toBe("not_met");
+    // SH 11.3: an unmet agreed_so_far row counts only when no row says the deal is undecided
+    expect(r(["agreed_so_far", "not_met"], ["in_dispute", undefined])).toBe(
+      "open",
+    );
+    expect(r(["agreed_so_far", "not_met"], ["no_statement", undefined])).toBe(
+      "open",
+    );
+    expect(r(["agreed_so_far", "not_met"], ["waiting", "not_met"])).toBe(
+      "open",
+    );
+    expect(r(["agreed_so_far", "not_met"], ["not_due", undefined])).toBe(
+      "not_met",
+    );
     // one not judged beats a met one
     expect(r(["agreed", "met"], ["no_statement", undefined])).toBe(
       "not_evaluable",
@@ -391,12 +404,22 @@ describe("the owner page's result, every combination (#843)", () => {
                 ["agreed", "uncontested"].includes(o[0]) && o[1] === "not_met",
             );
             const isOpen = mine.some((o) => OPEN.includes(o[0]));
+            const undecidedFirst = mine.some(
+              (o) =>
+                ["in_disagreement", "in_dispute", "no_statement"].includes(
+                  o[0],
+                ) ||
+                (o[0] === "waiting" && o[1] === "not_met"),
+            );
+            const softUnmet = mine.some(
+              (o) => o[0] === "agreed_so_far" && o[1] === "not_met",
+            );
             const result =
               !ownRuled && theirNotMet
                 ? "ruled_for_holder"
                 : adverse
                   ? "ruled_not_met"
-                  : finalUnmet
+                  : finalUnmet || (softUnmet && !undecidedFirst)
                     ? "not_met"
                     : isOpen
                       ? "open"

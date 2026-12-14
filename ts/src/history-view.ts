@@ -2250,6 +2250,19 @@ function cardResult(d: CardDeal): {
         x.status === "ruled"),
   );
   const ownOpen = own.some((x) => OPEN_STATUSES.includes(x.status));
+  // SH 11.3 (the card page's own tally, Sherlock2 #843): an unmet row still `agreed_so_far` is skipped by the final-unmet step;
+  // it counts as unmet only when no row says the deal is undecided (in dispute, in disagreement, nobody has spoken, or a
+  // waiting row not met), so the same signed card reads the same on both pages.
+  const undecidedFirst = own.some(
+    (x) =>
+      x.status === "in_disagreement" ||
+      x.status === "in_dispute" ||
+      x.status === "no_statement" ||
+      (x.status === "waiting" && x.value === "not_met"),
+  );
+  const softUnmet = own.some(
+    (x) => x.status === "agreed_so_far" && x.value === "not_met",
+  );
   const otherRuledMet = others.some((x) => x.value === "met");
   if (!ownRuled && others.some((x) => x.value === "not_met"))
     return { result: "ruled_for_holder", otherRuledMet: false, ownOpen };
@@ -2257,17 +2270,24 @@ function cardResult(d: CardDeal): {
     ? "ruled_not_met"
     : finalUnmet
       ? "not_met"
-      : ownOpen
-        ? "open"
-        : own.some(
-              (x) => x.status === "no_statement" || x.status === "not_reached",
-            )
-          ? "not_evaluable"
-          : "met";
+      : !undecidedFirst && softUnmet
+        ? "not_met"
+        : ownOpen
+          ? "open"
+          : own.some(
+                (x) =>
+                  x.status === "no_statement" || x.status === "not_reached",
+              )
+            ? "not_evaluable"
+            : "met";
   return {
     result,
     otherRuledMet,
-    ownOpen: ownOpen && !finalUnmet && !ruledAgainst,
+    ownOpen:
+      ownOpen &&
+      !finalUnmet &&
+      !ruledAgainst &&
+      !(softUnmet && !undecidedFirst),
   };
 }
 

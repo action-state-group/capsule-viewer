@@ -95,7 +95,7 @@ describe("the owner's deals page from a card (#843)", () => {
     expect(renderHistoryView(input, div)).toBe(true);
     expect(div.textContent).toContain("Ruled: their side's term not met");
     expect(div.textContent).toContain(
-      "11 deals: 2 met, 2 not met, 3 ruled against you, 1 ruled for you",
+      "11 deals: 2 met, 3 not met, 3 ruled against you, 1 ruled for you",
     );
     expect(div.querySelectorAll('[data-history="row"]').length).toBeGreaterThan(
       0,
@@ -202,7 +202,7 @@ describe("the owner's deals page from a card (#843)", () => {
       "Nothing is due yet",
     );
     // deal-310's own term is not_reached: nothing to judge yet, so it is not counted open (the demo's _OPEN), deal-302 is.
-    expect(t).toContain("3 still open, 1 can't be judged");
+    expect(t).toContain("2 still open, 1 can't be judged");
   });
 
   it("their term ruled met with the holder's own term final takes the holder's result and keeps the ruled line (Sherlock2)", () => {
@@ -224,7 +224,7 @@ describe("the owner's deals page from a card (#843)", () => {
     ]);
     expect(
       draw(notMet).querySelector("[data-headline]")?.textContent,
-    ).toContain("3 not met");
+    ).toContain("4 not met");
   });
 
   it("the order of a deal's own term rows does not change its count", () => {
@@ -275,7 +275,7 @@ describe("the owner's deals page from a card (#843)", () => {
       ]),
     );
     expect(miss.textContent).toContain(
-      "3 not met, 3 ruled against you, 1 ruled for you",
+      "4 not met, 3 ruled against you, 1 ruled for you",
     );
     const both = draw(
       withRows("deal-302", [
@@ -328,7 +328,7 @@ describe("the owner's deals page from a card (#843)", () => {
         ]),
       );
       expect(a.textContent).toContain("Ruled: their side's term met");
-      expect(a.textContent).toContain("2 still open, 2 can't be judged");
+      expect(a.textContent).toContain("1 still open, 2 can't be judged");
     },
   );
 
