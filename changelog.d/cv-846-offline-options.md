@@ -1,0 +1,4 @@
+### Added
+
+- Go `OfflineOptions` takes `Notices` (the diagnostic, coverage and case-set banners, drawn by the viewer with the caller's data escaped and the sentences in a new `page-notices` wording pack, and the diagnostic tab title), `VerifyCommand` and `VerifierReport`, so a host no longer string-inserts banner HTML or hand-writes the `renderEvidenceGraph` bootstrap for them (#846).
+- The TypeScript builder's `html` and `embedded` packagings take the host options Go already had (`receipts`, `receiptsWithheld`, `receiptsNotClosed`, `receiptDeals`, `verifierHint`, `trustCopy`) and the new `verifyCommand` and `verifierReport`, checked as Go checks them; the `html` packaging takes `notices` and writes the same bytes as Go. A `static` page and a `fragment` carry none of them and refuse them (#846).
