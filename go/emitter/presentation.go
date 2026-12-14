@@ -237,7 +237,9 @@ type OfflineOptions struct {
 	// id that is empty or "__proto__" and for a day that is not a calendar date.
 	CaseDays map[string]string
 	// Notices are the banners the page carries around its mount point (see
-	// Notices). Html packaging only: an embedded snippet refuses them.
+	// Notices). Html packaging only: an embedded snippet and a fragment
+	// refuse them. Like every host option they are the caller's own data and
+	// reach the page as given: the caller filters them for the audience.
 	Notices *Notices
 }
 

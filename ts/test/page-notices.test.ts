@@ -162,6 +162,17 @@ const cases: { name: string; notices: PageNotices }[] = [
     },
   },
   {
+    name: "notice text that looks like an emitter slot is data",
+    notices: {
+      coverage: {
+        from: "__TITLE_SLOT__",
+        to: "__NOTICES_AFTER_SLOT__",
+        windows: 1,
+        limit: "__BUNDLE_SLOT__",
+      },
+    },
+  },
+  {
     name: "all three",
     notices: {
       diagnostic: true,
@@ -235,6 +246,15 @@ describe("the html page's notices", () => {
     expect(built.html).toContain(`${before}<div id="app"></div>${after}`);
     expect(built.html).toContain(
       "<title>DIAGNOSTIC PAGE: not a verified report</title>",
+    );
+    // Notice text that looks like an emitter slot is data, placed last.
+    const slotLike: PageNotices = {
+      coverage: { from: "__TITLE_SLOT__", to: "b", windows: 1, limit: "L." },
+    };
+    const looksLike = await build({ notices: slotLike });
+    if (looksLike.format !== "html") throw new Error("html expected");
+    expect(looksLike.html).toContain(
+      "<strong>Covers __TITLE_SLOT__ to b.</strong>",
     );
     // A literal of the mount point in the theme CSS is not mistaken for it.
     const themed = await build({

@@ -201,8 +201,8 @@ func TestNoticeDataIsNotReadAsASlot(t *testing.T) {
 	require.Contains(t, before, " {n} {from}")
 }
 
-// A notice whose caller text holds an emitter placeholder is refused; a literal
-// of the mount point in a theme or module is not mistaken for it.
+// A literal of the mount point in a theme or module is not mistaken for it, and
+// notice text that looks like an emitter placeholder is data, placed last.
 func TestNoticesAreSplicedIntoTheShellNotTheFinishedPage(t *testing.T) {
 	bundle := chartBundle(t)
 	got, err := BuildOfflineHTML(bundle, []byte(marker), OfflineOptions{
@@ -212,9 +212,12 @@ func TestNoticesAreSplicedIntoTheShellNotTheFinishedPage(t *testing.T) {
 	before, _ := renderNotices(&Notices{Diagnostic: true})
 	require.Equal(t, 1, strings.Count(got, before))
 	require.Equal(t, 1, strings.Count(got, before+`<div id="app"></div>`), "the notice sits at the shell's own mount point")
-	_, err = BuildOfflineHTML(bundle, []byte(marker), OfflineOptions{Audience: "*",
-		Notices: &Notices{Coverage: &CoverageNotice{From: slots[0], To: "b", Windows: 1, Limit: "L."}}})
-	require.ErrorContains(t, err, "must not contain emitter placeholders")
+	for _, slot := range slots {
+		page, err := BuildOfflineHTML(bundle, []byte(marker), OfflineOptions{Audience: "*",
+			Notices: &Notices{Coverage: &CoverageNotice{From: slot, To: "b", Windows: 1, Limit: "L."}}})
+		require.NoError(t, err, slot)
+		require.Contains(t, page, "<strong>Covers "+slot+" to b.</strong>", slot)
+	}
 }
 
 func TestFragmentRefusesNoticesAndVerifierReportRefusesProto(t *testing.T) {

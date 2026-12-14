@@ -1316,7 +1316,8 @@ BUILDER = Move(
             "  pack and escapes. `html` carries all of them and `embedded` all but `notices`. A `fragment` and a\n"
             "  `static` page carry none of the host options and no `notices`, and an `embedded` snippet no\n"
             "  `notices`: a build that would drop one is `available: false`, reason `host-options-not-carried`,\n"
-            "  never silently without it.",
+            "  never silently without it. The host options and `notices` are the caller's own data: `disclose`\n"
+            "  scopes only the bundle, so the caller filters receipts, commands, reports and lines for the audience first.",
             "capsule-viewer#846",
         ),
         (

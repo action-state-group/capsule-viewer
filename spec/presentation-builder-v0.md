@@ -68,7 +68,8 @@ buildPresentation(context, { presentation, audience, format, ...settings })
   pack and escapes. `html` carries all of them and `embedded` all but `notices`. A `fragment` and a
   `static` page carry none of the host options and no `notices`, and an `embedded` snippet no
   `notices`: a build that would drop one is `available: false`, reason `host-options-not-carried`,
-  never silently without it.
+  never silently without it. The host options and `notices` are the caller's own data: `disclose`
+  scopes only the bundle, so the caller filters receipts, commands, reports and lines for the audience first.
 
 The steps run in this order: scope (section 3), verify the scoped bundle, resolve, package. Every
 packaging carries the same scoped bundle and the same settings.

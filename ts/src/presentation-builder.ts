@@ -898,7 +898,7 @@ function refuseHostOptions(
   if (given.length > 0)
     throw new PackagingUnavailableError({
       code: "host-options-not-carried",
-      message: `a ${format} carries none of ${given.join(", ")}; build the html or embedded packaging to carry them`,
+      message: `a ${format} carries none of ${given.join(", ")}; build the ${given.includes("notices") ? "html" : "html or embedded"} packaging to carry them`,
     });
 }
 

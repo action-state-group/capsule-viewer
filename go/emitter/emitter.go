@@ -29,7 +29,14 @@ const (
 	DefaultBootstrap = `renderEvidenceGraph(window.__BUNDLE__, document.getElementById("app"));`
 )
 
-var slots = []string{cspSlot, titleSlot, themeSlot, bundleSlot, coreRuntimeSlot, moduleSlot, bootstrapSlot}
+// The notice markers sit around the mount point in the shell and are filled last,
+// after every check, so notice text is never read for a slot.
+const (
+	noticesBeforeSlot = "__NOTICES_BEFORE_SLOT__"
+	noticesAfterSlot  = "__NOTICES_AFTER_SLOT__"
+)
+
+var slots = []string{cspSlot, titleSlot, themeSlot, bundleSlot, coreRuntimeSlot, moduleSlot, bootstrapSlot, noticesBeforeSlot, noticesAfterSlot}
 
 //go:embed shell.html
 var shell string
@@ -249,7 +256,6 @@ func EmitEvidenceGraphHTMLWithOptions(bundle map[string]interface{}, browserIIFE
 		{"title", title},
 		{"theme CSS", options.ThemeCSS},
 		{"bootstrap", bootstrap},
-		{"notices", noticesBefore + noticesAfter},
 	}
 	for index, module := range options.Modules {
 		inputs = append(inputs, input{fmt.Sprintf("module %d", index), string(module.Code)})
@@ -299,14 +305,11 @@ func EmitEvidenceGraphHTMLWithOptions(bundle map[string]interface{}, browserIIFE
 	// reads with JSON.parse, so every member, "__proto__" included, stays data
 	// (an object literal would make "__proto__" the object's prototype, #109).
 	embeddedBundleText := escapeJSONForHTMLScript(bundleText)
-	// The notices go around the shell's own mount point, before any slot is
-	// filled, so no caller text in the page is ever mistaken for it.
-	html := shell
-	if noticesBefore != "" || noticesAfter != "" {
-		if strings.Count(shell, appElement) != 1 {
-			return "", fmt.Errorf("emitter shell must contain exactly one %s", appElement)
-		}
-		html = strings.Replace(shell, appElement, noticesBefore+appElement+noticesAfter, 1)
+	// The markers go around the shell's own mount point; the notices replace
+	// them as the very last step.
+	html, err := replaceSingle(shell, appElement, noticesBeforeSlot+appElement+noticesAfterSlot)
+	if err != nil {
+		return "", err
 	}
 	for _, fill := range []struct{ slot, value string }{
 		{titleSlot, escapeHTMLText(title)},
@@ -350,12 +353,21 @@ func EmitEvidenceGraphHTMLWithOptions(bundle map[string]interface{}, browserIIFE
 
 	bundleOffset := strings.Index(html, embeddedBundleText)
 	for _, slot := range slots {
-		if strings.Contains(html, slot) {
+		want := 0
+		if slot == noticesBeforeSlot || slot == noticesAfterSlot {
+			want = 1 // still in place, filled last
+		}
+		if strings.Count(html, slot) != want {
 			return "", fmt.Errorf("emitter shell embed invariant failed")
 		}
 	}
 	if bundleOffset == -1 || strings.Contains(html[bundleOffset+len(embeddedBundleText):], embeddedBundleText) {
 		return "", fmt.Errorf("emitter shell embed invariant failed")
 	}
-	return html, nil
+	// Last, after every check: the notice text is the only thing not yet
+	// checked for slots, and it is not read for them, only placed. One split
+	// per marker on text no caller wrote.
+	head, rest, _ := strings.Cut(html, noticesBeforeSlot)
+	middle, tail, _ := strings.Cut(rest, noticesAfterSlot)
+	return head + noticesBefore + middle + noticesAfter + tail, nil
 }

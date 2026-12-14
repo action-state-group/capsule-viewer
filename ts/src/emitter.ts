@@ -19,6 +19,10 @@ const moduleSlot = "__MODULE_SLOT__";
 const bootstrapSlot = "__BOOTSTRAP_SLOT__";
 // The shell's mount point, which it has exactly once.
 const APP_ELEMENT = '<div id="app"></div>';
+// The notice markers sit around the mount point in the shell and are filled
+// last, after every check, so notice text is never read for a slot.
+const noticesBeforeSlot = "__NOTICES_BEFORE_SLOT__";
+const noticesAfterSlot = "__NOTICES_AFTER_SLOT__";
 const slots = [
   cspSlot,
   titleSlot,
@@ -27,6 +31,8 @@ const slots = [
   coreRuntimeSlot,
   moduleSlot,
   bootstrapSlot,
+  noticesBeforeSlot,
+  noticesAfterSlot,
 ] as const;
 
 /** The page title used when the caller supplies none. */
@@ -204,7 +210,6 @@ export function emitEvidenceGraphHtml(
     ["title", title],
     ["theme CSS", themeCss],
     ["bootstrap", bootstrap],
-    ["notices", noticesBefore + noticesAfter],
     ...modules.map((module, index): [string, string] => [
       `module ${index}`,
       module.code,
@@ -246,16 +251,13 @@ export function emitEvidenceGraphHtml(
   // reads with JSON.parse, so every member, "__proto__" included, stays data
   // (an object literal would make "__proto__" the object's prototype, #109).
   const embeddedBundleJson = escapeJsonForHtmlScript(bundleJson);
-  // The notices go around the shell's own mount point, before any slot is
-  // filled, so no caller text in the page is ever mistaken for it.
-  let html =
-    noticesBefore === "" && noticesAfter === ""
-      ? shell
-      : replaceSingle(
-          shell,
-          APP_ELEMENT,
-          noticesBefore + APP_ELEMENT + noticesAfter,
-        );
+  // The markers go around the shell's own mount point; the notices replace
+  // them as the very last step.
+  let html = replaceSingle(
+    shell,
+    APP_ELEMENT,
+    noticesBeforeSlot + APP_ELEMENT + noticesAfterSlot,
+  );
   html = replaceSingle(html, titleSlot, escapeHtmlText(title));
   html = replaceSingle(html, themeSlot, themeCss);
   html = replaceSingle(html, bundleSlot, embeddedBundleJson);
@@ -287,7 +289,11 @@ export function emitEvidenceGraphHtml(
 
   const bundleOffset = html.indexOf(embeddedBundleJson);
   if (
-    slots.some((slot) => html.includes(slot)) ||
+    slots.some(
+      (slot) =>
+        html.split(slot).length - 1 !==
+        (slot === noticesBeforeSlot || slot === noticesAfterSlot ? 1 : 0),
+    ) ||
     bundleOffset === -1 ||
     html.indexOf(
       embeddedBundleJson,
@@ -297,7 +303,16 @@ export function emitEvidenceGraphHtml(
     throw new Error("emitter shell embed invariant failed");
   }
 
-  return html;
+  // Last, after every check: the notice text is not read for slots, only
+  // placed. One split per marker on text no caller wrote.
+  const [head = "", rest = ""] = splitOnce(html, noticesBeforeSlot);
+  const [middle = "", tail = ""] = splitOnce(rest, noticesAfterSlot);
+  return head + noticesBefore + middle + noticesAfter + tail;
+}
+
+function splitOnce(text: string, marker: string): [string, string] {
+  const at = text.indexOf(marker);
+  return [text.slice(0, at), text.slice(at + marker.length)];
 }
 
 /** The attribute that marks the host element of an embedded snippet. */
