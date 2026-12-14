@@ -67,6 +67,9 @@ function resultOf(rows: Json[]): string {
     if (i >= 0) rest.splice(i, 1);
     else extra.push(g);
   }
+  // The deal's row must still be there: the page has the same rows as the base page, one of them changed or none.
+  expect(got.length).toBe(base.length);
+  expect(extra.length).toBeLessThanOrEqual(1);
   return extra[0] ?? "met";
 }
 const marksResolve = (rows: Json[]): string[] => {
@@ -87,6 +90,7 @@ const OWN: [Own, string, string, string][] = [
   [["agreed_so_far", "met"], "open", "open", "ruled_for_holder"],
   [["agreed_so_far", "not_met"], "open", "open", "ruled_for_holder"],
   [["waiting", undefined], "open", "open", "ruled_for_holder"],
+  [["waiting", "met"], "open", "open", "ruled_for_holder"],
   [["waiting", "not_met"], "open", "open", "ruled_for_holder"],
   [["in_dispute", undefined], "open", "open", "ruled_for_holder"],
   [["in_disagreement", undefined], "open", "open", "ruled_for_holder"],
@@ -234,6 +238,16 @@ describe("the owner page's result, every combination (#843)", () => {
     const adverse = text([row(["ruled", "not_met"]), theirs("ruled", "met")]);
     expect(adverse.all).toContain("Ruled: your side's term not met");
     expect(adverse.all).toContain("Ruled: their side's term met");
+    // the main line is the holder's own adverse ruling whatever the order of the rows
+    for (const rows of [
+      [row(["ruled", "not_met"]), theirs("ruled", "not_met")],
+      [theirs("ruled", "not_met"), row(["ruled", "not_met"])],
+    ])
+      expect(text(rows).all).toContain("Ruled: your side's term not met");
+    // a remedy not honoured on a ruled-met term is an adverse ruling: line and count agree
+    const notHonoured = text([row(["ruled", "met", "not_honoured"])]);
+    expect(notHonoured.all).toContain("Ruled: your side's term not met");
+    expect(notHonoured.all).not.toContain("Met: every term ended as met");
     // a holder term that cannot be judged keeps their ruling too
     expect(
       text([row(["no_statement", undefined]), theirs("ruled", "met")]).all,

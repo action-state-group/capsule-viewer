@@ -2333,9 +2333,25 @@ function cardOwnerPage(f: {
     const x = f.extras.get(d.id);
     const sample = x?.sample === true;
     if (!d.counted && !sample) continue;
-    const { line } = cardRowLine(d, x?.settle !== undefined, say);
     const { result, otherRuledMet, ownOpen } = cardResult(d);
     const own = d.terms?.filter((t) => t.holder) ?? [];
+    // An adverse ruling on the holder's own term (not met, or a remedy not honoured) says the main line, whatever the order of
+    // the term rows or a ruling on the other side's; the other side's ruling is said beside it.
+    const { line } = cardRowLine(
+      result === "ruled_not_met"
+        ? {
+            ...d,
+            terms: own.map((t) =>
+              t.status === "ruled" && t.remedy === "not_honoured"
+                ? { ...t, value: "not_met" }
+                : t,
+            ),
+          }
+        : d,
+      x?.settle !== undefined,
+      say,
+      result === "ruled_not_met" ? "holder_rows" : "rows",
+    );
     const amount = x?.amount ?? d.amount;
     const exact = x?.amount !== undefined || d.terms === undefined;
     const record = d.id.slice(0, 16);
@@ -2408,7 +2424,7 @@ function cardOwnerPage(f: {
       // The card's witness reads as this page's check only for the deals that carry it: a deal with no witness time does not.
       status:
         f.witnessBy !== undefined &&
-        rows.some((x) => x.witness.state === "passed")
+        rows.some((x) => !x.sample && x.witness.state === "passed")
           ? "pass"
           : "not_run",
     },
