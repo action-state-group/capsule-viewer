@@ -236,6 +236,9 @@ type OfflineOptions struct {
 	// Result that cites no case_bundle record ignores it. Refused for a record
 	// id that is empty or "__proto__" and for a day that is not a calendar date.
 	CaseDays map[string]string
+	// Notices are the banners the page carries around its mount point (see
+	// Notices). Html packaging only: an embedded snippet refuses them.
+	Notices *Notices
 }
 
 // checkCaseDays refuses a case day the page cannot read: an empty or
@@ -634,6 +637,12 @@ func BuildOfflineHTML(value interface{}, runtime []byte, o OfflineOptions) (stri
 	if err != nil {
 		return "", err
 	}
+	if err := checkNotices(o.Notices); err != nil {
+		return "", err
+	}
+	if diagnostic := noticeTitle(o.Notices); diagnostic != "" {
+		title = diagnostic
+	}
 	charts, err := checkCharts(bundleObject, o.Charts)
 	if err != nil {
 		return "", err
@@ -652,13 +661,17 @@ func BuildOfflineHTML(value interface{}, runtime []byte, o OfflineOptions) (stri
 		}
 		bootstrap = `renderEvidenceGraph(window.__BUNDLE__, document.getElementById("app"), undefined, ` + options + `);`
 	}
-	return EmitEvidenceGraphHTMLWithOptions(bundleObject, runtime, Options{
+	page, err := EmitEvidenceGraphHTMLWithOptions(bundleObject, runtime, Options{
 		Title:             title,
 		ThemeCSS:          o.ThemeCSS,
 		CoreRuntimeSHA256: o.CoreRuntimeSHA256,
 		Modules:           o.Modules,
 		Bootstrap:         bootstrap,
 	})
+	if err != nil {
+		return "", err
+	}
+	return placeNotices(page, o.Notices)
 }
 
 // PresentationFragment is the fragment permalink payload.
