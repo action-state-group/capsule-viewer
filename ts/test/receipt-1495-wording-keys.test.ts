@@ -61,7 +61,9 @@ const textOf = (root: Element): string => {
  * A fixture drawn through the page runtime with a time added beside every asked item of its model: the model is edited
  * rather than the bundle, whose digests a changed record would fail. Returns the text of the receipt regions.
  */
-async function withATime(name: string): Promise<{ text: string; added: number }> {
+async function withATime(
+  name: string,
+): Promise<{ text: string; added: number }> {
   let added = 0;
   const walk = (node: unknown): void => {
     if (Array.isArray(node)) node.forEach(walk);
@@ -71,7 +73,11 @@ async function withATime(name: string): Promise<{ text: string; added: number }>
         const facts = o["facts"] as Obj[];
         const at = facts.findIndex((f) => f["name"] === "asked.item");
         if (at >= 0) {
-          facts.splice(at + 1, 0, { name: "asked.when", value: "Saturday", kind: "token" });
+          facts.splice(at + 1, 0, {
+            name: "asked.when",
+            value: "Saturday",
+            kind: "token",
+          });
           added++;
         }
       }
@@ -125,7 +131,10 @@ describe("a receipt never shows a raw wording key (#1495)", () => {
   ] as const) {
     it(`${kind}: a time that was asked for has the pack's label above its value`, async () => {
       const { text, added } = await withATime(name);
-      expect(added, `${name} has an opening step that asked for an item`).toBeGreaterThan(0);
+      expect(
+        added,
+        `${name} has an opening step that asked for an item`,
+      ).toBeGreaterThan(0);
       expect(text).toContain("Saturday");
       expect(text).toMatch(
         kind === "seller" ? /Wanted for \(when\)/u : /You asked for \(when\)/u,

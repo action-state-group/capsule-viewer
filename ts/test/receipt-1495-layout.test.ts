@@ -48,7 +48,8 @@ const rows = (root: Element): [string, string][] =>
 describe("empty and doubled lines on the receipt (#1495)", () => {
   const pages = new Map<string, HTMLElement>();
   const page = async (name: string): Promise<HTMLElement> => {
-    if (!pages.has(name)) pages.set(name, (await drawn(fixture(name), null)).root);
+    if (!pages.has(name))
+      pages.set(name, (await drawn(fixture(name), null)).root);
     return pages.get(name)!;
   };
 
@@ -57,7 +58,10 @@ describe("empty and doubled lines on the receipt (#1495)", () => {
     for (const name of NAMES) {
       for (const s of sections(await page(name), "What you approved")) {
         const body = s.querySelector(".cv-section__body");
-        expect(body?.childElementCount ?? 0, `${name}: What you approved`).toBeGreaterThan(0);
+        expect(
+          body?.childElementCount ?? 0,
+          `${name}: What you approved`,
+        ).toBeGreaterThan(0);
         populated++;
       }
     }
@@ -71,7 +75,9 @@ describe("empty and doubled lines on the receipt (#1495)", () => {
       r.forEach(([label, value], i) => {
         if (label === "Rules") {
           withRulesRow++;
-          expect(r[i - 1]?.[1], `${name}: the row before 'Rules'`).not.toBe("Rules");
+          expect(r[i - 1]?.[1], `${name}: the row before 'Rules'`).not.toBe(
+            "Rules",
+          );
         }
       });
     }
@@ -113,6 +119,8 @@ describe("empty and doubled lines on the receipt (#1495)", () => {
     });
     expect(edited).toBeGreaterThan(0);
     const r = rows(root);
-    expect(r.some(([l, v]) => l === "Checked by" && v.startsWith("model"))).toBe(true);
+    expect(
+      r.some(([l, v]) => l === "Checked by" && v.startsWith("model")),
+    ).toBe(true);
   });
 });

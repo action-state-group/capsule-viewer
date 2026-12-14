@@ -68,10 +68,13 @@ const report = (): Obj => {
   return r;
 };
 
-
 /** WCAG relative luminance of an `rgb(r, g, b)` computed colour. */
 function luminance(rgb: string): number {
-  const [r, g, b] = (rgb.match(/[\d.]+/gu) ?? []).slice(0, 3).map(Number) as [number, number, number];
+  const [r, g, b] = (rgb.match(/[\d.]+/gu) ?? []).slice(0, 3).map(Number) as [
+    number,
+    number,
+    number,
+  ];
   const lin = (c: number): number => {
     const v = c / 255;
     return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
@@ -79,7 +82,10 @@ function luminance(rgb: string): number {
   return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
 }
 const ratio = (a: string, b: string): number => {
-  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x) as [number, number];
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x) as [
+    number,
+    number,
+  ];
   return (hi + 0.05) / (lo + 0.05);
 };
 
@@ -142,7 +148,6 @@ describe.skipIf(executablePath === undefined)(
       return page;
     }
 
-
     for (const scheme of ["light", "dark"] as const)
       it(`the section's headings are ${scheme === "light" ? "at least 4.5:1 on the page" : "still the report page's #c2cad1"} in ${scheme}`, async () => {
         const page = await open("L2");
@@ -163,15 +168,20 @@ describe.skipIf(executablePath === undefined)(
           }, scheme);
           const found = await page.evaluate(() => {
             const bg = (el: Element): string => {
-              for (let n: Element | null = el; n !== null; n = n.parentElement) {
+              for (
+                let n: Element | null = el;
+                n !== null;
+                n = n.parentElement
+              ) {
                 const c = getComputedStyle(n).backgroundColor;
-                if (!/rgba?\(.*,\s*0\)$/u.test(c) && c !== "transparent") return c;
+                if (!/rgba?\(.*,\s*0\)$/u.test(c) && c !== "transparent")
+                  return c;
               }
               return "rgb(255, 255, 255)";
             };
             return Array.from(
               document.querySelectorAll(
-                '[data-receipt-module] [data-technical-details] :is(h3.td-h, .cv-record-body h4, .cv-record-body h5)',
+                "[data-receipt-module] [data-technical-details] :is(h3.td-h, .cv-record-body h4, .cv-record-body h5)",
               ),
             ).map((el) => ({
               text: el.textContent ?? "",
@@ -180,10 +190,15 @@ describe.skipIf(executablePath === undefined)(
             }));
           });
           expect(found.length).toBeGreaterThan(0);
-          expect(found.map((f) => f.text).join("|")).toContain("How it was checked");
+          expect(found.map((f) => f.text).join("|")).toContain(
+            "How it was checked",
+          );
           for (const f of found) {
             if (scheme === "light")
-              expect(ratio(f.color, f.background), `${f.text} ${f.color} on ${f.background}`).toBeGreaterThanOrEqual(4.5);
+              expect(
+                ratio(f.color, f.background),
+                `${f.text} ${f.color} on ${f.background}`,
+              ).toBeGreaterThanOrEqual(4.5);
             else expect(f.color, f.text).toBe("rgb(194, 202, 209)");
           }
         } finally {
