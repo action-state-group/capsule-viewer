@@ -42,6 +42,21 @@ describe("the Studio home", () => {
     expect(html).toContain("pack digest <code>" + "1".repeat(64));
   });
 
+  it("names an unsealed rehearsal's value as the result's SHA-256, never as a bundle digest (capsule-viewer#852)", () => {
+    const v = input();
+    const sealed = v["packs"][0].bundle_digest;
+    delete v["packs"][0].bundle_digest;
+    v["packs"][0].result_sha256 = "9".repeat(64);
+    const html = studioViewHtml(v);
+    expect(html).toContain("result SHA-256 <code>" + "9".repeat(64));
+    expect(html).not.toContain("bundle digest <code>" + "9".repeat(64));
+    expect(html).not.toContain(sealed);
+    // the other pack, still sealed, keeps its label
+    expect(html).toContain(
+      "bundle digest <code>" + v["packs"][1].bundle_digest,
+    );
+  });
+
   it("draws only the stages the active pack's digest has evidence for", () => {
     expect(studioViewHtml(input())).toContain(
       'data-stage="tried" data-state="done"',
@@ -179,9 +194,22 @@ describe("the Studio home", () => {
       "shared.plan_ref",
     ],
     [
-      "a pack without a bundle digest",
+      "a pack with neither a bundle digest nor a result SHA-256",
       (v) => delete v["packs"][1].bundle_digest,
       "packs[1].bundle_digest",
+    ],
+    [
+      "a pack with both a bundle digest and a result SHA-256",
+      (v) => (v["packs"][1].result_sha256 = "9".repeat(64)),
+      "packs[1].bundle_digest",
+    ],
+    [
+      "a result SHA-256 that is not a digest",
+      (v) => {
+        delete v["packs"][1].bundle_digest;
+        v["packs"][1].result_sha256 = "nope";
+      },
+      "packs[1].result_sha256",
     ],
     [
       "an active pack that is not listed",
