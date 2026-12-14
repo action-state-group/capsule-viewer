@@ -598,13 +598,18 @@ holder's own book does not carry.
   (shown, not counted), newest first, ruled deals grouped first. Each row's side,
   line and amount are worded from the card's own term results with the card
   page's words, and its result (what the counts, tiles and headline count) is
-  worked out from all of the holder's own term rows, as the rows page's builder
-  did: a final ruling against the holder's term is `ruled_not_met`; a ruling on
-  the other side's term settles that term only (not met: `ruled_for_holder`; met:
-  the deal stays open and the row says "Ruled: their side's term met", with the
-  holder's own term line beneath while that term is still open). A /1 or /2 card
-  with no term rows says its own outcome. A card capsulectl verify did not pass
-  draws the page's failed state and no rows, as the card page does.
+  worked out from the holder's own term rows by the card's own rule (SH 11.3: an
+  unmet row first, then rows still open, then met), whatever their order. A
+  ruling on the other side's term settles that term only: not met is
+  `ruled_for_holder`; met leaves the deal open only while the holder's own term
+  is open (the holder's own line stays beneath "Ruled: their side's term met"),
+  and once the holder's own term is final the deal takes that result, the row
+  still saying "Ruled: their side's term met". A /1 or /2 card with no term rows
+  says its own outcome. A card capsulectl verify did not pass draws the page's
+  failed state ("capsulectl verify accepted this card" failed) and no rows, as
+  the card page does. A counted deal carries the card's witness unless the
+  holder's own record of it says otherwise, and each check that ran names
+  `checked.by` and the page's time, as the demo's page did.
   The owner-only deal members come from the holder's record, never from the card, so
   `machine.text` carries none of them: `counterparty`; `other_side`, which must cite
   the deal's own record (its first 16 characters); `opened_at` with `last_at`;

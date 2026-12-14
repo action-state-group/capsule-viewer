@@ -156,42 +156,46 @@ const isRecord = (v: unknown): v is Record<string, unknown> =>
 function refResult(rows: Record<string, unknown>[]): string {
   const own = rows.filter((r) => r["owed_by"] === "holder");
   if (own.length === 0) return "not_evaluable";
-  const ruledOwn = own.some((r) => r["status"] === "ruled");
-  const ruledOther = rows.find(
-    (r) => r["owed_by"] !== "holder" && r["status"] === "ruled",
+  const st = (r: Record<string, unknown>): string => String(r["status"]);
+  const ownRuled = own.some((r) => st(r) === "ruled");
+  const ruledOther = rows.filter(
+    (r) => r["owed_by"] !== "holder" && st(r) === "ruled",
   );
-  if (!ruledOwn && ruledOther)
-    return ruledOther["value"] === "met"
-      ? "open"
-      : ruledOther["value"] === "not_met"
-        ? "ruled_for_holder"
-        : "not_evaluable";
-  const vals = own.map((r) => r["value"]);
-  if (ruledOwn)
-    return own.some((r) => r["status"] === "ruled" && r["value"] === "not_met")
-      ? "ruled_not_met"
-      : vals.every((v) => v === "met")
-        ? "met"
-        : "not_evaluable";
-  if (
-    own.every((r) => r["status"] === "agreed" || r["status"] === "uncontested")
+  if (!ownRuled && ruledOther.some((r) => r["value"] === "not_met"))
+    return "ruled_for_holder";
+  // SH 11.3 over the holder's own rows: an unmet row first, then rows still open, then met.
+  const unmet = own.filter(
+    (r) =>
+      ["agreed", "uncontested", "agreed_so_far", "ruled"].includes(st(r)) &&
+      r["value"] === "not_met",
+  );
+  let out: string;
+  if (own.some((r) => st(r) === "ruled" && r["remedy"] === "not_honoured"))
+    out = "did_not_hold";
+  else if (unmet.some((r) => st(r) !== "agreed_so_far")) out = "did_not_hold";
+  else if (
+    own.some(
+      (r) =>
+        ["in_disagreement", "in_dispute", "no_statement"].includes(st(r)) ||
+        (st(r) === "waiting" && r["value"] === "not_met"),
+    )
   )
-    return vals.includes("not_met")
-      ? "not_met"
-      : vals.every((v) => v === "met")
-        ? "met"
-        : "not_evaluable";
-  return own.some((r) =>
-    [
-      "agreed_so_far",
-      "in_dispute",
-      "in_disagreement",
-      "waiting",
-      "not_due",
-    ].includes(String(r["status"])),
+    out = "undecided";
+  else if (unmet.length > 0) out = "did_not_hold";
+  else if (
+    own.some((r) =>
+      ["not_reached", "not_due", "waiting", "agreed_so_far"].includes(st(r)),
+    )
   )
-    ? "open"
-    : "not_evaluable";
+    out = "undecided";
+  else out = "held";
+  return out === "held"
+    ? "met"
+    : out === "did_not_hold"
+      ? ownRuled
+        ? "ruled_not_met"
+        : "not_met"
+      : "open";
 }
 
 function rowsFrom(values: unknown[]): unknown[] | null {
@@ -200,9 +204,12 @@ function rowsFrom(values: unknown[]): unknown[] | null {
     const first = values[0];
     return Array.isArray(first) ? first : null;
   }
+  const isWitness = (v: unknown): boolean =>
+    isRecord(v) && typeof v["by"] === "string" && typeof v["at"] === "string";
+  const cardWitness = values.some(isWitness);
   const extras = ((): Record<string, unknown> => {
     const l = values[values.length - 1];
-    return isRecord(l) && !("deal" in l) ? l : {};
+    return isRecord(l) && !("deal" in l) && !isWitness(l) ? l : {};
   })();
   return entries.map((d) => {
     const deal = d as Record<string, unknown>;
@@ -219,11 +226,23 @@ function rowsFrom(values: unknown[]): unknown[] | null {
       : [];
     return {
       sample: e["sample"] === true,
-      result: refResult(rows),
+      // A /1 or /2 card's entry has no term rows: its own outcome.
+      result: Array.isArray(deal["rows"])
+        ? refResult(rows)
+        : deal["outcome"] === "held"
+          ? "met"
+          : deal["outcome"] === "did_not_hold"
+            ? "not_met"
+            : deal["outcome"] === "undecided"
+              ? "open"
+              : "not_evaluable",
       both_sides_signed: {
         state: deal["happened"] === "stamped_by_both" ? "passed" : "none",
       },
-      witness: state("time_stamped"),
+      // The holder's own time-stamp, else the card's witness for a deal the card counts.
+      witness: isRecord(e["time_stamped"])
+        ? state("time_stamped")
+        : { state: cardWitness ? "passed" : "none" },
       second_signature: state("countersigned"),
     };
   });
@@ -534,6 +553,18 @@ export function deriveHistory(
       if (allRows === null) return null;
       const rows = realOf(allRows, m[1] !== undefined);
       if (m[2] === "both_sides_signed") {
+        // A card-driven page's check passes when every deal it counts was signed by both sides (the demo's rule).
+        if (values.some((x) => isRecord(x) && "deal" in x)) {
+          const real = realOf(allRows, true);
+          return real.length > 0 &&
+            real.every(
+              (r) =>
+                (r as { both_sides_signed?: { state?: unknown } })
+                  .both_sides_signed?.state === "passed",
+            )
+            ? String(real.length)
+            : "0";
+        }
         const checks = values[values.length - 1];
         const pass =
           Array.isArray(checks) &&

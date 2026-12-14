@@ -95,7 +95,7 @@ describe("the owner's deals page from a card (#843)", () => {
     expect(renderHistoryView(input, div)).toBe(true);
     expect(div.textContent).toContain("Ruled: their side's term not met");
     expect(div.textContent).toContain(
-      "11 deals: 2 met, 2 not met, 3 ruled against you, 1 ruled for you",
+      "11 deals: 2 met, 3 not met, 3 ruled against you, 1 ruled for you",
     );
     expect(div.querySelectorAll('[data-history="row"]').length).toBeGreaterThan(
       0,
@@ -204,15 +204,26 @@ describe("the owner's deals page from a card (#843)", () => {
     expect(t).toContain("3 still open");
   });
 
-  it("their term ruled met with the holder's own term met reads open, not met", () => {
-    const input = withRows("deal-302", [
+  it("their term ruled met with the holder's own term final takes the holder's result and keeps the ruled line (Sherlock2)", () => {
+    const met = withRows("deal-302", [
       { owed_by: "holder", status: "agreed", value: "met" },
       { owed_by: "counterparty", status: "ruled", value: "met" },
     ]);
-    const div = draw(input);
-    expect(div.textContent).toContain("Ruled: their side's term met");
-    expect(div.querySelector("[data-term]")).toBeNull();
-    expect(div.textContent).toContain("3 still open");
+    const a = draw(met);
+    expect(a.textContent).toContain("Ruled: their side's term met");
+    expect(a.querySelector("[data-term]")).toBeNull();
+    const base = draw(owner());
+    // deal-302 was met before and still is: the count of open deals does not change.
+    expect(a.querySelector("[data-headline]")?.textContent).toBe(
+      base.querySelector("[data-headline]")?.textContent,
+    );
+    const notMet = withRows("deal-302", [
+      { owed_by: "holder", status: "agreed", value: "not_met" },
+      { owed_by: "counterparty", status: "ruled", value: "met" },
+    ]);
+    expect(
+      draw(notMet).querySelector("[data-headline]")?.textContent,
+    ).toContain("4 not met");
   });
 
   it("the order of a deal's own term rows does not change its count", () => {
@@ -230,6 +241,29 @@ describe("the owner's deals page from a card (#843)", () => {
     expect(t).toContain(
       "Ruled: their side's term not met, remedy not made in time",
     );
+  });
+
+  it("a deal with several holder terms is counted by SH 11.3 whatever their order", () => {
+    const rowsOf = (...r: [string, string | undefined][]): Json[] =>
+      r.map(([status, value]) => ({
+        owed_by: "holder",
+        status,
+        ...(value === undefined ? {} : { value }),
+      }));
+    const head = (rows: Json[]) =>
+      draw(withRows("deal-302", rows)).querySelector("[data-headline]")
+        ?.textContent;
+    // an unmet row that is final beats an open one; two opposite rulings on the other side give one result either order
+    expect(head(rowsOf(["agreed", "met"], ["waiting", "not_met"]))).toBe(
+      head(rowsOf(["waiting", "not_met"], ["agreed", "met"])),
+    );
+    const two = (a: string, b: string) =>
+      head([
+        { owed_by: "holder", status: "not_due" },
+        { owed_by: "counterparty", status: "ruled", value: a },
+        { owed_by: "counterparty", status: "ruled", value: b },
+      ]);
+    expect(two("met", "not_met")).toBe(two("not_met", "met"));
   });
 
   it("a card with outcomes and no term rows says each outcome", () => {
@@ -266,9 +300,9 @@ describe("the owner's deals page from a card (#843)", () => {
     expect(t).not.toContain("Your deals");
   });
 
-  it("the card's anchor is not a per-deal witness", () => {
+  it("a counted deal carries the card's witness, and the holder's own record of it comes first", () => {
     const t = draw(owner()).textContent ?? "";
-    expect(t).toContain("1 of 11 rows carry the witness");
+    expect(t).toContain("9 of 11 rows carry the witness");
   });
 
   it("deals come newest first", () => {
@@ -299,16 +333,23 @@ describe("the owner's deals page from a card (#843)", () => {
     expect(html).toContain('href="#');
   });
 
-  it("every text node is a pack word or a value read from the input (the anti-hardcode check, as for every vector case)", () => {
-    const input = owner();
-    const deals = input["deals"] as Record<string, Json>;
-    deals["deal-301"]!["counterparty"] = "Acme Print";
-    const html = historyViewHtml(input);
-    const region = new JSDOM(html).window.document.body;
-    expect(
-      check(region, { input }, HISTORY_WORDS, historyAdapter()).map(
-        (p) => `${p.what} @ ${p.at}`,
-      ),
-    ).toEqual([]);
-  });
+  it.each(["card-yours", "card-yours-v1", "card-yours-final-terms"])(
+    "%s: every text node is a pack word or a value read from the input (the anti-hardcode check, as for every vector case)",
+    (name) => {
+      const input = {
+        ...clone(cases[name]!),
+        page: "deals",
+      } as Json;
+      const deals = input["deals"] as Record<string, Json> | undefined;
+      if (deals?.["deal-301"] !== undefined)
+        deals["deal-301"]["counterparty"] = "Acme Print";
+      const html = historyViewHtml(input);
+      const region = new JSDOM(html).window.document.body;
+      expect(
+        check(region, { input }, HISTORY_WORDS, historyAdapter()).map(
+          (p) => `${p.what} @ ${p.at}`,
+        ),
+      ).toEqual([]);
+    },
+  );
 });

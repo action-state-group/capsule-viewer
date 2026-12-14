@@ -40,6 +40,7 @@ import {
   checkCard,
   dealCounted,
   dealLeftOutBy,
+  outcomeOf,
   StandardHistoryInputError,
 } from "./standard-history-card.js";
 
@@ -326,6 +327,7 @@ export const HISTORY_CHECK_IDS = [
   "envelope_signature",
   "key_is_node",
   "reply_bound",
+  "card_verify",
   "both_sides_signed",
   "witness",
   "second_signature",
@@ -2192,15 +2194,17 @@ function cardRowLine(
 }
 
 /**
- * The holder's own side of a deal (#681), from every term result the card gives, in the order SH 11.3 applies them: a row the
- * holder owed that is unmet comes first (ruled against them, or stated unmet by both), then the rows still open, then met.
- * A ruling on the other side's term settles that term, not the holder's own (Sherlock2, #843): not met leaves the holder's side
- * as it stands, or met when nothing else is open; met leaves the deal open ("Ruled: their side's term met"). A deal with no
- * term results (a /1 or /2 card) says the card's own outcome.
+ * The holder's own side of a deal (#681). The holder's own term rows say it as SH 11.3 does for the card's own tally
+ * (`outcomeOf`, one rule for every card page): unmet comes first, then rows still open, then met. A ruling on the other
+ * side's term settles that term, not the holder's own (Sherlock2, #843): not met went the holder's way (`ruled_for_holder`);
+ * met leaves the deal open only while the holder's own term is open, and once it is final the deal takes that result, the
+ * row still saying "Ruled: their side's term met". A deal with no term results (a /1 or /2 card) says the card's outcome.
  */
 function cardResult(d: CardDeal): {
   readonly result: DealResult;
   readonly otherRuledMet: boolean;
+  /** The holder's own terms are still open. */
+  readonly ownOpen: boolean;
 } {
   const t = d.terms;
   if (t === undefined || t.length === 0)
@@ -2214,55 +2218,34 @@ function cardResult(d: CardDeal): {
               ? "open"
               : "not_evaluable",
       otherRuledMet: false,
+      ownOpen: false,
     };
   const own = t.filter((x) => x.holder);
   if (own.length === 0)
-    return { result: "not_evaluable", otherRuledMet: false };
+    return { result: "not_evaluable", otherRuledMet: false, ownOpen: false };
   const ownRuled = own.some((x) => x.status === "ruled");
-  // A ruling on the other side's term is a final record both sides hold, and settles that term, not the holder's own.
-  const ruledOther = t.find((x) => !x.holder && x.status === "ruled");
-  if (!ownRuled && ruledOther?.value === "met")
-    return { result: "open", otherRuledMet: true };
-  if (!ownRuled && ruledOther?.value === "not_met")
-    return { result: "ruled_for_holder", otherRuledMet: false };
-  const values = own.map((x) => x.value);
-  if (ownRuled)
-    return {
-      result: own.some((x) => x.status === "ruled" && x.value === "not_met")
-        ? "ruled_not_met"
-        : values.every((v) => v === "met")
-          ? "met"
-          : "not_evaluable",
-      otherRuledMet: false,
-    };
-  if (own.every((x) => x.status === "agreed" || x.status === "uncontested"))
-    return {
-      result: values.includes("not_met")
-        ? "not_met"
-        : values.every((v) => v === "met")
-          ? "met"
-          : "not_evaluable",
-      otherRuledMet: false,
-    };
-  if (
-    values.includes("not_met") &&
-    own.some((x) => x.status === "agreed" || x.status === "uncontested")
-  )
-    return { result: "not_met", otherRuledMet: false };
-  return {
-    result: own.some((x) =>
-      [
-        "agreed_so_far",
-        "in_dispute",
-        "in_disagreement",
-        "waiting",
-        "not_due",
-      ].includes(x.status),
-    )
-      ? "open"
-      : "not_evaluable",
-    otherRuledMet: false,
-  };
+  const base = outcomeOf(
+    own.map((x) => ({
+      owed_by: "holder",
+      status: x.status,
+      ...(x.value === undefined ? {} : { value: x.value }),
+      ...(x.remedy === undefined ? {} : { remedy: x.remedy }),
+    })),
+  ).outcome;
+  const ownOpen = base === "undecided";
+  const others = t.filter((x) => !x.holder && x.status === "ruled");
+  if (!ownRuled && others.some((x) => x.value === "not_met"))
+    return { result: "ruled_for_holder", otherRuledMet: false, ownOpen };
+  const otherRuledMet = !ownRuled && others.some((x) => x.value === "met");
+  const result: DealResult =
+    base === "held"
+      ? "met"
+      : base === "did_not_hold"
+        ? own.some((x) => x.status === "ruled")
+          ? "ruled_not_met"
+          : "not_met"
+        : "open";
+  return { result, otherRuledMet, ownOpen };
 }
 
 /** The card still reads the holder's own term as not yet due, the one case a later report of the holder's own can add to. */
@@ -2292,6 +2275,7 @@ function cardOwnerPage(f: {
   readonly built: Instant;
   readonly checkedBy: string;
   readonly witnessBy: string | undefined;
+  readonly witnessAt: Instant | undefined;
   /** capsulectl verify did not answer VALID for this card: the page says so and shows no rows (the card page's own gate). */
   readonly failed: boolean;
   readonly download: { readonly text: string; readonly file: string };
@@ -2310,6 +2294,16 @@ function cardOwnerPage(f: {
       throw new Error(`history-view: no words for ${key}`);
     return markedWord(key, text, values, PLACEHOLDER, when, ptr);
   };
+  const cardWitness: Slot =
+    f.witnessBy !== undefined && f.witnessAt !== undefined
+      ? {
+          state: "passed",
+          by: f.witnessBy,
+          at: f.witnessAt,
+          through: undefined,
+          own: false,
+        }
+      : NO_SLOT;
   const rows: ReadDeal[] = [];
   const sources: string[] = [];
   // Newest first, as the rows page takes them (the demo gave them so); the page then groups ruled deals first.
@@ -2321,15 +2315,8 @@ function cardOwnerPage(f: {
     const sample = x?.sample === true;
     if (!d.counted && !sample) continue;
     const { line } = cardRowLine(d, x?.settle !== undefined, say);
-    const { result, otherRuledMet } = cardResult(d);
+    const { result, otherRuledMet, ownOpen } = cardResult(d);
     const own = d.terms?.filter((t) => t.holder) ?? [];
-    // Beneath "Ruled: their side's term met" the holder's own line stays while that term is still open (Sherlock2, #843).
-    const ownOpen = own.some(
-      (t) =>
-        t.status !== "agreed" &&
-        t.status !== "uncontested" &&
-        t.status !== "ruled",
-    );
     const amount = x?.amount ?? d.amount;
     const exact = x?.amount !== undefined || d.terms === undefined;
     const record = d.id.slice(0, 16);
@@ -2370,8 +2357,9 @@ function cardOwnerPage(f: {
       signed: d.bothHalves
         ? { ...NO_SLOT, state: "passed", by: "the other party", at: d.agreed }
         : NO_SLOT,
-      // The per-deal time-stamp is the holder's own record's; the card's anchor stays a card-level check.
-      witness: x?.witness ?? NO_SLOT,
+      // The holder's own time-stamp for the deal, else the card's witness for a deal it counts (a counted deal has its time,
+      // SH 12; one still waiting for it is not a row here), as the demo's page gave every row the card's witness.
+      witness: x?.witness ?? (d.counted && !d.waiting ? cardWitness : NO_SLOT),
       second: x?.countersigned ?? NO_SLOT,
       sample,
       result,
@@ -2397,13 +2385,30 @@ function cardOwnerPage(f: {
     checks.push({ id: "second_signature", status: "pass" });
   if (f.dealReport !== undefined)
     checks.push({ id: "deal_report", status: f.dealReport });
-  if (f.failed) checks.push({ id: "card_digest", status: "fail" });
+  if (f.failed) checks.push({ id: "card_verify", status: "fail" });
+  // Every check that ran names who ran it and when: capsulectl verify, as the card's input names it, at the page's time
+  // (the demo's page did the same for each check it ran).
+  if (f.checkedBy !== "")
+    for (const c of checks)
+      if (c.status !== "not_run") {
+        c.ranBy = f.checkedBy;
+        c.ranAt = f.built;
+      }
   return {
     input: f.input,
+    ranByFromChecked: true,
     // The rows are these card entries, with the holder's own record of them (what sample, slots each says).
     ...(sources.length === 0
       ? {}
-      : { rowSources: [...sources, "input:/deals"] }),
+      : {
+          rowSources: [
+            ...sources,
+            ...(f.witnessBy !== undefined
+              ? ["input:/machine/verify/witness"]
+              : []),
+            ...(isObj(f.input) && "deals" in f.input ? ["input:/deals"] : []),
+          ],
+        }),
     download: f.download,
     words: f.words,
     surface: f.surface,
@@ -2922,6 +2927,7 @@ function buildCardPage(
         built,
         checkedBy: checkedBy ?? "",
         witnessBy,
+        witnessAt,
         failed: verdict !== "VALID",
         download: { text: text ?? "", file: file ?? "" },
         dealReport:
@@ -6072,6 +6078,8 @@ interface RowsPageParts {
    * count over the rows is marked with these, so a reader can work it out again from the card.
    */
   readonly rowSources?: readonly string[];
+  /** Who ran each check is the input's `checked.by` (a card input has no `checks` list to say it). */
+  readonly ranByFromChecked?: boolean;
   /** The signed card's own text and file name, when the page is built from a card (#843): offered as the card page offers it. */
   readonly download?: { readonly text: string; readonly file: string };
   readonly words: Record<string, string>;
@@ -6154,6 +6162,7 @@ function drawRowsPage(
     period,
     options,
     rowSources,
+    ranByFromChecked,
   } = p;
   // A mark on the rows names where they come from: the input's `rows`, or what a card-driven page draws them from (#843).
   const inputDerived = (
@@ -7577,7 +7586,10 @@ function drawRowsPage(
         by:
           by === undefined
             ? inputText("/checked/by", checkedBy)
-            : inputText(`/checks/${at}/by`, by),
+            : inputText(
+                ranByFromChecked ? "/checked/by" : `/checks/${at}/by`,
+                by,
+              ),
       }),
     );
   // Who ran the check and when, from the input's own `by`/`at` (#692): the words name that program, never a fixed one.
@@ -7593,7 +7605,10 @@ function drawRowsPage(
       ? undefined
       : {
           at: minuteV(c.ranAt),
-          by: inputText(`/checks/${idx}/by`, c.ranBy),
+          by: inputText(
+            ranByFromChecked ? "/checked/by" : `/checks/${idx}/by`,
+            c.ranBy,
+          ),
         };
   };
   // The owner layout's checklist line (#681, Sherlock2): a title, then a small grey line with the state and what it
