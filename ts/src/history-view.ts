@@ -34,6 +34,8 @@ import {
 } from "./history-marks.js";
 import { DEALING_WORDING } from "./dealing-wording.js";
 import { amountText, bandFloorText, grouped } from "./amount-format.js";
+// The package exports this entry (`@action-state-group/capsule-viewer/history-view`): `amountText` stays importable from it.
+export { amountText };
 import { dealResult, type DealResultOf } from "./history-deal-result.js";
 import { HISTORY_TOKENS_CSS } from "./history-view-tokens.generated.js";
 import { ballShapes, sealShapes } from "./seal-shapes.js";
