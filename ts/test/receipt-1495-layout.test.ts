@@ -84,7 +84,11 @@ describe("empty and doubled lines on the receipt (#1495)", () => {
     expect(withRulesRow, "rules rows").toBeGreaterThan(0);
   });
 
-  it("a judge that is not the rules keeps its 'Checked by' row", async () => {
+  /** The keep fixture drawn with every verdict fact named *name* set to *value*; returns the fact rows. */
+  async function withFact(
+    name: string,
+    value: string,
+  ): Promise<[string, string][]> {
     const registry = createPresentationRegistry();
     let edited = 0;
     const walk = (node: unknown): void => {
@@ -93,8 +97,8 @@ describe("empty and doubled lines on the receipt (#1495)", () => {
         const o = node as Obj;
         if (Array.isArray(o["facts"]))
           for (const f of o["facts"] as Obj[])
-            if (f["name"] === "judge") {
-              f["value"] = "model";
+            if (f["name"] === name) {
+              f["value"] = value;
               edited++;
             }
         Object.values(o).forEach(walk);
@@ -117,10 +121,32 @@ describe("empty and doubled lines on the receipt (#1495)", () => {
       registry,
       verifierReport: fx.report(),
     });
-    expect(edited).toBeGreaterThan(0);
-    const r = rows(root);
+    expect(edited, `a fact named ${name}`).toBeGreaterThan(0);
+    return rows(root);
+  }
+
+  it("a judge that is not the rules keeps its 'Checked by' row", async () => {
+    const r = await withFact("judge", "model");
     expect(
       r.some(([l, v]) => l === "Checked by" && v.startsWith("model")),
     ).toBe(true);
   });
+
+  // The rules row is kept for every status the rules check can have, and says it once: "Rules" is not printed again as
+  // the judge's value, so "Checked by: Rules" and "Rules: <status>" never stand side by side.
+  for (const [status, words] of [
+    ["not_configured", "No rules checker was set for this check"],
+    ["evaluated", "Checked by the rules"],
+    ["not_evaluated", "The rules could not be checked"],
+    ["not_applicable", "No rules apply to this step"],
+  ] as const)
+    it(`rules status ${status}: one 'Rules' row with its words, no 'Checked by: Rules'`, async () => {
+      const r = await withFact("rules", status);
+      const rules = r.filter(([l]) => l === "Rules");
+      expect(rules.length, "Rules rows").toBeGreaterThan(0);
+      for (const [, v] of rules) expect(v).toContain(words);
+      expect(r.filter(([l, v]) => l === "Checked by" && v === "Rules")).toEqual(
+        [],
+      );
+    });
 });

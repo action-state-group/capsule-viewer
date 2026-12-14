@@ -145,24 +145,53 @@ describe.skipIf(executablePath === undefined)(
       return page;
     }
 
-    for (const scheme of ["light", "dark"] as const)
-      it(`the section's headings are ${scheme === "light" ? "at least 4.5:1 on the page" : "still the report page's #c2cad1"} in ${scheme}`, async () => {
+    // A light page; a dark host that declares the dark scheme (which turns the receipt's light-dark() tokens); and a dark
+    // page that paints its own background from prefers-color-scheme (capsulectl's, where the headings stay #8e8e93 and
+    // the receipt's tokens stay light: its light ink there would be darker than the ink it replaces). Each is read as the
+    // reader's browser draws it; a colour is pinned only where the report page's own value is known.
+    const CASES = [
+      {
+        name: "light page",
+        media: "light",
+        declare: null,
+        background: null,
+        color: null,
+      },
+      {
+        name: "dark host that declares the dark scheme",
+        media: "dark",
+        declare: "dark",
+        background: "#14181c",
+        color: "rgb(194, 202, 209)",
+      },
+      {
+        name: "dark page painted by prefers-color-scheme only",
+        media: "dark",
+        declare: null,
+        background: "#16161a",
+        color: null,
+      },
+    ] as const;
+    for (const c of CASES)
+      it(`the section's headings are readable and ${c.color === null ? "at least 4.5:1" : "unchanged (" + c.color + ")"}: ${c.name}`, async () => {
         const page = await open("L2");
         try {
-          await page.emulateMedia({ colorScheme: scheme });
+          await page.emulateMedia({ colorScheme: c.media });
           // The page capsulectl writes carries the section's report stylesheet, which sets --td-label to #8e8e93 on the
           // section and paints the headings with it, so the test puts the same stylesheet and its page marker in.
           await page.addStyleTag({ content: TECHNICAL_DETAILS_REPORT_CSS });
-          await page.evaluate(() => {
-            const marker = document.createElement("style");
-            marker.setAttribute("data-report-page-css", "");
-            document.getElementById("app")!.prepend(marker);
-          });
-          // A dark host declares the dark scheme (which turns the receipt's light-dark() tokens) and paints its own dark page.
-          await page.evaluate((s) => {
-            document.documentElement.style.colorScheme = s;
-            if (s === "dark") document.body.style.background = "#14181c";
-          }, scheme);
+          await page.evaluate(
+            ([declare, background]) => {
+              const marker = document.createElement("style");
+              marker.setAttribute("data-report-page-css", "");
+              document.getElementById("app")!.prepend(marker);
+              if (declare !== null)
+                document.documentElement.style.colorScheme = declare;
+              if (background !== null)
+                document.body.style.background = background;
+            },
+            [c.declare, c.background],
+          );
           const found = await page.evaluate(() => {
             const bg = (el: Element): string => {
               for (
@@ -170,9 +199,9 @@ describe.skipIf(executablePath === undefined)(
                 n !== null;
                 n = n.parentElement
               ) {
-                const c = getComputedStyle(n).backgroundColor;
-                if (!/rgba?\(.*,\s*0\)$/u.test(c) && c !== "transparent")
-                  return c;
+                const v = getComputedStyle(n).backgroundColor;
+                if (!/rgba?\(.*,\s*0\)$/u.test(v) && v !== "transparent")
+                  return v;
               }
               return "rgb(255, 255, 255)";
             };
@@ -191,12 +220,11 @@ describe.skipIf(executablePath === undefined)(
             "How it was checked",
           );
           for (const f of found) {
-            if (scheme === "light")
-              expect(
-                ratio(f.color, f.background),
-                `${f.text} ${f.color} on ${f.background}`,
-              ).toBeGreaterThanOrEqual(4.5);
-            else expect(f.color, f.text).toBe("rgb(194, 202, 209)");
+            expect(
+              ratio(f.color, f.background),
+              `${f.text} ${f.color} on ${f.background}`,
+            ).toBeGreaterThanOrEqual(4.5);
+            if (c.color !== null) expect(f.color, f.text).toBe(c.color);
           }
         } finally {
           await page.close();
