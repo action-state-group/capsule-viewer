@@ -31,6 +31,12 @@ import {
 } from "./evidence-graph-view.js";
 import { jcs, sha256Hex } from "@action-state-group/agent-action-capsule";
 import {
+  checkPageNotices,
+  noticeTitle,
+  placePageNotices,
+  type PageNotices,
+} from "./page-notices.js";
+import {
   givenHostOptions,
   hostRenderOptions,
   type HostPageOptions,
@@ -374,6 +380,12 @@ export interface BuildPresentationOptions extends HostPageOptions {
    * STATIC_PAGE_DEFAULT_BUDGET.
    */
   readonly maxStaticBytes?: number;
+  /**
+   * The banners an `html` page carries around its mount point (a diagnostic
+   * page's, a report's coverage, a case set's), as raw facts the viewer
+   * words and escapes (page-notices.ts). Any other packaging refuses them.
+   */
+  readonly notices?: PageNotices;
   // The members of HostPageOptions (receipts, receiptsWithheld,
   // receiptsNotClosed, receiptDeals, verifierHint, verifyCommand,
   // verifierReport, trustCopy) are carried by the `html` and `embedded`
@@ -516,6 +528,7 @@ interface OfflineSettings {
   readonly charts?: readonly unknown[] | undefined;
   /** The checked host members (hostRenderOptions), merged into the page's options. */
   readonly host?: Readonly<Record<string, unknown>> | undefined;
+  readonly notices?: PageNotices | undefined;
 }
 
 // The options a page's bootstrap, an embedded snippet's bootstrap and
@@ -579,10 +592,13 @@ async function packageOffline(
   // The hand-back reaches here with a fragment's contract unchecked: refuse
   // it as the direct path does (and as Go's OfflineHTMLFromFragment does).
   if (settings.contract !== undefined) await checkContract(settings.contract);
+  // A diagnostic page's title wins over the caller's, so the page cannot be
+  // taken for a verified report from outside it.
   const title =
-    settings.title !== undefined && settings.title !== ""
+    noticeTitle(settings.notices) ??
+    (settings.title !== undefined && settings.title !== ""
       ? settings.title
-      : entries?.[WORDING_TITLE_KEY];
+      : entries?.[WORDING_TITLE_KEY]);
   const isDefault =
     settings.audience === "*" &&
     settings.depth === undefined &&
@@ -593,7 +609,7 @@ async function packageOffline(
   const bootstrap = isDefault
     ? DEFAULT_EVIDENCE_GRAPH_BOOTSTRAP
     : `renderEvidenceGraph(window.__BUNDLE__, document.getElementById("app"), undefined, ${escapeJsonForHtmlScript(new TextDecoder().decode(jcs(renderOptions(settings, "html"))))});`;
-  return emitEvidenceGraphHtml(settings.bundle, runtime.code, {
+  const page = emitEvidenceGraphHtml(settings.bundle, runtime.code, {
     ...(title === undefined ? {} : { title }),
     ...(settings.themeCss === undefined ? {} : { themeCss: settings.themeCss }),
     ...(runtime.sha256 === undefined
@@ -602,6 +618,7 @@ async function packageOffline(
     modules,
     bootstrap,
   });
+  return placePageNotices(page, settings.notices);
 }
 
 function requireRuntime(
@@ -859,12 +876,23 @@ function hostOptionsOf(
   return hostRenderOptions(options, refuseBuild);
 }
 
+/** The notices an html page carries, checked (the same checks as Go's). */
+function noticesOf(
+  options: Omit<BuildPresentationOptions, "format">,
+): PageNotices | undefined {
+  checkPageNotices(options.notices, refuseBuild);
+  return options.notices;
+}
+
 /** A fragment and a static page carry none of the host members; one given refuses the build. */
 function refuseHostOptions(
   options: Omit<BuildPresentationOptions, "format">,
   format: "fragment" | "static",
 ): void {
-  const given = givenHostOptions(options);
+  const given = [
+    ...givenHostOptions(options),
+    ...(options.notices === undefined ? [] : ["notices"]),
+  ];
   if (given.length > 0)
     throw new PresentationBuildError(
       `a ${format} carries none of ${given.join(", ")}; build the html or embedded packaging to carry them`,
@@ -892,6 +920,7 @@ async function packageAs(
         contract: options.contract,
         charts: options.charts,
         host: hostOptionsOf(options),
+        notices: noticesOf(options),
       },
       requireRuntime(options.runtime, format),
       modules,
@@ -963,6 +992,10 @@ async function packageAs(
     return { ...common, format, ...page };
   }
 
+  if (options.notices !== undefined)
+    throw new PresentationBuildError(
+      "an embedded snippet carries no notices; build the html page to carry them",
+    );
   const embedded = renderOptions(
     {
       audience,
