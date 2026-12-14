@@ -3,9 +3,25 @@
 package presentation
 
 import (
+	"bytes"
 	"encoding/json"
 	"math"
+	"strconv"
 )
+
+// count reads a JSON number as the whole number it is, or reports that it is
+// not one in range (a count must be a safe integer from 0 to 2^53-1).
+func count(v any) (float64, bool) {
+	n, ok := v.(json.Number)
+	if !ok {
+		return 0, false
+	}
+	f, err := strconv.ParseFloat(string(n), 64)
+	if err != nil || f < 0 || f != math.Trunc(f) || f > 1<<53-1 {
+		return 0, false
+	}
+	return f, true
+}
 
 // BackfillOnly reports whether a Result document's own coverage_report says
 // the Result rests on backfill alone: at least one source, and every source in
@@ -22,8 +38,13 @@ import (
 // vectors/backfill-only/cases.json, so a host page and the viewer cannot
 // disagree on what "Imported" means.
 func BackfillOnly(resultJSON []byte) bool {
+	// Numbers stay text until one is read as a count, so a number elsewhere
+	// in the document (or an overridden repeat of a member) can never fail
+	// the whole read, as it does not in the viewer's JSON.parse.
+	decoder := json.NewDecoder(bytes.NewReader(resultJSON))
+	decoder.UseNumber()
 	var document any
-	if json.Unmarshal(resultJSON, &document) != nil {
+	if decoder.Decode(&document) != nil || decoder.More() {
 		return false
 	}
 	root, ok := document.(map[string]any)
@@ -57,20 +78,25 @@ func BackfillOnly(resultJSON []byte) bool {
 			if !ok {
 				return false
 			}
-			total, ok := source["record_count"].(float64)
-			if !ok || total < 0 || total != math.Trunc(total) || total > 1<<53-1 {
+			total, ok := count(source["record_count"])
+			if !ok {
 				return false
 			}
-			live, ok := source["contemporaneous_count"].(float64)
-			if !ok || live != 0 {
+			if live, ok := source["contemporaneous_count"].(json.Number); !ok || !isZero(live) {
 				return false
 			}
-			backfilled, ok := source["backfilled_count"].(float64)
-			if !ok || backfilled != total {
+			if backfilled, ok := count(source["backfilled_count"]); !ok || backfilled != total {
 				return false
 			}
 			records += total
 		}
 	}
 	return records > 0
+}
+
+// isZero reports whether a JSON number is 0 (also -0, 0.0 and 0e5). A number
+// out of float range is not zero.
+func isZero(n json.Number) bool {
+	f, err := strconv.ParseFloat(string(n), 64)
+	return err == nil && f == 0
 }

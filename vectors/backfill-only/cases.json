@@ -438,5 +438,25 @@
     "name": "document is null",
     "result": null,
     "imported": false
+  },
+  {
+    "name": "an unrelated member holds a number past float range",
+    "result": {"x": 1e400, "coverage_report": {"requirements": [{"sources": [{"record_count": 1, "contemporaneous_count": 0, "backfilled_count": 1}]}]}},
+    "imported": true
+  },
+  {
+    "name": "a repeated member is read last-wins, the overridden value is never used",
+    "result": {"coverage_report": {"requirements": [{"sources": [{"record_count": 1e400, "record_count": 1, "contemporaneous_count": 0, "backfilled_count": 1}]}]}},
+    "imported": true
+  },
+  {
+    "name": "a count past float range is not a whole number",
+    "result": {"coverage_report": {"requirements": [{"sources": [{"record_count": 1e400, "contemporaneous_count": 0, "backfilled_count": 1e400}]}]}},
+    "imported": false
+  },
+  {
+    "name": "a whole number written with a fraction or exponent counts",
+    "result": {"coverage_report": {"requirements": [{"sources": [{"record_count": 2.0, "contemporaneous_count": 0, "backfilled_count": 2e0}]}]}},
+    "imported": true
   }
 ]

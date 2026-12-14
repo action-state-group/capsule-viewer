@@ -9,9 +9,13 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+// esc is a backslash: the JSON escape of "<" is written with it so the source
+// holds no unicode-escape text.
+const esc = "\\"
+
 const (
 	extractLoader = `<script>window.__BUNDLE__ = JSON.parse(document.currentScript.previousElementSibling.textContent);</script>`
-	extractJSON   = `{"n":9007199254740993,"s":"a</script>"}`
+	extractJSON   = `{"n":9007199254740993,"s":"a` + esc + `u003c/script` + esc + `u003e"}`
 )
 
 func TestExtractBundleCurrentShell(t *testing.T) {
@@ -42,6 +46,43 @@ func TestExtractBundleReadsTheElementBeforeTheLoader(t *testing.T) {
 	got, err := ExtractBundle([]byte(page))
 	require.NoError(t, err)
 	require.Equal(t, extractJSON, string(got))
+}
+
+func TestExtractBundleSkipsCommentsAndReadsTagsInAnyCase(t *testing.T) {
+	decoy := `<!-- <script type="application/json">{"decoy":true}</script>` + extractLoader + ` -->`
+	page := `<!DOCTYPE html>` + decoy + `<SCRIPT TYPE="application/json">` + extractJSON + `</SCRIPT>` +
+		`<SCRIPT>window.__BUNDLE__ = JSON.parse(document.currentScript.previousElementSibling.textContent);</SCRIPT>`
+	got, err := ExtractBundle([]byte(page))
+	require.NoError(t, err)
+	require.Equal(t, extractJSON, string(got))
+}
+
+func TestExtractBundleCommentOnlyPageHasNoBundle(t *testing.T) {
+	for _, page := range []string{
+		"<!doctype html><!-- <script>window.__BUNDLE__ = {\"a\":1};</script> -->",
+		`<!doctype html><!-- <script type="application/json">{"a":1}</script>` + extractLoader + ` -->`,
+	} {
+		_, err := ExtractBundle([]byte(page))
+		require.ErrorIs(t, err, ErrNoBundle)
+	}
+}
+
+func TestExtractBundleEndsAtTheFirstCloseTagLikeABrowser(t *testing.T) {
+	// An unescaped "</script>" inside the JSON ends the element, so what is
+	// left is not JSON and the page is refused rather than read past it.
+	page := `<!doctype html><script type="application/json">{"s":"</script>"}</script>` + extractLoader
+	_, err := ExtractBundle([]byte(page))
+	require.ErrorIs(t, err, ErrNoBundle)
+}
+
+func TestExtractBundleKeepsAllButJSONWhitespace(t *testing.T) {
+	page := "<!doctype html><script type=\"application/json\"> \r\n" + extractJSON + "\t\n</script>" + extractLoader
+	got, err := ExtractBundle([]byte(page))
+	require.NoError(t, err)
+	require.Equal(t, extractJSON, string(got))
+	nbsp := "<!doctype html><script type=\"application/json\">\u00a0" + extractJSON + "</script>" + extractLoader
+	_, err = ExtractBundle([]byte(nbsp))
+	require.ErrorIs(t, err, ErrNoBundle, "a no-break space is not JSON whitespace, so JSON.parse refuses it too")
 }
 
 func TestExtractBundleBeforeZeroPointFour(t *testing.T) {
