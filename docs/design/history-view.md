@@ -600,7 +600,8 @@ holder's own book does not carry.
   side's term met reads "Ruled: their side's term met" and leaves the deal open; one
   not met leaves it met on the holder's side); the owner-only deal members
   `counterparty`, `other_side` (which must cite the deal's own record),
-  `opened_at` with `last_at`, and `sample` come from the holder's record, never from the
+  `opened_at` with `last_at`, `sample`, and `live` (the holder's own report is ahead of
+  a card that still reads the holder's own term as not due: its own line, "Since this card was signed, your records say: ...", never in the counts) come from the holder's record, never from the
   card, so `machine.text` carries none of them. A card input without `page` is the card
   page of this section, unchanged. The page offers no card download (the card page's
   download is not on section 13's page; whether it should be is a separate decision).

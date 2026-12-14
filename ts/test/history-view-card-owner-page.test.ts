@@ -6,7 +6,12 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { buildHistoryView, renderHistoryView } from "../src/history-view.js";
+import { jcs } from "@action-state-group/agent-action-capsule";
+import {
+  buildHistoryView,
+  renderHistoryView,
+  sha256Hex,
+} from "../src/history-view.js";
 
 type Json = Record<string, unknown>;
 const here = dirname(fileURLToPath(import.meta.url));
@@ -126,5 +131,48 @@ describe("the owner's deals page from a card (#843)", () => {
       expect(decodeURIComponent(l.getAttribute("href")!)).not.toContain(
         "Acme Print",
       );
+  });
+
+  /** The owner's card with deal-302's own term read as not due, re-digested so the verify answer still binds it. */
+  function ownNotDue(): Json {
+    const input = owner();
+    const m = input["machine"] as {
+      text: string;
+      verify: { bundle_digest: string };
+    };
+    const doc = JSON.parse(m.text) as {
+      extensions: Record<string, { deals: { deal: string; rows: Json[] }[] }>;
+    };
+    const d = doc.extensions["x-standard-history/v0"]!.deals.find(
+      (x) => x.deal === "deal-302",
+    )!;
+    d.rows[0] = { owed_by: "holder", status: "not_due" };
+    m.text = new TextDecoder().decode(jcs(doc));
+    m.verify.bundle_digest = sha256Hex(m.text);
+    return input;
+  }
+
+  it("a live status rides on its own line and changes no count", () => {
+    const base = ownNotDue();
+    const plain = document.createElement("div");
+    expect(renderHistoryView(base, plain)).toBe(true);
+    const input = clone(base);
+    (input["deals"] as Record<string, Json>)["deal-302"] = { live: "waiting" };
+    const div = document.createElement("div");
+    expect(renderHistoryView(input, div)).toBe(true);
+    const line = div.querySelector("[data-live]");
+    expect(line?.textContent).toBe(
+      "Since this card was signed, your records say: waiting for the other side. Not in a signed card yet.",
+    );
+    expect(plain.querySelector("[data-live]")).toBeNull();
+    const head = (d: HTMLElement) =>
+      d.querySelector("[data-headline]")?.textContent;
+    expect(head(div)).toBe(head(plain));
+  });
+
+  it("a live status is refused where the card does not read the own term as not due", () => {
+    const input = owner();
+    (input["deals"] as Record<string, Json>)["deal-302"] = { live: "waiting" };
+    expect(reasons(input).join("\n")).toContain("live");
   });
 });

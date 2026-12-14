@@ -993,6 +993,8 @@ interface ReadDeal {
    */
   readonly askedWord?: string;
   readonly outcomeWord?: string;
+  /** What the holder's own records say since the card was signed (#843), drawn as its own line; never the signed status. */
+  readonly liveWord?: string | undefined;
   /** The host's own text, drawn only when `amount` is absent (#841: retired, refused in a later step). */
   readonly money: string | undefined;
   readonly amount: Amount | undefined;
@@ -1434,6 +1436,11 @@ interface DealExtra {
   readonly counterparty: string | undefined;
   /** What the other side's own statement in the holder's book says (#692): the deal's own record must be the one it cites. */
   readonly otherSide: ReturnType<typeof readOtherSide>;
+  /**
+   * The holder's own report is ahead of the card: the status it names for the holder's own term, only where the card still
+   * reads that term not due (#843). Drawn as its own line, never in the counts, tiles or headline.
+   */
+  readonly live: "agreed_so_far" | "waiting" | undefined;
   /** The deal's first and last record times in the holder's book (#843): the page says the last step when it is later. */
   readonly opened: Instant | undefined;
   readonly last: Instant | undefined;
@@ -2148,6 +2155,11 @@ function cardResult(t: readonly TermResult[] | undefined): DealResult {
     : "not_evaluable";
 }
 
+/** The card still reads the holder's own term as not yet due, the one case a later report of the holder's own can add to. */
+function ownNotDue(t: readonly TermResult[] | undefined): boolean {
+  return t?.find((x) => x.holder)?.status === "not_due";
+}
+
 const NO_SLOT: Slot = {
   state: "none",
   by: undefined,
@@ -2214,6 +2226,12 @@ function cardOwnerPage(f: {
       asked: "",
       outcome: "",
       askedWord: say(d.role === "bought" ? "card.row.bought" : "card.row.sold"),
+      liveWord:
+        x?.live !== undefined && ownNotDue(d.terms)
+          ? say("card.row.live", {
+              status: say(`card.row.live.${x.live}`),
+            })
+          : undefined,
       outcomeWord: otherRuledMet
         ? say("card.row.ruled.met", { term: say("card.term.theirs") })
         : line,
@@ -2563,6 +2581,7 @@ function buildCardPage(
             "item",
             "counterparty",
             "other_side",
+            "live",
             "opened_at",
             "last_at",
             "sample",
@@ -2617,6 +2636,17 @@ function buildCardPage(
           "sample" in e
             ? r.bool(e["sample"], `${path}.sample`) === true
             : false;
+        if ("live" in e && isSample)
+          r.refuse(`${path}.live`, "is not for a sample deal");
+        // A report can only add to a card that still reads the holder's own term as not due; anything else the card's word stands.
+        if (
+          "live" in e &&
+          !ownNotDue(obj?.deals?.find((d) => d.id === id)?.terms)
+        )
+          r.refuse(
+            `${path}.live`,
+            "is only for a deal whose own term the card still reads as not due",
+          );
         if (isSample && ("counterparty" in e || "other_side" in e))
           r.refuse(
             path,
@@ -2631,6 +2661,13 @@ function buildCardPage(
               ? r.string(e["counterparty"], `${path}.counterparty`, 200)
               : undefined,
           otherSide: cited,
+          live:
+            "live" in e
+              ? r.oneOf(e["live"], `${path}.live`, [
+                  "agreed_so_far",
+                  "waiting",
+                ] as const)
+              : undefined,
           opened:
             "opened_at" in e
               ? r.time(e["opened_at"], `${path}.opened_at`)
@@ -8072,6 +8109,9 @@ function drawRowsPage(
                 ),
               ];
         })(),
+        x.liveWord !== undefined
+          ? el("p", { class: "cvh-deal-detail", "data-live": "" }, x.liveWord)
+          : null,
         // The last step, when it is not the opening: said in the reader's zone like every time here.
         x.last.ms !== x.opened.ms &&
           x.result !== "ruled_not_met" &&
