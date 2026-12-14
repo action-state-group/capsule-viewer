@@ -511,7 +511,8 @@ describe.skipIf(!chromePath)("in headless Chromium", () => {
       const page = execFileSync(PY, ["-m", "capsule_viewer.receipt", join(RECEIPTS, `${g.name}.bundle.json`), join(RECEIPTS, `${g.name}.verify.json`), g.audience, "L0"],
         { cwd: ROOT, env: PY_ENV, encoding: "utf8" });
       // Both pages without the CSP meta (the script page runs inline scripts); layout is unchanged by it.
-      // The twin's doubled "Rules" row and empty "What you approved" section are left out as the viewer leaves them (#1495).
+      // The twin's doubled "Rules" row and empty "What you approved" section are left out as the viewer leaves them (#1495). Same
+      // two differences as withoutDoubledAndEmptyLines in receiptScripts.js, as strings because this page is text: change both together.
       const python = withCurrentPack(page.replace(/<meta http-equiv="Content-Security-Policy"[^>]*>\n/, ""))
         .replace(/<dt>Checked by<\/dt><dd data-fact="judge" data-token="rules">Rules<\/dd>(?=<dt>Rules<\/dt>)/g, "")
         .replace(/<section class="cv-section" data-cv="section"><h2 class="cv-section__title">What you approved<\/h2><div class="cv-section__body"><\/div><\/section>/g, "");

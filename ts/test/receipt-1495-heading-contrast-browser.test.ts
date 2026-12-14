@@ -19,13 +19,10 @@ import {
 import { TECHNICAL_DETAILS_REPORT_CSS } from "../src/technical-details.js";
 import { launchChromium } from "./helpers/hang-ceiling.js";
 
-// The core on a receipt page (capsule-viewer#489) in a real browser: the
-// holder's x-deal-v1 keep copy with capsulectl's report, drawn by the page
-// runtime and the deal receipt module under the page's CSP. The page settles
-// with the module kept (the frame checks a browser runs after render pass),
-// nothing is blocked, and the receipt's links to the core's check list open
-// it, at L0 where it starts closed and at L2. Skipped where there is no
-// Chromium.
+// The technical-details headings of a receipt page (capsule-viewer#1495) in a real browser: the holder's x-deal-v1 keep
+// copy drawn by the deal receipt module, with the section's report stylesheet (the one capsulectl's page carries) put in.
+// Computed heading colours are at least 4.5:1 on the page in light, and the report page's #c2cad1 in dark. Skipped where
+// there is no Chromium.
 
 function browserPath(): string | undefined {
   const candidates = [

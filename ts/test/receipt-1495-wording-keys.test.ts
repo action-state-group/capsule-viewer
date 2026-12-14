@@ -63,6 +63,7 @@ const textOf = (root: Element): string => {
  */
 async function withATime(
   name: string,
+  carrier: Carrier,
 ): Promise<{ text: string; added: number }> {
   let added = 0;
   const walk = (node: unknown): void => {
@@ -94,8 +95,11 @@ async function withATime(
         return model;
       },
     } as typeof m);
+  const outer = document.createElement("div");
+  if (carrier !== null) outer.setAttribute("data-receipt-carrier", carrier);
   const root = document.createElement("main");
-  document.body.append(root);
+  outer.append(root);
+  document.body.append(outer);
   const fx = fixture(name);
   await renderEvidenceGraph(fx.bundle(), root, undefined, {
     depth: "L2",
@@ -129,18 +133,27 @@ describe("a receipt never shows a raw wording key (#1495)", () => {
     ["seller", "seller-keep"],
     ["bilateral", "bilateral-keep"],
   ] as const) {
-    it(`${kind}: a time that was asked for has the pack's label above its value`, async () => {
-      const { text, added } = await withATime(name);
-      expect(
-        added,
-        `${name} has an opening step that asked for an item`,
-      ).toBeGreaterThan(0);
-      expect(text).toContain("Saturday");
-      expect(text).toMatch(
-        kind === "seller" ? /Wanted for \(when\)/u : /You asked for \(when\)/u,
-      );
-      expect(text).not.toMatch(PLACEHOLDER);
-    });
+    for (const carrier of CARRIERS)
+      it(`${kind} (${carrier ?? "own page"}): a time that was asked for has the pack's label above its value`, async () => {
+        const { text, added } = await withATime(name, carrier);
+        expect(
+          added,
+          `${name} has an opening step that asked for an item`,
+        ).toBeGreaterThan(0);
+        expect(text).toContain("Saturday");
+        // The seller's own words say "Wanted for" in every carrier; the others say "You asked for" on the holder's own
+        // page and "The owner asked for" on a copy shown to others (the ".report" form).
+        const label =
+          kind === "seller"
+            ? "Wanted for (when)"
+            : carrier === null
+              ? "You asked for (when)"
+              : "The owner asked for (when)";
+        expect(text).toContain(label);
+        if (kind !== "seller" && carrier !== null)
+          expect(text).not.toContain("You asked for (when)");
+        expect(text).not.toMatch(PLACEHOLDER);
+      });
   }
 
   for (const name of NAMES) {
