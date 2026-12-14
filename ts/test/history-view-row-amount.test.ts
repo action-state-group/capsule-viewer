@@ -98,6 +98,7 @@ describe("a row's raw amount is drawn with amountText (#841)", () => {
       it("says a scale finer than msat in msat or sat when no digit is lost, else as the decimal", () => {
         expect(say("20000", "BTC", 12)).toContain("2 sat");
         expect(say("15000", "BTC", 12)).toContain("1,500 msat");
+        expect(say("0", "BTC", 12)).toContain("0 sat");
         expect(say("20001", "BTC", 12)).toContain("0.000000020001 BTC");
       });
       it("says zero as 0 sat", () => {
