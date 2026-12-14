@@ -149,7 +149,13 @@ describe.skipIf(executablePath === undefined)(
     // page that paints its own background from prefers-color-scheme (capsulectl's, where the headings stay #8e8e93 and
     // the receipt's tokens stay light: its light ink there would be darker than the ink it replaces). Each is read as the
     // reader's browser draws it; a colour is pinned only where the report page's own value is known.
-    const CASES = [
+    const CASES: {
+      name: string;
+      media: "light" | "dark";
+      declare: string | null;
+      background: string | null;
+      color: string | null;
+    }[] = [
       {
         name: "light page",
         media: "light",
@@ -171,7 +177,7 @@ describe.skipIf(executablePath === undefined)(
         background: "#16161a",
         color: null,
       },
-    ] as const;
+    ];
     for (const c of CASES)
       it(`the section's headings are readable and ${c.color === null ? "at least 4.5:1" : "unchanged (" + c.color + ")"}: ${c.name}`, async () => {
         const page = await open("L2");
@@ -181,7 +187,7 @@ describe.skipIf(executablePath === undefined)(
           // section and paints the headings with it, so the test puts the same stylesheet and its page marker in.
           await page.addStyleTag({ content: TECHNICAL_DETAILS_REPORT_CSS });
           await page.evaluate(
-            ([declare, background]) => {
+            ({ declare, background }) => {
               const marker = document.createElement("style");
               marker.setAttribute("data-report-page-css", "");
               document.getElementById("app")!.prepend(marker);
@@ -190,7 +196,7 @@ describe.skipIf(executablePath === undefined)(
               if (background !== null)
                 document.body.style.background = background;
             },
-            [c.declare, c.background],
+            { declare: c.declare, background: c.background },
           );
           const found = await page.evaluate(() => {
             const bg = (el: Element): string => {
