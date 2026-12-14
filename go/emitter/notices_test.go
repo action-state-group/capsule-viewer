@@ -220,6 +220,18 @@ func TestNoticesAreSplicedIntoTheShellNotTheFinishedPage(t *testing.T) {
 	}
 }
 
+// Words that were never reserved still build, with or without notices.
+func TestEmitterReservesNoNewWords(t *testing.T) {
+	bundle := chartBundle(t)
+	for _, word := range []string{"__NOTICES_BEFORE_SLOT__", "__NOTICES_AFTER_SLOT__", `<div id="app"></div>`} {
+		for _, n := range []*Notices{nil, {Diagnostic: true}} {
+			page, err := BuildOfflineHTML(bundle, []byte(marker), OfflineOptions{Audience: "*", Title: word, ThemeCSS: "/*" + word + "*/", Notices: n})
+			require.NoError(t, err, word)
+			require.Contains(t, page, "/*"+word+"*/")
+		}
+	}
+}
+
 func TestFragmentRefusesNoticesAndVerifierReportRefusesProto(t *testing.T) {
 	bundle := chartBundle(t)
 	_, err := BuildPresentationFragment(bundle, []byte(marker), FragmentOptions{OfflineOptions: OfflineOptions{Audience: "*", Notices: &Notices{Diagnostic: true}}})

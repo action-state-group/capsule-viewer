@@ -29,14 +29,7 @@ const (
 	DefaultBootstrap = `renderEvidenceGraph(window.__BUNDLE__, document.getElementById("app"));`
 )
 
-// The notice markers sit around the mount point in the shell and are filled last,
-// after every check, so notice text is never read for a slot.
-const (
-	noticesBeforeSlot = "__NOTICES_BEFORE_SLOT__"
-	noticesAfterSlot  = "__NOTICES_AFTER_SLOT__"
-)
-
-var slots = []string{cspSlot, titleSlot, themeSlot, bundleSlot, coreRuntimeSlot, moduleSlot, bootstrapSlot, noticesBeforeSlot, noticesAfterSlot}
+var slots = []string{cspSlot, titleSlot, themeSlot, bundleSlot, coreRuntimeSlot, moduleSlot, bootstrapSlot}
 
 //go:embed shell.html
 var shell string
@@ -305,9 +298,11 @@ func EmitEvidenceGraphHTMLWithOptions(bundle map[string]interface{}, browserIIFE
 	// reads with JSON.parse, so every member, "__proto__" included, stays data
 	// (an object literal would make "__proto__" the object's prototype, #109).
 	embeddedBundleText := escapeJSONForHTMLScript(bundleText)
-	// The markers go around the shell's own mount point; the notices replace
-	// them as the very last step.
-	html, err := replaceSingle(shell, appElement, noticesBeforeSlot+appElement+noticesAfterSlot)
+	// The shell is split once at its own mount point, a constant of the shell,
+	// and each slot is filled in the half that holds it; the notices go between
+	// the halves as the last step, so notice text is placed, never read for a
+	// slot, and no caller text is ever mistaken for the mount point.
+	pre, post, err := splitAtMountPoint(shell)
 	if err != nil {
 		return "", err
 	}
@@ -319,12 +314,13 @@ func EmitEvidenceGraphHTMLWithOptions(bundle map[string]interface{}, browserIIFE
 		{moduleSlot, strings.Join(moduleScripts, "\n    ")},
 		{bootstrapSlot, bootstrap},
 	} {
-		if html, err = replaceSingle(html, fill.slot, fill.value); err != nil {
+		if pre, post, err = fillHalf(pre, post, fill.slot, fill.value); err != nil {
 			return "", err
 		}
 	}
 
-	scripts, styles, err := inlineElements(html)
+	// The notices hold no script or style, so the CSP is computed without them.
+	scripts, styles, err := inlineElements(pre + appElement + post)
 	if err != nil {
 		return "", err
 	}
@@ -347,27 +343,40 @@ func EmitEvidenceGraphHTMLWithOptions(bundle map[string]interface{}, browserIIFE
 		"base-uri 'none'",
 		"form-action 'none'",
 	}, "; ")
-	if html, err = replaceSingle(html, cspSlot, csp); err != nil {
+	if pre, post, err = fillHalf(pre, post, cspSlot, csp); err != nil {
 		return "", err
 	}
 
+	html := pre + appElement + post
 	bundleOffset := strings.Index(html, embeddedBundleText)
 	for _, slot := range slots {
-		want := 0
-		if slot == noticesBeforeSlot || slot == noticesAfterSlot {
-			want = 1 // still in place, filled last
-		}
-		if strings.Count(html, slot) != want {
+		if strings.Contains(html, slot) {
 			return "", fmt.Errorf("emitter shell embed invariant failed")
 		}
 	}
 	if bundleOffset == -1 || strings.Contains(html[bundleOffset+len(embeddedBundleText):], embeddedBundleText) {
 		return "", fmt.Errorf("emitter shell embed invariant failed")
 	}
-	// Last, after every check: the notice text is the only thing not yet
-	// checked for slots, and it is not read for them, only placed. One split
-	// per marker on text no caller wrote.
-	head, rest, _ := strings.Cut(html, noticesBeforeSlot)
-	middle, tail, _ := strings.Cut(rest, noticesAfterSlot)
-	return head + noticesBefore + middle + noticesAfter + tail, nil
+	return pre + noticesBefore + appElement + noticesAfter + post, nil
+}
+
+// splitAtMountPoint cuts the shell at its one mount point.
+func splitAtMountPoint(template string) (pre, post string, err error) {
+	if strings.Count(template, appElement) != 1 {
+		return "", "", fmt.Errorf("emitter shell must contain exactly one %s", appElement)
+	}
+	pre, post, _ = strings.Cut(template, appElement)
+	return pre, post, nil
+}
+
+// fillHalf fills a slot that occurs exactly once across the two halves of the shell.
+func fillHalf(pre, post, slot, value string) (string, string, error) {
+	switch {
+	case strings.Count(pre, slot)+strings.Count(post, slot) != 1:
+		return "", "", fmt.Errorf("emitter shell must contain exactly one %s slot", slot)
+	case strings.Contains(pre, slot):
+		return strings.Replace(pre, slot, value, 1), post, nil
+	default:
+		return pre, strings.Replace(post, slot, value, 1), nil
+	}
 }

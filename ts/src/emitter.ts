@@ -19,10 +19,6 @@ const moduleSlot = "__MODULE_SLOT__";
 const bootstrapSlot = "__BOOTSTRAP_SLOT__";
 // The shell's mount point, which it has exactly once.
 const APP_ELEMENT = '<div id="app"></div>';
-// The notice markers sit around the mount point in the shell and are filled
-// last, after every check, so notice text is never read for a slot.
-const noticesBeforeSlot = "__NOTICES_BEFORE_SLOT__";
-const noticesAfterSlot = "__NOTICES_AFTER_SLOT__";
 const slots = [
   cspSlot,
   titleSlot,
@@ -31,8 +27,6 @@ const slots = [
   coreRuntimeSlot,
   moduleSlot,
   bootstrapSlot,
-  noticesBeforeSlot,
-  noticesAfterSlot,
 ] as const;
 
 /** The page title used when the caller supplies none. */
@@ -251,25 +245,40 @@ export function emitEvidenceGraphHtml(
   // reads with JSON.parse, so every member, "__proto__" included, stays data
   // (an object literal would make "__proto__" the object's prototype, #109).
   const embeddedBundleJson = escapeJsonForHtmlScript(bundleJson);
-  // The markers go around the shell's own mount point; the notices replace
-  // them as the very last step.
-  let html = replaceSingle(
-    shell,
-    APP_ELEMENT,
-    noticesBeforeSlot + APP_ELEMENT + noticesAfterSlot,
-  );
-  html = replaceSingle(html, titleSlot, escapeHtmlText(title));
-  html = replaceSingle(html, themeSlot, themeCss);
-  html = replaceSingle(html, bundleSlot, embeddedBundleJson);
-  html = replaceSingle(html, coreRuntimeSlot, browserIIFE);
-  html = replaceSingle(
-    html,
+  // The shell is split once at its own mount point, a constant of the shell,
+  // and each slot is filled in the half that holds it; the notices go between
+  // the halves as the last step, so notice text is placed, never read for a
+  // slot, and no caller text is ever mistaken for the mount point.
+  if (shell.split(APP_ELEMENT).length !== 2)
+    throw new Error(`emitter shell must contain exactly one ${APP_ELEMENT}`);
+  const mountAt = shell.indexOf(APP_ELEMENT);
+  const halves: [string, string] = [
+    shell.slice(0, mountAt),
+    shell.slice(mountAt + APP_ELEMENT.length),
+  ];
+  const fill = (slot: string, value: string): void => {
+    const [pre, post] = halves;
+    const count = pre.split(slot).length + post.split(slot).length - 2;
+    if (count !== 1)
+      throw new Error(`emitter shell must contain exactly one ${slot} slot`);
+    halves[pre.includes(slot) ? 0 : 1] = replaceSingle(
+      pre.includes(slot) ? pre : post,
+      slot,
+      value,
+    );
+  };
+  fill(titleSlot, escapeHtmlText(title));
+  fill(themeSlot, themeCss);
+  fill(bundleSlot, embeddedBundleJson);
+  fill(coreRuntimeSlot, browserIIFE);
+  fill(
     moduleSlot,
     modules.map((module) => `<script>${module.code}</script>`).join("\n    "),
   );
-  html = replaceSingle(html, bootstrapSlot, bootstrap);
+  fill(bootstrapSlot, bootstrap);
 
-  const inline = inlineElements(html);
+  // The notices hold no script or style, so the CSP is computed without them.
+  const inline = inlineElements(halves[0] + APP_ELEMENT + halves[1]);
   const scriptSources = unique(inline.script.map(cspHashSource));
   const styleSources = unique([
     ...inline.style.map(cspHashSource),
@@ -285,15 +294,12 @@ export function emitEvidenceGraphHtml(
     "base-uri 'none'",
     "form-action 'none'",
   ].join("; ");
-  html = replaceSingle(html, cspSlot, csp);
+  fill(cspSlot, csp);
+  const html = halves[0] + APP_ELEMENT + halves[1];
 
   const bundleOffset = html.indexOf(embeddedBundleJson);
   if (
-    slots.some(
-      (slot) =>
-        html.split(slot).length - 1 !==
-        (slot === noticesBeforeSlot || slot === noticesAfterSlot ? 1 : 0),
-    ) ||
+    slots.some((slot) => html.includes(slot)) ||
     bundleOffset === -1 ||
     html.indexOf(
       embeddedBundleJson,
@@ -303,16 +309,7 @@ export function emitEvidenceGraphHtml(
     throw new Error("emitter shell embed invariant failed");
   }
 
-  // Last, after every check: the notice text is not read for slots, only
-  // placed. One split per marker on text no caller wrote.
-  const [head = "", rest = ""] = splitOnce(html, noticesBeforeSlot);
-  const [middle = "", tail = ""] = splitOnce(rest, noticesAfterSlot);
-  return head + noticesBefore + middle + noticesAfter + tail;
-}
-
-function splitOnce(text: string, marker: string): [string, string] {
-  const at = text.indexOf(marker);
-  return [text.slice(0, at), text.slice(at + marker.length)];
+  return halves[0] + noticesBefore + APP_ELEMENT + noticesAfter + halves[1];
 }
 
 /** The attribute that marks the host element of an embedded snippet. */

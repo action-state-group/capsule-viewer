@@ -256,6 +256,17 @@ describe("the html page's notices", () => {
     expect(looksLike.html).toContain(
       "<strong>Covers __TITLE_SLOT__ to b.</strong>",
     );
+    // Words that were never reserved still build, with or without notices.
+    for (const word of ["__NOTICES_BEFORE_SLOT__", '<div id="app"></div>'])
+      for (const notices of [undefined, { diagnostic: true }]) {
+        const page = await build({
+          title: word,
+          themeCss: `/*${word}*/`,
+          notices,
+        });
+        if (page.format !== "html") throw new Error("html expected");
+        expect(page.html).toContain(`/*${word}*/`);
+      }
     // A literal of the mount point in the theme CSS is not mistaken for it.
     const themed = await build({
       notices: { diagnostic: true },
