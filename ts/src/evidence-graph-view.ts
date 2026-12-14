@@ -1233,11 +1233,20 @@ function stampText(stamp: CountersignatureStamp): string {
     case "invalid":
       return "a countersignature is present but failed to verify";
     case "not-independent":
-      return `countersigned by the producer — not independent · recomputed ${stamp.statement.recomputedAt}`;
+      return `countersigned by the producer — not independent · recomputed ${stamp.statement.recomputedAt} · not checked here`;
     case "unresolved-signer":
-      return `Countersigned by an unlisted key · not tied to any record key in this Bundle · recomputed ${stamp.statement.recomputedAt}`;
+      return `Countersigned by an unlisted key · not tied to any record key in this bundle · recomputed ${stamp.statement.recomputedAt} · not checked here`;
     case "resolved":
-      return `Countersigned by ${stamp.name} · key not tied to any record key in this Bundle · recomputed ${stamp.statement.recomputedAt}`;
+      // The "not checked here" qualifier is the Countersign rung's own
+      // NOT_CHECKED reading (record-page.ts, rung 11): said only when some
+      // check of the statement is not established, so a stamp under a PASS
+      // rung never carries it (#1468 F4).
+      return `Countersigned by ${stamp.name} · key not tied to any record key in this bundle · recomputed ${stamp.statement.recomputedAt}${
+        stamp.statement.checks.length > 0 &&
+        stamp.statement.checks.every((c) => c.result === "established")
+          ? ""
+          : " · not checked here"
+      }`;
   }
 }
 
