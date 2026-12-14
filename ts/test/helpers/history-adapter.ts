@@ -27,6 +27,19 @@ export function resolveHistory(ref: string, inputs: HistoryInputs): unknown {
   const scheme = ref.slice(0, colon);
   const path = ref.slice(colon + 1);
   // The owner page's own-term line reads only the holder's rows of the deal's term results (#843).
+  if (path.endsWith("/page_rows")) {
+    const all = resolveHistory(
+      `${scheme}:${path.slice(0, -"page_rows".length)}rows`,
+      inputs,
+    );
+    return Array.isArray(all)
+      ? all.filter(
+          (r) =>
+            isRecord(r) &&
+            !(r["owed_by"] !== "holder" && r["status"] === "ruled"),
+        )
+      : all;
+  }
   if (path.endsWith("/holder_rows")) {
     const all = resolveHistory(
       `${scheme}:${path.slice(0, -"holder_rows".length)}rows`,
@@ -164,22 +177,20 @@ const isRecord = (v: unknown): v is Record<string, unknown> =>
  * the card leaves out.
  */
 function refResult(rows: Record<string, unknown>[]): string {
-  const own = rows.filter((r) => r["owed_by"] === "holder");
-  if (own.length === 0) return "not_evaluable";
+  // The rule written out again from the table in docs/design/history-view.md, with no code shared with src/.
+  const mine = rows.filter((r) => r["owed_by"] === "holder");
+  const theirs = rows.filter((r) => r["owed_by"] !== "holder");
   const st = (r: Record<string, unknown>): string => String(r["status"]);
-  const ownRuled = own.some((r) => st(r) === "ruled");
+  const doubts = (r: Record<string, unknown>): boolean =>
+    ["in_disagreement", "in_dispute", "no_statement"].includes(st(r)) ||
+    (st(r) === "waiting" && r["value"] === "not_met");
+  if (mine.length === 0) return "not_evaluable";
+  const ownRuled = mine.some((r) => st(r) === "ruled");
+  const theirMet = theirs.some(
+    (r) => st(r) === "ruled" && r["value"] === "met",
+  );
   if (
-    !ownRuled &&
-    rows.some(
-      (r) =>
-        r["owed_by"] !== "holder" &&
-        st(r) === "ruled" &&
-        r["value"] === "not_met",
-    )
-  )
-    return "ruled_for_holder";
-  if (
-    own.some(
+    mine.some(
       (r) =>
         st(r) === "ruled" &&
         (r["value"] === "not_met" || r["remedy"] === "not_honoured"),
@@ -187,26 +198,25 @@ function refResult(rows: Record<string, unknown>[]): string {
   )
     return "ruled_not_met";
   if (
-    own.some(
+    !ownRuled &&
+    theirs.some((r) => st(r) === "ruled" && r["value"] === "not_met")
+  )
+    return "ruled_for_holder";
+  if (
+    mine.some(
       (r) =>
-        r["value"] === "not_met" &&
-        ["agreed", "uncontested", "ruled"].includes(st(r)),
+        ["agreed", "uncontested"].includes(st(r)) && r["value"] === "not_met",
     )
   )
     return "not_met";
-  // SH 11.3: an unmet row still agreed_so_far counts only when no row says the deal is undecided.
-  const undecidedAll = rows.some(
-    (r) =>
-      ["in_disagreement", "in_dispute", "no_statement"].includes(st(r)) ||
-      (st(r) === "waiting" && r["value"] === "not_met"),
-  );
+  const doubt = mine.some(doubts) || (theirs.some(doubts) && !theirMet);
   if (
-    own.some((r) => st(r) === "agreed_so_far" && r["value"] === "not_met") &&
-    !undecidedAll
+    mine.some((r) => st(r) === "agreed_so_far" && r["value"] === "not_met") &&
+    !doubt
   )
     return "not_met";
   if (
-    own.some((r) =>
+    mine.some((r) =>
       [
         "agreed_so_far",
         "in_dispute",
@@ -217,18 +227,8 @@ function refResult(rows: Record<string, unknown>[]): string {
     )
   )
     return "open";
-  const theirMet = rows.some(
-    (r) =>
-      r["owed_by"] !== "holder" && st(r) === "ruled" && r["value"] === "met",
-  );
-  const undecidedTheirs = rows.some(
-    (r) =>
-      r["owed_by"] !== "holder" &&
-      (["in_disagreement", "in_dispute", "no_statement"].includes(st(r)) ||
-        (st(r) === "waiting" && r["value"] === "not_met")),
-  );
-  if (undecidedTheirs && !(theirMet && !ownRuled)) return "open";
-  if (own.some((r) => ["no_statement", "not_reached"].includes(st(r))))
+  if (theirs.some(doubts) && !theirMet) return "open";
+  if (mine.some((r) => ["no_statement", "not_reached"].includes(st(r))))
     return "not_evaluable";
   return "met";
 }

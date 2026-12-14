@@ -349,175 +349,201 @@ describe("the owner page's result, every combination (#843)", () => {
         expect(marksResolve([row(o), ...t])).toEqual([]);
   });
 
-  // Every pair of the holder's own row states, in both orders, with each ruling overlay on the other side before and after
-  // them: the result and the facts the row's text states, from the hand-written rules above (the product the tables above
-  // sample).
-  it("every pair of the holder's own rows with every overlay: result and row text", () => {
-    const own = OWN.map(([o]) => o);
-    const overlays: [string, Json[]][] = [
-      ["none", []],
-      ["met", [theirs("ruled", "met")]],
-      ["not_met", [theirs("ruled", "not_met")]],
-      ["both", [theirs("ruled", "met"), theirs("ruled", "not_met")]],
-      ["doubt", [theirs("in_dispute")]],
-      ["doubt+met", [theirs("in_dispute"), theirs("ruled", "met")]],
-      ["doubt+not_met", [theirs("no_statement"), theirs("ruled", "not_met")]],
+  // The rendered page for a sample of the combinations the module test (history-deal-result.test.ts) enumerates in full: every
+  // set of up to two rows of the holder's own over the key states, with the other side's rows in eight shapes, each in two
+  // positions; the deal's own row is found by its record (`data-deal`), not by its text.
+  it("every combination of up to two own rows and the other side's rows: data-result, counts and the lines of the row", () => {
+    const KEY: Own[] = [
+      ["agreed", "met"],
+      ["agreed", "not_met"],
+      ["uncontested", "met"],
+      ["agreed_so_far", "met"],
+      ["agreed_so_far", "not_met"],
+      ["waiting", "not_met"],
+      ["in_dispute", undefined],
+      ["not_due", undefined],
+      ["no_statement", undefined],
+      ["not_reached", undefined],
+      ["ruled", "met"],
+      ["ruled", "not_met"],
+      ["ruled", "not_met", "made"],
+      ["ruled", "not_met", "due"],
+      ["ruled", "met", "not_honoured"],
+      ["ruled", "not_met", "not_honoured"],
     ];
-    const OPEN = [
-      "agreed_so_far",
-      "in_dispute",
-      "in_disagreement",
-      "waiting",
-      "not_due",
+    const PAIRS: Own[][] = [
+      ...KEY.map((o) => [o]),
+      ...KEY.flatMap((a, i) => KEY.slice(i + 1).map((b) => [a, b])),
     ];
-    const unspoken = ["no_statement", "not_reached"];
-    const rowTexts = (
-      input: Json,
-    ): { text: string; term?: string; result: string }[] => {
+    const THEIRS: Json[][] = [
+      [],
+      [theirs("ruled", "met")],
+      [theirs("ruled", "not_met")],
+      [theirs("in_dispute")],
+      [theirs("no_statement")],
+      [theirs("ruled", "met"), theirs("in_dispute")],
+      [theirs("ruled", "not_met"), theirs("ruled", "met")],
+      [theirs("waiting", "not_met")],
+    ];
+    const WORD: Record<string, string> = {
+      met: "met",
+      not_met: "not met",
+      ruled_not_met: "ruled against you",
+      ruled_for_holder: "ruled for you",
+      open: "still open",
+      not_evaluable: "can't be judged",
+    };
+    const problems: string[] = [];
+    // The rule, as decision classes (history-deal-result.test.ts holds the full table; this is the same rule again).
+    const ruling = (own: Own[], ov: Json[]): string => {
+      const isR = (o: Own) => o[0] === "ruled";
+      const adverse = own.some(
+        (o) => isR(o) && (o[1] === "not_met" || o[2] === "not_honoured"),
+      );
+      const tNotMet = ov.some(
+        (r) => r["status"] === "ruled" && r["value"] === "not_met",
+      );
+      const tMet = ov.some(
+        (r) => r["status"] === "ruled" && r["value"] === "met",
+      );
+      const final = own.some(
+        (o) => ["agreed", "uncontested"].includes(o[0]) && o[1] === "not_met",
+      );
+      const soft = own.some(
+        (o) => o[0] === "agreed_so_far" && o[1] === "not_met",
+      );
+      const dbt = (st: string, v?: unknown) =>
+        ["in_dispute", "in_disagreement", "no_statement"].includes(st) ||
+        (st === "waiting" && v === "not_met");
+      const ownDoubt = own.some((o) => dbt(o[0], o[1]));
+      const theirDoubt =
+        ov.some((r) => dbt(String(r["status"]), r["value"])) && !tMet;
+      const moving = own.some((o) =>
+        [
+          "agreed_so_far",
+          "in_dispute",
+          "in_disagreement",
+          "waiting",
+          "not_due",
+        ].includes(o[0]),
+      );
+      if (adverse) return "ruled_not_met";
+      if (!own.some(isR) && tNotMet) return "ruled_for_holder";
+      if (final) return "not_met";
+      if (soft && !(ownDoubt || theirDoubt)) return "not_met";
+      if (moving || theirDoubt) return "open";
+      if (own.some((o) => o[0] === "no_statement" || o[0] === "not_reached"))
+        return "not_evaluable";
+      return "met";
+    };
+    const render = (input: Json) => {
       const div = document.createElement("div");
       renderHistoryView(input, div);
-      return [...div.querySelectorAll('[data-history="row"]')].map((r) => ({
-        text: r.textContent ?? "",
-        result: r.getAttribute("data-result") ?? "",
-        ...(r.querySelector("[data-term]") === null
-          ? {}
-          : { term: r.querySelector("[data-term]")!.textContent ?? "" }),
-      }));
+      return div;
     };
-    const baseRows = rowTexts(
-      withRows([{ owed_by: "holder", status: "agreed", value: "met" }]),
-    ).map((r) => r.text);
-    const problems: string[] = [];
-    for (let a = 0; a < own.length; a++)
-      for (let b = a; b < own.length; b++)
-        for (const [oname, ov] of overlays)
-          for (const after of [true, false])
-            for (const swap of a === b ? [false] : [true, false]) {
-              const mine =
-                a === b
-                  ? [own[a]!]
-                  : swap
-                    ? [own[b]!, own[a]!]
-                    : [own[a]!, own[b]!];
-              const rows = [
-                ...(after ? [] : ov),
-                ...mine.map(row),
-                ...(after ? ov : []),
-              ];
-              const label = `${JSON.stringify(mine)} + ${oname}${after ? " after" : " before"}`;
-              const rest = [...baseRows];
-              const extra = rowTexts(withRows(rows)).filter((r) => {
-                const k = rest.indexOf(r.text);
-                if (k >= 0) {
-                  rest.splice(k, 1);
-                  return false;
-                }
-                return true;
-              });
-              if (extra.length > 1) {
-                problems.push(`${label}: ${extra.length} rows changed`);
-                continue;
-              }
-              // The row the page has beyond the base page's, or deal-302 unchanged (met, no overlay text).
-              const got = extra[0];
-              // The hand-written rules.
-              const ownRuled = mine.some((o) => o[0] === "ruled");
-              const theirMet = ov.some((r) => r["value"] === "met");
-              const theirNotMet = ov.some((r) => r["value"] === "not_met");
-              const adverse = mine.some(
+    let n = 0;
+    for (const own of PAIRS)
+      for (const ov of THEIRS)
+        for (const after of [true, false]) {
+          const mine = own.map(row);
+          const rows = after ? [...mine, ...ov] : [...ov, ...mine];
+          const label = `${JSON.stringify(own)} + ${JSON.stringify(ov.map((r) => `${String(r["status"])}/${String(r["value"])}`))}${after ? " after" : " before"}`;
+          n++;
+          const div = render(withRows(rows));
+          const target = div.querySelector('[data-deal="deal-302"]');
+          if (target === null) {
+            problems.push(`${label}: deal-302 has no row`);
+            continue;
+          }
+          const want = ruling(own, ov);
+          const got = target.getAttribute("data-result");
+          if (got !== want)
+            problems.push(`${label}: data-result ${got}, expected ${want}`);
+          // The headline counts each result as the rows say it.
+          const headline =
+            div.querySelector("[data-headline]")?.textContent ?? "";
+          const counts: Record<string, number> = {};
+          for (const r of div.querySelectorAll(
+            '[data-history="row"][data-result]',
+          ))
+            counts[r.getAttribute("data-result")!] =
+              (counts[r.getAttribute("data-result")!] ?? 0) + 1;
+          for (const [k, w] of Object.entries(WORD)) {
+            const has = headline.match(
+              new RegExp(`(\\d+) ${w.replace("'", "'")}`),
+            );
+            const c = counts[k] ?? 0;
+            if ((has === null ? 0 : Number(has[1])) !== c)
+              problems.push(
+                `${label}: headline says ${has?.[1] ?? 0} ${w}, rows say ${c}`,
+              );
+          }
+          // The lines of the row.
+          const text = target.textContent ?? "";
+          const tMet = ov.some(
+            (r) => r["status"] === "ruled" && r["value"] === "met",
+          );
+          const theirLine = "Ruled: their side's term met";
+          if (tMet && want !== "ruled_for_holder" && !text.includes(theirLine))
+            problems.push(`${label}: lost ${theirLine}`);
+          if (!tMet && text.includes(theirLine))
+            problems.push(`${label}: says ${theirLine} with no such ruling`);
+          if (
+            want === "ruled_for_holder" &&
+            !text.includes("Ruled: their side's term not met")
+          )
+            problems.push(`${label}: no ruled-for-holder line`);
+          if (want === "ruled_not_met") {
+            const ranked = own
+              .filter(
                 (o) =>
                   o[0] === "ruled" &&
                   (o[1] === "not_met" || o[2] === "not_honoured"),
-              );
-              const ownNotMetRuled = mine.some(
-                (o) => o[0] === "ruled" && o[1] === "not_met",
-              );
-              const finalUnmet = mine.some(
-                (o) =>
-                  ["agreed", "uncontested"].includes(o[0]) &&
-                  o[1] === "not_met",
-              );
-              const isOpen = mine.some((o) => OPEN.includes(o[0]));
-              const undecidedFirst = mine.some(
-                (o) =>
-                  ["in_disagreement", "in_dispute", "no_statement"].includes(
-                    o[0],
-                  ) ||
-                  (o[0] === "waiting" && o[1] === "not_met"),
-              );
-              const theirDoubt = ov.some((r) =>
-                ["in_disagreement", "in_dispute", "no_statement"].includes(
-                  String(r["status"]),
-                ),
-              );
-              const softUnmet = mine.some(
-                (o) => o[0] === "agreed_so_far" && o[1] === "not_met",
-              );
-              const result =
-                !ownRuled && theirNotMet
-                  ? "ruled_for_holder"
-                  : adverse
-                    ? "ruled_not_met"
-                    : finalUnmet ||
-                        (softUnmet && !undecidedFirst && !theirDoubt)
-                      ? "not_met"
-                      : isOpen || (theirDoubt && !(theirMet && !ownRuled))
-                        ? "open"
-                        : mine.some((o) => unspoken.includes(o[0]))
-                          ? "not_evaluable"
-                          : "met";
-              if (got === undefined) {
-                // nothing differs from the base page: deal-302 is met and says nothing of a ruling
-                if (result !== "met" || theirMet)
-                  problems.push(`${label}: no row changed, expected ${result}`);
-                continue;
-              }
-              if (got.result !== result)
-                problems.push(
-                  `${label}: data-result ${got.result}, expected ${result}`,
-                );
-              const text = got.text;
-              const has = (t: string) => text.includes(t);
-              const theirLine = "Ruled: their side's term met";
-              if (
-                result === "ruled_for_holder" &&
-                !has("Ruled: their side's term not met")
               )
-                problems.push(`${label}: expected their side's term not met`);
-              if (result === "ruled_not_met") {
-                const want = ownNotMetRuled
-                  ? "Ruled: your side's term not met"
-                  : "Ruled: your side's term met";
-                if (!has(want)) problems.push(`${label}: expected ${want}`);
-              }
-              if (theirMet && result !== "ruled_for_holder" && !has(theirLine))
-                problems.push(`${label}: lost ${theirLine}`);
-              if (!theirMet && has(theirLine))
-                problems.push(
-                  `${label}: says ${theirLine} with no such ruling`,
-                );
-              // the term paragraph: the holder's own line while open, their ruling beside an adverse one, else none
-              const wantTerm =
-                theirMet && result !== "ruled_for_holder"
-                  ? result === "open"
-                    ? isOpen
-                      ? "own"
-                      : "none"
-                    : result === "ruled_not_met"
-                      ? "theirs"
-                      : "none"
-                  : "none";
-              const termIs =
-                got.term === undefined
-                  ? "none"
-                  : got.term === theirLine
-                    ? "theirs"
-                    : "own";
-              if (wantTerm !== termIs)
-                problems.push(
-                  `${label}: term line ${termIs}, expected ${wantTerm}`,
-                );
-            }
-    expect(problems).toEqual([]);
+              .sort(
+                (a, b) =>
+                  ["not_honoured", "due", "made", ""].indexOf(a[2] ?? "") * 2 +
+                  (a[1] === "not_met" ? 0 : 1) -
+                  (["not_honoured", "due", "made", ""].indexOf(b[2] ?? "") * 2 +
+                    (b[1] === "not_met" ? 0 : 1)),
+              )[0]!;
+            const remedy = {
+              made: ", remedy made",
+              due: ", remedy due",
+              not_honoured: ", remedy not made in time",
+            }[ranked[2] ?? ""];
+            const line = `Ruled: your side's term ${ranked[1] === "not_met" ? "not met" : "met"}${remedy ?? ""}`;
+            if (!text.includes(line))
+              problems.push(`${label}: main line is not ${line}`);
+          }
+          const term = target.querySelector("[data-term]")?.textContent;
+          const ownMoving = own.some((o) =>
+            [
+              "agreed_so_far",
+              "in_dispute",
+              "in_disagreement",
+              "waiting",
+              "not_due",
+            ].includes(o[0]),
+          );
+          const wantTerm =
+            tMet && want === "ruled_not_met"
+              ? theirLine
+              : tMet && want === "open" && ownMoving
+                ? "own"
+                : undefined;
+          if (
+            wantTerm === undefined
+              ? term !== undefined
+              : wantTerm === "own"
+                ? term === undefined || term === theirLine
+                : term !== wantTerm
+          )
+            problems.push(
+              `${label}: term line ${String(term)}, expected ${String(wantTerm)}`,
+            );
+        }
+    expect(n).toBeGreaterThan(2000);
+    expect(problems.slice(0, 12)).toEqual([]);
   });
 });

@@ -33,6 +33,7 @@ import {
   stripMarks,
 } from "./history-marks.js";
 import { DEALING_WORDING } from "./dealing-wording.js";
+import { dealResult, type DealResultOf } from "./history-deal-result.js";
 import { HISTORY_TOKENS_CSS } from "./history-view-tokens.generated.js";
 import { ballShapes, sealShapes } from "./seal-shapes.js";
 import type { TrustGlyphState } from "./trust-glyph.js";
@@ -2197,26 +2198,15 @@ function cardRowLine(
 }
 
 /**
- * The holder's own side of a deal (#681), as the demo page's `_result` says it (evidencebook-skills pages.py), read over every
- * term row the holder owes: a final unmet row (agreed or uncontested not met, ruled not met, a remedy not honoured) comes
- * first, then a row still open to dispute (`agreed_so_far`, `in_dispute`, `in_disagreement`, `waiting`, `not_due`), then a
- * row nobody has spoken to or that is not reached (cannot be judged), else met. A ruling on the other side's term settles that
- * term, not the holder's own (Sherlock2, #843): not met went the holder's way (`ruled_for_holder`); met leaves the deal open
- * only while the holder's own term is open, and once it is final the deal takes that result. A holder term already ruled
- * ignores a ruling on the other side's. A deal with no term results (a /1 or /2 card) says the card's outcome.
+ * The holder's own side of a deal (#681): one rule over every row of both sides (history-deal-result.ts). A deal with no term
+ * results (a /1 or /2 card) says the card's outcome.
  */
-const OPEN_STATUSES = [
-  "agreed_so_far",
-  "in_dispute",
-  "in_disagreement",
-  "waiting",
-  "not_due",
-];
 function cardResult(d: CardDeal): {
   readonly result: DealResult;
   readonly otherRuledMet: boolean;
   /** The holder's own terms are still open. */
   readonly ownOpen: boolean;
+  readonly main: DealResultOf["main"];
 } {
   const t = d.terms;
   if (t === undefined || t.length === 0)
@@ -2231,76 +2221,14 @@ function cardResult(d: CardDeal): {
               : "not_evaluable",
       otherRuledMet: false,
       ownOpen: false,
+      main: undefined,
     };
-  const own = t.filter((x) => x.holder);
-  if (own.length === 0)
-    return { result: "not_evaluable", otherRuledMet: false, ownOpen: false };
-  const ownRuled = own.some((x) => x.status === "ruled");
-  const others = t.filter((x) => !x.holder && x.status === "ruled");
-  const ruledAgainst = own.some(
-    (x) =>
-      x.status === "ruled" &&
-      (x.value === "not_met" || x.remedy === "not_honoured"),
-  );
-  const finalUnmet = own.some(
-    (x) =>
-      x.value === "not_met" &&
-      (x.status === "agreed" ||
-        x.status === "uncontested" ||
-        x.status === "ruled"),
-  );
-  const ownOpen = own.some((x) => OPEN_STATUSES.includes(x.status));
-  // SH 11.3 (the card page's own tally, Sherlock2 #843): an unmet row still `agreed_so_far` is skipped by the final-unmet step;
-  // it counts as unmet only when no row says the deal is undecided (in dispute, in disagreement, nobody has spoken, or a
-  // waiting row not met), so the same signed card reads the same on both pages.
-  // SH 11.3 reads every row of the deal for this, the other side's too: one signed card reads one result on both pages.
-  const undecidedFirst = t.some(
-    (x) =>
-      x.status === "in_disagreement" ||
-      x.status === "in_dispute" ||
-      x.status === "no_statement" ||
-      (x.status === "waiting" && x.value === "not_met"),
-  );
-  const softUnmet = own.some(
-    (x) => x.status === "agreed_so_far" && x.value === "not_met",
-  );
-  const otherRuledMet = others.some((x) => x.value === "met");
-  if (!ownRuled && others.some((x) => x.value === "not_met"))
-    return { result: "ruled_for_holder", otherRuledMet: false, ownOpen };
-  // My ruling on their term lays over it: ruled met leaves the deal open only while the holder's own term is open.
-  const undecidedByTheirs =
-    !own.some((x) => OPEN_STATUSES.includes(x.status)) &&
-    !(otherRuledMet && !ownRuled) &&
-    t.some(
-      (x) =>
-        !x.holder &&
-        (x.status === "in_disagreement" ||
-          x.status === "in_dispute" ||
-          x.status === "no_statement" ||
-          (x.status === "waiting" && x.value === "not_met")),
-    );
-  const result: DealResult = ruledAgainst
-    ? "ruled_not_met"
-    : finalUnmet
-      ? "not_met"
-      : !undecidedFirst && softUnmet
-        ? "not_met"
-        : ownOpen || undecidedByTheirs
-          ? "open"
-          : own.some(
-                (x) =>
-                  x.status === "no_statement" || x.status === "not_reached",
-              )
-            ? "not_evaluable"
-            : "met";
+  const r = dealResult(t);
   return {
-    result,
-    otherRuledMet,
-    ownOpen:
-      ownOpen &&
-      !finalUnmet &&
-      !ruledAgainst &&
-      !(softUnmet && !undecidedFirst),
+    result: r.result,
+    otherRuledMet: r.theirRuledMet,
+    ownOpen: r.ownOpen,
+    main: r.main,
   };
 }
 
@@ -2370,39 +2298,38 @@ function cardOwnerPage(f: {
     const x = f.extras.get(d.id);
     const sample = x?.sample === true;
     if (!d.counted && !sample) continue;
-    const { result, otherRuledMet, ownOpen } = cardResult(d);
+    const { result, otherRuledMet, ownOpen, main } = cardResult(d);
     const own = d.terms?.filter((t) => t.holder) ?? [];
-    // An adverse ruling on the holder's own term (not met, or a remedy not honoured) says the main line, whatever the order of
-    // the term rows or a ruling on the other side's; the other side's ruling is said beside it.
-    const base = cardRowLine(
-      result === "ruled_not_met"
-        ? {
-            ...d,
-            // A remedy not honoured says first, so the order of two adverse rulings never hides it.
-            terms: [
-              ...own.filter((t) => t.remedy === "not_honoured"),
-              ...own.filter((t) => t.remedy !== "not_honoured"),
-            ],
-          }
-        : d,
-      x?.settle !== undefined,
+    const settled = x?.settle !== undefined;
+    // The ruling that names a deal ruled against or for the holder (chosen by rank in history-deal-result.ts, not by row order),
+    // said as the ruling gave it, then its remedy.
+    const remedyWord = (r: string | undefined): string =>
+      r === "made" || r === "due" || r === "not_honoured"
+        ? say(`card.row.remedy.${r}`)
+        : "";
+    const term = (holder: boolean): string =>
+      say(holder ? "card.term.yours" : "card.term.theirs");
+    const ruledLine =
+      main === undefined
+        ? undefined
+        : say(
+            main.value === "not_met" ? "card.row.ruled" : "card.row.ruled.met",
+            {
+              term: term(main.holder),
+            },
+          ) + remedyWord(main.remedy);
+    const theirsMetLine = say("card.row.ruled.met", {
+      term: say("card.term.theirs"),
+    });
+    // Every other line reads the page's rows: the card's term results less the other side's rulings, which are said as their own
+    // line (so a ruling on their term never picks the line of the holder's own).
+    const plain = cardRowLine(
+      { ...d, terms: d.terms?.filter((t) => t.holder || t.status !== "ruled") },
+      settled,
       say,
-      result === "ruled_not_met" ? "holder_rows" : "rows",
-    );
-    // A ruling that held the term met with a remedy not honoured says both: the ruling as given, then the remedy.
-    const metNotHonoured = own.find(
-      (t) =>
-        t.status === "ruled" &&
-        t.value === "met" &&
-        t.remedy === "not_honoured",
-    );
-    const line =
-      result === "ruled_not_met" &&
-      metNotHonoured !== undefined &&
-      !own.some((t) => t.status === "ruled" && t.value === "not_met")
-        ? say("card.row.ruled.met", { term: say("card.term.yours") }) +
-          say("card.row.remedy.not_honoured")
-        : base.line;
+      "page_rows",
+    ).line;
+    const line = ruledLine ?? (otherRuledMet ? theirsMetLine : plain);
     const amount = x?.amount ?? d.amount;
     const exact = x?.amount !== undefined || d.terms === undefined;
     const record = d.id.slice(0, 16);
@@ -2418,21 +2345,21 @@ function cardOwnerPage(f: {
         undefined,
         d.at === undefined ? undefined : `${d.at}/role`,
       ),
-      // Beneath their ruling: the holder's own line while that term is open, or their ruling beside an adverse one of the holder's.
+      // Beneath the main line: their ruling beside an adverse one of the holder's, or the holder's own line while that term is
+      // open beneath their ruling.
       termWord:
-        otherRuledMet && ownOpen
-          ? cardRowLine({ ...d, terms: own }, false, say, "holder_rows").line
-          : otherRuledMet && result === "ruled_not_met"
-            ? say("card.row.ruled.met", { term: say("card.term.theirs") })
+        ruledLine !== undefined
+          ? otherRuledMet
+            ? theirsMetLine
+            : undefined
+          : otherRuledMet && ownOpen
+            ? cardRowLine({ ...d, terms: own }, false, say, "holder_rows").line
             : undefined,
       liveWord:
         x?.live !== undefined && ownNotDue(d.terms)
           ? say("card.row.live", { status: say(`card.status.${x.live}`) })
           : undefined,
-      outcomeWord:
-        otherRuledMet && result !== "ruled_not_met"
-          ? say("card.row.ruled.met", { term: say("card.term.theirs") })
-          : line,
+      outcomeWord: line,
       money: undefined,
       amount:
         amount !== undefined && (exact || amount.value !== "0")
@@ -8278,6 +8205,8 @@ function drawRowsPage(
           class: "cvh-deal",
           "data-history": "row",
           "data-row": "",
+          // The card-driven owner page names each deal row by its record, so a test finds the row it changed (#843).
+          ...(x.at.startsWith("/deals/") ? { "data-deal": x.at.slice(7) } : {}),
           ...(x.result !== undefined ? { "data-result": x.result } : {}),
           ...(x.sample ? { "data-sample": "" } : {}),
         },

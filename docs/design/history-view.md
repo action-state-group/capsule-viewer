@@ -598,27 +598,30 @@ holder's own book does not carry.
   (shown, not counted), newest first, ruled deals grouped first. Each row's side,
   line and amount are worded from the card's own term results with the card
   page's words, and its result (what the counts, tiles and headline count) is
-  worked out from the holder's own term rows as the demo page's `_result` says
-  it, in SH 11.3's order whatever the rows' order: a final unmet row first
-  (agreed or uncontested not met, ruled not met, a remedy not honoured), then a
-  row still open (`agreed_so_far`, `in_dispute`, `in_disagreement`, `waiting`,
-  `not_due`), then one nobody has spoken to or that is not reached (cannot be
-  judged), else met. An unmet row still `agreed_so_far` counts as not met unless a
-  row says the deal is undecided (in dispute, in disagreement, no statement, or
-  waiting and not met), as SH 11.3 reads it on the card page. That check reads every
-  row of the deal, the other side's too (so one signed card reads one result on
-  both pages), except where a ruling on their term is laid over it as above. `ts/test/history-view-card-owner-result.test.ts` lists every
-  combination with its result written out. A
-  ruling on the other side's term settles that term only: not met is
-  `ruled_for_holder`; met leaves the deal open only while the holder's own term
-  is open (the holder's own line stays beneath "Ruled: their side's term met"),
-  and once the holder's own term is final the deal takes that result, the row
-  still saying "Ruled: their side's term met". A /1 or /2 card with no term rows
-  says its own outcome. A card capsulectl verify did not pass draws the page's
-  failed state ("capsulectl verify accepted this card" failed) and no rows, as
-  the card page does. A counted deal carries the card's witness unless the
-  holder's own record of it says otherwise, and each check that ran names
-  `checked.by` and the page's time, as the demo's page did.
+  worked out by one rule over every term row of both sides (`ts/src/history-deal-result.ts`),
+  which no order of the rows can change. First match wins: (1) no row the holder owes:
+  cannot be judged. (2) a ruled row of the holder's with value not met, or with a remedy
+  not honoured: ruled against the holder. (3) none of the holder's rows ruled and a ruled
+  row of theirs not met: ruled for the holder (Sherlock2). (4) an agreed or uncontested
+  row of the holder's not met: not met. A deal is in doubt when a row of the holder's, or
+  of theirs unless a row of theirs is ruled met, is in dispute, in disagreement, has no
+  statement, or is waiting and not met (SH 11.3 reads every row of the deal). (5) an unmet
+  row of the holder's still `agreed_so_far` while the deal is not in doubt: not met.
+  (6) a row of the holder's still open (`agreed_so_far`, `in_dispute`, `in_disagreement`,
+  `waiting`, `not_due`): open. (7) in doubt through their rows: open. (8) a holder row with
+  no statement or not reached: cannot be judged. (9) else met. A ruling on their term met
+  settles that term only: the row says "Ruled: their side's term met" unless the deal is
+  ruled for the holder, and beneath it the holder's own line while (6) holds. The main line
+  of a deal ruled against or for the holder is its highest-ranked ruling (a remedy not
+  honoured, then due, then made, then none; not met before met), said as the ruling gave it
+  and then its remedy. A /1 or /2 card with no term rows says its own outcome. A card
+  capsulectl verify did not pass draws the page's failed state ("capsulectl verify
+  accepted this card" failed) and no rows, as the card page does. A counted deal carries
+  the card's witness unless the holder's own record of it says otherwise (or the entry says
+  no witness time), and each check that ran names `checked.by` and the page's time.
+  `ts/test/history-deal-result.test.ts` enumerates every combination of up to two rows per
+  side in every order; `ts/test/history-view-card-owner-result.test.ts` renders them and
+  checks each row's `data-result`, the counts and the lines.
   The owner-only deal members come from the holder's record, never from the card, so
   `machine.text` carries none of them: `counterparty`; `other_side`, which must cite
   the deal's own record (its first 16 characters); `opened_at` with `last_at`;
