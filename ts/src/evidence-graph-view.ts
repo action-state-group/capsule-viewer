@@ -1224,14 +1224,13 @@ function renderPresentationHeader(
 // A signer that matches no record key is never called independent, or another
 // party: a key match can only downgrade it, and a countersigner list only names
 // its key (the agent-action-capsule#929 ruling; words from capsule-viewer#1482).
-function stampText(
-  stamp: CountersignatureStamp,
-  rung: RungStatus,
-): string {
-  // " · not checked here" says the Countersign rung's own NOT_CHECKED reading
-  // of the stamps (record-page.ts countersignRungStatus), never one stamp's:
-  // every stamp under a NOT_CHECKED rung carries it, and none under PASS or
-  // FAIL. A record a countersigned copy covers can still read PASS (#559).
+function stampText(stamp: CountersignatureStamp, rung: RungStatus): string {
+  // The stamps that carry a statement (not-independent, unresolved-signer,
+  // resolved) end " · not checked here" exactly when the stamps leave the
+  // Countersign rung NOT_CHECKED (record-page.ts countersignRungStatus), never
+  // by one stamp alone, and carry nothing under PASS or FAIL. An unverified or
+  // hollow stamp says its own words at any rung. A record a countersigned copy
+  // covers can still read PASS (#559).
   const qualifier = rung === "NOT_CHECKED" ? " · not checked here" : "";
   switch (stamp.kind) {
     case "hollow":

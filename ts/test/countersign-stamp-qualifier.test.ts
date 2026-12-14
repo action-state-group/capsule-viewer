@@ -79,7 +79,7 @@ it("an unlisted signer's stamp under a NOT_CHECKED rung says it", async () => {
   });
 });
 
-it("a stamp that is fine on its own still says it when another signature leaves the rung NOT_CHECKED", async () => {
+it("a resolved stamp that is fine on its own still says it when another signature leaves the rung NOT_CHECKED (the unverified one says its own words)", async () => {
   const seen = await page((b) => add(b, { type: "example" }), true);
   expect(seen.rung).toBe("NOT_CHECKED");
   expect(seen.stamps).toEqual([
