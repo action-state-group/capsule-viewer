@@ -2253,7 +2253,8 @@ function cardResult(d: CardDeal): {
   // SH 11.3 (the card page's own tally, Sherlock2 #843): an unmet row still `agreed_so_far` is skipped by the final-unmet step;
   // it counts as unmet only when no row says the deal is undecided (in dispute, in disagreement, nobody has spoken, or a
   // waiting row not met), so the same signed card reads the same on both pages.
-  const undecidedFirst = own.some(
+  // SH 11.3 reads every row of the deal for this, the other side's too: one signed card reads one result on both pages.
+  const undecidedFirst = t.some(
     (x) =>
       x.status === "in_disagreement" ||
       x.status === "in_dispute" ||
@@ -2266,13 +2267,25 @@ function cardResult(d: CardDeal): {
   const otherRuledMet = others.some((x) => x.value === "met");
   if (!ownRuled && others.some((x) => x.value === "not_met"))
     return { result: "ruled_for_holder", otherRuledMet: false, ownOpen };
+  // My ruling on their term lays over it: ruled met leaves the deal open only while the holder's own term is open.
+  const undecidedByTheirs =
+    !own.some((x) => OPEN_STATUSES.includes(x.status)) &&
+    !(otherRuledMet && !ownRuled) &&
+    t.some(
+      (x) =>
+        !x.holder &&
+        (x.status === "in_disagreement" ||
+          x.status === "in_dispute" ||
+          x.status === "no_statement" ||
+          (x.status === "waiting" && x.value === "not_met")),
+    );
   const result: DealResult = ruledAgainst
     ? "ruled_not_met"
     : finalUnmet
       ? "not_met"
       : !undecidedFirst && softUnmet
         ? "not_met"
-        : ownOpen
+        : ownOpen || undecidedByTheirs
           ? "open"
           : own.some(
                 (x) =>
@@ -2362,7 +2375,16 @@ function cardOwnerPage(f: {
     // An adverse ruling on the holder's own term (not met, or a remedy not honoured) says the main line, whatever the order of
     // the term rows or a ruling on the other side's; the other side's ruling is said beside it.
     const base = cardRowLine(
-      result === "ruled_not_met" ? { ...d, terms: own } : d,
+      result === "ruled_not_met"
+        ? {
+            ...d,
+            // A remedy not honoured says first, so the order of two adverse rulings never hides it.
+            terms: [
+              ...own.filter((t) => t.remedy === "not_honoured"),
+              ...own.filter((t) => t.remedy !== "not_honoured"),
+            ],
+          }
+        : d,
       x?.settle !== undefined,
       say,
       result === "ruled_not_met" ? "holder_rows" : "rows",

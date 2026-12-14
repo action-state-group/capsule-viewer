@@ -605,7 +605,9 @@ holder's own book does not carry.
   `not_due`), then one nobody has spoken to or that is not reached (cannot be
   judged), else met. An unmet row still `agreed_so_far` counts as not met unless a
   row says the deal is undecided (in dispute, in disagreement, no statement, or
-  waiting and not met), as SH 11.3 reads it on the card page. `ts/test/history-view-card-owner-result.test.ts` lists every
+  waiting and not met), as SH 11.3 reads it on the card page. That check reads every
+  row of the deal, the other side's too (so one signed card reads one result on
+  both pages), except where a ruling on their term is laid over it as above. `ts/test/history-view-card-owner-result.test.ts` lists every
   combination with its result written out. A
   ruling on the other side's term settles that term only: not met is
   `ruled_for_holder`; met leaves the deal open only while the holder's own term
