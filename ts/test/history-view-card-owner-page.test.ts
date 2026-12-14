@@ -95,4 +95,36 @@ describe("the owner's deals page from a card (#843)", () => {
       "Acme Print",
     );
   });
+
+  it("the page offers the card's download: byte for byte machine.text, no counterparty, and no link carries an owner-only member (Sherlock2, option A)", () => {
+    const input = owner();
+    const deals = input["deals"] as Record<string, Json>;
+    deals["deal-301"]!["counterparty"] = "Acme Print";
+    deals["deal-301"]!["other_side"] = {
+      side: "seller",
+      result: "met",
+      record: "deal-301",
+    };
+    const div = document.createElement("div");
+    expect(renderHistoryView(input, div)).toBe(true);
+    const a = div.querySelector<HTMLAnchorElement>(
+      'a[data-history="download"]',
+    );
+    expect(a).not.toBeNull();
+    const text = (input["machine"] as { text: string }).text;
+    expect(a!.textContent).toBe("Download your private card");
+    expect(
+      decodeURIComponent(
+        a!.getAttribute("href")!.split(",").slice(1).join(","),
+      ),
+    ).toBe(text);
+    expect(a!.getAttribute("download")).toBe(
+      (input["machine"] as { file: string }).file,
+    );
+    expect(text).not.toContain("Acme Print");
+    for (const l of div.querySelectorAll("a[href]"))
+      expect(decodeURIComponent(l.getAttribute("href")!)).not.toContain(
+        "Acme Print",
+      );
+  });
 });

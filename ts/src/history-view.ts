@@ -2171,6 +2171,7 @@ function cardOwnerPage(f: {
   readonly checkedBy: string;
   readonly witnessBy: string | undefined;
   readonly witnessAt: Instant | undefined;
+  readonly download: { readonly text: string; readonly file: string };
 }): RowsPageParts {
   const say = (
     key: string,
@@ -2256,6 +2257,7 @@ function cardOwnerPage(f: {
     checks.push({ id: "second_signature", status: "pass" });
   return {
     input: f.input,
+    download: f.download,
     words: f.words,
     surface: f.surface,
     reader: "owner",
@@ -2721,6 +2723,7 @@ function buildCardPage(
         checkedBy: checkedBy ?? "",
         witnessBy,
         witnessAt,
+        download: { text: text ?? "", file: file ?? "" },
       }),
     );
   const parts = drawCardParts({
@@ -5901,6 +5904,8 @@ export function buildHistoryView(
 /** What buildHistoryView read from a rows input, and what the owner deals page (section 13) draws from. */
 interface RowsPageParts {
   readonly input: unknown;
+  /** The signed card's own text and file name, when the page is built from a card (#843): offered as the card page offers it. */
+  readonly download?: { readonly text: string; readonly file: string };
   readonly words: Record<string, string>;
   readonly surface: "neutral" | "product";
   readonly reader: "owner" | "recipient";
@@ -6246,6 +6251,18 @@ function drawRowsPage(
     dealsMode
       ? el("div", { class: "cvh-header-side" }, badgeLine, asOfBar)
       : badgeLine,
+    p.download
+      ? el(
+          "a",
+          {
+            class: "cvh-button",
+            href: `data:application/json;charset=utf-8,${encodeURIComponent(p.download.text)}`,
+            download: p.download.file,
+            "data-history": "download",
+          },
+          say("card.download.private"),
+        )
+      : null,
     audienceKind === "anyone"
       ? el("p", { class: "cvh-subtitle" }, say("badge.anyone"))
       : null,
