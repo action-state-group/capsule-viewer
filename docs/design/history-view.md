@@ -609,9 +609,13 @@ holder's own book does not carry.
   row of the holder's still `agreed_so_far` while the deal is not in doubt: not met.
   (6) a row of the holder's still open (`agreed_so_far`, `in_dispute`, `in_disagreement`,
   `waiting`, `not_due`): open. (7) in doubt through their rows: open. (8) a holder row with
-  no statement or not reached: cannot be judged. (9) else met. A ruling on their term met
-  settles that term only: the row says "Ruled: their side's term met" unless the deal is
-  ruled for the holder, and beneath it the holder's own line while (6) holds. The main line
+  no statement or not reached: cannot be judged. (9) else met. A ruling on their term
+  settles that term only, and is always said: "Ruled: their side's term met" as the row's
+  line (or beside the main line of a deal ruled against the holder), and "Ruled: their
+  side's term not met" beside the result unless it is the main line itself (the deal ruled
+  for the holder); beneath their ruling met the holder's own line while (6) holds. Every
+  line names its term by a fixed order of the rows, so the row reads the same whatever
+  order the card lists them in. The main line
   of a deal ruled against or for the holder is its highest-ranked ruling (a remedy not
   honoured, then due, then made, then none; not met before met), said as the ruling gave it
   and then its remedy. A /1 or /2 card with no term rows says its own outcome. A card

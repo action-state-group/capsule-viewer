@@ -29,6 +29,8 @@ export interface DealResultOf {
   readonly theirRuledMet: boolean;
   /** The result is open because a term of the holder's own is: the page then says that term beneath their ruling. */
   readonly ownOpen: boolean;
+  /** A ruling of theirs not met that is not the main line (the holder's own term is ruled too): the page says it beside. */
+  readonly theirNotMet: { readonly remedy: string | undefined } | undefined;
   /** The ruling that names the main line of a deal ruled against or for the holder, chosen by rank, not by row order. */
   readonly main:
     | {
@@ -80,19 +82,33 @@ const asMain = (r: DealRow | undefined): DealResultOf["main"] =>
 export function dealResult(rows: readonly DealRow[]): DealResultOf {
   const own = rows.filter((r) => r.holder);
   const theirs = rows.filter((r) => !r.holder);
-  const none = (result: DealRuling): DealResultOf => ({
-    result,
-    theirRuledMet: false,
-    ownOpen: false,
-    main: undefined,
-  });
-  // 1. Nothing of the holder's own to judge.
-  if (own.length === 0) return none("not_evaluable");
-  const ownRuled = own.filter((r) => r.status === "ruled");
   const theirRuled = theirs.filter((r) => r.status === "ruled");
   const theirRuledMet = theirRuled.some((r) => r.value === "met");
+  // 1. Nothing of the holder's own to judge; their ruling met is still said.
+  if (own.length === 0)
+    return {
+      result: "not_evaluable",
+      theirRuledMet,
+      ownOpen: false,
+      theirNotMet: (() => {
+        const r = best(theirRuled.filter((x) => x.value === "not_met"));
+        return r === undefined ? undefined : { remedy: r.remedy };
+      })(),
+      main: undefined,
+    };
+  const ownRuled = own.filter((r) => r.status === "ruled");
   const ownOpen = own.some((r) => OPEN_STATUSES.includes(r.status));
-  const base = { theirRuledMet, ownOpen: false, main: undefined };
+  const theirNotMetRow = best(theirRuled.filter((r) => r.value === "not_met"));
+  const base = {
+    theirRuledMet,
+    ownOpen: false,
+    // Their ruling not met is said beside the result unless it is the main line (the deal ruled for the holder).
+    theirNotMet:
+      theirNotMetRow === undefined
+        ? undefined
+        : { remedy: theirNotMetRow.remedy },
+    main: undefined,
+  };
   // 2. A ruling on the holder's own term against it (not met, or a remedy not honoured).
   const adverse = ownRuled.filter(
     (r) => r.value === "not_met" || r.remedy === "not_honoured",
@@ -109,6 +125,7 @@ export function dealResult(rows: readonly DealRow[]): DealResultOf {
     return {
       ...base,
       theirRuledMet: false,
+      theirNotMet: undefined,
       result: "ruled_for_holder",
       main: asMain(best(forHolder)),
     };

@@ -998,6 +998,8 @@ interface ReadDeal {
   readonly liveWord?: string | undefined;
   /** The holder's own term line, drawn beneath a ruling on the other side's term that leaves the deal open (#843). */
   readonly termWord?: string | undefined;
+  /** The other side's rulings said beside the result, each its own line (#843). */
+  readonly theirWords?: readonly string[] | undefined;
   /** The host's own text, drawn only when `amount` is absent (#841: retired, refused in a later step). */
   readonly money: string | undefined;
   readonly amount: Amount | undefined;
@@ -2060,6 +2062,27 @@ const CARD_TOP = [
   "page",
 ] as const;
 
+/** The term results in a fixed order (the holder's first, then by status, value and remedy), so a line that names a term never
+ * depends on the order the card listed them. */
+function sortTerms(
+  t: readonly TermResult[] | undefined,
+): readonly TermResult[] | undefined {
+  const remedy = ["not_honoured", "due", "made"];
+  const rank = (r: string | undefined): number => {
+    const i = remedy.indexOf(r ?? "");
+    return i < 0 ? remedy.length : i;
+  };
+  return t === undefined
+    ? t
+    : [...t].sort(
+        (a, b) =>
+          Number(b.holder) - Number(a.holder) ||
+          a.status.localeCompare(b.status) ||
+          (a.value ?? "").localeCompare(b.value ?? "") ||
+          rank(a.remedy) - rank(b.remedy),
+      );
+}
+
 /**
  * A card row's top line and its seal's mood, from its term results (SH 11.2) or, on a /1 or /2 card, its outcome (#677).
  * The caller's `say` words it; `settled` is whether the holder's settle record is present (the Done seal rests on it).
@@ -2207,6 +2230,7 @@ function cardResult(d: CardDeal): {
   /** The holder's own terms are still open. */
   readonly ownOpen: boolean;
   readonly main: DealResultOf["main"];
+  readonly theirNotMet: DealResultOf["theirNotMet"];
 } {
   const t = d.terms;
   if (t === undefined || t.length === 0)
@@ -2222,6 +2246,7 @@ function cardResult(d: CardDeal): {
       otherRuledMet: false,
       ownOpen: false,
       main: undefined,
+      theirNotMet: undefined,
     };
   const r = dealResult(t);
   return {
@@ -2229,6 +2254,7 @@ function cardResult(d: CardDeal): {
     otherRuledMet: r.theirRuledMet,
     ownOpen: r.ownOpen,
     main: r.main,
+    theirNotMet: r.theirNotMet,
   };
 }
 
@@ -2298,7 +2324,7 @@ function cardOwnerPage(f: {
     const x = f.extras.get(d.id);
     const sample = x?.sample === true;
     if (!d.counted && !sample) continue;
-    const { result, otherRuledMet, ownOpen, main } = cardResult(d);
+    const { result, otherRuledMet, ownOpen, main, theirNotMet } = cardResult(d);
     const own = d.terms?.filter((t) => t.holder) ?? [];
     const settled = x?.settle !== undefined;
     // The ruling that names a deal ruled against or for the holder (chosen by rank in history-deal-result.ts, not by row order),
@@ -2322,14 +2348,30 @@ function cardOwnerPage(f: {
       term: say("card.term.theirs"),
     });
     // Every other line reads the page's rows: the card's term results less the other side's rulings, which are said as their own
-    // line (so a ruling on their term never picks the line of the holder's own).
+    // lines (so a ruling on their term never picks the line of the holder's own). The rows go in a fixed order, so no order of
+    // the card's rows can change which term a line names.
     const plain = cardRowLine(
-      { ...d, terms: d.terms?.filter((t) => t.holder || t.status !== "ruled") },
+      {
+        ...d,
+        terms: sortTerms(
+          d.terms?.filter((t) => t.holder || t.status !== "ruled"),
+        ),
+      },
       settled,
       say,
       "page_rows",
     ).line;
     const line = ruledLine ?? (otherRuledMet ? theirsMetLine : plain);
+    // The other side's rulings beside the line: met (unless it is the line itself), then not met.
+    const theirWords = [
+      ...(otherRuledMet && ruledLine !== undefined ? [theirsMetLine] : []),
+      ...(theirNotMet === undefined
+        ? []
+        : [
+            say("card.row.ruled", { term: say("card.term.theirs") }) +
+              remedyWord(theirNotMet.remedy),
+          ]),
+    ];
     const amount = x?.amount ?? d.amount;
     const exact = x?.amount !== undefined || d.terms === undefined;
     const record = d.id.slice(0, 16);
@@ -2345,16 +2387,17 @@ function cardOwnerPage(f: {
         undefined,
         d.at === undefined ? undefined : `${d.at}/role`,
       ),
-      // Beneath the main line: their ruling beside an adverse one of the holder's, or the holder's own line while that term is
-      // open beneath their ruling.
+      // Beneath their ruling met: the holder's own line while that term is open.
       termWord:
-        ruledLine !== undefined
-          ? otherRuledMet
-            ? theirsMetLine
-            : undefined
-          : otherRuledMet && ownOpen
-            ? cardRowLine({ ...d, terms: own }, false, say, "holder_rows").line
-            : undefined,
+        ruledLine === undefined && otherRuledMet && ownOpen
+          ? cardRowLine(
+              { ...d, terms: sortTerms(own) },
+              false,
+              say,
+              "holder_rows",
+            ).line
+          : undefined,
+      theirWords: theirWords.length > 0 ? theirWords : undefined,
       liveWord:
         x?.live !== undefined && ownNotDue(d.terms)
           ? say("card.row.live", { status: say(`card.status.${x.live}`) })
@@ -8303,6 +8346,9 @@ function drawRowsPage(
         x.termWord !== undefined
           ? el("p", { class: "cvh-deal-detail", "data-term": "" }, x.termWord)
           : null,
+        ...(x.theirWords ?? []).map((w) =>
+          el("p", { class: "cvh-deal-detail", "data-their": "" }, w),
+        ),
         x.liveWord !== undefined
           ? el("p", { class: "cvh-deal-detail", "data-live": "" }, x.liveWord)
           : null,

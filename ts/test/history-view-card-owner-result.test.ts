@@ -248,11 +248,16 @@ describe("the owner page's result, every combination (#843)", () => {
 
   it("the ruled-met line and the holder's own line are said as the ruling says", () => {
     // The text and own-term line of deal-302's row alone: the row the page has beyond the base page's.
-    const rowTexts = (input: Json): { text: string; term?: string }[] => {
+    const rowTexts = (
+      input: Json,
+    ): { text: string; term?: string; their: string[] }[] => {
       const div = document.createElement("div");
       renderHistoryView(input, div);
       return [...div.querySelectorAll('[data-history="row"]')].map((r) => ({
         text: r.textContent ?? "",
+        their: [...r.querySelectorAll("[data-their]")].map(
+          (e) => e.textContent ?? "",
+        ),
         ...(r.querySelector("[data-term]") === null
           ? {}
           : { term: r.querySelector("[data-term]")!.textContent ?? "" }),
@@ -261,7 +266,9 @@ describe("the owner page's result, every combination (#843)", () => {
     const baseRows = rowTexts(
       withRows([{ owed_by: "holder", status: "agreed", value: "met" }]),
     ).map((r) => r.text);
-    const text = (rows: Json[]): { all: string; term: string | undefined } => {
+    const text = (
+      rows: Json[],
+    ): { all: string; term: string | undefined; their: string[] } => {
       const rest = [...baseRows];
       const extra = rowTexts(withRows(rows)).filter((r) => {
         const i = rest.indexOf(r.text);
@@ -272,7 +279,11 @@ describe("the owner page's result, every combination (#843)", () => {
         return true;
       });
       expect(extra).toHaveLength(1);
-      return { all: extra[0]!.text, term: extra[0]!.term };
+      return {
+        all: extra[0]!.text,
+        term: extra[0]!.term,
+        their: extra[0]!.their,
+      };
     };
     // the holder's own term open: their ruling and, beneath it, the holder's own line
     const open = text([row(["not_due", undefined]), theirs("ruled", "met")]);
@@ -308,7 +319,8 @@ describe("the owner page's result, every combination (#843)", () => {
       expect(t.all).toContain("Ruled: your side's term not met");
       expect(t.all).toContain("Ruled: their side's term met");
       // beside the adverse line, their ruling; not the holder's own open term
-      expect(t.term).toBe("Ruled: their side's term met");
+      expect(t.their).toEqual(["Ruled: their side's term met"]);
+      expect(t.term).toBeUndefined();
       expect(t.all).not.toContain("not due yet");
     }
     // the main line is the holder's own adverse ruling whatever the order of the rows
@@ -316,9 +328,10 @@ describe("the owner page's result, every combination (#843)", () => {
       [row(["ruled", "not_met"]), theirs("ruled", "not_met")],
       [theirs("ruled", "not_met"), row(["ruled", "not_met"])],
     ]) {
-      const t = text(rows).all;
-      expect(t).toContain("Ruled: your side's term not met");
-      expect(t).not.toContain("their side's term not met");
+      const t = text(rows);
+      // the main line is the holder's own; their ruling not met is said beside it, in either order
+      expect(t.all).toContain("Ruled: your side's term not met");
+      expect(t.their).toEqual(["Ruled: their side's term not met"]);
     }
     // a ruling that held the term met with a remedy not honoured says both, and counts against the holder
     const notHonoured = text([row(["ruled", "met", "not_honoured"])]);
@@ -517,6 +530,12 @@ describe("the owner page's result, every combination (#843)", () => {
               problems.push(`${label}: main line is not ${line}`);
           }
           const term = target.querySelector("[data-term]")?.textContent;
+          const theirs2 = [...target.querySelectorAll("[data-their]")].map(
+            (e) => e.textContent ?? "",
+          );
+          const tNotMetRuled = ov.some(
+            (r) => r["status"] === "ruled" && r["value"] === "not_met",
+          );
           const ownMoving = own.some((o) =>
             [
               "agreed_so_far",
@@ -526,21 +545,46 @@ describe("the owner page's result, every combination (#843)", () => {
               "not_due",
             ].includes(o[0]),
           );
-          const wantTerm =
-            tMet && want === "ruled_not_met"
-              ? theirLine
-              : tMet && want === "open" && ownMoving
-                ? "own"
-                : undefined;
+          // their rulings beside the line: met (when the line is not their ruling itself), then not met (not the main line)
+          const wantTheirs = [
+            ...(tMet && want === "ruled_not_met" ? [theirLine] : []),
+            ...(tNotMetRuled && want !== "ruled_for_holder"
+              ? [
+                  "Ruled: their side's term not met" +
+                    ({
+                      made: ", remedy made",
+                      due: ", remedy due",
+                      not_honoured: ", remedy not made in time",
+                    }[
+                      ov
+                        .filter(
+                          (r) =>
+                            r["status"] === "ruled" && r["value"] === "not_met",
+                        )
+                        .map((r) => r["remedy"] as string | undefined)[0] ?? ""
+                    ] ?? ""),
+                ]
+              : []),
+          ];
+          if (JSON.stringify(theirs2) !== JSON.stringify(wantTheirs))
+            problems.push(
+              `${label}: their lines ${JSON.stringify(theirs2)}, expected ${JSON.stringify(wantTheirs)}`,
+            );
+          const wantOwnTerm = tMet && want === "open" && ownMoving;
+          if (wantOwnTerm !== (term !== undefined))
+            problems.push(
+              `${label}: own-term line ${String(term)}, expected ${wantOwnTerm}`,
+            );
+          // No order of the rows changes the row: the same card with every row listed in the reverse order reads the same.
+          const rev = render(withRows([...rows].reverse())).querySelector(
+            '[data-deal="deal-302"]',
+          );
           if (
-            wantTerm === undefined
-              ? term !== undefined
-              : wantTerm === "own"
-                ? term === undefined || term === theirLine
-                : term !== wantTerm
+            rev?.textContent !== text ||
+            rev?.getAttribute("data-result") !== got
           )
             problems.push(
-              `${label}: term line ${String(term)}, expected ${String(wantTerm)}`,
+              `${label}: the row changes with the order of the rows`,
             );
         }
     expect(n).toBeGreaterThan(2000);

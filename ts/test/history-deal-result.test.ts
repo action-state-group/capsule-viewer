@@ -147,9 +147,16 @@ describe("dealResult: every combination of up to two rows per side", () => {
           [...t, ...o],
         ]) {
           const g = dealResult(rows);
-          if (o.length > 0 && g.theirRuledMet !== wantMet)
+          if (g.theirRuledMet !== wantMet)
             wrong.push(
               `${JSON.stringify(rows)}: theirRuledMet ${g.theirRuledMet}, expected ${wantMet}`,
+            );
+          const wantNotMet =
+            !forHolder &&
+            t.some((r) => r.status === "ruled" && r.value === "not_met");
+          if ((g.theirNotMet !== undefined) !== wantNotMet)
+            wrong.push(
+              `${JSON.stringify(rows)}: theirNotMet ${JSON.stringify(g.theirNotMet)}, expected ${wantNotMet}`,
             );
           if (g.ownOpen !== ownMoving && o.length > 0)
             wrong.push(
