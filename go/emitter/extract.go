@@ -46,9 +46,11 @@ const (
 //
 // It reads pages this package's shells build, not any HTML: a loader script
 // with an attribute, one inside a template, or one in the SVG or MathML
-// namespace is not the loader, and markup the parser cannot continue past
-// (an SVG foreignObject holding a template, say) refuses the page. Every such
-// case fails closed with ErrNoBundle, never with another page's bundle.
+// namespace is not the loader. Where the parser stops continuing past markup
+// (an SVG foreignObject holding a template, say) it keeps what it parsed
+// before, so a loader written before that point is still found, and one
+// after it is not (ErrNoBundle). It never returns another page's bundle in
+// place of the one the page's own loader reads.
 func ExtractBundle(page []byte) ([]byte, error) {
 	if !hasDoctype(page) {
 		return nil, fmt.Errorf("%w: not a built page", ErrNoBundle)
