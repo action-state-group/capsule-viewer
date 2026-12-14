@@ -148,7 +148,9 @@ describe.skipIf(executablePath === undefined)(
     // A light page; a dark host that declares the dark scheme (which turns the receipt's light-dark() tokens); and a dark
     // page that paints its own background from prefers-color-scheme (capsulectl's, where the headings stay #8e8e93 and
     // the receipt's tokens stay light: its light ink there would be darker than the ink it replaces). Each is read as the
-    // reader's browser draws it; a colour is pinned only where the report page's own value is known.
+    // reader's browser draws it. The harness shell declares a scheme whenever the report marker is present, so the third case
+    // cannot reproduce capsulectl's undeclared scheme exactly (an explicit "normal" paints the receipt card white); it
+    // checks the contrast and the hand run covers the real page.
     const CASES: {
       name: string;
       media: "light" | "dark";
