@@ -226,7 +226,7 @@
       issues.push("reason " + JSON.stringify(reason) + " is not a lowercase token (^[a-z][a-z0-9_]{0,63}$, spec 4.4)");
     }
     if (type !== "requirement") {
-      issues.push("a " + type + " claim carries no reason (only a requirement claim may, spec 4.4)");
+      issues.push("a " + rawTypeText(claim) + " claim carries no reason (only a requirement claim may, spec 4.4)");
       return issues;
     }
     if (claim.verdict === "out_of_scope") return issues;

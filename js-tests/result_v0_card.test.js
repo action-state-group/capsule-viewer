@@ -1427,4 +1427,12 @@ describe("a claim's reason (spec 4.4; #1505)", () => {
     result.claims[1].reason = "capsule_new_code";
     expect(refusalOf((await render(result)).node)).toEqual([]);
   });
+
+  it("a reason on a claim whose type is not a string refuses that claim only, and the card still renders", async () => {
+    const result = clone(fixture("pos-example-org-reason-result.json"));
+    result.claims[0].type = { toString: 0 };
+    const refused = refusalOf((await render(result)).node);
+    expect(refused).toHaveLength(1);
+    expect(refused[0]).toContain("claim-1");
+  });
 });
