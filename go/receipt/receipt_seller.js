@@ -4436,6 +4436,10 @@
     if (c.state === "committed") {
       return [this.kit.disclosureBadge("committed", classifiedSrc(c.step)), this.note(w(prefix + ".committed"), { "data-committed": prefix, "data-state": "committed" })];
     }
+    if (c.state === "not_present" && this.byDesignOmitted) {
+      // A step the payer's copy leaves out by design: the by-design words in place of the badge (capsule-viewer#1466).
+      return [this.p(w("step.not_carried"), { "data-by-design": "" }), this.note(this.dealWord("asked.not_present"), { "data-committed": prefix, "data-state": c.state })];
+    }
     if (c.state === "withheld" || c.state === "not_present") {
       return [this.kit.disclosureBadge(c.state, classifiedSrc(c.step)), this.note(prefix === "asked" && c.state === "not_present" ? this.dealWord("asked.not_present") : w(prefix + "." + c.state), { "data-committed": prefix, "data-state": c.state })];
     }
@@ -4660,7 +4664,10 @@
     var rows = model.steps.map(function (s) {
       var S = s.sources || {};
       var position = s.n !== null ? VS(String(s.n), S.n) : (s.section === "report" ? w("records.report") : "");
-      return [position, s.record_type ? VS(s.record_type, S.record_type) : w("records.unknown"), kit.disclosureBadge(s.disclosure, disclosureSrc(s.capsule_id)), self.logText(s.log, S.log), self.shortId(s.capsule_id, S.capsule_id)];
+      var kind = s.record_type ? VS(s.record_type, S.record_type) : w("records.unknown");
+      // A cited step the payer's copy leaves out by design reads so here too, with no "no place in a log" beside it.
+      if (s.disclosure === "not_present" && self.byDesignOmitted) return [position, kind, w("step.not_carried"), "", self.shortId(s.capsule_id, S.capsule_id)];
+      return [position, kind, kit.disclosureBadge(s.disclosure, disclosureSrc(s.capsule_id)), self.logText(s.log, S.log), self.shortId(s.capsule_id, S.capsule_id)];
     });
     out.push(d.el("div", { "data-td-records": "" }, [kit.section(w("section.records"), [
       kit.dataTable([w("records.step"), w("records.kind"), w("records.disclosure"), w("records.log"), w("records.id")], rows),

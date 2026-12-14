@@ -4440,6 +4440,10 @@ const root = {};
     if (c.state === "committed") {
       return [this.kit.disclosureBadge("committed", classifiedSrc(c.step)), this.note(w(prefix + ".committed"), { "data-committed": prefix, "data-state": "committed" })];
     }
+    if (c.state === "not_present" && this.byDesignOmitted) {
+      // A step the payer's copy leaves out by design: the by-design words in place of the badge (capsule-viewer#1466).
+      return [this.p(w("step.not_carried"), { "data-by-design": "" }), this.note(this.dealWord("asked.not_present"), { "data-committed": prefix, "data-state": c.state })];
+    }
     if (c.state === "withheld" || c.state === "not_present") {
       return [this.kit.disclosureBadge(c.state, classifiedSrc(c.step)), this.note(prefix === "asked" && c.state === "not_present" ? this.dealWord("asked.not_present") : w(prefix + "." + c.state), { "data-committed": prefix, "data-state": c.state })];
     }
@@ -4664,7 +4668,10 @@ const root = {};
     var rows = model.steps.map(function (s) {
       var S = s.sources || {};
       var position = s.n !== null ? VS(String(s.n), S.n) : (s.section === "report" ? w("records.report") : "");
-      return [position, s.record_type ? VS(s.record_type, S.record_type) : w("records.unknown"), kit.disclosureBadge(s.disclosure, disclosureSrc(s.capsule_id)), self.logText(s.log, S.log), self.shortId(s.capsule_id, S.capsule_id)];
+      var kind = s.record_type ? VS(s.record_type, S.record_type) : w("records.unknown");
+      // A cited step the payer's copy leaves out by design reads so here too, with no "no place in a log" beside it.
+      if (s.disclosure === "not_present" && self.byDesignOmitted) return [position, kind, w("step.not_carried"), "", self.shortId(s.capsule_id, S.capsule_id)];
+      return [position, kind, kit.disclosureBadge(s.disclosure, disclosureSrc(s.capsule_id)), self.logText(s.log, S.log), self.shortId(s.capsule_id, S.capsule_id)];
     });
     out.push(d.el("div", { "data-td-records": "" }, [kit.section(w("section.records"), [
       kit.dataTable([w("records.step"), w("records.kind"), w("records.disclosure"), w("records.log"), w("records.id")], rows),
@@ -8104,7 +8111,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "8eeca6075360a343fe1b1b9c977b086109203c03bbd026ac53989c20ba5e647f",
+      "script_sha256": "040e8fae00542e8b27fc336a8650994390c53b7285c9cd5f002046f985ac59cc",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -8151,7 +8158,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "1100de7ca6daac9ada13c8957161c13e2ce6a7d05c31f1ce66c2f38b7dcf1127",
+      "script_sha256": "a20ee7feb5d38dddd629b2b9be22da8d54e1157a35a0b8436d755c4100839bec",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -8197,7 +8204,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "0dafc727c3eab80ab604b8c94cf0442d329c2c68b3ad5713482f312cf88aea19",
+      "script_sha256": "713e982cdc109bd9529719a7cc43b825dc4dd8c5405b6a3166ef6467670fe142",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -8245,7 +8252,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "2ea9054c301bd89270da4b34c16e09d1ec77239f7630b91ef01098f20bac1236",
+      "script_sha256": "0adde1e56c558bcfa30829effac2c63fa74667d32efe3b4cd887bda32ca67f2a",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -8287,7 +8294,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "bd78533f74a032dbc9de3d1d38468afd9879f337bf0faf9f6de0d44a43f1faaf",
+      "script_sha256": "6eb843a59babe7eac6d6e4a62061a6eec92fd3bf779e71fda56c75533f703e05",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
