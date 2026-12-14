@@ -3,6 +3,12 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { CORE_RUNTIME_STYLES } from "./core-runtime-styles.js";
 import { jcs } from "@action-state-group/agent-action-capsule";
+import {
+  checkPageNotices,
+  noticeTitle,
+  renderPageNotices,
+  type PageNotices,
+} from "./page-notices.js";
 
 const cspSlot = "__CSP_SLOT__";
 const titleSlot = "__TITLE_SLOT__";
@@ -11,6 +17,8 @@ const bundleSlot = "__BUNDLE_SLOT__";
 const coreRuntimeSlot = "__CORE_RUNTIME_SLOT__";
 const moduleSlot = "__MODULE_SLOT__";
 const bootstrapSlot = "__BOOTSTRAP_SLOT__";
+// The shell's mount point, which it has exactly once.
+const APP_ELEMENT = '<div id="app"></div>';
 const slots = [
   cspSlot,
   titleSlot,
@@ -59,6 +67,12 @@ export interface EmitterOptions {
   readonly modules?: readonly EmitterModule[];
   /** Bootstrap script; empty or absent uses the renderEvidenceGraph call. */
   readonly bootstrap?: string;
+  /**
+   * The banners the page carries around its mount point, as raw facts the
+   * emitter words and escapes (page-notices.ts). A diagnostic page's title
+   * wins over `title`.
+   */
+  readonly notices?: PageNotices;
 }
 
 function replaceSingle(
@@ -164,12 +178,21 @@ export function emitEvidenceGraphHtml(
   options: EmitterOptions = {},
 ): string {
   const bundleJson = new TextDecoder().decode(jcs(bundle));
+  // A diagnostic page's title wins over the caller's, so the page cannot be
+  // taken for a verified report from outside it.
   const title =
-    options.title === undefined || options.title === ""
+    noticeTitle(options.notices) ??
+    (options.title === undefined || options.title === ""
       ? DEFAULT_EVIDENCE_GRAPH_TITLE
-      : options.title;
+      : options.title);
   const themeCss = options.themeCss ?? "";
   const modules = options.modules ?? [];
+  checkPageNotices(options.notices, (message) => {
+    throw new Error(message);
+  });
+  const { before: noticesBefore, after: noticesAfter } = renderPageNotices(
+    options.notices,
+  );
   const bootstrap =
     options.bootstrap === undefined || options.bootstrap === ""
       ? DEFAULT_EVIDENCE_GRAPH_BOOTSTRAP
@@ -181,6 +204,7 @@ export function emitEvidenceGraphHtml(
     ["title", title],
     ["theme CSS", themeCss],
     ["bootstrap", bootstrap],
+    ["notices", noticesBefore + noticesAfter],
     ...modules.map((module, index): [string, string] => [
       `module ${index}`,
       module.code,
@@ -222,7 +246,17 @@ export function emitEvidenceGraphHtml(
   // reads with JSON.parse, so every member, "__proto__" included, stays data
   // (an object literal would make "__proto__" the object's prototype, #109).
   const embeddedBundleJson = escapeJsonForHtmlScript(bundleJson);
-  let html = replaceSingle(shell, titleSlot, escapeHtmlText(title));
+  // The notices go around the shell's own mount point, before any slot is
+  // filled, so no caller text in the page is ever mistaken for it.
+  let html =
+    noticesBefore === "" && noticesAfter === ""
+      ? shell
+      : replaceSingle(
+          shell,
+          APP_ELEMENT,
+          noticesBefore + APP_ELEMENT + noticesAfter,
+        );
+  html = replaceSingle(html, titleSlot, escapeHtmlText(title));
   html = replaceSingle(html, themeSlot, themeCss);
   html = replaceSingle(html, bundleSlot, embeddedBundleJson);
   html = replaceSingle(html, coreRuntimeSlot, browserIIFE);

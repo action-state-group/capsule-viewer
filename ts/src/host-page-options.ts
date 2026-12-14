@@ -3,8 +3,8 @@
 // The options a host passes beside the audience and wording when it builds an
 // html or embedded page (capsule-viewer#846): the deal receipts it carries,
 // its own re-check command and verifier report, and whose copy the page is.
-// They are the TypeScript twin of Go's emitter.OfflineOptions members of the
-// same names, checked the same way (go/emitter/presentation.go checkReceipts,
+// They are the TypeScript twin of the members of Go's emitter.OfflineOptions of
+// the same names (not CaseDays, which only Go's builder carries), checked the same way (go/emitter/presentation.go checkReceipts,
 // checkSettings, verifierReportValue) and written into the page's options the
 // same way (renderOptions), so both builders write the same page.
 
@@ -37,7 +37,18 @@ export interface HostPageOptions {
    */
   readonly verifierReport?: unknown;
   /** `"shared"` for a copy its builder made to send (times read in UTC), `"private"` or omitted for the holder's own. */
-  readonly trustCopy?: "private" | "shared";
+  readonly trustCopy?: "private" | "shared" | "";
+}
+
+/** A `__proto__` member at any depth: the page reads its options as an object literal, where that name sets the prototype. */
+function hasProtoMember(value: unknown): boolean {
+  if (typeof value !== "object" || value === null) return false;
+  if (Array.isArray(value)) return value.some(hasProtoMember);
+  return Object.keys(value).some(
+    (name) =>
+      name === "__proto__" ||
+      hasProtoMember((value as Record<string, unknown>)[name]),
+  );
 }
 
 /** The member names, for a packaging that cannot carry them to refuse them. */
@@ -101,7 +112,10 @@ export function hostRenderOptions(
   for (const list of [receiptsWithheld ?? [], receiptsNotClosed ?? []])
     for (const deal of list) {
       dealId(deal);
-      if (seen.has(deal) || (receipts !== undefined && deal in receipts))
+      if (
+        seen.has(deal) ||
+        (receipts !== undefined && Object.hasOwn(receipts, deal))
+      )
         fail(
           `receipt for deal ${JSON.stringify(deal)} is given more than once (carried, withheld or not closed)`,
         );
@@ -117,6 +131,7 @@ export function hostRenderOptions(
   }
   if (
     options.trustCopy !== undefined &&
+    options.trustCopy !== "" &&
     options.trustCopy !== "private" &&
     options.trustCopy !== "shared"
   )
@@ -129,6 +144,10 @@ export function hostRenderOptions(
         `verifier report cannot be carried: ${e instanceof Error ? e.message : String(e)}; no page is written`,
       );
     }
+    if (hasProtoMember(options.verifierReport))
+      fail(
+        `verifier report has a member named "__proto__", which the page's options would read as a prototype; no page is written`,
+      );
   }
 
   const out: Record<string, unknown> = {};
@@ -152,7 +171,7 @@ export function hostRenderOptions(
     out["verifyCommand"] = options.verifyCommand;
   if (options.verifierReport !== undefined)
     out["verifierReport"] = options.verifierReport;
-  if (options.trustCopy !== undefined)
+  if (options.trustCopy !== undefined && options.trustCopy !== "")
     out["trust"] = { copy: options.trustCopy };
   return out;
 }

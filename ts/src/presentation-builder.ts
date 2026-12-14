@@ -30,12 +30,7 @@ import {
   renderEvidenceGraph,
 } from "./evidence-graph-view.js";
 import { jcs, sha256Hex } from "@action-state-group/agent-action-capsule";
-import {
-  checkPageNotices,
-  noticeTitle,
-  placePageNotices,
-  type PageNotices,
-} from "./page-notices.js";
+import { checkPageNotices, type PageNotices } from "./page-notices.js";
 import {
   givenHostOptions,
   hostRenderOptions,
@@ -155,6 +150,16 @@ export type PackagingUnavailableReason =
        * gets the charts from the `html` or `static` packaging.
        */
       readonly code: "fragment-has-charts";
+      readonly message: string;
+    }
+  | {
+      /**
+       * A build with host options or `notices`: a fragment and a static page
+       * carry none of the host options, and a fragment, a static page and an
+       * embedded snippet carry no notices. A reader gets them from the
+       * `html` packaging (and the host options from `embedded`).
+       */
+      readonly code: "host-options-not-carried";
       readonly message: string;
     }
   | {
@@ -592,13 +597,10 @@ async function packageOffline(
   // The hand-back reaches here with a fragment's contract unchecked: refuse
   // it as the direct path does (and as Go's OfflineHTMLFromFragment does).
   if (settings.contract !== undefined) await checkContract(settings.contract);
-  // A diagnostic page's title wins over the caller's, so the page cannot be
-  // taken for a verified report from outside it.
   const title =
-    noticeTitle(settings.notices) ??
-    (settings.title !== undefined && settings.title !== ""
+    settings.title !== undefined && settings.title !== ""
       ? settings.title
-      : entries?.[WORDING_TITLE_KEY]);
+      : entries?.[WORDING_TITLE_KEY];
   const isDefault =
     settings.audience === "*" &&
     settings.depth === undefined &&
@@ -609,7 +611,7 @@ async function packageOffline(
   const bootstrap = isDefault
     ? DEFAULT_EVIDENCE_GRAPH_BOOTSTRAP
     : `renderEvidenceGraph(window.__BUNDLE__, document.getElementById("app"), undefined, ${escapeJsonForHtmlScript(new TextDecoder().decode(jcs(renderOptions(settings, "html"))))});`;
-  const page = emitEvidenceGraphHtml(settings.bundle, runtime.code, {
+  return emitEvidenceGraphHtml(settings.bundle, runtime.code, {
     ...(title === undefined ? {} : { title }),
     ...(settings.themeCss === undefined ? {} : { themeCss: settings.themeCss }),
     ...(runtime.sha256 === undefined
@@ -617,8 +619,8 @@ async function packageOffline(
       : { coreRuntimeSha256: runtime.sha256 }),
     modules,
     bootstrap,
+    ...(settings.notices === undefined ? {} : { notices: settings.notices }),
   });
-  return placePageNotices(page, settings.notices);
 }
 
 function requireRuntime(
@@ -884,7 +886,7 @@ function noticesOf(
   return options.notices;
 }
 
-/** A fragment and a static page carry none of the host members; one given refuses the build. */
+/** A fragment and a static page carry none of the host members; one given makes the packaging unavailable. */
 function refuseHostOptions(
   options: Omit<BuildPresentationOptions, "format">,
   format: "fragment" | "static",
@@ -894,9 +896,10 @@ function refuseHostOptions(
     ...(options.notices === undefined ? [] : ["notices"]),
   ];
   if (given.length > 0)
-    throw new PresentationBuildError(
-      `a ${format} carries none of ${given.join(", ")}; build the html or embedded packaging to carry them`,
-    );
+    throw new PackagingUnavailableError({
+      code: "host-options-not-carried",
+      message: `a ${format} carries none of ${given.join(", ")}; build the html or embedded packaging to carry them`,
+    });
 }
 
 async function packageAs(
@@ -993,9 +996,11 @@ async function packageAs(
   }
 
   if (options.notices !== undefined)
-    throw new PresentationBuildError(
-      "an embedded snippet carries no notices; build the html page to carry them",
-    );
+    throw new PackagingUnavailableError({
+      code: "host-options-not-carried",
+      message:
+        "an embedded snippet carries no notices; build the html page to carry them",
+    });
   const embedded = renderOptions(
     {
       audience,

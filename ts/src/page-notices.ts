@@ -65,15 +65,14 @@ export interface PageNotices {
   readonly caseSet?: CaseSetNotice;
 }
 
-const APP_ELEMENT = '<div id="app"></div>';
-
 function word(key: string, slots: Record<string, string> = {}): string {
   const text = ENTRIES[key];
   if (text === undefined)
     throw new Error(`page notice ${key} is not in the pack`);
-  return Object.entries(slots).reduce(
-    (out, [name, value]) => out.split(`{${name}}`).join(value),
-    text,
+  // One pass over the sentence: a value put into one slot is never read for
+  // slots again, so caller data that looks like {to} stays as written.
+  return text.replace(/\{([a-z]+)\}/gu, (slot: string, name: string) =>
+    Object.hasOwn(slots, name) ? (slots[name] as string) : slot,
   );
 }
 
@@ -93,9 +92,18 @@ const esc = (text: string): string =>
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&#34;");
 
-const isDay = (day: string): boolean =>
-  /^\d{4}-\d{2}-\d{2}$/u.test(day) &&
-  new Date(`${day}T00:00:00Z`).toISOString().slice(0, 10) === day;
+// A calendar day, as Go's time.Parse("2006-01-02") reads it (proleptic
+// Gregorian), without going through Date, which throws on a month of 13.
+function isDay(day: string): boolean {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/u.exec(day);
+  if (m === null) return false;
+  const [year, month, date] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+  const length = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][
+    month - 1
+  ];
+  return length !== undefined && date >= 1 && date <= length;
+}
 
 /** Refuse a notice that cannot be drawn, before any page is written; mirrors Go's checkNotices. */
 export function checkPageNotices(
@@ -181,14 +189,16 @@ export function renderPageNotices(n: PageNotices | undefined): {
     }
     if ((s.periodFrom ?? "") !== "") {
       const days = { from: esc(s.periodFrom ?? ""), to: esc(s.periodTo ?? "") };
+      // One day reads as one day, not "to" itself (evidencebook#1683).
+      const oneDay = s.periodFrom === s.periodTo ? ".day" : "";
       lead = person
         ? word("notice.case-set.lead.person-period", {
             books,
-            when: word("notice.case-set.period.person", days),
+            when: word(`notice.case-set.period.person${oneDay}`, days),
           })
         : word("notice.case-set.lead.period", {
             books,
-            when: word("notice.case-set.period", days),
+            when: word(`notice.case-set.period${oneDay}`, days),
           });
     }
     const withheld = s.cases.filter((c) => c.textWithheld === true).length;
@@ -210,18 +220,4 @@ export function renderPageNotices(n: PageNotices | undefined): {
     after += `<div class="aac-banner" data-state="verified" data-case-set="${s.cases.length}" role="status"><strong>${lead}</strong>${tail}${word("notice.case-set.each-case")}${text}${imported}${word("notice.checked-by-builder")} ${esc(s.limit)} ${list}</div>`;
   }
   return { before, after };
-}
-
-/** Put the notices around the mount point of a page the shell wrote. */
-export function placePageNotices(
-  page: string,
-  n: PageNotices | undefined,
-): string {
-  const { before, after } = renderPageNotices(n);
-  if (before === "" && after === "") return page;
-  if (page.split(APP_ELEMENT).length !== 2)
-    throw new Error(
-      `the page shell has no single ${APP_ELEMENT} to place notices around`,
-    );
-  return page.replace(APP_ELEMENT, () => before + APP_ELEMENT + after);
 }

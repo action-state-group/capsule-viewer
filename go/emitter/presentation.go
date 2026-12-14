@@ -618,7 +618,31 @@ func verifierReportValue(text string) (interface{}, error) {
 	if _, err := canonical.JCS(value); err != nil {
 		return nil, fmt.Errorf("verifier report cannot be carried: %w; no page is written", err)
 	}
+	if hasProtoMember(value) {
+		return nil, fmt.Errorf(`verifier report has a member named "__proto__", which the page's options would read as a prototype; no page is written`)
+	}
 	return value, nil
+}
+
+// hasProtoMember reports a "__proto__" member at any depth: the page reads
+// its options as an object literal, where that name sets the prototype
+// instead of holding the member's value.
+func hasProtoMember(value interface{}) bool {
+	switch v := value.(type) {
+	case map[string]interface{}:
+		for name, member := range v {
+			if name == "__proto__" || hasProtoMember(member) {
+				return true
+			}
+		}
+	case []interface{}:
+		for _, member := range v {
+			if hasProtoMember(member) {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // BuildOfflineHTML packages a (scoped) bundle as one self-contained offline
@@ -636,12 +660,6 @@ func BuildOfflineHTML(value interface{}, runtime []byte, o OfflineOptions) (stri
 	title, err := checkSettings(o)
 	if err != nil {
 		return "", err
-	}
-	if err := checkNotices(o.Notices); err != nil {
-		return "", err
-	}
-	if diagnostic := noticeTitle(o.Notices); diagnostic != "" {
-		title = diagnostic
 	}
 	charts, err := checkCharts(bundleObject, o.Charts)
 	if err != nil {
@@ -661,17 +679,14 @@ func BuildOfflineHTML(value interface{}, runtime []byte, o OfflineOptions) (stri
 		}
 		bootstrap = `renderEvidenceGraph(window.__BUNDLE__, document.getElementById("app"), undefined, ` + options + `);`
 	}
-	page, err := EmitEvidenceGraphHTMLWithOptions(bundleObject, runtime, Options{
+	return EmitEvidenceGraphHTMLWithOptions(bundleObject, runtime, Options{
 		Title:             title,
 		ThemeCSS:          o.ThemeCSS,
 		CoreRuntimeSHA256: o.CoreRuntimeSHA256,
 		Modules:           o.Modules,
 		Bootstrap:         bootstrap,
+		Notices:           o.Notices,
 	})
-	if err != nil {
-		return "", err
-	}
-	return placeNotices(page, o.Notices)
 }
 
 // PresentationFragment is the fragment permalink payload.
@@ -904,6 +919,11 @@ type BuiltFragment struct {
 func BuildPresentationFragment(value interface{}, runtime []byte, o FragmentOptions) (*BuiltFragment, error) {
 	if _, err := checkSettings(o.OfflineOptions); err != nil {
 		return nil, err
+	}
+	// A fragment rebuilds its page from the token, which carries no notice:
+	// a diagnostic page's warning must not vanish on the way back.
+	if o.Notices != nil {
+		return nil, fmt.Errorf("a fragment permalink carries no notices; build the html page to carry them")
 	}
 	sum := sha256.Sum256(runtime)
 	runtimePin := hex.EncodeToString(sum[:])

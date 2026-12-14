@@ -3,7 +3,10 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { JSDOM } from "jsdom";
 import { describe, expect, it } from "vitest";
-import { buildPresentation } from "../src/presentation-builder.js";
+import {
+  availablePackagings,
+  buildPresentation,
+} from "../src/presentation-builder.js";
 
 // capsule-viewer#846: the html and embedded packagings carry the host
 // members Go's OfflineOptions carries (receipts, receiptDeals, verifierHint,
@@ -92,13 +95,58 @@ describe("host page options", () => {
     expect(empty.html).toBe(plain.html);
   });
 
-  it("a static page and a fragment refuse them", async () => {
+  it("a static page and a fragment are unavailable with them, and probing does not throw", async () => {
     for (const format of ["static", "fragment"]) {
       await expect(
         build({ verifierHint: "x", trustCopy: "shared" }, format),
         format,
-      ).rejects.toThrow(/carries none of verifierHint, trustCopy/u);
+      ).rejects.toMatchObject({
+        reason: { code: "host-options-not-carried" },
+        message: expect.stringMatching(
+          /carries none of verifierHint, trustCopy/u,
+        ),
+      });
     }
+    const probed = await availablePackagings(bundle, {
+      presentation: "auto",
+      audience: "*",
+      runtime,
+      verifierHint: "x",
+    } as never);
+    expect(
+      Object.fromEntries(probed.map((p) => [p.target, p.available])),
+    ).toMatchObject({
+      html: true,
+      embedded: true,
+      fragment: false,
+      static: false,
+    });
+  });
+
+  it("the embedded mount hands the host options to the page runtime", async () => {
+    const root = host.window.document.createElement("div");
+    host.window.document.body.append(root);
+    const embedded = await build(given, "embedded");
+    if (embedded.format !== "embedded") throw new Error("embedded expected");
+    // The mount renders with the options the snippet writes out: the
+    // verifier hint shows in the page's "for checkers" section, so its text
+    // proves the option arrived.
+    await embedded.mount(root as never);
+    expect(root.textContent).toContain(given.verifierHint);
+  });
+
+  it("answers what Go answers for empty and inherited names", async () => {
+    const page = await build({ trustCopy: "" });
+    const plain = await build({});
+    if (page.format !== "html" || plain.format !== "html")
+      throw new Error("html expected");
+    expect(page.html).toBe(plain.html);
+    await expect(
+      build({ receipts: {}, receiptsWithheld: ["constructor"] }),
+    ).resolves.toBeDefined();
+    await expect(
+      build({ verifierReport: JSON.parse('{"a":{"__proto__":1}}') }),
+    ).rejects.toThrow(/__proto__/u);
   });
 
   it("refuses what the Go builder refuses", async () => {

@@ -75,6 +75,10 @@ type Options struct {
 	Modules []Module
 	// Bootstrap is the final script; empty uses DefaultBootstrap.
 	Bootstrap string
+	// Notices are the banners the page carries around its mount point; the
+	// emitter draws them from these facts (notices.go), and a diagnostic
+	// page's title wins over Title.
+	Notices *Notices
 }
 
 func replaceSingle(template, placeholder, value string) (string, error) {
@@ -222,10 +226,17 @@ func EmitEvidenceGraphHTMLWithOptions(bundle map[string]interface{}, browserIIFE
 	}
 	bundleText := string(bundleJSON)
 	browserText := string(browserIIFE)
+	if err := checkNotices(options.Notices); err != nil {
+		return "", err
+	}
 	title := options.Title
 	if title == "" {
 		title = DefaultTitle
 	}
+	if diagnostic := noticeTitle(options.Notices); diagnostic != "" {
+		title = diagnostic
+	}
+	noticesBefore, noticesAfter := renderNotices(options.Notices)
 	bootstrap := options.Bootstrap
 	if bootstrap == "" {
 		bootstrap = DefaultBootstrap
@@ -238,6 +249,7 @@ func EmitEvidenceGraphHTMLWithOptions(bundle map[string]interface{}, browserIIFE
 		{"title", title},
 		{"theme CSS", options.ThemeCSS},
 		{"bootstrap", bootstrap},
+		{"notices", noticesBefore + noticesAfter},
 	}
 	for index, module := range options.Modules {
 		inputs = append(inputs, input{fmt.Sprintf("module %d", index), string(module.Code)})
@@ -287,7 +299,15 @@ func EmitEvidenceGraphHTMLWithOptions(bundle map[string]interface{}, browserIIFE
 	// reads with JSON.parse, so every member, "__proto__" included, stays data
 	// (an object literal would make "__proto__" the object's prototype, #109).
 	embeddedBundleText := escapeJSONForHTMLScript(bundleText)
+	// The notices go around the shell's own mount point, before any slot is
+	// filled, so no caller text in the page is ever mistaken for it.
 	html := shell
+	if noticesBefore != "" || noticesAfter != "" {
+		if strings.Count(shell, appElement) != 1 {
+			return "", fmt.Errorf("emitter shell must contain exactly one %s", appElement)
+		}
+		html = strings.Replace(shell, appElement, noticesBefore+appElement+noticesAfter, 1)
+	}
 	for _, fill := range []struct{ slot, value string }{
 		{titleSlot, escapeHTMLText(title)},
 		{themeSlot, options.ThemeCSS},

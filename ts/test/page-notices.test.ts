@@ -8,7 +8,10 @@ import {
   renderPageNotices,
   type PageNotices,
 } from "../src/page-notices.js";
-import { buildPresentation } from "../src/presentation-builder.js";
+import {
+  availablePackagings,
+  buildPresentation,
+} from "../src/presentation-builder.js";
 
 // capsule-viewer#846: the notices a host adds around the mount point are drawn
 // by the viewer. The Go builder (go/emitter/notices.go) writes the same bytes
@@ -107,6 +110,58 @@ const cases: { name: string; notices: PageNotices }[] = [
     },
   },
   {
+    name: "case set on one day, shelf and person",
+    notices: {
+      caseSet: {
+        periodFrom: "2026-01-05",
+        periodTo: "2026-01-05",
+        cases: [{ line: "a" }],
+        limit: "L.",
+      },
+    },
+  },
+  {
+    name: "case set person on one day",
+    notices: {
+      caseSet: {
+        selection: "person",
+        periodFrom: "2026-01-05",
+        periodTo: "2026-01-05",
+        cases: [{ line: "a" }],
+        limit: "L.",
+      },
+    },
+  },
+  {
+    name: "case set person without a period, two cases, one withheld",
+    notices: {
+      caseSet: {
+        selection: "person",
+        cases: [{ line: "a" }, { line: "b", textWithheld: true }],
+        limit: "L.",
+      },
+    },
+  },
+  {
+    name: "case set shelf, all withheld, none own",
+    notices: {
+      caseSet: {
+        cases: [
+          { line: "a", textWithheld: true },
+          { line: "b", textWithheld: true },
+        ],
+        limit: "L.",
+        sourceBackfillOnly: true,
+      },
+    },
+  },
+  {
+    name: "caller data that looks like a slot is left as written",
+    notices: {
+      coverage: { from: "{to}", to: "B", windows: 1, limit: "{n} {from}" },
+    },
+  },
+  {
     name: "all three",
     notices: {
       diagnostic: true,
@@ -181,6 +236,15 @@ describe("the html page's notices", () => {
     expect(built.html).toContain(
       "<title>DIAGNOSTIC PAGE: not a verified report</title>",
     );
+    // A literal of the mount point in the theme CSS is not mistaken for it.
+    const themed = await build({
+      notices: { diagnostic: true },
+      themeCss: '/* <div id="app"></div> */',
+    });
+    if (themed.format !== "html") throw new Error("html expected");
+    expect(themed.html).toContain(
+      `${renderPageNotices({ diagnostic: true }).before}<div id="app"></div>`,
+    );
     const plain = await build({ title: "Mine" });
     if (plain.format !== "html") throw new Error("html expected");
     expect(plain.html).toContain("<title>Mine</title>");
@@ -216,10 +280,39 @@ describe("the html page's notices", () => {
       await expect(build({ notices }), name).rejects.toThrow(
         /no page is written/u,
       );
+    // A day that is not a date is a build error, not a RangeError.
+    await expect(
+      build({
+        notices: {
+          caseSet: {
+            ...caseSet,
+            periodFrom: "2026-13-01",
+            periodTo: "2026-13-02",
+          },
+        },
+      }),
+    ).rejects.toThrow(/no page is written/u);
     for (const format of ["embedded", "static", "fragment"])
       await expect(
         build({ notices: { diagnostic: true } }, format),
         format,
-      ).rejects.toThrow(/notices/u);
+      ).rejects.toMatchObject({
+        reason: { code: "host-options-not-carried" },
+        message: expect.stringMatching(/notices/u),
+      });
+    const probed = await availablePackagings(bundle, {
+      presentation: "auto",
+      audience: "*",
+      runtime: { code: "/*rt*/" },
+      notices: { diagnostic: true },
+    } as never);
+    expect(
+      Object.fromEntries(probed.map((p) => [p.target, p.available])),
+    ).toMatchObject({
+      html: true,
+      embedded: false,
+      fragment: false,
+      static: false,
+    });
   });
 });

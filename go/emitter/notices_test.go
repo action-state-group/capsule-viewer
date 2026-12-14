@@ -3,6 +3,7 @@ package emitter
 import (
 	"encoding/json"
 	"os"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -16,7 +17,7 @@ func TestPageNoticesPackIsTheViewersPack(t *testing.T) {
 }
 
 // The sentences are the ones evidencebook's report/check.go and caseset.go
-// write today (capsule-viewer#846: moved, not reworded): each expected page
+// write on its main at 0088a022 (capsule-viewer#846: moved, not reworded): each expected page
 // below is those functions' format strings spelled out.
 const (
 	wantDiagnostic = `<div class="aac-banner" data-state="failed" role="alert"><strong>Diagnostic page.</strong> This page was built from a bundle that did not verify. It is not a verified report. Do not rely on it, and do not publish or forward it as a report.</div>`
@@ -59,7 +60,7 @@ func TestRenderNoticesCaseSet(t *testing.T) {
 	const each = ` Each case carries every record of its own book, from record 1 to the count its line gives, at a tree the holder signed, and the Result cites it.`
 	require.Equal(t, `<div class="aac-banner" data-state="verified" data-case-set="2" role="status"><strong>Covers the 2 case books the holder's shelf held when the set was sealed.</strong>`+each+
 		` The conversation text 1 of the 2 cases were judged on is not in this copy: those cases carry their records' Capsules and headers, with their payloads withheld by digest; their lines below say so.`+
-		` Every case holds records the holder marked as imported after the fact. The 1 other published record is not marked as imported; this page does not check what it is.`+checkedBy+
+		` Every case holds records the holder marks as added later from older logs, not recorded as they happened. The 1 other published Capsule is not marked that way; this page does not check what it is.`+checkedBy+
 		` Limit. <details><summary>The 2 cases and what each carries</summary><ul><li>case &lt;1&gt;</li><li>case 2</li></ul></details></div>`, after)
 
 	_, after = renderNotices(&Notices{CaseSet: &CaseSetNotice{
@@ -69,14 +70,14 @@ func TestRenderNoticesCaseSet(t *testing.T) {
 	require.Equal(t, `<div class="aac-banner" data-state="verified" data-case-set="1" role="status"><strong>Covers the 1 case book whose source names one person and first source row is on 2026-01-01 to 2026-01-31 (UTC, both days included).</strong>`+
 		` The holder keeps who that person is; that each case is theirs is the holder's word.`+each+
 		` The conversation text the cases were judged on is not in this copy: each case carries its records' Capsules and headers, with their payloads withheld by digest.`+
-		` Every published Capsule of every case is marked by the holder as imported after the fact.`+checkedBy+
+		` The holder marks every published Capsule of every case as added later from older logs, not recorded as it happened.`+checkedBy+
 		` L. <details><summary>The case and what it carries</summary><ul><li>c</li></ul></details></div>`, after)
 
 	_, after = renderNotices(&Notices{CaseSet: &CaseSetNotice{
 		PeriodFrom: "2026-01-01", PeriodTo: "2026-01-31", Cases: []CaseSetNoticeCase{{Line: "c"}, {Line: "d"}}, Limit: "L.", SourceBackfillOnly: true, Own: 0,
 	}})
 	require.Contains(t, after, `<strong>Covers the 2 case books whose first source row is on 2026-01-01 to 2026-01-31 (UTC, both days included); the holder's shelf may hold others outside it.</strong>`)
-	require.Contains(t, after, "The 0 other published records are not marked as imported; this page does not check what they are.")
+	require.Contains(t, after, "The 0 other published Capsules are not marked that way; this page does not check what they are.")
 }
 
 func TestBuildOfflineHTMLPlacesNoticesAroundTheMountPoint(t *testing.T) {
@@ -176,4 +177,54 @@ func TestNoticesMatchTheSharedVectors(t *testing.T) {
 		require.Equal(t, c.After, after, c.Name)
 		require.Equal(t, c.Title, noticeTitle(n), c.Name)
 	}
+}
+
+// A period of one day reads as one day (evidencebook#1683), and a person set
+// without a period has its own lead.
+func TestRenderNoticesCaseSetOneDayAndPersonWithoutPeriod(t *testing.T) {
+	_, after := renderNotices(&Notices{CaseSet: &CaseSetNotice{
+		PeriodFrom: "2026-01-05", PeriodTo: "2026-01-05", Cases: []CaseSetNoticeCase{{Line: "c"}}, Limit: "L.",
+	}})
+	require.Contains(t, after, `<strong>Covers the 1 case book whose first source row is on 2026-01-05 (UTC); the holder's shelf may hold others outside it.</strong>`)
+	_, after = renderNotices(&Notices{CaseSet: &CaseSetNotice{
+		Selection: "person", PeriodFrom: "2026-01-05", PeriodTo: "2026-01-05", Cases: []CaseSetNoticeCase{{Line: "c"}}, Limit: "L.",
+	}})
+	require.Contains(t, after, `<strong>Covers the 1 case book whose source names one person and first source row is on 2026-01-05 (UTC).</strong>`)
+	_, after = renderNotices(&Notices{CaseSet: &CaseSetNotice{Selection: "person", Cases: []CaseSetNoticeCase{{Line: "c"}, {Line: "d", TextWithheld: true}}, Limit: "L."}})
+	require.Contains(t, after, `<strong>Covers the 2 case books whose source names one person.</strong> The holder keeps who that person is; that each case is theirs is the holder's word.`)
+}
+
+// Caller data is never read for slots: text that looks like one stays as written.
+func TestNoticeDataIsNotReadAsASlot(t *testing.T) {
+	before, _ := renderNotices(&Notices{Coverage: &CoverageNotice{From: "{to}", To: "B", Windows: 1, Limit: "{n} {from}"}})
+	require.Contains(t, before, "<strong>Covers {to} to B.</strong>")
+	require.Contains(t, before, " {n} {from}")
+}
+
+// A notice whose caller text holds an emitter placeholder is refused; a literal
+// of the mount point in a theme or module is not mistaken for it.
+func TestNoticesAreSplicedIntoTheShellNotTheFinishedPage(t *testing.T) {
+	bundle := chartBundle(t)
+	got, err := BuildOfflineHTML(bundle, []byte(marker), OfflineOptions{
+		Audience: "*", ThemeCSS: `/* <div id="app"></div> */`, Notices: &Notices{Diagnostic: true},
+	})
+	require.NoError(t, err)
+	before, _ := renderNotices(&Notices{Diagnostic: true})
+	require.Equal(t, 1, strings.Count(got, before))
+	require.Equal(t, 1, strings.Count(got, before+`<div id="app"></div>`), "the notice sits at the shell's own mount point")
+	_, err = BuildOfflineHTML(bundle, []byte(marker), OfflineOptions{Audience: "*",
+		Notices: &Notices{Coverage: &CoverageNotice{From: slots[0], To: "b", Windows: 1, Limit: "L."}}})
+	require.ErrorContains(t, err, "must not contain emitter placeholders")
+}
+
+func TestFragmentRefusesNoticesAndVerifierReportRefusesProto(t *testing.T) {
+	bundle := chartBundle(t)
+	_, err := BuildPresentationFragment(bundle, []byte(marker), FragmentOptions{OfflineOptions: OfflineOptions{Audience: "*", Notices: &Notices{Diagnostic: true}}})
+	require.ErrorContains(t, err, "fragment permalink carries no notices")
+	for _, report := range []string{`{"__proto__":{"x":1}}`, `{"a":[{"b":{"__proto__":1}}]}`} {
+		_, err := BuildOfflineHTML(bundle, []byte(marker), OfflineOptions{Audience: "*", VerifierReport: report})
+		require.ErrorContains(t, err, "__proto__", report)
+	}
+	_, err = BuildOfflineHTML(bundle, []byte(marker), OfflineOptions{Audience: "*", VerifierReport: `{"a":{"proto":1}}`})
+	require.NoError(t, err)
 }

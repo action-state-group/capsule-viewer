@@ -100,10 +100,13 @@ func noticeWord(key string, slots ...string) string {
 	if !ok {
 		panic("emitter: page notice " + key + " is not in the pack")
 	}
+	// One pass over the sentence: a value put into one slot is never read for
+	// slots again, so caller data that looks like {to} stays as written.
+	pairs := make([]string, 0, len(slots))
 	for i := 0; i+1 < len(slots); i += 2 {
-		text = strings.ReplaceAll(text, "{"+slots[i]+"}", slots[i+1])
+		pairs = append(pairs, "{"+slots[i]+"}", slots[i+1])
 	}
-	return text
+	return strings.NewReplacer(pairs...).Replace(text)
 }
 
 // noticePlural picks key.one for 1 and key.other for any other number.
@@ -200,12 +203,17 @@ func renderNotices(n *Notices) (before, after string) {
 		}
 		if c.PeriodFrom != "" {
 			from, to := esc(c.PeriodFrom), esc(c.PeriodTo)
+			// One day reads as one day, not "to" itself (evidencebook#1683).
+			period, personPeriod := "notice.case-set.period", "notice.case-set.period.person"
+			if c.PeriodFrom == c.PeriodTo {
+				period, personPeriod = period+".day", personPeriod+".day"
+			}
 			if person {
 				lead = noticeWord("notice.case-set.lead.person-period", "books", books,
-					"when", noticeWord("notice.case-set.period.person", "from", from, "to", to))
+					"when", noticeWord(personPeriod, "from", from, "to", to))
 			} else {
 				lead = noticeWord("notice.case-set.lead.period", "books", books,
-					"when", noticeWord("notice.case-set.period", "from", from, "to", to))
+					"when", noticeWord(period, "from", from, "to", to))
 			}
 		}
 		withheld := 0
@@ -239,16 +247,4 @@ func renderNotices(n *Notices) (before, after string) {
 			noticeWord("notice.checked-by-builder") + " " + esc(c.Limit) + " " + list + `</div>`
 	}
 	return before, after
-}
-
-// placeNotices puts the notices around the mount point of a page the shell wrote.
-func placeNotices(page string, n *Notices) (string, error) {
-	before, after := renderNotices(n)
-	if before == "" && after == "" {
-		return page, nil
-	}
-	if strings.Count(page, appElement) != 1 {
-		return "", fmt.Errorf("the page shell has no single %s to place notices around", appElement)
-	}
-	return strings.Replace(page, appElement, before+appElement+after, 1), nil
 }
