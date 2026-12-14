@@ -154,10 +154,12 @@ import {
 import {
   RECORD_PAGE_CSS,
   anatomyNote,
+  countersignRungStatus,
   renderRecordPage,
   shortHex,
   withoutRecordTimes,
   type RecordVoice,
+  type RungStatus,
   type PageLadderInput,
   type PageLadderWords,
 } from "./record-page.js";
@@ -1222,7 +1224,15 @@ function renderPresentationHeader(
 // A signer that matches no record key is never called independent, or another
 // party: a key match can only downgrade it, and a countersigner list only names
 // its key (the agent-action-capsule#929 ruling; words from capsule-viewer#1482).
-function stampText(stamp: CountersignatureStamp): string {
+function stampText(
+  stamp: CountersignatureStamp,
+  rung: RungStatus,
+): string {
+  // " · not checked here" says the Countersign rung's own NOT_CHECKED reading
+  // of the stamps (record-page.ts countersignRungStatus), never one stamp's:
+  // every stamp under a NOT_CHECKED rung carries it, and none under PASS or
+  // FAIL. A record a countersigned copy covers can still read PASS (#559).
+  const qualifier = rung === "NOT_CHECKED" ? " · not checked here" : "";
   switch (stamp.kind) {
     case "hollow":
       return "Countersigned: none";
@@ -1233,20 +1243,11 @@ function stampText(stamp: CountersignatureStamp): string {
     case "invalid":
       return "a countersignature is present but failed to verify";
     case "not-independent":
-      return `countersigned by the producer — not independent · recomputed ${stamp.statement.recomputedAt} · not checked here`;
+      return `countersigned by the producer — not independent · recomputed ${stamp.statement.recomputedAt}${qualifier}`;
     case "unresolved-signer":
-      return `Countersigned by an unlisted key · not tied to any record key in this bundle · recomputed ${stamp.statement.recomputedAt} · not checked here`;
+      return `Countersigned by an unlisted key · not tied to any record key in this bundle · recomputed ${stamp.statement.recomputedAt}${qualifier}`;
     case "resolved":
-      // The "not checked here" qualifier is the Countersign rung's own
-      // NOT_CHECKED reading (record-page.ts, rung 11): said only when some
-      // check of the statement is not established, so a stamp under a PASS
-      // rung never carries it (#1468 F4).
-      return `Countersigned by ${stamp.name} · key not tied to any record key in this bundle · recomputed ${stamp.statement.recomputedAt}${
-        stamp.statement.checks.length > 0 &&
-        stamp.statement.checks.every((c) => c.result === "established")
-          ? ""
-          : " · not checked here"
-      }`;
+      return `Countersigned by ${stamp.name} · key not tied to any record key in this bundle · recomputed ${stamp.statement.recomputedAt}${qualifier}`;
   }
 }
 
@@ -1290,11 +1291,12 @@ function renderStamps(
   const copyLine =
     copy === undefined ? null : countersignedCopyLine(copy, shared);
   if (copyLine !== null) list.append(copyLine);
+  const rung = countersignRungStatus(stamps);
   stamps.forEach((stamp) => {
     if (copyLine !== null && stamp.kind === "hollow") return;
     const item = element("li");
     item.dataset.stampKind = stamp.kind;
-    item.append(element("span", stampText(stamp)));
+    item.append(element("span", stampText(stamp, rung)));
     if (stamp.kind === "resolved") {
       renderSignerStatement(item, stamp.name, stamp.statement);
     } else if (stamp.kind === "not-independent") {
