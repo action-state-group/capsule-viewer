@@ -130,7 +130,7 @@ describe("dealResult: every combination of up to two rows per side", () => {
         );
         const result = expected(o, t);
         const forHolder = result === "ruled_for_holder";
-        const wantMet = theirMet && !forHolder;
+        const wantMet = theirMet;
         const ownMoving =
           result === "open" &&
           o.some((r) =>
@@ -175,6 +175,37 @@ describe("dealResult: every combination of up to two rows per side", () => {
     for (const o of ownSets)
       for (const t of theirSets) {
         const result = expected(o, t);
+        // A deal that is met with a ruling of theirs not met beside it says the holder's own ruling as its line.
+        const ownRulingLine =
+          result === "met" &&
+          o.some((r) => r.status === "ruled") &&
+          t.some((r) => r.status === "ruled" && r.value === "not_met");
+        if (ownRulingLine) {
+          const top = Math.min(
+            ...o.filter((r) => r.status === "ruled").map(rank),
+          );
+          for (const rows of [
+            [...o, ...t],
+            [...t, ...o],
+          ]) {
+            const m = dealResult(rows).main;
+            if (
+              m === undefined ||
+              !m.holder ||
+              !o.some(
+                (r) =>
+                  r.status === "ruled" &&
+                  rank(r) === top &&
+                  (r.value === "not_met" ? "not_met" : "met") === m.value &&
+                  r.remedy === m.remedy,
+              )
+            )
+              wrong.push(
+                `${JSON.stringify(rows)}: main ${JSON.stringify(m)} for a met deal with their ruling not met`,
+              );
+          }
+          continue;
+        }
         if (result !== "ruled_not_met" && result !== "ruled_for_holder") {
           for (const rows of [
             [...o, ...t],

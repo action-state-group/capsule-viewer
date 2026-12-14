@@ -497,7 +497,7 @@ describe("the owner page's result, every combination (#843)", () => {
             (r) => r["status"] === "ruled" && r["value"] === "met",
           );
           const theirLine = "Ruled: their side's term met";
-          if (tMet && want !== "ruled_for_holder" && !text.includes(theirLine))
+          if (tMet && !text.includes(theirLine))
             problems.push(`${label}: lost ${theirLine}`);
           if (!tMet && text.includes(theirLine))
             problems.push(`${label}: says ${theirLine} with no such ruling`);
@@ -529,6 +529,21 @@ describe("the owner page's result, every combination (#843)", () => {
             if (!text.includes(line))
               problems.push(`${label}: main line is not ${line}`);
           }
+          // A met deal beside their ruling not met says the holder's own ruling, never "every term ended as met".
+          if (
+            want === "met" &&
+            own.some((o) => o[0] === "ruled") &&
+            ov.some((r) => r["status"] === "ruled" && r["value"] === "not_met")
+          ) {
+            if (text.includes("every term ended as met"))
+              problems.push(
+                `${label}: says every term ended as met beside their ruling not met`,
+              );
+            if (!text.includes("Ruled: your side's term met"))
+              problems.push(
+                `${label}: no ruling of the holder's own as the line`,
+              );
+          }
           const term = target.querySelector("[data-term]")?.textContent;
           const theirs2 = [...target.querySelectorAll("[data-their]")].map(
             (e) => e.textContent ?? "",
@@ -547,7 +562,14 @@ describe("the owner page's result, every combination (#843)", () => {
           );
           // their rulings beside the line: met (when the line is not their ruling itself), then not met (not the main line)
           const wantTheirs = [
-            ...(tMet && want === "ruled_not_met" ? [theirLine] : []),
+            ...(tMet &&
+            (want === "ruled_not_met" ||
+              want === "ruled_for_holder" ||
+              (want === "met" &&
+                own.some((o) => o[0] === "ruled") &&
+                tNotMetRuled))
+              ? [theirLine]
+              : []),
             ...(tNotMetRuled && want !== "ruled_for_holder"
               ? [
                   "Ruled: their side's term not met" +

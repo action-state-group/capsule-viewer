@@ -25,7 +25,7 @@ export type DealRuling =
 
 export interface DealResultOf {
   readonly result: DealRuling;
-  /** A row of theirs is ruled met: the page says so beside whatever else it says. */
+  /** A row of theirs is ruled met: the page says so beside whatever else it says (the deal ruled for the holder included). */
   readonly theirRuledMet: boolean;
   /** The result is open because a term of the holder's own is: the page then says that term beneath their ruling. */
   readonly ownOpen: boolean;
@@ -124,7 +124,6 @@ export function dealResult(rows: readonly DealRow[]): DealResultOf {
   if (ownRuled.length === 0 && forHolder.length > 0)
     return {
       ...base,
-      theirRuledMet: false,
       theirNotMet: undefined,
       result: "ruled_for_holder",
       main: asMain(best(forHolder)),
@@ -156,6 +155,14 @@ export function dealResult(rows: readonly DealRow[]): DealResultOf {
     own.some((r) => r.status === "no_statement" || r.status === "not_reached")
   )
     return { ...base, result: "not_evaluable" };
-  // 9. Every term held.
-  return { ...base, result: "met" };
+  // 9. Every term held. With a ruling of theirs not met beside it, the line is the holder's own ruling (the card's "every term
+  // ended as met" would say more than the deal does).
+  return {
+    ...base,
+    result: "met",
+    main:
+      theirNotMetRow !== undefined && ownRuled.length > 0
+        ? asMain(best(ownRuled))
+        : undefined,
+  };
 }
