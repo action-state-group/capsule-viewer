@@ -1947,6 +1947,141 @@ const CARD_TOP = [
   "sample_outcomes",
 ] as const;
 
+/**
+ * A card row's top line and its seal's mood, from its term results (SH 11.2) or, on a /1 or /2 card, its outcome (#677).
+ * The caller's `say` words it; `settled` is whether the holder's settle record is present (the Done seal rests on it).
+ * Shared by the card page's rows and the owner's deals page built from a card (#843).
+ */
+function cardRowLine(
+  d: CardDeal,
+  settled: boolean,
+  say: (
+    key: string,
+    values?: Readonly<Record<string, string>>,
+    ptr?: string,
+    when?: string,
+  ) => string,
+): { readonly line: string; readonly mood: string } {
+  let line: string;
+  let mood = "";
+  const t = d.terms;
+  if (t !== undefined && t.length > 0) {
+    const ruled = t.find((x) => x.status === "ruled" && x.value === "not_met");
+    if (ruled) {
+      mood = "not_as_agreed";
+      line = say("card.row.ruled", {
+        term: say(ruled.holder ? "card.term.yours" : "card.term.theirs"),
+      });
+      if (
+        ruled.remedy === "made" ||
+        ruled.remedy === "due" ||
+        ruled.remedy === "not_honoured"
+      )
+        line += say(`card.row.remedy.${ruled.remedy}`);
+    } else if (t.some((x) => x.status === "in_dispute"))
+      line = say(
+        "card.row.in_dispute",
+        {},
+        undefined,
+        d.at === undefined ? undefined : `${d.at}/rows`,
+      );
+    else if (t.some((x) => x.status === "in_disagreement"))
+      line = say(
+        "card.row.in_disagreement",
+        {},
+        undefined,
+        d.at === undefined ? undefined : `${d.at}/rows`,
+      );
+    else if (
+      t.some(
+        (x) =>
+          x.value === "not_met" &&
+          (x.status === "agreed" ||
+            x.status === "agreed_so_far" ||
+            x.status === "uncontested"),
+      )
+    ) {
+      const stated = t.find(
+        (x) =>
+          x.value === "not_met" &&
+          (x.status === "agreed" ||
+            x.status === "agreed_so_far" ||
+            x.status === "uncontested"),
+      );
+      line = say("card.row.not_met", {
+        term: say(stated?.holder ? "card.term.yours" : "card.term.theirs"),
+      });
+      if (stated?.remedy === "made") line += say("card.row.remedy.made");
+    } else if (t.every((x) => x.status === "agreed" && x.value === "met")) {
+      if (settled) mood = "done";
+      line = say(
+        "card.row.went",
+        {},
+        undefined,
+        d.at === undefined ? undefined : `${d.at}/rows`,
+      );
+    } else if (
+      t.every(
+        (x) =>
+          (x.status === "agreed" ||
+            x.status === "uncontested" ||
+            x.status === "ruled") &&
+          x.value === "met",
+      )
+    )
+      line = say(
+        "card.row.went.final",
+        {},
+        undefined,
+        d.at === undefined ? undefined : `${d.at}/rows`,
+      );
+    else if (t.every((x) => x.status === "not_due"))
+      line = say(
+        "card.row.not_due",
+        {},
+        undefined,
+        d.at === undefined ? undefined : `${d.at}/rows`,
+      );
+    else if (t.every((x) => x.status === "not_reached"))
+      line = say(
+        "card.row.not_reached",
+        {},
+        undefined,
+        d.at === undefined ? undefined : `${d.at}/rows`,
+      );
+    else {
+      // "Not final yet" is a count label only (#556 Words, #597): a deal's own line names why it is open.
+      const has = (st: string): boolean => t.some((x) => x.status === st);
+      line = say(
+        has("waiting")
+          ? "card.row.open.waiting"
+          : has("agreed_so_far")
+            ? "card.row.open.contest"
+            : has("no_statement")
+              ? "card.row.open.no_statement"
+              : has("not_due")
+                ? "card.row.open.not_due"
+                : has("not_reached")
+                  ? "card.row.open.not_reached"
+                  : "card.row.outcome.undecided",
+      );
+    }
+  } else {
+    line = say(
+      d.outcome === "held"
+        ? "card.row.outcome.held"
+        : d.outcome === "did_not_hold"
+          ? "card.row.outcome.did_not_hold"
+          : "card.row.outcome.undecided",
+      {},
+      d.outcome !== undefined && d.at !== undefined
+        ? `${d.at}/outcome`
+        : undefined,
+    );
+  }
+  return { line, mood };
+}
+
 /** The card page's element tree, or every reason it is refused. */
 function buildCardPage(
   r: Reader,
@@ -3328,125 +3463,8 @@ function drawCardParts(f: CardFrame): CardParts {
       // ruled not met (the rule u559 gives; wider cases wait for Sherlock2's round); Done for
       // every term agreed and met with the holder's settle record present; none otherwise. "Waiting for you" needs
       // the owner's-rules fact no row carries yet, so it is not drawn here.
-      let line: string;
-      let mood = "";
+      const { line, mood } = cardRowLine(d, x?.settle !== undefined, say);
       const t = d.terms;
-      if (t !== undefined && t.length > 0) {
-        const ruled = t.find(
-          (x) => x.status === "ruled" && x.value === "not_met",
-        );
-        if (ruled) {
-          mood = "not_as_agreed";
-          line = say("card.row.ruled", {
-            term: say(ruled.holder ? "card.term.yours" : "card.term.theirs"),
-          });
-          if (
-            ruled.remedy === "made" ||
-            ruled.remedy === "due" ||
-            ruled.remedy === "not_honoured"
-          )
-            line += say(`card.row.remedy.${ruled.remedy}`);
-        } else if (t.some((x) => x.status === "in_dispute"))
-          line = say(
-            "card.row.in_dispute",
-            {},
-            undefined,
-            d.at === undefined ? undefined : `${d.at}/rows`,
-          );
-        else if (t.some((x) => x.status === "in_disagreement"))
-          line = say(
-            "card.row.in_disagreement",
-            {},
-            undefined,
-            d.at === undefined ? undefined : `${d.at}/rows`,
-          );
-        else if (
-          t.some(
-            (x) =>
-              x.value === "not_met" &&
-              (x.status === "agreed" ||
-                x.status === "agreed_so_far" ||
-                x.status === "uncontested"),
-          )
-        ) {
-          const stated = t.find(
-            (x) =>
-              x.value === "not_met" &&
-              (x.status === "agreed" ||
-                x.status === "agreed_so_far" ||
-                x.status === "uncontested"),
-          );
-          line = say("card.row.not_met", {
-            term: say(stated?.holder ? "card.term.yours" : "card.term.theirs"),
-          });
-          if (stated?.remedy === "made") line += say("card.row.remedy.made");
-        } else if (t.every((x) => x.status === "agreed" && x.value === "met")) {
-          if (x?.settle !== undefined) mood = "done";
-          line = say(
-            "card.row.went",
-            {},
-            undefined,
-            d.at === undefined ? undefined : `${d.at}/rows`,
-          );
-        } else if (
-          t.every(
-            (x) =>
-              (x.status === "agreed" ||
-                x.status === "uncontested" ||
-                x.status === "ruled") &&
-              x.value === "met",
-          )
-        )
-          line = say(
-            "card.row.went.final",
-            {},
-            undefined,
-            d.at === undefined ? undefined : `${d.at}/rows`,
-          );
-        else if (t.every((x) => x.status === "not_due"))
-          line = say(
-            "card.row.not_due",
-            {},
-            undefined,
-            d.at === undefined ? undefined : `${d.at}/rows`,
-          );
-        else if (t.every((x) => x.status === "not_reached"))
-          line = say(
-            "card.row.not_reached",
-            {},
-            undefined,
-            d.at === undefined ? undefined : `${d.at}/rows`,
-          );
-        else {
-          // "Not final yet" is a count label only (#556 Words, #597): a deal's own line names why it is open.
-          const has = (st: string): boolean => t.some((x) => x.status === st);
-          line = say(
-            has("waiting")
-              ? "card.row.open.waiting"
-              : has("agreed_so_far")
-                ? "card.row.open.contest"
-                : has("no_statement")
-                  ? "card.row.open.no_statement"
-                  : has("not_due")
-                    ? "card.row.open.not_due"
-                    : has("not_reached")
-                      ? "card.row.open.not_reached"
-                      : "card.row.outcome.undecided",
-          );
-        }
-      } else {
-        line = say(
-          d.outcome === "held"
-            ? "card.row.outcome.held"
-            : d.outcome === "did_not_hold"
-              ? "card.row.outcome.did_not_hold"
-              : "card.row.outcome.undecided",
-          {},
-          d.outcome !== undefined && d.at !== undefined
-            ? `${d.at}/outcome`
-            : undefined,
-        );
-      }
       const amount = x?.amount ?? d.amount;
       const facts: (HistoryElement | string)[] = [];
       const exact = x?.amount !== undefined || d.terms === undefined;
