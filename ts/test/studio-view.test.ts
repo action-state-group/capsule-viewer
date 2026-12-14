@@ -273,6 +273,23 @@ describe("the Studio page as a file", () => {
         expect(other).not.toBe(digest);
   });
 
+  it("a rehearsal pack's result SHA-256 survives the snapshot: embedded, labelled, byte-identical on rebuild, never equal to the snapshot hash", async () => {
+    const v = input();
+    delete v["packs"][0].bundle_digest;
+    v["packs"][0].result_sha256 = "9".repeat(64);
+    const page = await studioViewDocument(v);
+    const json = /data-studio-input>([\s\S]*?)<\/script>/.exec(page)![1]!;
+    const digest = /data-snapshot-digest>([0-9a-f]{64})</.exec(page)![1]!;
+    expect(digest).toBe(
+      createHash("sha256").update(json, "utf8").digest("hex"),
+    );
+    expect(digest).not.toBe("9".repeat(64));
+    expect(JSON.parse(json).packs[0].result_sha256).toBe("9".repeat(64));
+    expect(JSON.parse(json).packs[0].bundle_digest).toBeUndefined();
+    expect(page).toContain("result SHA-256 <code>" + "9".repeat(64));
+    expect(await studioViewDocument(JSON.parse(json))).toBe(page);
+  });
+
   it("rebuilt from its embedded JSON is byte-identical", async () => {
     const page = await studioViewDocument(input());
     const json = /data-studio-input>([\s\S]*?)<\/script>/.exec(page)![1]!;
