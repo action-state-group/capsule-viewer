@@ -1360,7 +1360,7 @@ describe("spec 4.3 and 4.4 checks around a later or out_of_scope claim", () => {
     result.claims[1].reason = "capsule-code";
     const refused = refusalOf((await render(result)).node);
     expect(refused).toHaveLength(1);
-    expect(refused[0]).toContain("an out_of_scope claim carries no reason");
+    expect(refused[0]).toContain("an out_of_scope claim must not carry a reason");
   });
 
   it("the SATISFIED refusal names all three verdicts a satisfied claim may carry", async () => {
@@ -1386,14 +1386,14 @@ describe("spec 4.3 and 4.4 checks around a later or out_of_scope claim", () => {
 
 describe("a claim's reason (spec 4.4; #1505)", () => {
   const negatives = [
-    ["neg-reason-uppercase", "claim-3", "is not a lowercase token"],
-    ["neg-reason-trailing-newline", "claim-3", "is not a lowercase token"],
+    ["neg-reason-uppercase", "claim-3", "is not a valid reason token"],
+    ["neg-reason-trailing-newline", "claim-3", "is not a valid reason token"],
     ["neg-reason-list", "claim-3", "reason must be one string token"],
     ["neg-reason-capsule-code-on-satisfied-claim", "claim-2", "reason capsule_signature_did_not_verify is allowed only where sufficiency is not SATISFIED"],
-    ["neg-reason-counterparty-code-on-unavailable-claim", "claim-3", "reason counterparty_leg_signature_did_not_verify is allowed only on a met or not_met claim whose grade is below countersigned"],
-    ["neg-reason-on-countersigned-claim", "claim-1", "reason is allowed only where sufficiency is not SATISFIED, or the verdict is met or not_met and the grade is below countersigned"],
-    ["neg-reason-on-close-claim", "close-1", "a close claim carries no reason"],
-    ["neg-reason-on-out-of-scope-claim", "claim-2", "an out_of_scope claim carries no reason"],
+    ["neg-reason-counterparty-code-on-unavailable-claim", "claim-3", "reason counterparty_leg_signature_did_not_verify is allowed only on a met or not_met claim whose grade is not countersigned"],
+    ["neg-reason-on-countersigned-claim", "claim-1", "reason is allowed only where sufficiency is not SATISFIED, or the verdict is met or not_met and the grade is not countersigned"],
+    ["neg-reason-on-close-claim", "close-1", "a close claim must not carry a reason"],
+    ["neg-reason-on-out-of-scope-claim", "claim-2", "an out_of_scope claim must not carry a reason"],
   ];
   for (const [name, claimId, reason] of negatives) {
     it(`NEGATIVE (vendored): ${name} refuses ${claimId} with its reason and no other claim`, async () => {
@@ -1419,6 +1419,17 @@ describe("a claim's reason (spec 4.4; #1505)", () => {
     const result = clone(fixture("pos-example-org-reason-result.json"));
     result.claims[2].reason = "capsule_signer_not_trusted";
     result.claims[0].reason = "later_revision_reason";
+    expect(refusalOf((await render(result)).node)).toEqual([]);
+  });
+
+  it("refuses an unregistered, grammar-valid token on a SATISFIED countersigned claim, and accepts it on a claim that may carry one", async () => {
+    const result = clone(fixture("pos-example-org-reason-result.json"));
+    result.claims[0].grade = "countersigned";
+    result.claims[0].reason = "later_revision_reason";
+    const refused = refusalOf((await render(result)).node);
+    expect(refused).toHaveLength(1);
+    expect(refused[0]).toContain("reason is allowed only where sufficiency is not SATISFIED");
+    result.claims[0].grade = "witnessed";
     expect(refusalOf((await render(result)).node)).toEqual([]);
   });
 

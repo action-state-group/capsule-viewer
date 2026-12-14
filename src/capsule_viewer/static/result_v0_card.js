@@ -216,6 +216,8 @@
   var REASON_ONLY_WHERE_NOT_SATISFIED = ["capsule_signature_did_not_verify", "capsule_signer_not_trusted"];
   var REASON_ONLY_BELOW_COUNTERSIGNED = ["counterparty_leg_signature_did_not_verify", "counterparty_leg_signer_not_trusted"];
 
+  // These refusal rows are read by a Result's producer or a technical reader,
+  // so they use the spec's own words (token, sufficiency, grade).
   function reasonIssues(claim) {
     var issues = [];
     var reason = claim.reason;
@@ -223,21 +225,21 @@
     if (typeof reason !== "string") {
       issues.push("reason must be one string token, not a list or another value (spec 4.4)");
     } else if (!REASON_TOKEN.test(reason)) {
-      issues.push("reason " + JSON.stringify(reason) + " is not a lowercase token (^[a-z][a-z0-9_]{0,63}$, spec 4.4)");
+      issues.push("reason " + JSON.stringify(reason) + " is not a valid reason token (lowercase letters, digits and underscores, starting with a letter, at most 64 characters: ^[a-z][a-z0-9_]{0,63}$, spec 4.4)");
     }
     if (type !== "requirement") {
-      issues.push("a " + rawTypeText(claim) + " claim carries no reason (only a requirement claim may, spec 4.4)");
+      issues.push("a " + rawTypeText(claim) + " claim must not carry a reason (only a requirement claim may, spec 4.4)");
       return issues;
     }
     if (claim.verdict === "out_of_scope") return issues;
     var unavailable = claim.sufficiency !== "SATISFIED";
     var gradeStoppedShort = (claim.verdict === "met" || claim.verdict === "not_met") && claim.grade !== "countersigned";
     if (!unavailable && !gradeStoppedShort) {
-      issues.push("reason is allowed only where sufficiency is not SATISFIED, or the verdict is met or not_met and the grade is below countersigned (spec 4.4)");
+      issues.push("reason is allowed only where sufficiency is not SATISFIED, or the verdict is met or not_met and the grade is not countersigned (spec 4.4)");
     } else if (REASON_ONLY_WHERE_NOT_SATISFIED.indexOf(reason) !== -1 && !unavailable) {
       issues.push("reason " + reason + " is allowed only where sufficiency is not SATISFIED (spec 4.4)");
     } else if (REASON_ONLY_BELOW_COUNTERSIGNED.indexOf(reason) !== -1 && !gradeStoppedShort) {
-      issues.push("reason " + reason + " is allowed only on a met or not_met claim whose grade is below countersigned (spec 4.4)");
+      issues.push("reason " + reason + " is allowed only on a met or not_met claim whose grade is not countersigned (spec 4.4)");
     }
     return issues;
   }
@@ -287,7 +289,7 @@
     }
     if (claim.verdict === "out_of_scope") {
       if (claim.reason !== undefined) {
-        issues.push("an out_of_scope claim carries no reason (spec 4.4)");
+        issues.push("an out_of_scope claim must not carry a reason (spec 4.4)");
       }
       if (claim.out_of_scope_allowed !== true) {
         issues.push("verdict is out_of_scope but the claim does not carry out_of_scope_allowed: true");
