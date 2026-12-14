@@ -38,9 +38,7 @@ function code(text: string): string {
 export function readKeys(source: string): string[] {
   const text = code(source);
   const keys = new Set<string>();
-  for (const m of text.matchAll(
-    /(w\.p\(\s*)?"(calendar\.[a-z0-9][a-z0-9._-]*)"/gu,
-  )) {
+  for (const m of text.matchAll(/(w\.p\(\s*)?"(calendar\.[a-z0-9._-]*)"/gu)) {
     if (m[1] === undefined) keys.add(m[2]!);
     else {
       keys.add(`${m[2]!}.one`);
@@ -133,14 +131,22 @@ describe("report view wording keys", () => {
     expect(without).toContain("calendar.legend.some");
   });
 
-  it("reads every character the wording key grammar allows", () => {
+  // The whole class: every key go/emitter's wordingKey allows after the
+  // "calendar." prefix (digits, ".", "_", "-" anywhere, also first).
+  it.each([
+    "calendar.day2",
+    "calendar.day_label",
+    "calendar._label",
+    "calendar.-label",
+    "calendar..label",
+    "calendar.0",
+  ])("reads the key %s", (key) => {
     const keys = viewKeys((f) =>
       f === "report-view-render.ts"
-        ? `${readView(f)}\nw.t("calendar.day2"); w.t("calendar.day_label");`
+        ? `${readView(f)}\nw.t("${key}");`
         : readView(f),
     );
-    expect(keys).toContain("calendar.day2");
-    expect(keys).toContain("calendar.day_label");
+    expect(keys).toContain(key);
   });
 
   it("refuses a template of a shape it does not know", () => {
