@@ -595,16 +595,27 @@ holder's own book does not carry.
 - `page: "deals"` (#843, the holder's own page only) draws the owner's deals page
   of section 13, unchanged, from this card instead of from a rows input: one row
   per deal the card counts, plus each deal the holder's record marks `sample`
-  (shown, not counted). The deal's side, outcome line and amount are worded from
-  the card's own term results with the card page's words (a ruling on the other
-  side's term met reads "Ruled: their side's term met" and leaves the deal open; one
-  not met leaves it met on the holder's side); the owner-only deal members
-  `counterparty`, `other_side` (which must cite the deal's own record),
-  `opened_at` with `last_at`, `sample`, and `live` (the holder's own report is ahead of
-  a card that still reads the holder's own term as not due: its own line, "Since this card was signed, your records say: ...", never in the counts) come from the holder's record, never from the
-  card, so `machine.text` carries none of them. A card input without `page` is the card
-  page of this section, unchanged. The page offers no card download (the card page's
-  download is not on section 13's page; whether it should be is a separate decision).
+  (shown, not counted), newest first, ruled deals grouped first. Each row's side,
+  line and amount are worded from the card's own term results with the card
+  page's words, and its result (what the counts, tiles and headline count) is
+  worked out from all of the holder's own term rows, as the rows page's builder
+  did: a final ruling against the holder's term is `ruled_not_met`; a ruling on
+  the other side's term settles that term only (not met: `ruled_for_holder`; met:
+  the deal stays open and the row says "Ruled: their side's term met", with the
+  holder's own term line beneath while that term is still open). A /1 or /2 card
+  with no term rows says its own outcome. A card capsulectl verify did not pass
+  draws the page's failed state and no rows, as the card page does.
+  The owner-only deal members come from the holder's record, never from the card, so
+  `machine.text` carries none of them: `counterparty`; `other_side`, which must cite
+  the deal's own record (its first 16 characters); `opened_at` with `last_at`;
+  `sample`; and `live`, the holder's own report being ahead of a card that still
+  reads the holder's own term as not due, drawn as its own line "Since this card
+  was signed, your records say: ...", never in the counts. The page also takes
+  the rows page's `holder.site`, `holder.demo`, `disputes`, `share` and a
+  `deal_report` check. The page offers the card page's own download button
+  ("Download your private card"), byte for byte from `machine.text` (Sherlock2,
+  #843), so the owner can still save the signed card. A card input without
+  `page` is the card page of this section, unchanged.
 - `machine.text` is the card bundle as capsulectl wrote it, in canonical JSON
   (RFC 8785). `verify` is capsulectl verify's own answer on that bundle. The
   view takes the SHA-256 of `text` and refuses the page unless it is
