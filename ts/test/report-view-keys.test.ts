@@ -38,7 +38,9 @@ function code(text: string): string {
 export function readKeys(source: string): string[] {
   const text = code(source);
   const keys = new Set<string>();
-  for (const m of text.matchAll(/(w\.p\(\s*)?"(calendar\.[a-z.-]+)"/gu)) {
+  for (const m of text.matchAll(
+    /(w\.p\(\s*)?"(calendar\.[a-z0-9][a-z0-9._-]*)"/gu,
+  )) {
     if (m[1] === undefined) keys.add(m[2]!);
     else {
       keys.add(`${m[2]!}.one`);
@@ -52,15 +54,15 @@ export function readKeys(source: string): string[] {
   );
   const domains: [RegExp, () => string[]][] = [
     [
-      /^calendar\.month\.\$\{/u,
+      /^calendar\.month\.\$\{[^}]+\}$/u,
       () => range(12).map((n) => `calendar.month.${n}`),
     ],
     [
-      /^calendar\.weekday\.long\.\$\{/u,
+      /^calendar\.weekday\.long\.\$\{[^}]+\}$/u,
       () => range(7).map((n) => `calendar.weekday.long.${n}`),
     ],
     [
-      /^calendar\.weekday\.\$\{/u,
+      /^calendar\.weekday\.\$\{[^}]+\}$/u,
       () => range(7).map((n) => `calendar.weekday.${n}`),
     ],
     [
@@ -129,6 +131,29 @@ describe("report view wording keys", () => {
     );
     expect(without).not.toContain("calendar.legend.most");
     expect(without).toContain("calendar.legend.some");
+  });
+
+  it("reads every character the wording key grammar allows", () => {
+    const keys = viewKeys((f) =>
+      f === "report-view-render.ts"
+        ? `${readView(f)}\nw.t("calendar.day2"); w.t("calendar.day_label");`
+        : readView(f),
+    );
+    expect(keys).toContain("calendar.day2");
+    expect(keys).toContain("calendar.day_label");
+  });
+
+  it("refuses a template of a shape it does not know", () => {
+    expect(() =>
+      viewKeys((f) =>
+        f === "report-view-render.ts"
+          ? readView(f).replace(
+              "`calendar.weekday.${String(d)}`",
+              "`calendar.weekday.${String(d)}.short`",
+            )
+          : readView(f),
+      ),
+    ).toThrow(/unknown calendar template/u);
   });
 
   it("still reads lane titles as lane.<id>.title", () => {
