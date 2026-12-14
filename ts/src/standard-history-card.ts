@@ -538,7 +538,7 @@ export function dealEntryReadable(deal: unknown, derivation: unknown): boolean {
 
 // SH 11.3 and 11.4: a counted /3 deal's outcome, the first rule that applies, and for a did_not_hold deal whether the
 // holder did not honour a ruling or remedied its unmet rows. Only rows the holder owed can make a deal did_not_hold.
-export function outcomeOf(rows: Json[]): {
+function outcomeOf(rows: Json[]): {
   outcome: string;
   detail: string | null;
 } {

@@ -168,59 +168,47 @@ function refResult(rows: Record<string, unknown>[]): string {
   if (own.length === 0) return "not_evaluable";
   const st = (r: Record<string, unknown>): string => String(r["status"]);
   const ownRuled = own.some((r) => st(r) === "ruled");
-  const ruledOther = rows.filter(
-    (r) => r["owed_by"] !== "holder" && st(r) === "ruled",
-  );
-  if (!ownRuled && ruledOther.some((r) => r["value"] === "not_met"))
+  if (
+    !ownRuled &&
+    rows.some(
+      (r) =>
+        r["owed_by"] !== "holder" &&
+        st(r) === "ruled" &&
+        r["value"] === "not_met",
+    )
+  )
     return "ruled_for_holder";
-  // SH 11.3 over the holder's own rows: an unmet row first, then rows still open, then met.
-  const unmet = own.filter(
-    (r) =>
-      ["agreed", "uncontested", "agreed_so_far", "ruled"].includes(st(r)) &&
-      r["value"] === "not_met",
-  );
-  let out: string;
-  if (own.some((r) => st(r) === "ruled" && r["remedy"] === "not_honoured"))
-    out = "did_not_hold";
-  else if (unmet.some((r) => st(r) !== "agreed_so_far")) out = "did_not_hold";
-  else if (
+  if (
     own.some(
       (r) =>
-        ["in_disagreement", "in_dispute", "no_statement"].includes(st(r)) ||
-        (st(r) === "waiting" && r["value"] === "not_met"),
+        st(r) === "ruled" &&
+        (r["value"] === "not_met" || r["remedy"] === "not_honoured"),
     )
   )
-    out = "undecided";
-  else if (unmet.length > 0) out = "did_not_hold";
-  else if (
+    return "ruled_not_met";
+  if (
+    own.some(
+      (r) =>
+        r["value"] === "not_met" &&
+        ["agreed", "uncontested", "ruled"].includes(st(r)),
+    )
+  )
+    return "not_met";
+  if (
     own.some((r) =>
-      ["not_reached", "not_due", "waiting", "agreed_so_far"].includes(st(r)),
+      [
+        "agreed_so_far",
+        "in_dispute",
+        "in_disagreement",
+        "waiting",
+        "not_due",
+      ].includes(st(r)),
     )
   )
-    out = "undecided";
-  else out = "held";
-  const moving = own.some((r) =>
-    [
-      "agreed_so_far",
-      "in_dispute",
-      "in_disagreement",
-      "waiting",
-      "not_due",
-    ].includes(st(r)),
-  );
-  return out === "held"
-    ? "met"
-    : out === "did_not_hold"
-      ? own.some(
-          (r) =>
-            st(r) === "ruled" &&
-            (r["value"] === "not_met" || r["remedy"] === "not_honoured"),
-        )
-        ? "ruled_not_met"
-        : "not_met"
-      : moving
-        ? "open"
-        : "not_evaluable";
+    return "open";
+  if (own.some((r) => ["no_statement", "not_reached"].includes(st(r))))
+    return "not_evaluable";
+  return "met";
 }
 
 function rowsFrom(values: unknown[]): unknown[] | null {

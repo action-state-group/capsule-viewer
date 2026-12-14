@@ -1,0 +1,253 @@
+// SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
+// The owner's deals page from a card (capsule-viewer#843): every combination the result classifier takes, with the expected
+// result written out by hand, not computed. The rule is the demo page's `_result` (evidencebook-skills demo/ard/pages.py)
+// over each term row the holder owes, SH 11.3's order for several rows, and Sherlock2's ruling on the other side's term:
+// their term ruled not met went the holder's way; ruled met leaves the deal open only while the holder's own term is open,
+// and once it is final the deal takes that result. A holder term that is itself ruled ignores a ruling on the other side's.
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+import { JSDOM } from "jsdom";
+import { jcs } from "@action-state-group/agent-action-capsule";
+import { check } from "./helpers/receipt-anti-hardcode.js";
+import { HISTORY_WORDS, historyAdapter } from "./helpers/history-adapter.js";
+import {
+  historyViewHtml,
+  renderHistoryView,
+  sha256Hex,
+} from "../src/history-view.js";
+
+type Json = Record<string, unknown>;
+const here = dirname(fileURLToPath(import.meta.url));
+const cases = (
+  JSON.parse(
+    readFileSync(
+      join(here, "..", "..", "vectors/history-view/cases.json"),
+      "utf8",
+    ),
+  ) as { cases: Record<string, Json> }
+).cases;
+const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
+
+function withRows(rows: Json[]): Json {
+  const input = { ...clone(cases["card-yours"]!), page: "deals" } as Json;
+  const m = input["machine"] as {
+    text: string;
+    verify: { bundle_digest: string };
+  };
+  const doc = JSON.parse(m.text) as {
+    extensions: Record<string, { deals: { deal: string; rows: Json[] }[] }>;
+  };
+  doc.extensions["x-standard-history/v0"]!.deals.find(
+    (x) => x.deal === "deal-302",
+  )!.rows = rows;
+  m.text = new TextDecoder().decode(jcs(doc));
+  m.verify.bundle_digest = sha256Hex(m.text);
+  return input;
+}
+const resultsOf = (input: Json): string[] => {
+  const div = document.createElement("div");
+  expect(renderHistoryView(input, div)).toBe(true);
+  return [...div.querySelectorAll('[data-history="row"]')]
+    .map((r) => r.getAttribute("data-result") ?? "")
+    .sort();
+};
+const base = resultsOf(
+  withRows([{ owed_by: "holder", status: "agreed", value: "met" }]),
+);
+/** The result of deal-302: the one row result the page has beyond the base page's, else the base's own (met). */
+function resultOf(rows: Json[]): string {
+  const got = resultsOf(withRows(rows));
+  const rest = [...base];
+  const extra: string[] = [];
+  for (const g of got) {
+    const i = rest.indexOf(g);
+    if (i >= 0) rest.splice(i, 1);
+    else extra.push(g);
+  }
+  return extra[0] ?? "met";
+}
+const marksResolve = (rows: Json[]): string[] => {
+  const input = withRows(rows);
+  const region = new JSDOM(historyViewHtml(input)).window.document.body;
+  return check(region, { input }, HISTORY_WORDS, historyAdapter()).map(
+    (p) => `${p.what} @ ${p.at}`,
+  );
+};
+
+type Own = [status: string, value: string | undefined, remedy?: string];
+// [the holder's own row, result alone, with their term ruled met, with their term ruled not met]
+const OWN: [Own, string, string, string][] = [
+  [["agreed", "met"], "met", "met", "ruled_for_holder"],
+  [["agreed", "not_met"], "not_met", "not_met", "ruled_for_holder"],
+  [["uncontested", "met"], "met", "met", "ruled_for_holder"],
+  [["uncontested", "not_met"], "not_met", "not_met", "ruled_for_holder"],
+  [["agreed_so_far", "met"], "open", "open", "ruled_for_holder"],
+  [["agreed_so_far", "not_met"], "open", "open", "ruled_for_holder"],
+  [["waiting", undefined], "open", "open", "ruled_for_holder"],
+  [["waiting", "not_met"], "open", "open", "ruled_for_holder"],
+  [["in_dispute", undefined], "open", "open", "ruled_for_holder"],
+  [["in_disagreement", undefined], "open", "open", "ruled_for_holder"],
+  [["not_due", undefined], "open", "open", "ruled_for_holder"],
+  [
+    ["no_statement", undefined],
+    "not_evaluable",
+    "not_evaluable",
+    "ruled_for_holder",
+  ],
+  [
+    ["not_reached", undefined],
+    "not_evaluable",
+    "not_evaluable",
+    "ruled_for_holder",
+  ],
+  // a holder term that is ruled keeps its own result whatever is ruled on the other side
+  [["ruled", "met"], "met", "met", "met"],
+  [["ruled", "not_met"], "ruled_not_met", "ruled_not_met", "ruled_not_met"],
+  [
+    ["ruled", "met", "not_honoured"],
+    "ruled_not_met",
+    "ruled_not_met",
+    "ruled_not_met",
+  ],
+];
+const row = (o: Own): Json => ({
+  owed_by: "holder",
+  status: o[0],
+  ...(o[1] === undefined ? {} : { value: o[1] }),
+  ...(o[2] === undefined ? {} : { remedy: o[2] }),
+});
+const theirs = (status: string, value?: string): Json => ({
+  owed_by: "counterparty",
+  status,
+  ...(value === undefined ? {} : { value }),
+});
+
+describe("the owner page's result, every combination (#843)", () => {
+  it.each(OWN)("the holder's own row %j alone says %s", (o, alone) => {
+    expect(resultOf([row(o)])).toBe(alone);
+  });
+
+  it.each(OWN)(
+    "the holder's own row %j beside their term ruled met: %#",
+    (o, _a, met) => {
+      expect(resultOf([row(o), theirs("ruled", "met")])).toBe(met);
+      expect(resultOf([theirs("ruled", "met"), row(o)])).toBe(met);
+    },
+  );
+
+  it.each(OWN)(
+    "the holder's own row %j beside their term ruled not met: %#",
+    (o, _a, _m, notMet) => {
+      expect(resultOf([row(o), theirs("ruled", "not_met")])).toBe(notMet);
+    },
+  );
+
+  it.each(OWN)("their term not ruled changes nothing (%j): %#", (o, alone) => {
+    for (const t of [
+      theirs("agreed", "met"),
+      theirs("agreed", "not_met"),
+      theirs("in_dispute"),
+      theirs("not_due"),
+      theirs("no_statement"),
+    ])
+      expect(resultOf([row(o), t])).toBe(alone);
+  });
+
+  it("several rows of the holder's own go in SH 11.3's order: a final unmet row first, then a row still open, then one not judged, else met", () => {
+    const r = (...o: Own[]) => resultOf(o.map(row));
+    // a final unmet row beats an open one and a met one, whatever the order
+    expect(r(["agreed", "met"], ["agreed", "not_met"])).toBe("not_met");
+    expect(r(["agreed", "not_met"], ["in_dispute", undefined])).toBe("not_met");
+    expect(r(["in_dispute", undefined], ["agreed", "not_met"])).toBe("not_met");
+    expect(r(["ruled", "met"], ["agreed", "not_met"])).toBe("not_met");
+    expect(r(["ruled", "not_met"], ["agreed", "met"])).toBe("ruled_not_met");
+    // an open row beats a met one and one not judged
+    expect(r(["agreed", "met"], ["not_due", undefined])).toBe("open");
+    expect(r(["no_statement", undefined], ["in_dispute", undefined])).toBe(
+      "open",
+    );
+    expect(r(["agreed_so_far", "not_met"], ["agreed", "met"])).toBe("open");
+    // one not judged beats a met one
+    expect(r(["agreed", "met"], ["no_statement", undefined])).toBe(
+      "not_evaluable",
+    );
+    expect(r(["not_reached", undefined], ["agreed", "met"])).toBe(
+      "not_evaluable",
+    );
+    expect(r(["agreed", "met"], ["uncontested", "met"])).toBe("met");
+    // both of the holder's rows ruled: the other side's ruling is ignored
+    expect(
+      resultOf([
+        row(["ruled", "met"]),
+        row(["ruled", "met"]),
+        theirs("ruled", "not_met"),
+      ]),
+    ).toBe("met");
+    // two rulings on the other side, in either order, give the same result
+    expect(
+      resultOf([
+        row(["not_due", undefined]),
+        theirs("ruled", "met"),
+        theirs("ruled", "not_met"),
+      ]),
+    ).toBe("ruled_for_holder");
+    expect(
+      resultOf([
+        theirs("ruled", "not_met"),
+        theirs("ruled", "met"),
+        row(["not_due", undefined]),
+      ]),
+    ).toBe("ruled_for_holder");
+  });
+
+  it("a deal with no row of the holder's own cannot be judged", () => {
+    expect(resultOf([theirs("agreed", "met")])).toBe("not_evaluable");
+    expect(resultOf([theirs("ruled", "met")])).toBe("not_evaluable");
+  });
+
+  it("the ruled-met line and the holder's own line are said as the ruling says", () => {
+    const text = (rows: Json[]): { all: string; term: string | undefined } => {
+      const div = document.createElement("div");
+      renderHistoryView(withRows(rows), div);
+      return {
+        all: div.textContent ?? "",
+        term: div.querySelector("[data-term]")?.textContent ?? undefined,
+      };
+    };
+    // the holder's own term open: their ruling and, beneath it, the holder's own line
+    const open = text([row(["not_due", undefined]), theirs("ruled", "met")]);
+    expect(open.all).toContain("Ruled: their side's term met");
+    expect(open.term).toBe("Nothing is due yet");
+    // the holder's own term final: their ruling, no line beneath
+    for (const o of [
+      ["agreed", "met"],
+      ["agreed", "not_met"],
+    ] as Own[]) {
+      const f = text([row(o), theirs("ruled", "met")]);
+      expect(f.all).toContain("Ruled: their side's term met");
+      expect(f.term).toBeUndefined();
+    }
+    // an adverse ruling on the holder's own term keeps their ruling beside it
+    const adverse = text([row(["ruled", "not_met"]), theirs("ruled", "met")]);
+    expect(adverse.all).toContain("Ruled: your side's term not met");
+    expect(adverse.all).toContain("Ruled: their side's term met");
+    // a holder term that cannot be judged keeps their ruling too
+    expect(
+      text([row(["no_statement", undefined]), theirs("ruled", "met")]).all,
+    ).toContain("Ruled: their side's term met");
+  });
+
+  it("every page of these combinations has marks that resolve against the input", () => {
+    for (const [o] of OWN)
+      for (const t of [
+        [],
+        [theirs("ruled", "met")],
+        [theirs("ruled", "not_met")],
+        [theirs("agreed", "met")],
+      ])
+        expect(marksResolve([row(o), ...t])).toEqual([]);
+  });
+});

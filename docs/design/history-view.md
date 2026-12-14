@@ -598,8 +598,13 @@ holder's own book does not carry.
   (shown, not counted), newest first, ruled deals grouped first. Each row's side,
   line and amount are worded from the card's own term results with the card
   page's words, and its result (what the counts, tiles and headline count) is
-  worked out from the holder's own term rows by the card's own rule (SH 11.3: an
-  unmet row first, then rows still open, then met), whatever their order. A
+  worked out from the holder's own term rows as the demo page's `_result` says
+  it, in SH 11.3's order whatever the rows' order: a final unmet row first
+  (agreed or uncontested not met, ruled not met, a remedy not honoured), then a
+  row still open (`agreed_so_far`, `in_dispute`, `in_disagreement`, `waiting`,
+  `not_due`), then one nobody has spoken to or that is not reached (cannot be
+  judged), else met. `ts/test/history-view-card-owner-result.test.ts` lists every
+  combination with its result written out. A
   ruling on the other side's term settles that term only: not met is
   `ruled_for_holder`; met leaves the deal open only while the holder's own term
   is open (the holder's own line stays beneath "Ruled: their side's term met"),

@@ -40,7 +40,6 @@ import {
   checkCard,
   dealCounted,
   dealLeftOutBy,
-  outcomeOf,
   StandardHistoryInputError,
 } from "./standard-history-card.js";
 
@@ -2198,12 +2197,21 @@ function cardRowLine(
 }
 
 /**
- * The holder's own side of a deal (#681). The holder's own term rows say it as SH 11.3 does for the card's own tally
- * (`outcomeOf`, one rule for every card page): unmet comes first, then rows still open, then met. A ruling on the other
- * side's term settles that term, not the holder's own (Sherlock2, #843): not met went the holder's way (`ruled_for_holder`);
- * met leaves the deal open only while the holder's own term is open, and once it is final the deal takes that result, the
- * row still saying "Ruled: their side's term met". A deal with no term results (a /1 or /2 card) says the card's outcome.
+ * The holder's own side of a deal (#681), as the demo page's `_result` says it (evidencebook-skills pages.py), read over every
+ * term row the holder owes: a final unmet row (agreed or uncontested not met, ruled not met, a remedy not honoured) comes
+ * first, then a row still open to dispute (`agreed_so_far`, `in_dispute`, `in_disagreement`, `waiting`, `not_due`), then a
+ * row nobody has spoken to or that is not reached (cannot be judged), else met. A ruling on the other side's term settles that
+ * term, not the holder's own (Sherlock2, #843): not met went the holder's way (`ruled_for_holder`); met leaves the deal open
+ * only while the holder's own term is open, and once it is final the deal takes that result. A holder term already ruled
+ * ignores a ruling on the other side's. A deal with no term results (a /1 or /2 card) says the card's outcome.
  */
+const OPEN_STATUSES = [
+  "agreed_so_far",
+  "in_dispute",
+  "in_disagreement",
+  "waiting",
+  "not_due",
+];
 function cardResult(d: CardDeal): {
   readonly result: DealResult;
   readonly otherRuledMet: boolean;
@@ -2228,43 +2236,35 @@ function cardResult(d: CardDeal): {
   if (own.length === 0)
     return { result: "not_evaluable", otherRuledMet: false, ownOpen: false };
   const ownRuled = own.some((x) => x.status === "ruled");
-  const base = outcomeOf(
-    own.map((x) => ({
-      owed_by: "holder",
-      status: x.status,
-      ...(x.value === undefined ? {} : { value: x.value }),
-      ...(x.remedy === undefined ? {} : { remedy: x.remedy }),
-    })),
-  ).outcome;
-  const ownOpen = base === "undecided";
   const others = t.filter((x) => !x.holder && x.status === "ruled");
+  const ruledAgainst = own.some(
+    (x) =>
+      x.status === "ruled" &&
+      (x.value === "not_met" || x.remedy === "not_honoured"),
+  );
+  const finalUnmet = own.some(
+    (x) =>
+      x.value === "not_met" &&
+      (x.status === "agreed" ||
+        x.status === "uncontested" ||
+        x.status === "ruled"),
+  );
+  const ownOpen = own.some((x) => OPEN_STATUSES.includes(x.status));
+  const otherRuledMet = others.some((x) => x.value === "met");
   if (!ownRuled && others.some((x) => x.value === "not_met"))
     return { result: "ruled_for_holder", otherRuledMet: false, ownOpen };
-  // The row says their ruling whatever the holder's own side did; it only keeps the deal open while the holder's term is.
-  const otherRuledMet = others.some((x) => x.value === "met");
-  // SH 11.3's undecided is "open" only for rows that are still moving; a term nobody has spoken to (no_statement) or that has
-  // not come due (not_reached) cannot be judged (the demo's _OPEN, evidencebook-skills pages.py:107).
-  const moving = own.some((x) =>
-    [
-      "agreed_so_far",
-      "in_dispute",
-      "in_disagreement",
-      "waiting",
-      "not_due",
-    ].includes(x.status),
-  );
-  const result: DealResult =
-    base === "held"
-      ? "met"
-      : base === "did_not_hold"
-        ? own.some((x) => x.status === "ruled" && x.value === "not_met") ||
-          own.some((x) => x.status === "ruled" && x.remedy === "not_honoured")
-          ? "ruled_not_met"
-          : "not_met"
-        : moving
-          ? "open"
-          : "not_evaluable";
-  return { result, otherRuledMet, ownOpen };
+  const result: DealResult = ruledAgainst
+    ? "ruled_not_met"
+    : finalUnmet
+      ? "not_met"
+      : ownOpen
+        ? "open"
+        : own.some(
+              (x) => x.status === "no_statement" || x.status === "not_reached",
+            )
+          ? "not_evaluable"
+          : "met";
+  return { result, otherRuledMet, ownOpen: ownOpen && !finalUnmet };
 }
 
 /** The card still reads the holder's own term as not yet due, the one case a later report of the holder's own can add to. */
