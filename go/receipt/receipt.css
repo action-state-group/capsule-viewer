@@ -122,12 +122,9 @@
 /* The v15 section (#693) on the receipt's own tokens, so its muted text, panels and rules follow the page's scheme. */
 [data-receipt-module] [data-technical-details] { --l3-muted: var(--cv-color-text-muted); --l3-sunken: var(--cv-color-surface-sunken); --l3-line: var(--cv-color-border); }
 /* The section's headings are #8e8e93 (about 3.3:1 on white) in its own rule and, on a report page, in its --td-label token, so on the
-   receipt's light page they take the muted ink; the dark value stays the report page's #c2cad1 (#1495). Not var(--l3-muted), which is
-   the receipt's own token, not the section's. --td-label is set on the heading itself, which beats the value the report page sets on the section. */
-[data-receipt-module] [data-technical-details] h3.td-h, html [data-receipt-module] [data-technical-details] .cv-record-body :is(h4, h5) { --td-label: #5a6873; color: #5a6873; }
-@supports (color: light-dark(#000, #fff)) {
-  [data-receipt-module] [data-technical-details] h3.td-h, html [data-receipt-module] [data-technical-details] .cv-record-body :is(h4, h5) { --td-label: light-dark(#5a6873, #c2cad1); color: light-dark(#5a6873, #c2cad1); }
-}
+   receipt they take the receipt's muted ink: #5a6873 on a light page, and the #c2cad1 the report page already gives them in dark (#1495).
+   --td-label is set on the heading itself, which beats the value the report page sets on the section. */
+[data-receipt-module] [data-technical-details] h3.td-h, html [data-receipt-module] [data-technical-details] .cv-record-body :is(h4, h5) { --td-label: var(--cv-color-text-muted); color: var(--cv-color-text-muted); }
 /* The deal's own parts of the shared v15 section (#693): the three-column records table and the term rows. */
 /* The provider's file name is its record's 64-character id: its command scrolls rather than splitting the name (#1170). */
 [data-receipt-module="capsuleviewer.receipt.provider/v0"] [data-technical-details] .cv-rcpt-check { grid-template-columns: minmax(0,1fr); }
