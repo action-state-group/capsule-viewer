@@ -228,7 +228,7 @@
       issues.push("reason " + JSON.stringify(reason) + " is not a valid reason token (lowercase letters, digits and underscores, starting with a letter, at most 64 characters: ^[a-z][a-z0-9_]{0,63}$, spec 4.4)");
     }
     if (type !== "requirement") {
-      issues.push("a " + rawTypeText(claim) + " claim must not carry a reason (only a requirement claim may, spec 4.4)");
+      issues.push("a claim of type " + JSON.stringify(claim.type) + " must not carry a reason (only a requirement claim may, spec 4.4)");
       return issues;
     }
     if (claim.verdict === "out_of_scope") return issues;
@@ -237,9 +237,9 @@
     if (!unavailable && !gradeStoppedShort) {
       issues.push("reason is allowed only where sufficiency is not SATISFIED, or the verdict is met or not_met and the grade is not countersigned (spec 4.4)");
     } else if (REASON_ONLY_WHERE_NOT_SATISFIED.indexOf(reason) !== -1 && !unavailable) {
-      issues.push("reason " + reason + " is allowed only where sufficiency is not SATISFIED (spec 4.4)");
+      issues.push("reason " + JSON.stringify(reason) + " is allowed only where sufficiency is not SATISFIED (spec 4.4)");
     } else if (REASON_ONLY_BELOW_COUNTERSIGNED.indexOf(reason) !== -1 && !gradeStoppedShort) {
-      issues.push("reason " + reason + " is allowed only on a met or not_met claim whose grade is not countersigned (spec 4.4)");
+      issues.push("reason " + JSON.stringify(reason) + " is allowed only on a met or not_met claim whose grade is not countersigned (spec 4.4)");
     }
     return issues;
   }

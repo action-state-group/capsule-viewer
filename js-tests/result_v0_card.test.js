@@ -1389,10 +1389,10 @@ describe("a claim's reason (spec 4.4; #1505)", () => {
     ["neg-reason-uppercase", "claim-3", "is not a valid reason token"],
     ["neg-reason-trailing-newline", "claim-3", "is not a valid reason token"],
     ["neg-reason-list", "claim-3", "reason must be one string token"],
-    ["neg-reason-capsule-code-on-satisfied-claim", "claim-2", "reason capsule_signature_did_not_verify is allowed only where sufficiency is not SATISFIED"],
-    ["neg-reason-counterparty-code-on-unavailable-claim", "claim-3", "reason counterparty_leg_signature_did_not_verify is allowed only on a met or not_met claim whose grade is not countersigned"],
+    ["neg-reason-capsule-code-on-satisfied-claim", "claim-2", 'reason "capsule_signature_did_not_verify" is allowed only where sufficiency is not SATISFIED'],
+    ["neg-reason-counterparty-code-on-unavailable-claim", "claim-3", 'reason "counterparty_leg_signature_did_not_verify" is allowed only on a met or not_met claim whose grade is not countersigned'],
     ["neg-reason-on-countersigned-claim", "claim-1", "reason is allowed only where sufficiency is not SATISFIED, or the verdict is met or not_met and the grade is not countersigned"],
-    ["neg-reason-on-close-claim", "close-1", "a close claim must not carry a reason"],
+    ["neg-reason-on-close-claim", "close-1", 'a claim of type "close" must not carry a reason'],
     ["neg-reason-on-out-of-scope-claim", "claim-2", "an out_of_scope claim must not carry a reason"],
   ];
   for (const [name, claimId, reason] of negatives) {
