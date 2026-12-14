@@ -2264,7 +2264,11 @@ function cardResult(d: CardDeal): {
             )
           ? "not_evaluable"
           : "met";
-  return { result, otherRuledMet, ownOpen: ownOpen && !finalUnmet };
+  return {
+    result,
+    otherRuledMet,
+    ownOpen: ownOpen && !finalUnmet && !ruledAgainst,
+  };
 }
 
 /** The card still reads the holder's own term as not yet due, the one case a later report of the holder's own can add to. */
@@ -2337,21 +2341,26 @@ function cardOwnerPage(f: {
     const own = d.terms?.filter((t) => t.holder) ?? [];
     // An adverse ruling on the holder's own term (not met, or a remedy not honoured) says the main line, whatever the order of
     // the term rows or a ruling on the other side's; the other side's ruling is said beside it.
-    const { line } = cardRowLine(
-      result === "ruled_not_met"
-        ? {
-            ...d,
-            terms: own.map((t) =>
-              t.status === "ruled" && t.remedy === "not_honoured"
-                ? { ...t, value: "not_met" }
-                : t,
-            ),
-          }
-        : d,
+    const base = cardRowLine(
+      result === "ruled_not_met" ? { ...d, terms: own } : d,
       x?.settle !== undefined,
       say,
       result === "ruled_not_met" ? "holder_rows" : "rows",
     );
+    // A ruling that held the term met with a remedy not honoured says both: the ruling as given, then the remedy.
+    const metNotHonoured = own.find(
+      (t) =>
+        t.status === "ruled" &&
+        t.value === "met" &&
+        t.remedy === "not_honoured",
+    );
+    const line =
+      result === "ruled_not_met" &&
+      metNotHonoured !== undefined &&
+      !own.some((t) => t.status === "ruled" && t.value === "not_met")
+        ? say("card.row.ruled.met", { term: say("card.term.yours") }) +
+          say("card.row.remedy.not_honoured")
+        : base.line;
     const amount = x?.amount ?? d.amount;
     const exact = x?.amount !== undefined || d.terms === undefined;
     const record = d.id.slice(0, 16);
