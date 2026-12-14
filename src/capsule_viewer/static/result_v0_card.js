@@ -502,10 +502,10 @@
     var dated = claims.some(function (c) { return c && typeof c === "object" && c.applies_from !== undefined; });
     var shown = function (v) { return v === null || v === undefined ? "(not a valid date)" : String(v); };
     if (info.stated !== undefined) {
-      lines.push("As-of date: " + shown(isCalendarDate(info.stated) ? info.stated : null) + " (applicability_as_of, the producer's statement; not verified here)");
-      lines.push("Result generated (UTC date): " + shown(info.generated));
+      lines.push("As-of date: " + shown(isCalendarDate(info.stated) ? info.stated : null) + " (the producer's statement; not verified here)");
+      lines.push("Result generated (UTC date): " + shown(info.generated) + " (as the Result states it; not verified here)");
     } else if (dated) {
-      lines.push("As-of date: " + shown(info.asOf) + " (the UTC date the Result was generated)");
+      lines.push("As-of date: " + shown(info.asOf) + " (the Result's own generated date, as it states it; not verified here)");
     }
     return lines;
   }
@@ -941,7 +941,7 @@
         helpers.el(
           "div",
           "rv0-later",
-          "applies from " + claim.applies_from + ", after the as-of date " + laterAsOf + ": not yet in force, so this verdict is readiness and is in no bucket or count"
+          "Applies from " + claim.applies_from + ", which is after the as-of date " + laterAsOf + ", so it is not yet in force. It is shown for readiness only and is not counted."
         )
       );
     }
