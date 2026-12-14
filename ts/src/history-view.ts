@@ -5577,6 +5577,124 @@ export function buildHistoryView(
   }
 
   if (r.reasons.length > 0) return { ok: false, reasons: r.reasons };
+  return drawRowsPage({
+    input,
+    words,
+    surface,
+    reader,
+    isNode,
+    node,
+    name,
+    site,
+    siteDemo,
+    disputes,
+    shareHref,
+    audienceKind,
+    audienceFor,
+    built,
+    where,
+    checkedBy,
+    drawnWhere,
+    outcome,
+    refusedReason,
+    picked,
+    statedCoverage,
+    producer,
+    rows,
+    chain,
+    rowsShared,
+    checks,
+    periods,
+    sharing,
+    directory,
+    period,
+    options,
+  });
+}
+
+/** What buildHistoryView read from a rows input, and what the owner deals page (section 13) draws from. */
+interface RowsPageParts {
+  readonly input: unknown;
+  readonly words: Record<string, string>;
+  readonly surface: "neutral" | "product";
+  readonly reader: "owner" | "recipient";
+  readonly isNode: boolean;
+  readonly node: string | undefined;
+  readonly name: string | undefined;
+  readonly site: string | undefined;
+  readonly siteDemo: boolean | undefined;
+  readonly disputes: { open: number; decided: number } | undefined;
+  readonly shareHref: string | undefined;
+  readonly audienceKind: "private" | "shared" | "anyone";
+  readonly audienceFor: string | undefined;
+  readonly built: Instant;
+  readonly where: "page" | "builder";
+  readonly checkedBy: string;
+  readonly drawnWhere: "page" | "builder";
+  readonly outcome: "answered" | "refused" | "unreadable";
+  readonly refusedReason: string | undefined;
+  readonly picked: boolean;
+  readonly statedCoverage: "holder_selected" | undefined;
+  readonly producer: string | undefined;
+  readonly rows: ReadDeal[];
+  readonly chain: ReadChain | undefined;
+  readonly rowsShared: boolean;
+  readonly checks: {
+    id: string;
+    status: CheckStatus;
+    implied?: true;
+    ranBy?: string;
+    ranAt?: Instant;
+  }[];
+  readonly periods: {
+    from: Instant;
+    to: Instant;
+    cells: { what: string; value: string | undefined; at: string }[];
+  }[];
+  readonly sharing: HistorySharing | undefined;
+  readonly directory: string | undefined;
+  readonly period: { from: Instant; to: Instant } | undefined;
+  readonly options: { readonly static?: boolean };
+}
+
+function drawRowsPage(
+  p: RowsPageParts,
+):
+  | { readonly ok: true; readonly tree: HistoryElement }
+  | { readonly ok: false; readonly reasons: readonly string[] } {
+  const {
+    input,
+    words,
+    surface,
+    reader,
+    isNode,
+    node,
+    name,
+    site,
+    siteDemo,
+    disputes,
+    shareHref,
+    audienceKind,
+    audienceFor,
+    built,
+    where,
+    checkedBy,
+    drawnWhere,
+    outcome,
+    refusedReason,
+    picked,
+    statedCoverage,
+    producer,
+    rows,
+    chain,
+    rowsShared,
+    checks,
+    periods,
+    sharing,
+    directory,
+    period,
+    options,
+  } = p;
 
   const say = (
     key: string,
