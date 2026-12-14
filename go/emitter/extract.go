@@ -27,7 +27,8 @@ const (
 )
 
 // ExtractBundle returns the Evidence Bundle JSON a full built page embeds,
-// as the exact bytes the page carries (so integers keep their digits).
+// as the text the page's script element holds (so integers keep their digits;
+// an HTML parser reads a CR or CRLF in that text as LF, as a browser does).
 //
 // It extracts and verifies nothing: the bytes are valid JSON and no more, and
 // a caller must verify the bundle itself before it relies on it. It never
@@ -42,6 +43,12 @@ const (
 // `window.__BUNDLE__ = <json>;`. A document without a doctype, such as an
 // embedded fragment (the EmbeddedHostAttribute snippet), is refused: the
 // function reads whole built pages only.
+//
+// It reads pages this package's shells build, not any HTML: a loader script
+// with an attribute, one inside a template, or one in the SVG or MathML
+// namespace is not the loader, and markup the parser cannot continue past
+// (an SVG foreignObject holding a template, say) refuses the page. Every such
+// case fails closed with ErrNoBundle, never with another page's bundle.
 func ExtractBundle(page []byte) ([]byte, error) {
 	if !hasDoctype(page) {
 		return nil, fmt.Errorf("%w: not a built page", ErrNoBundle)
@@ -53,7 +60,15 @@ func ExtractBundle(page []byte) ([]byte, error) {
 	var loader, legacy *html.Node
 	var walk func(*html.Node)
 	walk = func(n *html.Node) {
-		if n.Type == html.ElementNode && n.DataAtom == atom.Script && !hasAttr(n, "src") && !hasAttr(n, "type") {
+		// Inert content is not the page: a template's contents, and anything in
+		// the SVG or MathML namespace, never run as the shell's loader.
+		if n.Type == html.ElementNode && n.DataAtom == atom.Template {
+			return
+		}
+		// The shell writes its loader (and the pre-0.4.0 form) with no
+		// attribute at all, so a script carrying any (nomodule, type, src,
+		// defer ...) is not read as one.
+		if n.Type == html.ElementNode && n.DataAtom == atom.Script && n.Namespace == "" && len(n.Attr) == 0 {
 			text := scriptText(n)
 			switch trimmed := strings.TrimSpace(text); {
 			case loader == nil && trimmed == bundleLoaderBody:
@@ -72,7 +87,7 @@ func ExtractBundle(page []byte) ([]byte, error) {
 		for prev != nil && prev.Type != html.ElementNode {
 			prev = prev.PrevSibling
 		}
-		if prev == nil || prev.DataAtom != atom.Script || !strings.EqualFold(attr(prev, "type"), "application/json") {
+		if prev == nil || prev.DataAtom != atom.Script || prev.Namespace != "" || !strings.EqualFold(attr(prev, "type"), "application/json") {
 			return nil, fmt.Errorf("%w: no JSON data element before its loader", ErrNoBundle)
 		}
 		return validJSON(scriptText(prev))

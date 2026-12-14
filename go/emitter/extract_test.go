@@ -98,6 +98,11 @@ func TestExtractBundleReadsTheLoadersPreviousElementLikeABrowser(t *testing.T) {
 		"data-type is not type":     {"<!doctype html><script data-type=\"application/json\">" + extractJSON + "</script>" + extractLoader, false},
 		"type with a suffix":        {"<!doctype html><script type=application/jsonx>" + extractJSON + "</script>" + extractLoader, false},
 		"spaces around equals":      {"<!doctype html><script type = \"application/json\">" + extractJSON + "</script>" + extractLoader, true},
+		"template decoy first":      {"<!doctype html><template>" + decoy + extractLoader + "</template>" + data + extractLoader, true},
+		"math decoy first":          {"<!doctype html><math><script type=\"application/json\">{\"decoy\":true}</script><script>" + bundleLoaderBody + "</script></math>" + data + extractLoader, true},
+		"nomodule loader first":     {"<!doctype html>" + decoy + "<script nomodule>" + bundleLoaderBody + "</script>" + data + extractLoader, true},
+		"empty type loader":         {"<!doctype html>" + data + "<script type>" + bundleLoaderBody + "</script>", false},
+		"foreignObject template":    {"<!doctype html><svg><foreignObject><template></template></foreignObject></svg>" + data + extractLoader, false},
 		"type in another case":      {"<!doctype html><script type=\"Application/JSON\">" + extractJSON + "</script>" + extractLoader, true},
 	}
 	for name, c := range cases {
@@ -109,6 +114,13 @@ func TestExtractBundleReadsTheLoadersPreviousElementLikeABrowser(t *testing.T) {
 			require.ErrorIs(t, err, ErrNoBundle, name)
 		}
 	}
+}
+
+func TestExtractBundleReadsCRLFAsTheParserDoes(t *testing.T) {
+	page := "<!doctype html><script type=\"application/json\">\r\n" + extractJSON + "\r\n</script>" + extractLoader
+	got, err := ExtractBundle([]byte(page))
+	require.NoError(t, err)
+	require.Equal(t, "\n"+extractJSON+"\n", string(got))
 }
 
 func TestExtractBundleBeforeZeroPointFour(t *testing.T) {
