@@ -65,6 +65,21 @@ describe("the Countersigned exemption", () => {
   });
 });
 
+describe("the trust statement follows the witness slot's own answer (Sherlock2 u389)", () => {
+  // The chain's checks all pass, but its witness answer was withheld: the statement must say this page did not check
+  // the witness, never that one is reported (the chain row's state is not a witness state).
+  it("a withheld witness answer reads 'did not check whether a witness vouched'", () => {
+    const input = vectors.cases["mesh-service-history"]!;
+    const statement = textOf(
+      historyViewHtml(input, overlayFor("mesh-service-history")),
+    );
+    expect(statement).toContain(
+      "This page did not check whether a witness vouched for this log",
+    );
+    expect(statement).not.toContain("A witness is reported for this log");
+  });
+});
+
 describe("the History view's vectors", () => {
   if (write) mkdirSync(goldens, { recursive: true });
   for (const [name, input] of Object.entries(vectors.cases)) {

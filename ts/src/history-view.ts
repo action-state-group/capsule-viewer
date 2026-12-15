@@ -5518,6 +5518,16 @@ function witnessStatement(state: string | undefined): string {
   return "trust.statement.no_witness";
 }
 
+/** The witness slot's answers on a deals page, read as the trust statement's state (see witnessStatement). */
+function witnessSlot(
+  states: readonly (string | undefined)[],
+  ranHere: boolean,
+): string | undefined {
+  if (!ranHere && states.includes("passed")) return "reported";
+  if (states.includes("not_checked")) return "not-checked";
+  return undefined;
+}
+
 /** One piece of a card's counts line: a pack key and the numbers its words hold. */
 interface CountsPart {
   readonly key: string;
@@ -7377,17 +7387,15 @@ function drawRowsPage(
                 : witnessedInPart
                   ? "trust.statement.partial_witness"
                   : witnessStatement(
-                      // An answer this page only passes on (its verifier's, not its own run) is reported (#1488 V4).
-                      (chain?.witness.state === "passed" ||
-                        rows.some((x) => x.witness.state === "passed")) &&
-                        !ranHere
-                        ? "reported"
-                        : trustRows.find(
-                            (r) =>
-                              r.id === "witnessed" ||
-                              r.id === "witness" ||
-                              r.id === "chain",
-                          )?.state,
+                      // The witness slot's own answer (chain or a row), never another check's row: an answer this page only
+                      // passes on (its verifier's, not its own run) is reported, one withheld is not checked (#1488 V4).
+                      witnessSlot(
+                        [
+                          chain?.witness.state,
+                          ...rows.map((x) => x.witness.state),
+                        ],
+                        ranHere,
+                      ),
                     ),
           ),
         );
