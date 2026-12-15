@@ -35,6 +35,16 @@ describe("plainTime: one fixed form, the zone named by the caller", () => {
       "2026-01-01 00:05:09 UTC",
     );
   });
+  it("keeps four digits of year and refuses a year that has not", () => {
+    expect(plainTime(Date.UTC(2026, 0, 1), "Pacific/Kiritimati")).toBe(
+      "2026-01-01 14:00:00 GMT+14",
+    );
+    expect(() => plainTime(-62135596800000, "UTC")).toThrow(RangeError);
+    expect(() => plainTime(253402300800000, "UTC")).toThrow(RangeError);
+    expect(plainTime(Date.UTC(1000, 0, 2), "UTC")).toBe(
+      "1000-01-02 00:00:00 UTC",
+    );
+  });
   it("refuses an unknown zone or a non-time, never the machine's zone", () => {
     expect(() => plainTime(ms, "Nowhere/Land")).toThrow();
     expect(() => plainTime(Number.NaN, "UTC")).toThrow(RangeError);
@@ -129,6 +139,34 @@ describe("the command", () => {
         "2026-11-25T18:16:32+01:00",
       ]),
     ).toBe("2026-11-25 17:16:32 UTC");
+  });
+  it("is strict about every input", async () => {
+    const bad = (a: string[]) => expect(run(a)).rejects.toThrow();
+    await bad(["time", "--zone", "UTC"]);
+    await bad(["time", "--zone", "UTC", "--ms", ""]);
+    await bad(["time", "--zone", "UTC", "--ms", "1.5"]);
+    await bad([
+      "time",
+      "--zone",
+      "UTC",
+      "--ms",
+      "0",
+      "--iso",
+      "2026-11-25T18:16:32Z",
+    ]);
+    await bad(["time", "--zone", "UTC", "--iso", "2026-02-30T00:00:00Z"]);
+    await bad(["time", "--zone", "UTC", "--iso", "2026-11-25 18:16:32Z"]);
+    await bad([
+      "counts",
+      "--reader",
+      "owner",
+      "--of",
+      "9007199254740993",
+      "--not-met",
+      "0",
+      "--open",
+      "0",
+    ]);
   });
   it("refuses a bad call with its usage", async () => {
     await expect(run(["nope"])).rejects.toThrow(/usage/);

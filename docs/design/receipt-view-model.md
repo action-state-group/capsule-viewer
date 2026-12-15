@@ -353,7 +353,7 @@ made to send. Sherlock2 confirmed this (Buzz 96da7920, ops ff15d23f).
 
 What the page shows when the demo gives it the statuses of Steven's run (the seller states only its delivery row, the buyer
 states nothing before Received or a dispute, so the report's payment row reads `not_due` or `waiting`): a payment the copy
-records as settled reads "Payment recorded" whatever the row says; with nobody having said, the headline reads "Neither side has
+records as settled reads "Payment recorded" whatever the row says, unless the other side called the term not met (section 10); with nobody having said, the headline reads "Neither side has
 said yet whether the other terms were met"; a payment with no settled leg in the copy keeps the row's own word.
 
 ## 10. Words a host can print (#845)

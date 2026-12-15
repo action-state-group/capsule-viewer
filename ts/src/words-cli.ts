@@ -45,10 +45,46 @@ const need = (named: Map<string, string>, name: string): string => {
   if (v === undefined) throw new Error(`--${name} is required`);
   return v;
 };
+const DAYS = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+/** An RFC 3339 time (a date, T, a time, and Z or +hh:mm) as epoch milliseconds, or an error: never a guess. */
+function isoMs(text: string): number {
+  const m =
+    /^(\d{4})-(\d{2})-(\d{2})[Tt](\d{2}):(\d{2}):(\d{2})(?:\.\d+)?(?:[Zz]|[+-](\d{2}):(\d{2}))$/.exec(
+      text,
+    );
+  if (m === null)
+    throw new Error("--iso is not RFC 3339 with an offset (Z or +hh:mm)");
+  const [, , mo, d, h, mi, sec, oh, om] = m.map((x) =>
+    x === undefined ? 0 : Number(x),
+  );
+  if (
+    (mo as number) < 1 ||
+    (mo as number) > 12 ||
+    (d as number) < 1 ||
+    (d as number) > (DAYS[(mo as number) - 1] as number) ||
+    (h as number) > 23 ||
+    (mi as number) > 59 ||
+    (sec as number) > 60 ||
+    (oh as number) > 23 ||
+    (om as number) > 59
+  )
+    throw new Error("--iso is not a real time");
+  const ms = Date.parse(text);
+  if (Number.isNaN(ms)) throw new Error("--iso is not a real time");
+  return ms;
+}
+function msOf(text: string): number {
+  const n = Number(text);
+  if (!/^-?\d+$/.test(text) || !Number.isSafeInteger(n))
+    throw new Error("--ms is not an integer of milliseconds");
+  return n;
+}
 const count = (named: Map<string, string>, name: string): number => {
   const text = need(named, name);
-  if (!/^\d+$/.test(text)) throw new Error(`--${name} is not a count`);
-  return Number(text);
+  const n = Number(text);
+  if (!/^\d+$/.test(text) || !Number.isSafeInteger(n))
+    throw new Error(`--${name} is not a count`);
+  return n;
 };
 
 export async function run(argv: readonly string[]): Promise<string> {
@@ -83,12 +119,10 @@ export async function run(argv: readonly string[]): Promise<string> {
   }
   if (command === "time") {
     const iso = named.get("iso");
-    // An RFC 3339 time names its offset (Z or +hh:mm); one without is read in no zone, never the machine's.
-    if (iso !== undefined && !/(?:[Zz]|[+-]\d{2}:?\d{2})$/.test(iso))
-      throw new Error("--iso needs an offset (Z or +hh:mm)");
-    const ms = iso !== undefined ? Date.parse(iso) : Number(need(named, "ms"));
-    if (iso === undefined && !/^-?\d+$/.test(need(named, "ms")))
-      throw new Error("--ms is not a number");
+    // Exactly one of the two, and each strictly read: a time with no offset is in no zone, never the machine's.
+    if ((iso === undefined) === !named.has("ms"))
+      throw new Error("time takes exactly one of --iso and --ms");
+    const ms = iso !== undefined ? isoMs(iso) : msOf(need(named, "ms"));
     return plainTime(ms, need(named, "zone"));
   }
   throw new Error(USAGE);
