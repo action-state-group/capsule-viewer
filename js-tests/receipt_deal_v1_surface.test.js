@@ -4326,7 +4326,7 @@ describe("the other side said not met, and a payment is recorded (#845)", () => 
       {},
       { values: { [PAY]: "not_met", delivered: "not_met" } },
     );
-    expect(all.top).toMatch(/not met/i);
+    expect(all.top).toBe("Both sides say no term was met");
     expect(all.top).not.toMatch(/say the same/i);
     expect(all.shown[PAY]).toBe("agreed_not_met");
     // No "Waiting" seal over a line that says a term was not met.
@@ -4338,7 +4338,7 @@ describe("the other side said not met, and a payment is recorded (#845)", () => 
       {},
       { values: { delivered: "not_met", [PAY]: "met" } },
     );
-    expect(mixed.top).toMatch(/not met/i);
+    expect(mixed.top).toBe("Both sides say at least one term was not met");
     expect(mixed.shown.delivered).toBe("agreed_not_met");
     expect(mixed.shown[PAY]).toBe("agreed");
     // The payment not met and agreed, the other term met, and the payment recorded as settled: never "going as agreed".
@@ -4347,9 +4347,34 @@ describe("the other side said not met, and a payment is recorded (#845)", () => 
       {},
       { values: { [PAY]: "not_met", delivered: "met" } },
     );
-    expect(inverse.top).toMatch(/not met/i);
+    expect(inverse.top).toBe("Both sides say at least one term was not met");
     expect(inverse.top).not.toMatch(/going as agreed/i);
     expect(inverse.shown[PAY]).toBe("agreed_not_met");
+    // Both said not met, with the window still open: still open to dispute, and the Waiting seal stays (Sherlock2).
+    for (const [values, line] of [
+      [
+        { [PAY]: "not_met", delivered: "met" },
+        /at least one term was not met; still open to dispute/u,
+      ],
+      [
+        { delivered: "not_met", [PAY]: "met" },
+        /at least one term was not met; still open to dispute/u,
+      ],
+      [
+        { [PAY]: "not_met", delivered: "not_met" },
+        /no term was met; still open to dispute/u,
+      ],
+    ]) {
+      const open = await drawSaid("agreed_so_far", {}, { values });
+      expect(open.top).toMatch(line);
+      expect(open.top).not.toMatch(/going as agreed|say the same/i);
+      expect(open.host.L0.querySelector("[data-mood]")?.textContent).toBe(
+        "Waiting",
+      );
+      for (const term of Object.keys(values))
+        if (values[term] === "not_met")
+          expect(open.shown[term]).toBe("agreed_so_far_not_met");
+    }
     // Both met: unchanged.
     const met = await drawSaid(
       "agreed",

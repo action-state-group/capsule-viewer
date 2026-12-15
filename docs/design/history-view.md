@@ -264,7 +264,7 @@ members in `v0`; a change of meaning is `v1`.
 | --- | --- | --- |
 | Header | "History · signing key <id>", or "History · signing key <id> · “<name>”" when `holder.name` is given (the key first, the name as the node's own words, unquoted when it is a URL or a bare hostname; #1382, #659) · scope · "Copy made for <who>" or "Copy made for anyone who asks" (with "What this node gives anyone who asks" under it) | "Your History" (owner) or "History · Shared by <name>" · "🔒 Your private copy" or the same tag |
 | As-of bar | "This copy as of <time> · A newer copy may show more." (a page for anyone who asks or for a named reader; Sherlock2 2026-12-01, #745) | "Your copy as of <time> · …" on the owner's own copy; "This copy as of <time> · …" on a copy made for someone else |
-| Hero | the seal and one line: "2 deals this run: 1 paid, 1 refunded · last sealed Nov 3, 2026, 18:07 UTC"; with no deal: "No deals yet · 127 entries sealed", or on a public summary "No deals shown · 127 entries sealed" | the seal, "<n> deals" and "newest first" |
+| Hero | the seal and one line: "2 deals this run: 1 paid, 1 refunded · last sealed Nov 3, 2026, 18:07 UTC"; with no deal: "No deals yet · 127 entries in this node's sealed log", or on a public summary "No deals shown · 127 entries in this node's sealed log" | the seal, "<n> deals" and "newest first" |
 | Tiles | Deals · Witnessed (k of n) · Countersigned (k of n) | the same |
 | Callout | "What this does not show" (the one amber callout) | the same |
 | Badges | Both sides signed · Witnessed · Countersigned, each with its state | the same |
@@ -329,7 +329,7 @@ what the node gave and says when the log was last sealed, so it carries no
 is locked only when the page itself ran the chain's checks (#619: a check the
 builder ran is "reported, not checked here"). **No rows** has its own hero,
 never a vacuous pass: "No deals yet" (a page that showed its deals and has none,
-with " · <n> entries sealed" when it has a chain), "No deals shown" (a node's
+with " · <n> entries in this node's sealed log" when it has a chain), "No deals shown" (a node's
 public summary, `rows_shared: false`), "The node declined to answer" (`refused`,
 with its reason), "This page could not read the answer" (`unreadable`), and
 Muse's "There are no deals in this store yet." for a person's empty store.

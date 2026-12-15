@@ -1039,10 +1039,12 @@ describe("the page verdict", () => {
     expect(hero("goose-no-checkpoints")).toBe("No deals yet.");
     expect(hero("mesh-no-checkpoints")).toBe("No deals yet.");
     // A shared page with no deal in it and a sealed log: Steven's ruled line.
-    expect(hero("mesh-empty-sealed")).toBe("No deals yet · 127 entries sealed");
+    expect(hero("mesh-empty-sealed")).toBe(
+      "No deals yet · 127 entries in this node's sealed log",
+    );
     // A public summary shows no exchange by design, so it never says the node has none (Sherlock2, #657).
     expect(hero("mesh-service-history")).toBe(
-      "No deals shown · 127 entries sealed up to the latest checkpoint, of any kind",
+      "No deals shown · 127 entries in this node's sealed log",
     );
     expect(
       drawn(vectors.cases["mesh-service-history"]).querySelector(
@@ -1053,7 +1055,7 @@ describe("the page verdict", () => {
     const one = clone(vectors.cases["mesh-empty-sealed"]) as Json;
     ((one["chain"] as Json)["entries"] as unknown) = 1;
     expect(drawn(one).querySelector('[data-history="hero"]')?.textContent).toBe(
-      "No deals yet · 1 entry sealed",
+      "No deals yet · 1 entry in this node's sealed log",
     );
     expect(hero("muse-empty")).toBe("There are no deals in this store yet.");
     const refusedPage = drawn(vectors.cases["mesh-refused"]);

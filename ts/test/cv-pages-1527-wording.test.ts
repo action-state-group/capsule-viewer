@@ -15,14 +15,17 @@ const words = (
 ).entries;
 
 describe("the History view's sharing and entry-count words (#1527)", () => {
-  it("the Service History sharing line says who does not get it, with no bare 'off'", () => {
+  it("the Service History sharing line says who gets it, with no bare 'off'", () => {
     const line = words["shares.standard.off"]!;
-    expect(line).toContain("Anyone else does not get it.");
+    expect(line).toMatch(/^Only with the other side of an exchange: /u);
     expect(line).not.toMatch(/\boff\b/u);
   });
-  it("the no-deals count says the entries are of any kind, and the meaning says every entry", () => {
-    expect(words["hero.none.shown.chain.other"]).toContain("of any kind");
-    expect(words["hero.none.shown.chain.one"]).toContain("of any kind");
+  it("the no-deals count says whose log the entries are in, and the meaning says every entry", () => {
+    for (const key of ["hero.none.shown", "hero.none.yet"])
+      for (const form of ["one", "other"])
+        expect(words[`${key}.chain.${form}`]).toContain(
+          "in this node's sealed log",
+        );
     expect(words["chain.entry.meaning"]).toContain(
       "every entry the node sealed",
     );

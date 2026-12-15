@@ -5429,7 +5429,7 @@
     // The other side said not met: that is what the row shows, with or without a recorded payment (it stays in the row's detail).
     if (otherSaidNotMet(model, row)) return "other_not_met";
     // Both sides agree the term was not met: "agreed" alone reads as both agreeing all is fine (#1525).
-    if (row.status === "agreed" && row.value === "not_met") return "agreed_not_met";
+    if (row.value === "not_met" && (row.status === "agreed" || row.status === "agreed_so_far")) return row.status === "agreed" ? "agreed_not_met" : "agreed_so_far_not_met";
     if ((row.status === "not_due" || row.status === "no_statement" || row.status === "waiting") && settledTerms(model).indexOf(row.id) >= 0) return "payment_recorded";
     if (row.status === "waiting") {
       var said = spoken(model);
@@ -5508,8 +5508,13 @@
     // The terms still to be said, those the copy does not record as settled or already agree on. Who has spoken
     // decides the line: "waiting for the seller" only when the holder has said, never when the seller already has (#680).
     // A term both sides agree was not met is said before any "going" line, whatever the recorded payment settles (#1525).
-    var agreedNotMet = rows.filter(function (r) { return r.status === "agreed" && r.value === "not_met"; });
-    if (agreedNotMet.length) return { mood: null, line: agreedNotMet.length === rows.length ? "all.agreed_not_met" : "agreed_some_not_met" };
+    // While the window is open on any such term the line says it is still open to dispute, and keeps the Waiting seal.
+    var agreedNotMet = rows.filter(function (r) { return (r.status === "agreed" || r.status === "agreed_so_far") && r.value === "not_met"; });
+    if (agreedNotMet.length) {
+      var soFar = agreedNotMet.some(function (r) { return r.status === "agreed_so_far"; });
+      var allNotMet = agreedNotMet.length === rows.length;
+      return { mood: null, line: allNotMet ? (soFar ? "all.agreed_so_far_not_met" : "all.agreed_not_met") : (soFar ? "agreed_some_not_met_so_far" : "agreed_some_not_met") };
+    }
     var settledIds = settledTerms(model);
     var open = rows.filter(function (r) { return settledIds.indexOf(r.id) < 0 && r.status !== "agreed" && r.status !== "agreed_so_far"; });
     if (rows.length && open.length && open.every(function (r) { return r.status === "waiting" || r.status === "not_due" || r.status === "no_statement"; })) {
@@ -5543,7 +5548,7 @@
   // "Waiting" for each (capsule-viewer#690), so no receipt of a started deal is left with no face. Failed copies, deals that
   // have not started, settled deals without every term met and paid, a term both sides agree was not met (#1525) and an
   // adjudicator's withheld copy say so in words only.
-  var WAITING_LINES = ["going", "other_said", "holder_said", "paid_other_said", "paid_holder_said", "paid_none_said", "paid_only",
+  var WAITING_LINES = ["agreed_some_not_met_so_far", "going", "other_said", "holder_said", "paid_other_said", "paid_holder_said", "paid_none_said", "paid_only",
     "other_not_met", "in_dispute", "in_disagreement", "open"];
   function dealVerdict(model) {
     var v = dealVerdictBase(model);
