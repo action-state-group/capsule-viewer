@@ -262,7 +262,7 @@ members in `v0`; a change of meaning is `v1`.
 
 | Part | Node page (mesh node, saved Evidence page, a Goose node's policy) | Person's own store (Muse, Goose agent) |
 | --- | --- | --- |
-| Header | "History · signing key <id>", or "History · signing key <id> · “<name>”" when `holder.name` is given (the key first, the name as the node's own words, unquoted when it is a URL or a bare hostname; #1382, #659) · scope · "Copy made for <who>" or "Copy made for anyone who asks" (with "What this node gives anyone who asks" under it) | "Your History" (owner) or "History · Shared by <name>" · "🔒 Your private copy" or the same tag |
+| Header | "History · signing key <id>", or "History · signing key <id> · “<name>”" when `holder.name` is given (the key first, the name as the node's own words, unquoted when it is a URL or a bare hostname; #1382, #659) · scope · "Copy made for <who>" or "Copy made for anyone who asks" | "Your History" (owner) or "History · Shared by <name>" · "🔒 Your private copy" or the same tag |
 | As-of bar | "This copy as of <time> · A newer copy may show more." (a page for anyone who asks or for a named reader; Sherlock2 2026-12-01, #745) | "Your copy as of <time> · …" on the owner's own copy; "This copy as of <time> · …" on a copy made for someone else |
 | Hero | the seal and one line: "2 deals this run: 1 paid, 1 refunded · last sealed Nov 3, 2026, 18:07 UTC"; with no deal: "No deals yet · 127 entries in this node's sealed log", or on a public summary "No deals shown · 127 entries in this node's sealed log" | the seal, "<n> deals" and "newest first" |
 | Tiles | Deals · Witnessed (k of n) · Countersigned (k of n) | the same |

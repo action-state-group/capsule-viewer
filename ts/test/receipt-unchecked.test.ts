@@ -394,8 +394,17 @@ describe("a carried copy with only records sealed but not yet checkpointed (#155
     const page = await carried("bilateral-keep", { signed: 1 }, { count: 2 });
     expect(page.result.kind).toBe("checked");
     expect(page.chip).toBe("Incomplete");
-    expect(page.line).toMatch(
-      /but two were not run: .*producer signature of 1 of \d+ records, and \d+ of \d+ records are sealed but not yet checkpointed/u,
+    // Every side adds its own records: the own bundle's and each carried copy's, each copy holding 2 unbound ones.
+    const bundle = fixture("bilateral-keep");
+    const members = Object.values(bundle.extensions).flatMap(
+      (extension) => extension.members ?? [],
+    );
+    const total =
+      bundle.records.length +
+      members.reduce((n, m) => n + (m.bundle?.records.length ?? 0), 0);
+    expect(members.length).toBeGreaterThan(0);
+    expect(page.line).toContain(
+      `producer signature of 1 of ${total} records, and ${2 * members.length} of ${total} records are sealed but not yet checkpointed`,
     );
   });
 

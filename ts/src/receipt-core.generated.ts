@@ -486,13 +486,13 @@ const root = {};
       unchecked: ["checkpoint", "signatures"].filter(function (name) { return all.some(function (c) { return seq(c.unchecked).indexOf(name) >= 0; }); }),
     });
     if (!out.unchecked.length) delete out.unchecked;
-    // The copies' not-yet-checkpointed records show among the checks as the page's own side's do.
-    if (!seq(own_.checks).some(function (c) { return map(c).name === "records not yet checkpointed"; })) {
-      var theirs = weak.filter(function (c) { return c.not_yet; });
-      if (theirs.length) {
-        var n = theirs.reduce(function (sum, c) { return sum + c.not_yet.unbound; }, 0);
-        out.checks = seq(own_.checks).concat([{ name: "records not yet checkpointed", outcome: "not_checked", detail: String(n) }]);
-      }
+    // The records not yet checkpointed, over every side, are one check with one count (as the page's own side's reads).
+    var notYetSides = all.filter(function (c) { return c.not_yet; });
+    if (notYetSides.length) {
+      var n = notYetSides.reduce(function (sum, c) { return sum + c.not_yet.unbound; }, 0);
+      var merged = { name: "records not yet checkpointed", outcome: "not_checked", detail: String(n) };
+      var rest = seq(own_.checks).filter(function (c) { return map(c).name !== merged.name; });
+      out.checks = rest.concat([merged]);
     }
     var counted = all.filter(function (c) { return c.unsigned; });
     if (counted.length) {
@@ -8216,7 +8216,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "dc820dfdab6dca0dd455aeab7705c83e5d1f4c129da5b94c1b8a33f0f59b921d",
+      "script_sha256": "2b266b42fd89e23a80e66e11e1a404b2722c3f9b2df016624fe53c0f6ad01e21",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -8263,7 +8263,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "f4950a6441890807028d5be0479c012424e7da10c8d628af0d55c091971e5db5",
+      "script_sha256": "90b54eb736063a4a956cc0d5db049f062d37e58c5b3ebeb02b64339968c9d624",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -8309,7 +8309,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "fdd195878fb8a045b466f753466645e609b230aeaa646d0793881959339c9a5d",
+      "script_sha256": "8e9a5c6ad2491d127ca08906d8f3ff2bdd9c91118aee3b358e70b2a43ac68473",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -8357,7 +8357,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "71275734a293493c1ac758b3c160aa865ca6e31676ed952601ea7c1303e87844",
+      "script_sha256": "2214a44236c1c037b88d215ae2fe162daca1f219c6fb0eb0fd124bef1bc8b606",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -8399,7 +8399,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "1583c370e2ebd952b8e3d7168a0d2110ad530201f1413c81bd45415b700845d2",
+      "script_sha256": "6dfd9ced1cf74282bbb4ddff72e1ec87cc4ed4425ddabcd5ada2a7d8994d5e71",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",

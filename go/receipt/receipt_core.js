@@ -483,13 +483,13 @@
       unchecked: ["checkpoint", "signatures"].filter(function (name) { return all.some(function (c) { return seq(c.unchecked).indexOf(name) >= 0; }); }),
     });
     if (!out.unchecked.length) delete out.unchecked;
-    // The copies' not-yet-checkpointed records show among the checks as the page's own side's do.
-    if (!seq(own_.checks).some(function (c) { return map(c).name === "records not yet checkpointed"; })) {
-      var theirs = weak.filter(function (c) { return c.not_yet; });
-      if (theirs.length) {
-        var n = theirs.reduce(function (sum, c) { return sum + c.not_yet.unbound; }, 0);
-        out.checks = seq(own_.checks).concat([{ name: "records not yet checkpointed", outcome: "not_checked", detail: String(n) }]);
-      }
+    // The records not yet checkpointed, over every side, are one check with one count (as the page's own side's reads).
+    var notYetSides = all.filter(function (c) { return c.not_yet; });
+    if (notYetSides.length) {
+      var n = notYetSides.reduce(function (sum, c) { return sum + c.not_yet.unbound; }, 0);
+      var merged = { name: "records not yet checkpointed", outcome: "not_checked", detail: String(n) };
+      var rest = seq(own_.checks).filter(function (c) { return map(c).name !== merged.name; });
+      out.checks = rest.concat([merged]);
     }
     var counted = all.filter(function (c) { return c.unsigned; });
     if (counted.length) {
