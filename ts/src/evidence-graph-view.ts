@@ -3582,10 +3582,33 @@ async function renderVerificationPage(
             stamps,
             // A page with the ladder under it does not count the checks as ten.
             pageCounts !== undefined ? "scope.checks.ladder" : "scope.checks",
+            producerSignaturesPartial(context, model.records.length),
           ),
         }
       : {}),
   };
+}
+
+/**
+ * Whether the verifier left the producer signature of some records unchecked or unclaimed, but not of every record: the
+ * records it checked are not among the findings of the "signatures" claim (producer_signature_unchecked / _unclaimed).
+ */
+function producerSignaturesPartial(
+  context: VerifiedBundleContext,
+  records: number,
+): boolean {
+  const claim = context.strict?.claims.find((c) => c.name === "signatures");
+  if (claim === undefined) return false;
+  const left = new Set(
+    claim.findings
+      .filter(
+        (f) =>
+          f.startsWith("producer_signature_unchecked:") ||
+          f.startsWith("producer_signature_unclaimed:"),
+      )
+      .map((f) => f.slice(f.indexOf(":") + 1)),
+  );
+  return left.size > 0 && left.size < records;
 }
 
 /**
@@ -3600,6 +3623,7 @@ function reportScope(
   carriesWitness: boolean,
   stamps: readonly CountersignatureStamp[],
   checksKey: "scope.checks" | "scope.checks.ladder",
+  signaturesPartial = false,
 ): HTMLElement {
   const W = REPORT_PAGE_WORDS;
   const ran = (id: string): boolean =>
@@ -3640,7 +3664,9 @@ function reportScope(
   // Absent from every list says only that this page checked none: AAC lists
   // a signature from a record's own field or the strict claim, so absence is
   // no proof that no record is signed.
-  if (!ran("producer-signatures"))
+  // Where only some records' signatures were left unchecked, the banner names how many of how many: "no record's" would
+  // say the others were not checked either (#1066 iOS: 1 of 3).
+  if (!ran("producer-signatures") && !signaturesPartial)
     missing.push("not-shown.signature.unchecked");
   if (missing.length > 0) {
     scope.append(element("h2", W.t("not-shown.title")));
