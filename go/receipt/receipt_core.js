@@ -1181,12 +1181,14 @@
   }
 
   // A carried copy, verified by the page's runtime on its own.
-  function pageMemberContext(bundle) {
+  function pageMemberContext(bundle, id, parent) {
     var graph = root.EvidenceGraph;
     if (!graph || typeof graph.buildVerifiedBundleContext !== "function") {
       throw new Unavailable("the page's runtime offers no verifier for a carried copy");
     }
-    return graph.buildVerifiedBundleContext(bundle);
+    // The copy is verified with the reader's ML-DSA keys its parent bundle was (capsule-viewer#1428).
+    var keys = typeof graph.candidateKeysOf === "function" && parent ? graph.candidateKeysOf(map(parent).bundle) : undefined;
+    return keys ? graph.buildVerifiedBundleContext(bundle, { candidateKeys: keys }) : graph.buildVerifiedBundleContext(bundle);
   }
 
   // The context, read as the Python twin's VerifiedBundleContext is read.
@@ -3248,7 +3250,7 @@
     }
     return Promise.all(raws.map(function (raw, i) {
       // A carried copy the page's runtime cannot verify is no copy to show.
-      return Promise.resolve().then(function () { return env.memberContext(raw.bundle, members[i].id); }).then(null, function (err) {
+      return Promise.resolve().then(function () { return env.memberContext(raw.bundle, members[i].id, v.context); }).then(null, function (err) {
         throw err instanceof Unavailable ? err : new Unavailable("a carried copy could not be verified: " + (err && err.message));
       });
     })).then(function (contexts) {
@@ -5505,6 +5507,9 @@
     if (calledNotMet) return { mood: null, line: "other_not_met", term: calledNotMet.id, until: validUtcTime(calledNotMet.window_end) && !isNaN(asOfMs) && Date.parse(calledNotMet.window_end) > asOfMs ? calledNotMet.window_end : null };
     // The terms still to be said, those the copy does not record as settled or already agree on. Who has spoken
     // decides the line: "waiting for the seller" only when the holder has said, never when the seller already has (#680).
+    // A term both sides agree was not met is said before any "going" line, whatever the recorded payment settles (#1525).
+    var agreedNotMet = rows.filter(function (r) { return r.status === "agreed" && r.value === "not_met"; });
+    if (agreedNotMet.length) return { mood: null, line: agreedNotMet.length === rows.length ? "all.agreed_not_met" : "agreed_some_not_met" };
     var settledIds = settledTerms(model);
     var open = rows.filter(function (r) { return settledIds.indexOf(r.id) < 0 && r.status !== "agreed" && r.status !== "agreed_so_far"; });
     if (rows.length && open.length && open.every(function (r) { return r.status === "waiting" || r.status === "not_due" || r.status === "no_statement"; })) {
@@ -5530,8 +5535,6 @@
     if (model.rows_state === "withheld") return { mood: null, line: "withheld" };
     // One status every term shares, said in plain words; mixed statuses are counted (termsTally).
     var only = rows.length && rows.every(function (r) { return r.status === rows[0].status; }) ? rows[0].status : null;
-    // Every term agreed, but some not met: the line says what they agree on, never only that they agree (#1525).
-    if (only === "agreed" && rows.some(function (r) { return r.value === "not_met"; })) return { mood: null, line: rows.every(function (r) { return r.value === "not_met"; }) ? "all.agreed_not_met" : "all.agreed_some_not_met" };
     if (only !== null && own(WORDS, "deal.top.all." + only)) return { mood: null, line: "all." + only };
     // Terms at different stages: one plain sentence, never a tally of statuses (#680).
     return { mood: null, line: "open" };
@@ -5539,7 +5542,7 @@
   // The top lines of a started deal that is not failed, ruled or settled: something is still to come. The seal draws
   // "Waiting" for each (capsule-viewer#690), so no receipt of a started deal is left with no face. Failed copies, deals that
   // have not started, settled deals without every term met and paid, and an adjudicator's withheld copy say so in words only.
-  var WAITING_LINES = ["going", "other_said", "holder_said", "paid_other_said", "paid_holder_said", "paid_none_said", "paid_only",
+  var WAITING_LINES = ["agreed_some_not_met", "going", "other_said", "holder_said", "paid_other_said", "paid_holder_said", "paid_none_said", "paid_only",
     "other_not_met", "in_dispute", "in_disagreement", "open"];
   function dealVerdict(model) {
     var v = dealVerdictBase(model);

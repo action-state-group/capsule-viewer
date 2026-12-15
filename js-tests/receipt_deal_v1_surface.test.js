@@ -4339,6 +4339,15 @@ describe("the other side said not met, and a payment is recorded (#845)", () => 
     expect(mixed.top).toMatch(/not met/i);
     expect(mixed.shown.delivered).toBe("agreed_not_met");
     expect(mixed.shown[PAY]).toBe("agreed");
+    // The payment not met and agreed, the other term met, and the payment recorded as settled: never "going as agreed".
+    const inverse = await drawSaid(
+      "agreed",
+      {},
+      { values: { [PAY]: "not_met", delivered: "met" } },
+    );
+    expect(inverse.top).toMatch(/not met/i);
+    expect(inverse.top).not.toMatch(/going as agreed/i);
+    expect(inverse.shown[PAY]).toBe("agreed_not_met");
     // Both met: unchanged.
     const met = await drawSaid(
       "agreed",

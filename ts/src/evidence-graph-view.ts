@@ -11,6 +11,7 @@ import {
   dealStandaloneReportFailures,
   type StandaloneReportFailure,
 } from "./deal-standalone-report.js";
+import { memberOptions, rememberCandidateKeys } from "./candidate-keys.js";
 import { checkCounterpartyHalfLines } from "./counterparty-half.js";
 import {
   checkCountersignedCopy,
@@ -1934,7 +1935,6 @@ async function memberRecords(
   voice: RecordVoice,
   shared: boolean,
   group: string,
-  candidateKeys?: VerifiedBundleContextOptions["candidateKeys"],
 ): Promise<MemberRecords[]> {
   const composed = object(
     object(object(context.bundle).extensions)["composed/v1"],
@@ -1945,7 +1945,7 @@ async function memberRecords(
     if (typeof id !== "string" || bundle === undefined) continue;
     const member = await buildVerifiedBundleContext(
       bundle,
-      candidateKeys === undefined ? {} : { candidateKeys },
+      memberOptions(context.bundle),
     );
     if (!bundleDrawable(member.verification)) continue;
     // A copy made for someone else shows no record time, as its own page would not (#482).
@@ -3266,7 +3266,6 @@ async function renderVerificationPage(
       l3.voice,
       receipt.shared,
       group,
-      receipt.candidateKeys,
     );
     page.append(
       renderDealTechnicalDetails(
@@ -6212,6 +6211,7 @@ export async function renderEvidenceGraph(
         ? {}
         : { candidateKeys: options.candidateKeys }),
     });
+    rememberCandidateKeys(verifiedContext.bundle, options.candidateKeys);
     // This runtime ran the checks just now: the report's closing line names
     // that time (#595). A host that gives its own `checkedAt` keeps it.
     const checkedAt =
@@ -6687,8 +6687,6 @@ interface ReceiptCore {
    * (`data-core-slot`): the card is drawn as a section there, not a toggle (#549).
    */
   readonly inline?: boolean;
-  /** The reader's ML-DSA keys, for the carried copies a two-sided receipt lists (#1428). */
-  readonly candidateKeys?: VerifiedBundleContextOptions["candidateKeys"];
   /** The deal receipt's Technical details parts (`data-td-parts`, receipt_core.js technicalParts). */
   readonly parts?: HTMLElement;
   /**
@@ -7132,6 +7130,7 @@ async function openReceipt(
       ? {}
       : { candidateKeys: options.candidateKeys },
   );
+  rememberCandidateKeys(context.bundle, options.candidateKeys);
   // A deal copy whose standalone report fails the page's own check did not
   // pass its checks: said as such, never as a kind with no viewer.
   if (((await dealStandaloneReportFailures(bundle)) ?? []).length > 0)
@@ -7272,7 +7271,6 @@ export async function renderReceiptTechnicalDetails(
   module: PresentationModule,
   reading: VerifierReading | null,
   depth: "L0" | "L1" | "L2",
-  candidateKeys?: VerifiedBundleContextOptions["candidateKeys"],
 ): Promise<void> {
   const receipt = receiptCoreOf(module, context, reading, root, null);
   if (receipt === undefined) return;
@@ -7309,12 +7307,7 @@ export async function renderReceiptTechnicalDetails(
     CHECKED_SECTION_ID,
     [],
     undefined,
-    {
-      ...receipt,
-      inline: true,
-      parts,
-      ...(candidateKeys === undefined ? {} : { candidateKeys }),
-    },
+    { ...receipt, inline: true, parts },
     receipt.shared,
   );
   slot.append(host);
@@ -8501,9 +8494,6 @@ async function drawVerifiedContext(
           ...receipt,
           ...(coreSlot !== null ? { inline: true } : {}),
           ...(parts !== null ? { parts } : {}),
-          ...(options.candidateKeys === undefined
-            ? {}
-            : { candidateKeys: options.candidateKeys }),
           countFreeBanner: receiptCountFree,
           bannerDetail: bannerModel.detail,
           checksDrawn: root.querySelector('[data-surface="trust"]') !== null,

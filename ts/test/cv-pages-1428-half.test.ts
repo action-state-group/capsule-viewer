@@ -82,6 +82,20 @@ describe("the other side's half and the reader's ML-DSA keys (#1428)", () => {
     expect(result?.lines.signature ?? null).not.toBe("fail");
   });
 
+  it("a half whose signature could not be checked still fails when its payload was changed", async () => {
+    const b = load("buyer-paid/keep-copy.bundle.json");
+    const half = b["extensions"][HALF]["bundle"];
+    const payloads = half["extensions"]["evidencebook/payloads"] as Obj;
+    for (const key of Object.keys(payloads)) payloads[key] = "e30";
+    unchecked.clear();
+    unchecked.add(half["records"][0]["capsule_id"]);
+    const result = await checkCounterpartyHalfLines(
+      await buildVerifiedBundleContext(b),
+    );
+    unchecked.clear();
+    expect(result?.finding).toBe("fail");
+  });
+
   it("an altered half is still a failure", async () => {
     const b = load("buyer-paid/keep-copy.bundle.json");
     const half = b["extensions"][HALF]["bundle"];

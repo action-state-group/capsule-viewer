@@ -29,6 +29,7 @@ import {
 } from "./presentation-registry.js";
 import { dealStandaloneReport } from "./deal-standalone-report.js";
 import { checkpointNotChecked } from "./checkpoint-checked.js";
+import { memberOptions, rememberCandidateKeys } from "./candidate-keys.js";
 import { renderReceiptTechnicalDetails } from "./evidence-graph-view.js";
 import { paymentPreimageCheck } from "./payment-preimage.js";
 import {
@@ -129,18 +130,16 @@ interface Core {
 const core = RECEIPT_CORE as Core;
 
 /** The receipt modules, each with the manifest go/receipt ships for it. */
-export function receiptModules(
-  candidateKeys?: ReceiptOptions["candidateKeys"],
-): PresentationModule[] {
+export function receiptModules(): PresentationModule[] {
   return RECEIPT_KINDS.map((kind) => {
     const module = core.createModule(kind, {
       localTime: true,
-      // A carried copy is verified with the reader's ML-DSA keys too, so one the page cannot check reads not checked (#1428).
-      memberContext: (bundle: unknown) =>
-        buildVerifiedBundleContext(
-          bundle,
-          candidateKeys === undefined ? {} : { candidateKeys },
-        ),
+      // A carried copy is verified with the keys its parent bundle was (#1428).
+      memberContext: (
+        bundle: unknown,
+        _id: unknown,
+        parent?: { bundle?: unknown },
+      ) => buildVerifiedBundleContext(bundle, memberOptions(parent?.bundle)),
       reportCheck: dealStandaloneReport,
       // The x-deal-v0 receipts' settlement line checks each Lightning leg's proof (#383).
       preimageCheck: paymentPreimageCheck,
@@ -204,6 +203,7 @@ async function verified(
       value,
       candidateKeys === undefined ? {} : { candidateKeys },
     );
+    rememberCandidateKeys(context.bundle, candidateKeys);
   } catch (error) {
     if (error instanceof Sha256UnavailableError)
       return { kind: "cannot_check" };
@@ -295,7 +295,7 @@ async function resolved(
       };
   }
   const registry = new PresentationRegistry();
-  for (const module of receiptModules(candidateKeys)) registry.register(module);
+  for (const module of receiptModules()) registry.register(module);
   const resolution = await registry.resolve(checked.context, audience, "html");
   if (resolution.kind !== "module") return { result: { kind: "no_module" } };
   // The registry's canRender built the model once already; building it again
@@ -437,7 +437,6 @@ export async function renderReceipt(
     found.module,
     found.reading,
     options.depth ?? "L0",
-    options.candidateKeys,
   );
   // A receipt drawn on its own is its own page: the witness's name is decided
   // over it once, in L0, L1, L2 order (#607).

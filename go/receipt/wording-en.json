@@ -924,7 +924,7 @@
     "deal.top.all.agreed_so_far": "Both sides say the same so far; still open to dispute",
     "deal.top.all.agreed": "Both sides say the same",
     "deal.top.all.agreed_not_met": "Both sides say not met",
-    "deal.top.all.agreed_some_not_met": "Both sides say the same; at least one term was not met",
+    "deal.top.agreed_some_not_met": "Both sides say at least one term was not met",
     "deal.top.all.uncontested": "One side has said, and the other has not contested it so far",
     "deal.top.all.agreed_so_far.nodispute": "Both sides say the same so far",
     "counterparty.with": "With {who}, as this page checked against what the deal sealed for them.",

@@ -90,14 +90,16 @@ async function authenticated(
     payload === undefined
   )
     return "absent";
-  // An ML-DSA signature this page was not given the key for (or cannot check) is not checked, and is never a bad one (#1428).
-  if (strict.identityOk && strict.signature === "unchecked") return "absent";
   if (!isObj(header) || !isObj(payload)) return "bad";
   // The record the page verified is the one the book pair carries, and it is signed.
+  // An ML-DSA signature this page was not given the key for (or cannot check) is not checked, and is never a bad one
+  // (#1428); everything else the page can check about the record is still checked, so a changed header or payload fails.
+  const signatureNotChecked =
+    strict.identityOk && strict.signature === "unchecked";
   if (
     !strict.identityOk ||
-    strict.signature !== "authored" ||
-    strict.keyId === null ||
+    (strict.signature !== "authored" && !signatureNotChecked) ||
+    (strict.keyId === null && !signatureNotChecked) ||
     (await digestOf(bundled)) !== (await digestOf(rec))
   )
     return "bad";
@@ -113,6 +115,7 @@ async function authenticated(
     return "bad";
   const body = obj(obj(payload)["body"]);
   if (body["kind"] !== "agreement") return "bad";
+  if (signatureNotChecked || strict.keyId === null) return "absent";
   return {
     capsuleId,
     keyId: strict.keyId,
