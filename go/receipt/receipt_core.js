@@ -440,7 +440,7 @@
       });
     }
     // `not_yet` carries the count and the bundle's record total so a two-sided receipt sums the same records the sentence names (#1551).
-    var out = { verifier: VERIFIER, outcome: outcome, checks: checks, ...(notYet ? { not_yet_checkpointed: true, not_yet: { unbound: unboundCount, total: seq(get(map(map(context).bundle), "records")).length } } : {}), here: map(context).strict !== undefined, strict_pass: { signatures: claimPassed("signatures"), checkpoint: claimPassed("checkpoint") } };
+    var out = { verifier: VERIFIER, outcome: outcome, checks: checks, records_total: seq(get(map(map(context).bundle), "records")).length, ...(notYet ? { not_yet_checkpointed: true, not_yet: { unbound: unboundCount, total: seq(get(map(map(context).bundle), "records")).length } } : {}), here: map(context).strict !== undefined, strict_pass: { signatures: claimPassed("signatures"), checkpoint: claimPassed("checkpoint") } };
     // A failed signature changes the label only: the page still draws, with the failed check on it.
     if (signatureFailed && bundleDrawable(v)) out.drawn = true;
     // The checkpoint signature did not pass here (failed, or not checked): no record's place in the log is verified.
@@ -512,11 +512,27 @@
     var openSides = copies.filter(function (c) { return seq(c.unchecked).indexOf("checkpoint") >= 0; });
     var heldSides = copies.filter(function (c) { return c.not_yet && !c.checkpoint_open && c.not_yet.unbound > 0; });
     var ownIsPlain = seq(own_.unchecked).indexOf("checkpoint") < 0 && !(own_.not_yet && own_.not_yet.unbound > 0);
+    // Any part (the receipt's own bundle or a copy) with an unchecked checkpoint, and a part with a checked one holding unbound
+    // records, when the one-side sentence does not apply: the counts cover every part whose checkpoint was checked, those with
+    // none unbound too (Sherlock2, buzz 2eb438db).
+    var checkedParts = [own_].concat(copies).filter(function (c) { return seq(c.unchecked).indexOf("checkpoint") < 0 && !c.checkpoint_open; });
+    var heldParts = checkedParts.filter(function (c) { return c.not_yet && c.not_yet.unbound > 0; });
+    var anyOpen = [own_].concat(copies).some(function (c) { return seq(c.unchecked).indexOf("checkpoint") >= 0; });
+    var counts = null;
     if (ownIsPlain && openSides.length === 1 && heldSides.length) {
-      out.checkpoint_unbound = {
+      counts = {
         unbound: heldSides.reduce(function (n, c) { return n + c.not_yet.unbound; }, 0),
         total: heldSides.reduce(function (n, c) { return n + c.not_yet.total; }, 0),
       };
+    } else if (anyOpen && heldParts.length) {
+      counts = {
+        every: true,
+        unbound: heldParts.reduce(function (n, c) { return n + c.not_yet.unbound; }, 0),
+        total: checkedParts.reduce(function (n, c) { return n + (c.records_total || 0); }, 0),
+      };
+    }
+    if (counts) {
+      out.checkpoint_unbound = counts;
       // The producer-signature count keeps today's reading: over the sides that have unsigned records.
       if (counted.length) out.unsigned = { records: out.unsigned.records, total: counted.reduce(function (n, c) { return n + c.unsigned.total; }, 0), unbound: 0 };
     }
@@ -4104,9 +4120,10 @@
     var unchecked = result.unchecked ? result.unchecked.join("_") : "";
     var cu = result.checkpoint_unbound;
     var cuCount = function (k) { return V(String(cu[k]), verSrc("/checkpoint_unbound/" + k), "text"); };
-    var cuOne = cu && cu.unbound === 1 ? "_one" : "";
-    if (cu && unchecked === "checkpoint") text = WW("verify.unchecked.checkpoint_unbound" + cuOne, { m: cuCount("unbound"), total: cuCount("total") }, state);
-    else if (cu && unchecked === "checkpoint_signatures" && result.unsigned) text = WW("verify.unchecked.checkpoint_signatures_unbound" + cuOne, { n: V(String(result.unsigned.records), verSrc("/unsigned/records"), "text"), all: V(String(result.unsigned.total), verSrc("/unsigned/total"), "text"), m: cuCount("unbound"), total: cuCount("total") }, state);
+    var cuOne = (cu && cu.unbound === 1 ? "_one" : "") ;
+    var cuKind = cu && cu.every ? "_every" : "";
+    if (cu && unchecked === "checkpoint") text = WW("verify.unchecked.checkpoint_unbound" + cuKind + cuOne, { m: cuCount("unbound"), total: cuCount("total") }, state);
+    else if (cu && unchecked === "checkpoint_signatures" && result.unsigned) text = WW("verify.unchecked.checkpoint_signatures_unbound" + cuKind + cuOne, { n: V(String(result.unsigned.records), verSrc("/unsigned/records"), "text"), all: V(String(result.unsigned.total), verSrc("/unsigned/total"), "text"), m: cuCount("unbound"), total: cuCount("total") }, state);
     else if (unchecked === "checkpoint") text = WW("verify.unchecked.checkpoint", {}, state);
     else if (unchecked && result.unsigned) {
       var count = function (k) { return V(String(result.unsigned[k]), verSrc("/unsigned/" + k), "text"); };
