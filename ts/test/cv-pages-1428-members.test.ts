@@ -1,0 +1,76 @@
+// SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
+// capsule-viewer#1428 item 1: each copy a two-sided receipt carries is verified with the reader's ML-DSA keys, in the
+// receipt module's member context and in the Technical details' member records.
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { describe, expect, it, vi } from "vitest";
+
+const asked: { bundle: unknown; options: unknown }[] = [];
+vi.mock("@action-state-group/agent-action-capsule", async (importOriginal) => {
+  const real =
+    await importOriginal<
+      typeof import("@action-state-group/agent-action-capsule")
+    >();
+  return {
+    ...real,
+    buildVerifiedBundleContext: (bundle: unknown, options?: unknown) => {
+      asked.push({ bundle, options });
+      return real.buildVerifiedBundleContext(bundle, options as never);
+    },
+  };
+});
+const { parseCoseKey } = await import(
+  "@action-state-group/agent-action-capsule"
+);
+const { renderReceipt } = await import("../src/receipt.js");
+
+const read = (...parts: string[]): Record<string, unknown> =>
+  JSON.parse(
+    readFileSync(resolve(process.cwd(), "..", "tests", ...parts), "utf8"),
+  ) as Record<string, unknown>;
+
+describe("a two-sided receipt's carried copies and the reader's ML-DSA keys (#1428)", () => {
+  it("verifies every carried copy with the candidate keys", async () => {
+    const vector = read("testdata", "verifier", "mldsa-record.json") as {
+      candidate_keys: string[];
+    };
+    const keys = vector.candidate_keys.map((hex) =>
+      parseCoseKey(Uint8Array.from(Buffer.from(hex, "hex"))),
+    );
+    const bundle = read(
+      "testdata",
+      "receipt",
+      "bilateral-settled-keep.bundle.json",
+    );
+    const composed = (bundle["extensions"] as Record<string, any>)[
+      "composed/v1"
+    ]; // eslint-disable-line @typescript-eslint/no-explicit-any
+    const members = composed["members"] as { bundle: unknown }[];
+    expect(members.length).toBeGreaterThan(1);
+    const host = document.createElement("div");
+    document.body.append(host);
+    asked.length = 0;
+    const drawn = await renderReceipt(bundle, host, {
+      verifierReport: read(
+        "testdata",
+        "receipt",
+        "bilateral-settled-keep.verify.json",
+      ),
+      depth: "L2",
+      candidateKeys: keys,
+    });
+    expect(drawn.kind).toBe("checked");
+    for (const member of members) {
+      const calls = asked.filter(
+        (a) => JSON.stringify(a.bundle) === JSON.stringify(member.bundle),
+      );
+      expect(calls.length).toBeGreaterThan(0);
+      for (const call of calls)
+        expect((call.options as Record<string, unknown>)["candidateKeys"]).toBe(
+          keys,
+        );
+    }
+    document.body.replaceChildren();
+  });
+});

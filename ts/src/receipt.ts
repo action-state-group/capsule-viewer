@@ -129,11 +129,18 @@ interface Core {
 const core = RECEIPT_CORE as Core;
 
 /** The receipt modules, each with the manifest go/receipt ships for it. */
-export function receiptModules(): PresentationModule[] {
+export function receiptModules(
+  candidateKeys?: ReceiptOptions["candidateKeys"],
+): PresentationModule[] {
   return RECEIPT_KINDS.map((kind) => {
     const module = core.createModule(kind, {
       localTime: true,
-      memberContext: (bundle: unknown) => buildVerifiedBundleContext(bundle),
+      // A carried copy is verified with the reader's ML-DSA keys too, so one the page cannot check reads not checked (#1428).
+      memberContext: (bundle: unknown) =>
+        buildVerifiedBundleContext(
+          bundle,
+          candidateKeys === undefined ? {} : { candidateKeys },
+        ),
       reportCheck: dealStandaloneReport,
       // The x-deal-v0 receipts' settlement line checks each Lightning leg's proof (#383).
       preimageCheck: paymentPreimageCheck,
@@ -288,7 +295,7 @@ async function resolved(
       };
   }
   const registry = new PresentationRegistry();
-  for (const module of receiptModules()) registry.register(module);
+  for (const module of receiptModules(candidateKeys)) registry.register(module);
   const resolution = await registry.resolve(checked.context, audience, "html");
   if (resolution.kind !== "module") return { result: { kind: "no_module" } };
   // The registry's canRender built the model once already; building it again
@@ -430,6 +437,7 @@ export async function renderReceipt(
     found.module,
     found.reading,
     options.depth ?? "L0",
+    options.candidateKeys,
   );
   // A receipt drawn on its own is its own page: the witness's name is decided
   // over it once, in L0, L1, L2 order (#607).

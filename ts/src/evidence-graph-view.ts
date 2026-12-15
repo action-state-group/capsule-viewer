@@ -1934,6 +1934,7 @@ async function memberRecords(
   voice: RecordVoice,
   shared: boolean,
   group: string,
+  candidateKeys?: VerifiedBundleContextOptions["candidateKeys"],
 ): Promise<MemberRecords[]> {
   const composed = object(
     object(object(context.bundle).extensions)["composed/v1"],
@@ -1942,7 +1943,10 @@ async function memberRecords(
   for (const raw of Array.isArray(composed.members) ? composed.members : []) {
     const { id, bundle } = object(raw);
     if (typeof id !== "string" || bundle === undefined) continue;
-    const member = await buildVerifiedBundleContext(bundle);
+    const member = await buildVerifiedBundleContext(
+      bundle,
+      candidateKeys === undefined ? {} : { candidateKeys },
+    );
     if (!bundleDrawable(member.verification)) continue;
     // A copy made for someone else shows no record time, as its own page would not (#482).
     const hidden =
@@ -3262,6 +3266,7 @@ async function renderVerificationPage(
       l3.voice,
       receipt.shared,
       group,
+      receipt.candidateKeys,
     );
     page.append(
       renderDealTechnicalDetails(
@@ -6682,6 +6687,8 @@ interface ReceiptCore {
    * (`data-core-slot`): the card is drawn as a section there, not a toggle (#549).
    */
   readonly inline?: boolean;
+  /** The reader's ML-DSA keys, for the carried copies a two-sided receipt lists (#1428). */
+  readonly candidateKeys?: VerifiedBundleContextOptions["candidateKeys"];
   /** The deal receipt's Technical details parts (`data-td-parts`, receipt_core.js technicalParts). */
   readonly parts?: HTMLElement;
   /**
@@ -7265,6 +7272,7 @@ export async function renderReceiptTechnicalDetails(
   module: PresentationModule,
   reading: VerifierReading | null,
   depth: "L0" | "L1" | "L2",
+  candidateKeys?: VerifiedBundleContextOptions["candidateKeys"],
 ): Promise<void> {
   const receipt = receiptCoreOf(module, context, reading, root, null);
   if (receipt === undefined) return;
@@ -7301,7 +7309,12 @@ export async function renderReceiptTechnicalDetails(
     CHECKED_SECTION_ID,
     [],
     undefined,
-    { ...receipt, inline: true, parts },
+    {
+      ...receipt,
+      inline: true,
+      parts,
+      ...(candidateKeys === undefined ? {} : { candidateKeys }),
+    },
     receipt.shared,
   );
   slot.append(host);
@@ -7366,7 +7379,9 @@ async function drawVerifiedContext(
   // The other side's half the copy carries, checked by the page itself (#701)
   // only for a copy capsulectl passed.
   const counterpartyHalfResult =
-    reading?.kind === "pass" ? await checkCounterpartyHalfLines(context) : null;
+    reading?.kind === "pass"
+      ? await checkCounterpartyHalfLines(context, options.candidateKeys)
+      : null;
   const counterpartyHalfPage = counterpartyHalfResult?.finding ?? null;
   const moduleContext =
     reading?.kind === "pass"
@@ -8486,6 +8501,9 @@ async function drawVerifiedContext(
           ...receipt,
           ...(coreSlot !== null ? { inline: true } : {}),
           ...(parts !== null ? { parts } : {}),
+          ...(options.candidateKeys === undefined
+            ? {}
+            : { candidateKeys: options.candidateKeys }),
           countFreeBanner: receiptCountFree,
           bannerDetail: bannerModel.detail,
           checksDrawn: root.querySelector('[data-surface="trust"]') !== null,
