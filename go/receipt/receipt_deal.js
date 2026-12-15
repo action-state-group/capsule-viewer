@@ -419,7 +419,8 @@
     if (notYet) {
       var unbound = claim(v.perRecordMembership).findings.filter(function (f) { return typeof f === "string" && f.indexOf("membership_record_unbound:") === 0; }).length;
       unboundCount = unbound;
-      checks.push({ name: "records not yet checkpointed", outcome: "not_checked", detail: String(unbound) });
+      // Said only of a checkpoint that was checked: where it was not, nothing is known of the records' place (ops u297, u384).
+      if (strictClaim("checkpoint", "pass")) checks.push({ name: "records not yet checkpointed", outcome: "not_checked", detail: String(unbound) });
     }
     if (notYet) { outcome = "incomplete"; }
     if (declined || unchecked.length || notYet) outcome = "incomplete";
@@ -505,9 +506,12 @@
     }
     // Exactly one side's checkpoint not checked, and records not yet checkpointed on a side whose checkpoint was checked: two
     // checks were not run, the counts of the checked side(s) only (Sherlock2, capsule-viewer#1551, buzz 871cfdf3).
-    var openSides = all.filter(function (c) { return seq(c.unchecked).indexOf("checkpoint") >= 0; });
-    var heldSides = notYetSides.filter(function (c) { return c.not_yet.unbound > 0; });
-    if (openSides.length === 1 && heldSides.length) {
+    // The sides are the carried copies: the page's own bundle only holds them. It must have no unchecked checkpoint and no
+    // unbound records of its own, or "one side" and "the other side" would name the wrapper.
+    var openSides = copies.filter(function (c) { return seq(c.unchecked).indexOf("checkpoint") >= 0; });
+    var heldSides = copies.filter(function (c) { return c.not_yet && !c.checkpoint_open && c.not_yet.unbound > 0; });
+    var ownIsPlain = seq(own_.unchecked).indexOf("checkpoint") < 0 && !(own_.not_yet && own_.not_yet.unbound > 0);
+    if (ownIsPlain && openSides.length === 1 && heldSides.length) {
       out.checkpoint_unbound = {
         unbound: heldSides.reduce(function (n, c) { return n + c.not_yet.unbound; }, 0),
         total: heldSides.reduce(function (n, c) { return n + c.not_yet.total; }, 0),

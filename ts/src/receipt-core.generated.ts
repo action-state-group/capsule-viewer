@@ -423,7 +423,8 @@ const root = {};
     if (notYet) {
       var unbound = claim(v.perRecordMembership).findings.filter(function (f) { return typeof f === "string" && f.indexOf("membership_record_unbound:") === 0; }).length;
       unboundCount = unbound;
-      checks.push({ name: "records not yet checkpointed", outcome: "not_checked", detail: String(unbound) });
+      // Said only of a checkpoint that was checked: where it was not, nothing is known of the records' place (ops u297, u384).
+      if (strictClaim("checkpoint", "pass")) checks.push({ name: "records not yet checkpointed", outcome: "not_checked", detail: String(unbound) });
     }
     if (notYet) { outcome = "incomplete"; }
     if (declined || unchecked.length || notYet) outcome = "incomplete";
@@ -509,9 +510,12 @@ const root = {};
     }
     // Exactly one side's checkpoint not checked, and records not yet checkpointed on a side whose checkpoint was checked: two
     // checks were not run, the counts of the checked side(s) only (Sherlock2, capsule-viewer#1551, buzz 871cfdf3).
-    var openSides = all.filter(function (c) { return seq(c.unchecked).indexOf("checkpoint") >= 0; });
-    var heldSides = notYetSides.filter(function (c) { return c.not_yet.unbound > 0; });
-    if (openSides.length === 1 && heldSides.length) {
+    // The sides are the carried copies: the page's own bundle only holds them. It must have no unchecked checkpoint and no
+    // unbound records of its own, or "one side" and "the other side" would name the wrapper.
+    var openSides = copies.filter(function (c) { return seq(c.unchecked).indexOf("checkpoint") >= 0; });
+    var heldSides = copies.filter(function (c) { return c.not_yet && !c.checkpoint_open && c.not_yet.unbound > 0; });
+    var ownIsPlain = seq(own_.unchecked).indexOf("checkpoint") < 0 && !(own_.not_yet && own_.not_yet.unbound > 0);
+    if (ownIsPlain && openSides.length === 1 && heldSides.length) {
       out.checkpoint_unbound = {
         unbound: heldSides.reduce(function (n, c) { return n + c.not_yet.unbound; }, 0),
         total: heldSides.reduce(function (n, c) { return n + c.not_yet.total; }, 0),
@@ -8234,7 +8238,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "a13b37fbfe95ab58729bcd5f01658c9e2d70dc3cc2b127e18d8ec1c1671ae677",
+      "script_sha256": "b65be1a548385c46ff0c361f75b61deb87a756cda666d58994707fbc6f7ec182",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -8281,7 +8285,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "d3cbc6548f2cc7742c935b7264330d80e1387f0d26ef5d84392bf7a52cca4fac",
+      "script_sha256": "24b19ff6013f924ba8ad619b7114f8fc54364ade0b3c132a9ca818862d6e551b",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -8327,7 +8331,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "416685251943f11bde8862819737fffc6b0683a4fc2cc24fb06de2fc242149c0",
+      "script_sha256": "3fd2d3869d1224b53feb75b36b583e7716cc60ab0be1e2313e35921ca57b89e4",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -8375,7 +8379,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "4d44d63a6d22169abea852751a6acc383d5abfb99aadc4372423e767b02168db",
+      "script_sha256": "5677933ad6086131879cd3f3ff2f2a27bb8ee186e9c972259706c33ae254aab7",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -8417,7 +8421,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "2f1089015f2c784c7aa92a31feb5cdd897bca22566c324d9deea4bfa572014a8",
+      "script_sha256": "cbf35d63533e7e0f7f3b53653f658ce9b7732b413fbdc6e5f79632e9ddf7d7e6",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
