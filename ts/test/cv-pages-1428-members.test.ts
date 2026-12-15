@@ -145,3 +145,29 @@ describe("the keys belong to one render (#1428)", () => {
     document.body.replaceChildren();
   });
 });
+
+describe("the options the caller gave still reach the render when keys are given (#1428)", () => {
+  it("a registry given beside the keys is the one consulted", async () => {
+    const { renderEvidenceGraph } = await import("../src/browser.js");
+    const bundle = read(
+      "testdata",
+      "receipt",
+      "bilateral-settled-keep.bundle.json",
+    );
+    let asked = 0;
+    const registry = {
+      resolve: async () => {
+        asked++;
+        return { kind: "no-presentation", refused: [] } as never;
+      },
+    };
+    const host = document.createElement("div");
+    document.body.append(host);
+    await renderEvidenceGraph(bundle, host, undefined, {
+      registry: registry as never,
+      candidateKeys: [],
+    });
+    expect(asked).toBeGreaterThan(0);
+    document.body.replaceChildren();
+  });
+});

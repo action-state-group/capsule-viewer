@@ -6186,11 +6186,18 @@ export async function renderEvidenceGraph(
   }
   const candidateKeys = snapshotCandidateKeys(options.candidateKeys);
   // Everything below, the half check and an embedded receipt included, reads this snapshot, never the caller's array.
-  // (Object.create, not a spread: the options' own getters, guestRun's included, are read once.)
-  if (candidateKeys !== undefined)
-    options = Object.create(options, {
-      candidateKeys: { value: candidateKeys, enumerable: true },
-    }) as RenderEvidenceGraphOptions;
+  // The options with the snapshot in place of the caller's array. Own properties are copied as descriptors, not read, so a
+  // getter (guestRun's, read once above) is not called again; guestRun itself travels as the argument.
+  if (candidateKeys !== undefined) {
+    const { guestRun: _read, ...own } =
+      Object.getOwnPropertyDescriptors(options);
+    options = Object.defineProperties(
+      Object.create(
+        Object.getPrototypeOf(options),
+      ) as RenderEvidenceGraphOptions,
+      { ...own, candidateKeys: { value: candidateKeys, enumerable: true } },
+    );
+  }
   if (isVerifiedBundleContext(input)) {
     // A context built by the caller: the keys it is drawn with reach its carried copies too.
     rememberCandidateKeys(input.bundle, candidateKeys);
