@@ -11,7 +11,11 @@ import {
   dealStandaloneReportFailures,
   type StandaloneReportFailure,
 } from "./deal-standalone-report.js";
-import { memberOptions, rememberCandidateKeys } from "./candidate-keys.js";
+import {
+  memberOptions,
+  rememberCandidateKeys,
+  snapshotCandidateKeys,
+} from "./candidate-keys.js";
 import { checkCounterpartyHalfLines } from "./counterparty-half.js";
 import {
   checkCountersignedCopy,
@@ -6180,7 +6184,10 @@ export async function renderEvidenceGraph(
     addRecordScope(root);
     return;
   }
-  if (isVerifiedBundleContext(input))
+  const candidateKeys = snapshotCandidateKeys(options.candidateKeys);
+  if (isVerifiedBundleContext(input)) {
+    // A context built by the caller: the keys it is drawn with reach its carried copies too.
+    rememberCandidateKeys(input.bundle, candidateKeys);
     return renderVerifiedContext(
       countersigners === undefined
         ? input
@@ -6189,6 +6196,7 @@ export async function renderEvidenceGraph(
       options,
       guestRun === true,
     );
+  }
   // Verify first. Until the verification result is in hand the page shows
   // `checking` and nothing else, and no module is consulted for a bundle
   // that did not verify. A render that rejects while its own `checking` is
@@ -6207,11 +6215,9 @@ export async function renderEvidenceGraph(
   try {
     const verifiedContext = await buildVerifiedBundleContext(input, {
       ...(countersigners === undefined ? {} : { countersigners }),
-      ...(options.candidateKeys === undefined
-        ? {}
-        : { candidateKeys: options.candidateKeys }),
+      ...(candidateKeys === undefined ? {} : { candidateKeys }),
     });
-    rememberCandidateKeys(verifiedContext.bundle, options.candidateKeys);
+    rememberCandidateKeys(verifiedContext.bundle, candidateKeys);
     // This runtime ran the checks just now: the report's closing line names
     // that time (#595). A host that gives its own `checkedAt` keeps it.
     const checkedAt =
@@ -7124,13 +7130,12 @@ async function openReceipt(
   } catch {
     return "unreadable";
   }
+  const candidateKeys = snapshotCandidateKeys(options.candidateKeys);
   const context = await buildVerifiedBundleContext(
     bundle,
-    options.candidateKeys === undefined
-      ? {}
-      : { candidateKeys: options.candidateKeys },
+    candidateKeys === undefined ? {} : { candidateKeys },
   );
-  rememberCandidateKeys(context.bundle, options.candidateKeys);
+  rememberCandidateKeys(context.bundle, candidateKeys);
   // A deal copy whose standalone report fails the page's own check did not
   // pass its checks: said as such, never as a kind with no viewer.
   if (((await dealStandaloneReportFailures(bundle)) ?? []).length > 0)

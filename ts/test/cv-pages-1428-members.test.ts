@@ -67,10 +67,35 @@ describe("a two-sided receipt's carried copies and the reader's ML-DSA keys (#14
       );
       expect(calls.length).toBeGreaterThan(0);
       for (const call of calls)
-        expect((call.options as Record<string, unknown>)["candidateKeys"]).toBe(
-          keys,
-        );
+        expect(
+          (call.options as Record<string, unknown>)["candidateKeys"],
+        ).toEqual(keys);
     }
+    document.body.replaceChildren();
+  });
+});
+
+describe("the keys reach the carried copies however the page is drawn (#1428)", () => {
+  it("a context the caller built is drawn with the caller's keys, and a later change of the caller's array changes nothing", async () => {
+    const { buildVerifiedBundleContext } = await import(
+      "@action-state-group/agent-action-capsule"
+    );
+    const { renderEvidenceGraph } = await import("../src/browser.js");
+    const { candidateKeysOf } = await import("../src/candidate-keys.js");
+    const bundle = read(
+      "testdata",
+      "receipt",
+      "bilateral-settled-keep.bundle.json",
+    );
+    const keys: unknown[] = [{ stub: true }];
+    const context = await buildVerifiedBundleContext(bundle);
+    const host = document.createElement("div");
+    document.body.append(host);
+    await renderEvidenceGraph(context, host, undefined, {
+      candidateKeys: keys as never,
+    });
+    keys.length = 0;
+    expect(candidateKeysOf(context.bundle)).toHaveLength(1);
     document.body.replaceChildren();
   });
 });

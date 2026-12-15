@@ -29,7 +29,11 @@ import {
 } from "./presentation-registry.js";
 import { dealStandaloneReport } from "./deal-standalone-report.js";
 import { checkpointNotChecked } from "./checkpoint-checked.js";
-import { memberOptions, rememberCandidateKeys } from "./candidate-keys.js";
+import {
+  memberOptions,
+  rememberCandidateKeys,
+  snapshotCandidateKeys,
+} from "./candidate-keys.js";
 import { renderReceiptTechnicalDetails } from "./evidence-graph-view.js";
 import { paymentPreimageCheck } from "./payment-preimage.js";
 import {
@@ -189,8 +193,9 @@ type Verified = {
 
 async function verified(
   bundle: unknown,
-  candidateKeys: ReceiptOptions["candidateKeys"],
+  given: ReceiptOptions["candidateKeys"],
 ): Promise<Verified | ReceiptResult> {
+  const candidateKeys = snapshotCandidateKeys(given);
   const refused = {
     kind: "did_not_verify",
     line: VERIFICATION_BANNER_LINES.refused,

@@ -8,6 +8,13 @@ import type { VerifiedBundleContextOptions } from "@action-state-group/agent-act
 type Keys = NonNullable<VerifiedBundleContextOptions["candidateKeys"]>;
 const kept = new WeakMap<object, Keys>();
 
+/** The caller's keys as they are now: the verifier keeps its own copy, and so does the map, so a later change of the caller's array reaches neither. */
+export function snapshotCandidateKeys(
+  keys: VerifiedBundleContextOptions["candidateKeys"],
+): Keys | undefined {
+  return keys === undefined ? undefined : Object.freeze([...keys]);
+}
+
 /** Records the keys a context's bundle was verified with; a bundle that is not an object, or no keys, records nothing. */
 export function rememberCandidateKeys(
   bundle: unknown,
