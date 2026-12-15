@@ -116,6 +116,20 @@ describe("the command", () => {
     ) as { result: { kind: string } };
     expect(out.result.kind).toBe("checked");
   });
+  it("refuses a time with no offset, never reading it in the machine's zone", async () => {
+    await expect(
+      run(["time", "--zone", "UTC", "--iso", "2026-11-25T18:16:32"]),
+    ).rejects.toThrow(/offset/);
+    expect(
+      await run([
+        "time",
+        "--zone",
+        "UTC",
+        "--iso",
+        "2026-11-25T18:16:32+01:00",
+      ]),
+    ).toBe("2026-11-25 17:16:32 UTC");
+  });
   it("refuses a bad call with its usage", async () => {
     await expect(run(["nope"])).rejects.toThrow(/usage/);
     await expect(run(["counts", "--reader", "x"])).rejects.toThrow();

@@ -1467,7 +1467,10 @@ describe("review round 1: payments, the summary, countersignatures and withheld 
     const unlisted = await state([
       { kind: "unresolved-signer", name: null, at: null },
     ]);
-    expect(unlisted).toEqual(["not_checked", "Countersigned by an unlisted key"]);
+    expect(unlisted).toEqual([
+      "not_checked",
+      "Countersigned by an unlisted key",
+    ]);
     expect(unlisted[1]).not.toMatch(/independent|anyone else/i);
     expect(
       (await state([{ kind: "unverified", name: null, at: null }]))[0],
@@ -4141,27 +4144,101 @@ describe("the guest run's not-met line and the delivery count", () => {
   });
 });
 
-// #845, Sherlock2's ruling: a "waiting" row whose payment the copy records as settled reads "Payment recorded", unless the
-// other side's own statement for that term says "not met": then that statement stands and "Payment recorded" is never shown.
-describe("a waiting row with a payment recorded as settled (#845)", () => {
-  const shownOf = async (said) => {
-    const bundle = bundleOf(SELLER, (c) => rows({ status: "waiting" })(asKeep(c)));
+// #845, Sherlock2's rulings. A term the other side's own statement calls not met, on a row that is waiting, not due or has no
+// statement, shows "Other side said not met", with or without a recorded payment, and is never counted as settled: the top
+// line is the existing "was not met" line and the Raise a problem row lists it. Otherwise a waiting row with a settled payment
+// reads "Payment recorded".
+describe("the other side said not met, and a payment is recorded (#845)", () => {
+  const vof = (v) => (v && typeof v === "object" && "value" in v ? v.value : v);
+  // The copy drawn with its rows at *status* and the statements said as *said* = { other: {term: value}, holder: {...} }.
+  const drawSaid = async (status, said, { audience = "keep" } = {}) => {
+    const bundle = bundleOf(SELLER, (c) => ({
+      ...rows({ status, window_end: "2099-01-01T00:00:00Z" })(c),
+      audience,
+      settled: false,
+    }));
     const { lib, model } = await draw(bundle);
-    const module = lib.api.createModule("deal", envOf());
-    const vof = (v) => (v && typeof v === "object" && "value" in v ? v.value : v);
-    for (const s of model.sealed_steps) {
-      if (!s.shown || vof(s.book) !== "other") continue;
-      for (const st of vof(s.statements) || []) if (st.value !== null) st.value = said;
+    for (const side of ["holder", "other"]) {
+      const steps = model.sealed_steps.filter(
+        (x) =>
+          x.shown && vof(x.book) === side && Array.isArray(vof(x.statements)),
+      );
+      for (const step of steps) vof(step.statements).length = 0;
+      for (const [term, value] of Object.entries(said[side] ?? {})) {
+        const target = steps[0];
+        expect(
+          target,
+          `a ${side} statement record to say ${term}`,
+        ).toBeDefined();
+        vof(target.statements).push({ row: term, value });
+      }
     }
+    const module = lib.api.createModule("deal", envOf());
     const host = renderInto(lib, module, model, "L2");
-    return [...host.L2.querySelectorAll("[data-row-shown]")].map((e) => e.getAttribute("data-row-shown"));
+    return {
+      model,
+      host,
+      shown: Object.fromEntries(
+        [...host.L2.querySelectorAll("[data-row-shown]")].map((e) => [
+          e.getAttribute("data-row-term"),
+          e.getAttribute("data-row-shown"),
+        ]),
+      ),
+      top: q(host.L0, "[data-top-line]").textContent,
+      rows: lib.api.shownRows(model),
+    };
   };
-  it("reads Payment recorded when the other side's statement is met", async () => {
-    expect(await shownOf("met")).toContain("payment_recorded");
+  const PAY = "paid_as_agreed";
+  it("reads Payment recorded for a waiting term when the other side said met", async () => {
+    const out = await drawSaid("waiting", { other: { [PAY]: "met" } });
+    expect(out.shown[PAY]).toBe("payment_recorded");
   });
-  it("shows the other side's statement, never Payment recorded, when it says not met", async () => {
-    const shown = await shownOf("not_met");
-    expect(shown.length).toBeGreaterThan(0);
-    expect(shown).not.toContain("payment_recorded");
+  for (const status of ["waiting", "not_due", "no_statement"]) {
+    it(`a ${status} row the other side called not met shows that, and the host rows say the same`, async () => {
+      const out = await drawSaid(status, { other: { [PAY]: "not_met" } });
+      expect(out.shown[PAY]).toBe("other_not_met");
+      expect(out.rows.find((r) => r.term === PAY)).toMatchObject({
+        shown: "other_not_met",
+        words: "Other side said not met",
+      });
+    });
+  }
+  it("the top line is the other side's not met in all three cases, never Payment recorded or Going as agreed", async () => {
+    const cases = {
+      "nobody else has said": { other: { [PAY]: "not_met" } },
+      "the buyer said delivery met": {
+        other: { [PAY]: "not_met", delivered: "met" },
+      },
+      "both said delivery met": {
+        other: { [PAY]: "not_met", delivered: "met" },
+        holder: { delivered: "met" },
+      },
+    };
+    for (const [name, said] of Object.entries(cases)) {
+      const out = await drawSaid("waiting", said);
+      expect(out.top, name).toMatch(/was not met/);
+      expect(out.top, name).not.toMatch(/Payment recorded|Going as agreed/);
+    }
+  });
+  it("the Raise a problem row lists the term the other side called not met", async () => {
+    const out = await drawSaid("waiting", { other: { [PAY]: "not_met" } });
+    expect(
+      out.host.L0.textContent +
+        out.host.L1.textContent +
+        out.host.L2.textContent,
+    ).toMatch(
+      /Raise a problem[\s\S]*capsulectl deal dispute --deal \S+ --row paid_as_agreed/,
+    );
+  });
+  it("on a shared copy the host rows say what the page says: waiting for the holder, not for you", async () => {
+    const out = await drawSaid(
+      "waiting",
+      { other: { delivered: "met" } },
+      { audience: "counterparty" },
+    );
+    expect(out.shown.delivered).toBe("waiting_for_holder");
+    expect(out.rows.find((r) => r.term === "delivered").shown).toBe(
+      "waiting_for_holder",
+    );
   });
 });

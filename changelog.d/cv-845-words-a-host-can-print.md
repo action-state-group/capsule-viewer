@@ -5,4 +5,4 @@
 
 ### Changed
 
-- A deal term the report still has waiting, whose payment the copy records as settled, reads "Payment recorded" unless the other side's own statement for that term says not met: then that statement stands and "Payment recorded" is never shown (#845, Sherlock2's ruling).
+- A deal term the other side's own statement calls not met, on a row that is waiting, not due or has no statement, reads "Other side said not met", with or without a recorded payment. It is never counted as settled, so the top line is "The ... said ... was not met" instead of "Payment recorded" or "Going as agreed", and the Raise a problem row lists it (#845, Sherlock2's ruling). A waiting term with a settled payment and no such statement still reads "Payment recorded".

@@ -83,7 +83,12 @@ export async function run(argv: readonly string[]): Promise<string> {
   }
   if (command === "time") {
     const iso = named.get("iso");
+    // An RFC 3339 time names its offset (Z or +hh:mm); one without is read in no zone, never the machine's.
+    if (iso !== undefined && !/(?:[Zz]|[+-]\d{2}:?\d{2})$/.test(iso))
+      throw new Error("--iso needs an offset (Z or +hh:mm)");
     const ms = iso !== undefined ? Date.parse(iso) : Number(need(named, "ms"));
+    if (iso === undefined && !/^-?\d+$/.test(need(named, "ms")))
+      throw new Error("--ms is not a number");
     return plainTime(ms, need(named, "zone"));
   }
   throw new Error(USAGE);

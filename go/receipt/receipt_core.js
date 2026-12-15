@@ -5370,7 +5370,15 @@
   // row status says. Fewer settled legs than terms the buyer owes means no term is picked: the page cannot tell
   // which one a leg is for.
   function settledTerms(model) {
-    return settledByTerm(model).map(function (t) { return t.id; });
+    return settledByTerm(model).map(function (t) { return t.id; }).filter(function (id) {
+      var row = (model.rows_state === "listed" ? model.rows : []).find(function (r) { return r.id === id; });
+      return !row || !otherSaidNotMet(model, row);
+    });
+  }
+  // A term the other side's own statement calls not met, on a row that still says nothing is due or nobody has said
+  // (Sherlock2, #845): a recorded payment does not answer it, so the term is never counted as settled, whatever the payment.
+  function otherSaidNotMet(model, row) {
+    return (row.status === "not_due" || row.status === "no_statement" || row.status === "waiting") && spoken(model).other[row.id] === "not_met";
   }
   // Each such term with the records of the one payment it is settled by.
   function settledByTerm(model) {
@@ -5416,12 +5424,11 @@
   function shownStatus(model, row) {
     // Only a status that says nothing is due yet or nobody has said gives way to the recorded payment: "agreed",
     // "in dispute" and "ruled" say more than it does.
-    // Except that the other side's own waiting statement of "not met" is shown as said, never overridden by "Payment recorded"
-    // (Sherlock2, #845: a recorded payment does not answer the other side's word that the term was not met).
-    var said = spoken(model);
-    var notMetByOther = row.status === "waiting" && said.other[row.id] === "not_met";
-    if ((row.status === "not_due" || row.status === "no_statement" || row.status === "waiting") && !notMetByOther && settledTerms(model).indexOf(row.id) >= 0) return "payment_recorded";
+    // The other side said not met: that is what the row shows, with or without a recorded payment (it stays in the row's detail).
+    if (otherSaidNotMet(model, row)) return "other_not_met";
+    if ((row.status === "not_due" || row.status === "no_statement" || row.status === "waiting") && settledTerms(model).indexOf(row.id) >= 0) return "payment_recorded";
     if (row.status === "waiting") {
+      var said = spoken(model);
       if (own(said.other, row.id) && !own(said.holder, row.id)) return ownRows ? "waiting_for_you" : "waiting_for_holder";
       // Both sides' statements are in the copy while the report still says "waiting": the page says that both have said,
       // never that one side is awaited.
@@ -5433,10 +5440,18 @@
   // shows (shownStatus) and its words. A host that prints the receipt reads these, never decides a status itself.
   function shownRows(model) {
     if (!model || model.rows_state !== "listed" || !Array.isArray(model.rows)) return [];
-    return model.rows.map(function (row) {
-      var shown = shownStatus(model, row);
-      return { term: row.id, status: row.status, shown: shown, words: w("deal.status." + shown) };
-    });
+    // The page says "you" only on the holder's own page; with no page drawn the model's audience says it (a counterparty
+    // copy reads "the holder"), never what the last page drawn left behind.
+    var before = ownRows;
+    ownRows = !!model.report && model.report.audience === "keep";
+    try {
+      return model.rows.map(function (row) {
+        var shown = shownStatus(model, row);
+        return { term: row.id, status: row.status, shown: shown, words: w("deal.status." + shown) };
+      });
+    } finally {
+      ownRows = before;
+    }
   }
   // The seal's mood and the top line, from the report's own facts (Sherlock2, 2026-11-26, buzz
   // 368bf508 and 12969602; the seal's meaning awaits Steven's ruling):
