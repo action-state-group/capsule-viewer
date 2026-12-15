@@ -85,6 +85,12 @@ describe.skipIf(executablePath === undefined)(
             .locator(page.region)
             .first()
             .waitFor({ state: "visible", timeout: 30000 });
+          // an opened row's detail cell is inserted only on the click
+          await tab.locator("table.cv-rows button").first().click();
+          await tab
+            .locator("table.cv-rows tr[data-row-detail] > td")
+            .first()
+            .waitFor({ state: "attached" });
           const seen = await tab.evaluate(() => {
             const scope = document.querySelector("style[data-report-page-css]")
               ?.parentElement as HTMLElement | null | undefined;
@@ -120,6 +126,12 @@ describe.skipIf(executablePath === undefined)(
             "the report's container is on the page",
           ).not.toBeNull();
           expect(contrast(seen.text!, hostPage)).toBeGreaterThanOrEqual(4.5);
+          expect(
+            seen.boxes.some((b) =>
+              b.selector.startsWith("tr[data-row-detail]"),
+            ),
+            "the opened row's detail cell is on the page",
+          ).toBe(true);
           expect(
             seen.boxes.length,
             "the page has a legend or hints",
