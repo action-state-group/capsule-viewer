@@ -5457,15 +5457,27 @@ function bandFloorText(currency /*: string */, decade /*: number */) /*: string 
   function shownStatus(model, row) {
     // Only a status that says nothing is due yet or nobody has said gives way to the recorded payment: "agreed",
     // "in dispute" and "ruled" say more than it does.
-    if ((row.status === "not_due" || row.status === "no_statement" || row.status === "waiting") && settledTerms(model).indexOf(row.id) >= 0) return "payment_recorded";
+    // Except that the other side's own waiting statement of "not met" is shown as said, never overridden by "Payment recorded"
+    // (Sherlock2, #845: a recorded payment does not answer the other side's word that the term was not met).
+    var said = spoken(model);
+    var notMetByOther = row.status === "waiting" && said.other[row.id] === "not_met";
+    if ((row.status === "not_due" || row.status === "no_statement" || row.status === "waiting") && !notMetByOther && settledTerms(model).indexOf(row.id) >= 0) return "payment_recorded";
     if (row.status === "waiting") {
-      var said = spoken(model);
       if (own(said.other, row.id) && !own(said.holder, row.id)) return ownRows ? "waiting_for_you" : "waiting_for_holder";
       // Both sides' statements are in the copy while the report still says "waiting": the page says that both have said,
       // never that one side is awaited.
       if (own(said.other, row.id) && own(said.holder, row.id)) return "both_said";
     }
     return row.status;
+  }
+  // The deal receipt's rows as the page shows them (#845): each term with the status the report gives, the status the page
+  // shows (shownStatus) and its words. A host that prints the receipt reads these, never decides a status itself.
+  function shownRows(model) {
+    if (!model || model.rows_state !== "listed" || !Array.isArray(model.rows)) return [];
+    return model.rows.map(function (row) {
+      var shown = shownStatus(model, row);
+      return { term: row.id, status: row.status, shown: shown, words: w("deal.status." + shown) };
+    });
   }
   // The seal's mood and the top line, from the report's own facts (Sherlock2, 2026-11-26, buzz
   // 368bf508 and 12969602; the seal's meaning awaits Steven's ruling):
@@ -8012,6 +8024,7 @@ function bandFloorText(currency /*: string */, decade /*: number */) /*: string 
     jcs: jcs,
     formatAmount: formatAmount,
     amountText: amountText,
+    shownRows: shownRows,
     bandFloorText: bandFloorText,
     providerAmount: providerAmount,
     providerUtc: providerUtc,

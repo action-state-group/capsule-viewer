@@ -5461,15 +5461,27 @@ function bandFloorText(currency /*: string */, decade /*: number */) /*: string 
   function shownStatus(model, row) {
     // Only a status that says nothing is due yet or nobody has said gives way to the recorded payment: "agreed",
     // "in dispute" and "ruled" say more than it does.
-    if ((row.status === "not_due" || row.status === "no_statement" || row.status === "waiting") && settledTerms(model).indexOf(row.id) >= 0) return "payment_recorded";
+    // Except that the other side's own waiting statement of "not met" is shown as said, never overridden by "Payment recorded"
+    // (Sherlock2, #845: a recorded payment does not answer the other side's word that the term was not met).
+    var said = spoken(model);
+    var notMetByOther = row.status === "waiting" && said.other[row.id] === "not_met";
+    if ((row.status === "not_due" || row.status === "no_statement" || row.status === "waiting") && !notMetByOther && settledTerms(model).indexOf(row.id) >= 0) return "payment_recorded";
     if (row.status === "waiting") {
-      var said = spoken(model);
       if (own(said.other, row.id) && !own(said.holder, row.id)) return ownRows ? "waiting_for_you" : "waiting_for_holder";
       // Both sides' statements are in the copy while the report still says "waiting": the page says that both have said,
       // never that one side is awaited.
       if (own(said.other, row.id) && own(said.holder, row.id)) return "both_said";
     }
     return row.status;
+  }
+  // The deal receipt's rows as the page shows them (#845): each term with the status the report gives, the status the page
+  // shows (shownStatus) and its words. A host that prints the receipt reads these, never decides a status itself.
+  function shownRows(model) {
+    if (!model || model.rows_state !== "listed" || !Array.isArray(model.rows)) return [];
+    return model.rows.map(function (row) {
+      var shown = shownStatus(model, row);
+      return { term: row.id, status: row.status, shown: shown, words: w("deal.status." + shown) };
+    });
   }
   // The seal's mood and the top line, from the report's own facts (Sherlock2, 2026-11-26, buzz
   // 368bf508 and 12969602; the seal's meaning awaits Steven's ruling):
@@ -8016,6 +8028,7 @@ function bandFloorText(currency /*: string */, decade /*: number */) /*: string 
     jcs: jcs,
     formatAmount: formatAmount,
     amountText: amountText,
+    shownRows: shownRows,
     bandFloorText: bandFloorText,
     providerAmount: providerAmount,
     providerUtc: providerUtc,
@@ -8126,7 +8139,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "1922c877639d8a2b411c0496845057301615a58f3f807e39b31e5a98e153fad4",
+      "script_sha256": "638e7ac43b1352bb9c4355ad902f63cb27cc5e6f69d707f0197efca614b818a2",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -8173,7 +8186,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "49a608bff177eba10b8772df3be5d8a6f86135147d8e39c8c6ad83594ace24a8",
+      "script_sha256": "fe0d3187d9053caa86c679d345284e6acca8dbeeaefe4f970c83abceef33aecf",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -8219,7 +8232,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "a524ac830af5ce5989ec4ea0f0fb89e4c6030a0e600579117e2198ca1766c15e",
+      "script_sha256": "ae3cfcaf8b49db95769bc7afcd65d99623569bb49c50bbf951cb959f254e8953",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -8267,7 +8280,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "1f8be37a8d40d20dcdddef7e63f8a17f479dfdca0465f930ec5c61dbf32bf8a5",
+      "script_sha256": "300f82f009376478f0ea7af6b60e949c79592fe5011da67d7f70bdb30b778cd4",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -8309,7 +8322,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "fb41aa6213b896d2939b18fe526c73c4481c44d86659336023c2de3e52d4b0a9",
+      "script_sha256": "71b591d86aa6b0f4215c73fab5d8507ccca4537aff7db4b64bad0d06e12c3c95",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",

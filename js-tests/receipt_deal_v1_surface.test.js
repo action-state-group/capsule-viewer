@@ -4140,3 +4140,28 @@ describe("the guest run's not-met line and the delivery count", () => {
     );
   });
 });
+
+// #845, Sherlock2's ruling: a "waiting" row whose payment the copy records as settled reads "Payment recorded", unless the
+// other side's own statement for that term says "not met": then that statement stands and "Payment recorded" is never shown.
+describe("a waiting row with a payment recorded as settled (#845)", () => {
+  const shownOf = async (said) => {
+    const bundle = bundleOf(SELLER, (c) => rows({ status: "waiting" })(asKeep(c)));
+    const { lib, model } = await draw(bundle);
+    const module = lib.api.createModule("deal", envOf());
+    const vof = (v) => (v && typeof v === "object" && "value" in v ? v.value : v);
+    for (const s of model.sealed_steps) {
+      if (!s.shown || vof(s.book) !== "other") continue;
+      for (const st of vof(s.statements) || []) if (st.value !== null) st.value = said;
+    }
+    const host = renderInto(lib, module, model, "L2");
+    return [...host.L2.querySelectorAll("[data-row-shown]")].map((e) => e.getAttribute("data-row-shown"));
+  };
+  it("reads Payment recorded when the other side's statement is met", async () => {
+    expect(await shownOf("met")).toContain("payment_recorded");
+  });
+  it("shows the other side's statement, never Payment recorded, when it says not met", async () => {
+    const shown = await shownOf("not_met");
+    expect(shown.length).toBeGreaterThan(0);
+    expect(shown).not.toContain("payment_recorded");
+  });
+});
