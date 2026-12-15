@@ -17,6 +17,8 @@ const unbound = vi.hoisted(() => ({
   count: 0,
   skip: 0,
   built: 0,
+  // When set, only builds of a bundle with this many records read unbound (the page builds each bundle more than once).
+  onlyRecords: undefined as number | undefined,
   finding: undefined as string | undefined,
 }));
 vi.mock("@action-state-group/agent-action-capsule", async (original) => {
@@ -24,13 +26,19 @@ vi.mock("@action-state-group/agent-action-capsule", async (original) => {
     await original<typeof import("@action-state-group/agent-action-capsule")>();
   return {
     ...actual,
-    buildVerifiedBundleContext: async (bundle: unknown) => {
-      const context = await actual.buildVerifiedBundleContext(bundle);
+    buildVerifiedBundleContext: async (bundle: unknown, ...rest: unknown[]) => {
+      const context = await actual.buildVerifiedBundleContext(
+        bundle,
+        ...(rest as []),
+      );
       const nth = unbound.built++;
       if (
         unbound.count === 0 ||
         context.strict === undefined ||
-        nth < unbound.skip
+        nth < unbound.skip ||
+        (unbound.onlyRecords !== undefined &&
+          (bundle as { records?: unknown[] }).records?.length !==
+            unbound.onlyRecords)
       )
         return context;
       const findings = Array.from(
@@ -446,5 +454,68 @@ describe("composedFailed (#1551)", () => {
       expect(composedFailed(withMember({ status: "fail", findings }))).toBe(
         true,
       );
+  });
+});
+
+// capsule-viewer#1551 (Sherlock2, buzz 871cfdf3): one side's checkpoint not checked, and records not yet checkpointed on a
+// side whose checkpoint was checked. "Not yet checkpointed" is said only of the checked side, with that side's counts.
+describe("one side's checkpoint unchecked, the other side's records not yet checkpointed (#1551)", () => {
+  const twoSided = async (opts: {
+    ownUnsigned?: number;
+    unsignCopyCheckpoint?: boolean;
+    unboundOn: "copy" | "own";
+    count: number;
+  }) => {
+    unbound.count = opts.count;
+    unbound.skip = 0;
+    unbound.built = 0;
+    const bundle = fixture("bilateral-keep");
+    const copy = Object.values(bundle.extensions).flatMap(
+      (extension) => extension.members ?? [],
+    )[0]!.bundle!;
+    unbound.onlyRecords =
+      opts.unboundOn === "own" ? bundle.records.length : copy.records.length;
+    if (opts.unsignCopyCheckpoint) delete copy.checkpoint.cose;
+    else delete bundle.checkpoint.cose;
+    if (opts.ownUnsigned) unsign(bundle, opts.ownUnsigned);
+    try {
+      return { page: await draw(bundle), bundle, copy };
+    } finally {
+      unbound.count = 0;
+      unbound.onlyRecords = undefined;
+      unbound.built = 0;
+    }
+  };
+  const head = "Incomplete None of the receipt's checks failed, but ";
+
+  it("says two checks were not run, with the checked side's counts", async () => {
+    const { page, copy } = await twoSided({ unboundOn: "copy", count: 2 });
+    expect(page.line).toBe(
+      `${head}two were not run: this page did not check one side's checkpoint signature, and on the other side 2 of ${copy.records.length} records are sealed but not yet checkpointed, so they have no log position to check.`,
+    );
+  });
+
+  it("uses the singular ending for one record", async () => {
+    const { page, copy } = await twoSided({ unboundOn: "copy", count: 1 });
+    expect(page.line).toBe(
+      `${head}two were not run: this page did not check one side's checkpoint signature, and on the other side 1 of ${copy.records.length} records is sealed but not yet checkpointed, so it has no log position to check.`,
+    );
+  });
+
+  it("says three checks were not run when producer signatures are missing too", async () => {
+    const { page, bundle, copy } = await twoSided({
+      unboundOn: "copy",
+      count: 2,
+      ownUnsigned: 1,
+    });
+    expect(page.line).toBe(
+      `${head}three were not run: this page did not check one side's checkpoint signature, or the producer signature of 1 of ${bundle.records.length} records, and on the other side 2 of ${copy.records.length} records are sealed but not yet checkpointed, so they have no log position to check.`,
+    );
+  });
+
+  it("keeps today's sentence when the records not yet checkpointed are on the unchecked side", async () => {
+    const { page } = await twoSided({ unboundOn: "own", count: 1 });
+    expect(page.line).not.toContain("not yet checkpointed");
+    expect(page.line).toContain("did not check the checkpoint signature");
   });
 });

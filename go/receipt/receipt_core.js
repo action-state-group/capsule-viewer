@@ -484,7 +484,8 @@
     });
     if (!out.unchecked.length) delete out.unchecked;
     // The records not yet checkpointed, over every side, are one check with one count (as the page's own side's reads).
-    var notYetSides = all.filter(function (c) { return c.not_yet; });
+    // "Not yet checkpointed" is said only of a side whose checkpoint was checked (ops u297, u384): a side with an open checkpoint adds nothing.
+    var notYetSides = all.filter(function (c) { return c.not_yet && !c.checkpoint_open; });
     if (notYetSides.length) {
       var n = notYetSides.reduce(function (sum, c) { return sum + c.not_yet.unbound; }, 0);
       var merged = { name: "records not yet checkpointed", outcome: "not_checked", detail: String(n) };
@@ -502,6 +503,18 @@
         total: named.reduce(function (n, c) { return n + totalOf(c); }, 0),
         unbound: named.reduce(function (n, c) { return n + unboundOf(c); }, 0),
       };
+    }
+    // Exactly one side's checkpoint not checked, and records not yet checkpointed on a side whose checkpoint was checked: two
+    // checks were not run, the counts of the checked side(s) only (Sherlock2, capsule-viewer#1551, buzz 871cfdf3).
+    var openSides = all.filter(function (c) { return seq(c.unchecked).indexOf("checkpoint") >= 0; });
+    var heldSides = notYetSides.filter(function (c) { return c.not_yet.unbound > 0; });
+    if (openSides.length === 1 && heldSides.length) {
+      out.checkpoint_unbound = {
+        unbound: heldSides.reduce(function (n, c) { return n + c.not_yet.unbound; }, 0),
+        total: heldSides.reduce(function (n, c) { return n + c.not_yet.total; }, 0),
+      };
+      // The producer-signature count keeps today's reading: over the sides that have unsigned records.
+      if (counted.length) out.unsigned = { records: out.unsigned.records, total: counted.reduce(function (n, c) { return n + c.unsigned.total; }, 0), unbound: 0 };
     }
     return out;
   }
@@ -4085,7 +4098,12 @@
     // What was not checked is said in place of the list of what passed (Sherlock2, #1398, #1390). A signature
     // withheld for another reason than an unsigned record keeps the list, which says the checks that ran.
     var unchecked = result.unchecked ? result.unchecked.join("_") : "";
-    if (unchecked === "checkpoint") text = WW("verify.unchecked.checkpoint", {}, state);
+    var cu = result.checkpoint_unbound;
+    var cuCount = function (k) { return V(String(cu[k]), verSrc("/checkpoint_unbound/" + k), "text"); };
+    var cuOne = cu && cu.unbound === 1 ? "_one" : "";
+    if (cu && unchecked === "checkpoint") text = WW("verify.unchecked.checkpoint_unbound" + cuOne, { m: cuCount("unbound"), total: cuCount("total") }, state);
+    else if (cu && unchecked === "checkpoint_signatures" && result.unsigned) text = WW("verify.unchecked.checkpoint_signatures_unbound" + cuOne, { n: V(String(result.unsigned.records), verSrc("/unsigned/records"), "text"), all: V(String(result.unsigned.total), verSrc("/unsigned/total"), "text"), m: cuCount("unbound"), total: cuCount("total") }, state);
+    else if (unchecked === "checkpoint") text = WW("verify.unchecked.checkpoint", {}, state);
     else if (unchecked && result.unsigned) {
       var count = function (k) { return V(String(result.unsigned[k]), verSrc("/unsigned/" + k), "text"); };
       // Unsigned records beside records sealed but not yet checkpointed, under a checked checkpoint: two checks were not run
