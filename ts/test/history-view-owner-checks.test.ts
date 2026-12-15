@@ -51,7 +51,9 @@ describe("an owner page counts what its own capsulectl checked (#790)", () => {
     // Said once, on the countersigned row, titled "Countersigned" (Sherlock2, #877 item 3, ops u388); no bare fact line.
     expect(page.querySelector('[data-history="count-fact"]')).toBeNull();
     const none = page.querySelector('[data-trust-row="countersigned"]')!;
-    expect(textOf(none.querySelector(".cvh-trust-title"))).toBe("Countersigned");
+    expect(textOf(none.querySelector(".cvh-trust-title"))).toBe(
+      "Countersigned",
+    );
     expect(textOf(none.querySelector(".cvh-trust-sub"))).toBe(
       "No countersignature",
     );
@@ -90,9 +92,7 @@ describe("an owner page counts what its own capsulectl checked (#790)", () => {
   it("says none as a fact: no mark state, not counted, not in the tally's not-checked group", () => {
     const page = pageOf(stevens());
     const row = page.querySelector('[data-trust-row="countersigned"]')!;
-    expect(textOf(row)).toBe(
-      "Countersigned No countersignature",
-    );
+    expect(textOf(row)).toBe("Countersigned No countersignature");
     const tally = [...page.querySelectorAll(".cvh-tally li")].map(
       (li) => li.textContent,
     );
@@ -128,7 +128,9 @@ describe("an owner page counts what its own capsulectl checked (#790)", () => {
     // Said once, on the countersigned row, titled "Countersigned" (Sherlock2, #877 item 3, ops u388); no bare fact line.
     expect(page.querySelector('[data-history="count-fact"]')).toBeNull();
     const none = page.querySelector('[data-trust-row="countersigned"]')!;
-    expect(textOf(none.querySelector(".cvh-trust-title"))).toBe("Countersigned");
+    expect(textOf(none.querySelector(".cvh-trust-title"))).toBe(
+      "Countersigned",
+    );
     expect(textOf(none.querySelector(".cvh-trust-sub"))).toBe(
       "No countersignature",
     );

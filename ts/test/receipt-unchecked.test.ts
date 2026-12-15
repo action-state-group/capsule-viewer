@@ -336,7 +336,9 @@ describe("unsigned records beside records sealed but not yet checkpointed (#1428
     const page = await sentence("bilateral-keep", 1, 1);
     expect(page.result.kind).toBe("checked");
     expect(page.chip).toBe("Incomplete");
-    expect(page.line).toMatch(/but two were not run: .*is sealed but not yet checkpointed/u);
+    expect(page.line).toMatch(
+      /but two were not run: .*is sealed but not yet checkpointed/u,
+    );
   });
 
   it("keeps today's sentence when no record is unbound", async () => {
