@@ -341,3 +341,16 @@ export function v1Extension(report, sealed = "rep-1") {
   }
   return { sealed_report: sealed, book: { agreement: {}, relied_on } };
 }
+
+/**
+ * The one named exception to the frozen twin (capsule-viewer#844, Sherlock2's ruling): the twin says every bitcoin
+ * amount in msat ("1,000 msat"), the receipt now says "1 sat" for a whole sat and msat otherwise. Both sides are read with
+ * every sat amount written as the msat it is, so the BTC amount strings alone are compared by value; every other field
+ * and byte stays held to the golden. js-tests/receipt_btc_amount_form.test.js pins the ruled form on every fixture.
+ * Takes a string (canonical HTML) or a model (JSON).
+ */
+export function btcAmountsAsMsat(x) {
+  const group = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  const fix = (t) => t.replace(/(-?)(\d{1,3}(?:,\d{3})*|\d+) sat\b/g, (_m, sign, n) => `${sign}${group(BigInt(n.replace(/,/g, "")) * 1000n)} msat`);
+  return typeof x === "string" ? fix(x) : JSON.parse(fix(JSON.stringify(x)));
+}
