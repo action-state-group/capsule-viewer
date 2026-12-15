@@ -156,6 +156,14 @@ describe("the command", () => {
     ]);
     await bad(["time", "--zone", "UTC", "--iso", "2026-02-30T00:00:00Z"]);
     await bad(["time", "--zone", "UTC", "--iso", "2026-11-25 18:16:32Z"]);
+    await bad(["time", "--zone", "UTC", "--iso", "2025-02-29T12:00:00Z"]);
+    expect(
+      await run(["time", "--zone", "UTC", "--iso", "2024-02-29T12:00:00Z"]),
+    ).toBe("2024-02-29 12:00:00 UTC");
+    expect(
+      await run(["time", "--zone", "UTC", "--iso", "9999-12-30T23:59:59Z"]),
+    ).toBe("9999-12-30 23:59:59 UTC");
+    await bad(["time", "--zone", "UTC", "--iso", "9999-12-31T00:00:00Z"]);
     await bad([
       "counts",
       "--reader",

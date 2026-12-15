@@ -5493,6 +5493,10 @@
     }
     if (rows.some(function (r) { return r.status === "in_dispute"; })) return { mood: null, line: "in_dispute" };
     if (rows.some(function (r) { return r.status === "in_disagreement"; })) return { mood: null, line: "in_disagreement" };
+    // A term the other side called not met is the line, whatever state the other terms are in (it comes after a failure, a
+    // ruling and a dispute, which say more); the payment recorded for it does not answer it (Sherlock2, #845).
+    var calledNotMet = rows.find(function (r) { return otherSaidNotMet(model, r); });
+    if (calledNotMet) return { mood: null, line: "other_not_met", term: calledNotMet.id, until: calledNotMet.window_end };
     // The terms still to be said, those the copy does not record as settled or already agree on. Who has spoken
     // decides the line: "waiting for the seller" only when the holder has said, never when the seller already has (#680).
     var settledIds = settledTerms(model);
@@ -6913,7 +6917,9 @@
     // Where nothing is ruled: v11's "Raise a problem" for the first term still open to dispute (no payment recorded as settled for it).
     if (model_ok && !this.guestRun && challengeRow === undefined && model.rows_state === "listed") {
       var settledIds = settledTerms(model);
-      var open = model.rows.find(function (r) { return r.status !== "ruled" && r.status !== "agreed" && settledIds.indexOf(r.id) < 0 && validUtcTime(r.window_end) && !isNaN(statusMs) && Date.parse(r.window_end) > statusMs; });
+      var candidates = model.rows.filter(function (r) { return r.status !== "ruled" && r.status !== "agreed" && settledIds.indexOf(r.id) < 0 && validUtcTime(r.window_end) && !isNaN(statusMs) && Date.parse(r.window_end) > statusMs; });
+      // The term the other side called not met first (the headline points at it), else the first still open.
+      var open = candidates.find(function (r) { return otherSaidNotMet(model, r); }) || candidates[0];
       if (open !== undefined) {
         out.push(row(w("deal.mark.challenge"), w("deal.problem.title"), w("deal.problem.until", { when: this.timeEl(open.window_end, at(open.src, "/window_end")) }),
           [this.note(w("deal.problem.sub"))].concat(cmd("deal.problem.note", w("deal.problem.cmd", { deal: this.val(model.deal_id, model.sources.deal_id, "shell"), row: this.val(open.id, at(open.src, "/id"), "shell") }))), { "data-surface": "problem" }));

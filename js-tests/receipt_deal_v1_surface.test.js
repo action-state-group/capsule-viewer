@@ -4151,12 +4151,23 @@ describe("the guest run's not-met line and the delivery count", () => {
 describe("the other side said not met, and a payment is recorded (#845)", () => {
   const vof = (v) => (v && typeof v === "object" && "value" in v ? v.value : v);
   // The copy drawn with its rows at *status* and the statements said as *said* = { other: {term: value}, holder: {...} }.
-  const drawSaid = async (status, said, { audience = "keep" } = {}) => {
-    const bundle = bundleOf(SELLER, (c) => ({
-      ...rows({ status, window_end: "2099-01-01T00:00:00Z" })(c),
-      audience,
-      settled: false,
-    }));
+  const drawSaid = async (
+    status,
+    said,
+    { audience = "keep", statuses = {}, reverse = false } = {},
+  ) => {
+    const bundle = bundleOf(SELLER, (c) => {
+      const all = rows({ status, window_end: "2099-01-01T00:00:00Z" })(c);
+      const edited = all.rows.map((r) =>
+        r.id in statuses ? { ...r, status: statuses[r.id] } : r,
+      );
+      return {
+        ...all,
+        rows: reverse ? edited.reverse() : edited,
+        audience,
+        settled: false,
+      };
+    });
     const { lib, model } = await draw(bundle);
     for (const side of ["holder", "other"]) {
       const steps = model.sealed_steps.filter(
@@ -4174,8 +4185,11 @@ describe("the other side said not met, and a payment is recorded (#845)", () => 
       }
     }
     const module = lib.api.createModule("deal", envOf());
+    // The host rows before any page is drawn: they must not depend on what a page drawn earlier left behind.
+    const rowsBefore = lib.api.shownRows(model);
     const host = renderInto(lib, module, model, "L2");
     return {
+      rowsBefore,
       model,
       host,
       shown: Object.fromEntries(
@@ -4220,6 +4234,26 @@ describe("the other side said not met, and a payment is recorded (#845)", () => 
       expect(out.top, name).not.toMatch(/Payment recorded|Going as agreed/);
     }
   });
+  it("the top line holds when the other terms are in another state, and the problem row follows the headline in either row order", async () => {
+    const said = { other: { [PAY]: "not_met" } };
+    const text = (o) =>
+      o.host.L0.textContent + o.host.L1.textContent + o.host.L2.textContent;
+    for (const reverse of [false, true]) {
+      const out = await drawSaid("waiting", said, {
+        statuses: { delivered: "not_reached" },
+        reverse,
+      });
+      expect(out.top, `reverse=${reverse}`).toMatch(/was not met/);
+      expect(out.shown[PAY]).toBe("other_not_met");
+      const both = await drawSaid("waiting", said, { reverse });
+      expect(text(both), `reverse=${reverse}`).toMatch(
+        /capsulectl deal dispute --deal \S+ --row paid_as_agreed/,
+      );
+      expect(text(both)).not.toMatch(
+        /capsulectl deal dispute --deal \S+ --row delivered/,
+      );
+    }
+  });
   it("the Raise a problem row lists the term the other side called not met", async () => {
     const out = await drawSaid("waiting", { other: { [PAY]: "not_met" } });
     expect(
@@ -4238,6 +4272,9 @@ describe("the other side said not met, and a payment is recorded (#845)", () => 
     );
     expect(out.shown.delivered).toBe("waiting_for_holder");
     expect(out.rows.find((r) => r.term === "delivered").shown).toBe(
+      "waiting_for_holder",
+    );
+    expect(out.rowsBefore.find((r) => r.term === "delivered").shown).toBe(
       "waiting_for_holder",
     );
   });

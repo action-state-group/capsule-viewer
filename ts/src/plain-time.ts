@@ -11,8 +11,8 @@ const FIELDS = ["year", "month", "day", "hour", "minute", "second"] as const;
  */
 export function plainTime(ms: number, zone: string): string {
   if (!Number.isFinite(ms)) throw new RangeError("plainTime: not a time");
-  // Four digits of year in any zone: from 0001-01-02 to 9999-12-30 UTC, a day inside each end for the zone's offset.
-  if (ms < -62135510400000 || ms > 253402214400000 - 86400000)
+  // Four digits of year in any zone: from 0001-01-02 to the end of 9999-12-30 UTC, a day inside each end for the zone's offset.
+  if (ms < -62135510400000 || ms > 253402214400000 - 1)
     throw new RangeError("plainTime: the year is not four digits");
   const parts = new Intl.DateTimeFormat("en-US", {
     timeZone: zone,

@@ -69,6 +69,11 @@ function isoMs(text: string): number {
     (om as number) > 59
   )
     throw new Error("--iso is not a real time");
+  // February 29 only in a leap year; Date.parse would roll the 29th of another year into March.
+  const year = Number(m[1]);
+  const leap = (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+  if ((mo as number) === 2 && (d as number) === 29 && !leap)
+    throw new Error("--iso is not a real time");
   const ms = Date.parse(text);
   if (Number.isNaN(ms)) throw new Error("--iso is not a real time");
   return ms;

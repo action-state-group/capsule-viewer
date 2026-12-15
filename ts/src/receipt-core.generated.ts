@@ -5538,6 +5538,10 @@ function bandFloorText(currency /*: string */, decade /*: number */) /*: string 
     }
     if (rows.some(function (r) { return r.status === "in_dispute"; })) return { mood: null, line: "in_dispute" };
     if (rows.some(function (r) { return r.status === "in_disagreement"; })) return { mood: null, line: "in_disagreement" };
+    // A term the other side called not met is the line, whatever state the other terms are in (it comes after a failure, a
+    // ruling and a dispute, which say more); the payment recorded for it does not answer it (Sherlock2, #845).
+    var calledNotMet = rows.find(function (r) { return otherSaidNotMet(model, r); });
+    if (calledNotMet) return { mood: null, line: "other_not_met", term: calledNotMet.id, until: calledNotMet.window_end };
     // The terms still to be said, those the copy does not record as settled or already agree on. Who has spoken
     // decides the line: "waiting for the seller" only when the holder has said, never when the seller already has (#680).
     var settledIds = settledTerms(model);
@@ -6958,7 +6962,9 @@ function bandFloorText(currency /*: string */, decade /*: number */) /*: string 
     // Where nothing is ruled: v11's "Raise a problem" for the first term still open to dispute (no payment recorded as settled for it).
     if (model_ok && !this.guestRun && challengeRow === undefined && model.rows_state === "listed") {
       var settledIds = settledTerms(model);
-      var open = model.rows.find(function (r) { return r.status !== "ruled" && r.status !== "agreed" && settledIds.indexOf(r.id) < 0 && validUtcTime(r.window_end) && !isNaN(statusMs) && Date.parse(r.window_end) > statusMs; });
+      var candidates = model.rows.filter(function (r) { return r.status !== "ruled" && r.status !== "agreed" && settledIds.indexOf(r.id) < 0 && validUtcTime(r.window_end) && !isNaN(statusMs) && Date.parse(r.window_end) > statusMs; });
+      // The term the other side called not met first (the headline points at it), else the first still open.
+      var open = candidates.find(function (r) { return otherSaidNotMet(model, r); }) || candidates[0];
       if (open !== undefined) {
         out.push(row(w("deal.mark.challenge"), w("deal.problem.title"), w("deal.problem.until", { when: this.timeEl(open.window_end, at(open.src, "/window_end")) }),
           [this.note(w("deal.problem.sub"))].concat(cmd("deal.problem.note", w("deal.problem.cmd", { deal: this.val(model.deal_id, model.sources.deal_id, "shell"), row: this.val(open.id, at(open.src, "/id"), "shell") }))), { "data-surface": "problem" }));
@@ -8154,7 +8160,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "151cee61311c3ebc315a1be2674cf1aa70ad96795705bb7a1ea16ee6061139a2",
+      "script_sha256": "5ffe40268e48cae379e4951935479e844144222c6fb66e89cfa56779f3f58d34",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -8201,7 +8207,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "c57d459f6e7fb7abd1cc86e2bda96acbbdb5b50e9c5bffcaf8576b221f083e51",
+      "script_sha256": "ecdbbd66cb16f081c7c72cd80ba2bb27928ea6f781ef1b53a6cd07e6fb33f0fc",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -8247,7 +8253,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "29e471aa82538ce71aa254236e07e2fee47336ad90d0b3f40f8f3fc264e49ae1",
+      "script_sha256": "a339bd56f269c72866541f6ae783549360df8b792411507c420ae9a02b98aff6",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -8295,7 +8301,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "dfe20669e6cd808aaf188b62099b3339da37cd1f29c86a297bcd076e665e9bdb",
+      "script_sha256": "71e377e227fc8bb9c316fbc46a4493257f00a194c0abec4091d7cdaff493f8fb",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -8337,7 +8343,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "f353e7cbea4c6e768fe7dab7c0a81a964d747e778762aa3648c78a4f43ee6882",
+      "script_sha256": "ee66e9bda6850a9ecde8c494fa4ee0352cadf87bcf423fa9fc0ddd3f1f8994d3",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
