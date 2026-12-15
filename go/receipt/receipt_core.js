@@ -445,7 +445,9 @@
     if (strict.kindOk === true && seq(strict.claims).map(map).some(function (c) { return c.name === "checkpoint" && c.status !== "pass"; })) out.checkpoint_open = true;
     // Some strict check failed, whatever the label: withCopies must not say "none failed" over it. Records bound to no log
     // position are the one INVALID that reads incomplete, never failed (ops u357), so they do not set it (capsule-viewer#1428).
-    if (strict.verdict === "INVALID" && !notYet) out.invalid = true;
+    // Only when unbound records are all that made it INVALID: counted ones, and no other strict claim failed.
+    var explainedByUnbound = notYet && unboundCount > 0 && !seq(strict.claims).map(map).some(function (c) { return c.status === "fail" && c.name !== "per_record_membership"; });
+    if (strict.verdict === "INVALID" && !explainedByUnbound) out.invalid = true;
     if (unchecked.length) {
       out.unchecked = unchecked;
       var unsigned = seq(strict.claims).map(map).filter(function (c) { return c.name === "signatures"; })

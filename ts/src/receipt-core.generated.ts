@@ -448,7 +448,9 @@ const root = {};
     if (strict.kindOk === true && seq(strict.claims).map(map).some(function (c) { return c.name === "checkpoint" && c.status !== "pass"; })) out.checkpoint_open = true;
     // Some strict check failed, whatever the label: withCopies must not say "none failed" over it. Records bound to no log
     // position are the one INVALID that reads incomplete, never failed (ops u357), so they do not set it (capsule-viewer#1428).
-    if (strict.verdict === "INVALID" && !notYet) out.invalid = true;
+    // Only when unbound records are all that made it INVALID: counted ones, and no other strict claim failed.
+    var explainedByUnbound = notYet && unboundCount > 0 && !seq(strict.claims).map(map).some(function (c) { return c.status === "fail" && c.name !== "per_record_membership"; });
+    if (strict.verdict === "INVALID" && !explainedByUnbound) out.invalid = true;
     if (unchecked.length) {
       out.unchecked = unchecked;
       var unsigned = seq(strict.claims).map(map).filter(function (c) { return c.name === "signatures"; })
@@ -8181,7 +8183,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "dcf0b0a7f0313c54a973e799087958448fe053edd81c98603350fa1ec1ec4a77",
+      "script_sha256": "948114caedb3d77360d5ed0680046e9d7d48febdee4b4c6d65931c80764de65d",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -8228,7 +8230,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "d70b143ffec5e303c86cf1f609b946fdc4d4726b5630a16a69616bfa1e196ff7",
+      "script_sha256": "110316730c27da6f85c55b15e208b92ca81573f61346ce50543754deb555dddb",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -8274,7 +8276,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "365da28a79c720c0807cd870397354fabbb202ce1bbe6612a2f2286251871bca",
+      "script_sha256": "7aae2c4b78c0ca0582eb1edeee30d19fe843085649876e89b9a2cd5bd29a95c0",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -8322,7 +8324,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "b2a2524569028006d14cc0406891d72c61961d9c7154edc0c258794780332f61",
+      "script_sha256": "71bbb73044a512017c7d19d8c562abb5e92113639bbed6753270b482ec0158af",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -8364,7 +8366,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "242ebccbb339ea29acad580a3aeab3ce87eb780147b2365698afa4970b343733",
+      "script_sha256": "a3796576bae55c2ea8815fde5aa3a63b9c29710bf0325194a5fd16776eb33096",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
