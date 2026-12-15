@@ -231,6 +231,13 @@ describe("the formatters a value's text comes from", () => {
     expect(f["amount"]!({ value: "1", assetCode: "BTC", assetScale: 8 })).toBe(
       "1 sat",
     );
+    // The integer's spelling (leading zeros, a sign) is not part of the amount.
+    expect(
+      f["amount"]!({ value: "0001", assetCode: "BTC", assetScale: 8 }),
+    ).toBe("1 sat");
+    expect(
+      f["amount"]!({ value: "-2000", assetCode: "BTC", assetScale: 11 }),
+    ).toBe("-2 sat");
     expect(
       f["amount"]!({ value: "1234", assetCode: "USD", assetScale: 2 }),
     ).toBe("12.34 USD");

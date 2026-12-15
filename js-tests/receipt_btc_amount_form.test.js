@@ -10,6 +10,8 @@ import {
   KINDS,
   levelNodes,
   loadScript,
+  readBundle,
+  readVerify,
   receiptGolden,
   renderInto,
 } from "./receiptScripts.js";
@@ -97,5 +99,26 @@ describe("the parity exception (btcAmountsAsMsat) rewrites only whole amounts in
     expect(btcAmountsAsMsat('<a title="1 sat">keep</a>')).not.toBe(
       btcAmountsAsMsat('<a title="1,000 msat">keep</a>'),
     );
+  });
+});
+
+describe("the parity exception cannot hide a fixture's own text", () => {
+  it("no string in any oracle case input says a whole sat itself, so a rewrite only lands on text the receipt drew", () => {
+    const says = [];
+    const walk = (v, where) => {
+      if (typeof v === "string") {
+        if (/\d sat\b/.test(v)) says.push(where);
+      } else if (v && typeof v === "object")
+        for (const [k, x] of Object.entries(v)) walk(x, `${where}.${k}`);
+    };
+    for (const c of receiptGolden().cases)
+      walk(
+        {
+          bundle: c.bundle ?? readBundle(c.name),
+          verify: c.verify ?? readVerify(c.name),
+        },
+        c.name,
+      );
+    expect(says).toEqual([]);
   });
 });

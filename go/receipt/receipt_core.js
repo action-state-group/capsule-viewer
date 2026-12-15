@@ -5545,8 +5545,10 @@
   // as recorded (legAmount). Never converted across legs.
   function moneyOf(a) {
     var value = str(get(a, "value")), code = str(get(a, "assetCode")), scale = int(get(a, "assetScale"));
-    if (code === "BTC" && value !== null && /^\d+$/.test(value) && scale !== null && scale >= 0 && scale <= 255) {
-      return amountText(value, "BTC", scale);
+    if (code === "BTC" && value !== null && /^-?\d+$/.test(value) && scale !== null && scale >= 0 && scale <= 255) {
+      // The integer's own spelling (a sign, leading zeros) is not part of the amount: said once, canonical.
+      var digits = value.replace("-", "").replace(/^0+(?=\d)/, "");
+      return (value.charAt(0) === "-" && digits !== "0" ? "-" : "") + amountText(digits, "BTC", scale);
     }
     return legAmount(a);
   }
