@@ -4277,6 +4277,18 @@ describe("the other side said not met, and a payment is recorded (#845)", () => 
     expect(out.top).toMatch(/delivery/i);
     expect(all).toMatch(/capsulectl deal dispute --deal \S+ --row delivered/);
   });
+  it("a called-not-met term whose window ended keeps the line without an until", async () => {
+    const out = await drawSaid(
+      "waiting",
+      { other: { [PAY]: "not_met" } },
+      {
+        statuses: { delivered: "not_reached" },
+        windows: { [PAY]: "2000-01-01T00:00:00Z" },
+      },
+    );
+    expect(out.top).toMatch(/was not met\.$/);
+    expect(out.top).not.toMatch(/raise a problem|until/i);
+  });
   it("the Raise a problem row lists the term the other side called not met", async () => {
     const out = await drawSaid("waiting", { other: { [PAY]: "not_met" } });
     expect(

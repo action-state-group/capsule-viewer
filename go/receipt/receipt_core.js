@@ -5499,7 +5499,8 @@
     var calledList = rows.filter(function (r) { return otherSaidNotMet(model, r); });
     var asOfMs = model.as_of && validUtcTime(model.as_of) ? Date.parse(model.as_of) : NaN;
     var calledNotMet = calledList.find(function (r) { return validUtcTime(r.window_end) && !isNaN(asOfMs) && Date.parse(r.window_end) > asOfMs; }) || calledList[0];
-    if (calledNotMet) return { mood: null, line: "other_not_met", term: calledNotMet.id, until: calledNotMet.window_end };
+    // The deadline is said only while it is open at as_of; after it the line keeps what the other side said and no "until".
+    if (calledNotMet) return { mood: null, line: "other_not_met", term: calledNotMet.id, until: validUtcTime(calledNotMet.window_end) && !isNaN(asOfMs) && Date.parse(calledNotMet.window_end) > asOfMs ? calledNotMet.window_end : null };
     // The terms still to be said, those the copy does not record as settled or already agree on. Who has spoken
     // decides the line: "waiting for the seller" only when the holder has said, never when the seller already has (#680).
     var settledIds = settledTerms(model);
@@ -5508,8 +5509,6 @@
       var said = spoken(model);
       var theirs = open.filter(function (r) { return own(said.other, r.id); });
       var mine = open.filter(function (r) { return own(said.holder, r.id); });
-      var notMet = theirs.find(function (r) { return said.other[r.id] === "not_met"; });
-      if (notMet) return { mood: null, line: "other_not_met", term: notMet.id, until: notMet.window_end };
       if (theirs.length && !mine.length) return { mood: null, line: leg !== null ? "paid_other_said" : "other_said" };
       if (mine.length && !theirs.length) return { mood: null, line: leg !== null ? "paid_holder_said" : "holder_said" };
       if (!mine.length && !theirs.length && leg !== null) return { mood: null, line: "paid_none_said" };
