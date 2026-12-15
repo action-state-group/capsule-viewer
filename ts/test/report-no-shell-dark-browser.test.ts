@@ -91,9 +91,28 @@ describe.skipIf(executablePath === undefined)(
             const link = document.querySelector(
               "#app a[href]",
             ) as HTMLElement | null;
+            // Text on a box the report paints itself (its legend, an opened row's detail) and its muted hints.
+            const boxes = [
+              ".cv-legend",
+              "tr[data-row-detail] > td",
+              ".cv-hint",
+              "[data-report-date] .cv-opens",
+            ].flatMap((selector) =>
+              [...document.querySelectorAll<HTMLElement>(selector)].map(
+                (el) => {
+                  const own = getComputedStyle(el);
+                  return {
+                    selector,
+                    color: own.color,
+                    background: own.backgroundColor,
+                  };
+                },
+              ),
+            );
             return {
               text: scope == null ? null : getComputedStyle(scope).color,
               link: link === null ? null : getComputedStyle(link).color,
+              boxes,
             };
           });
           expect(
@@ -101,6 +120,21 @@ describe.skipIf(executablePath === undefined)(
             "the report's container is on the page",
           ).not.toBeNull();
           expect(contrast(seen.text!, hostPage)).toBeGreaterThanOrEqual(4.5);
+          expect(
+            seen.boxes.length,
+            "the page has a legend or hints",
+          ).toBeGreaterThan(0);
+          for (const box of seen.boxes)
+            expect(
+              contrast(
+                box.color,
+                // a box with no paint of its own shows the host page
+                box.background === "rgba(0, 0, 0, 0)"
+                  ? hostPage
+                  : box.background,
+              ),
+              `${box.selector}: ${box.color} on ${box.background}`,
+            ).toBeGreaterThanOrEqual(4.5);
           if (seen.link !== null)
             expect(contrast(seen.link, hostPage)).toBeGreaterThanOrEqual(4.5);
         } finally {
