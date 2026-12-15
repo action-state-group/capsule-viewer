@@ -6323,8 +6323,9 @@ function bandFloorText(currency /*: string */, decade /*: number */) /*: string 
     // The row says what it holds (#1488, Sherlock2): "none reported" with no chevron (it would open to the same words), the count of listed
     // terms, or "not shown" where the copy withholds its rows (a count of 0 would be false). No mark: these are facts from the records, not a check.
     var withheld = model.rows_state === "withheld";
-    var n = this.problemList(model).length;
-    var label = withheld ? w("deal.problems.row.withheld") : n === 0 ? w("deal.problems.row.none") : w("deal.problems.row.count", { n: String(n) });
+    var list = this.problemList(model);
+    var n = list.length;
+    var label = withheld ? w("deal.problems.row.withheld") : n === 0 ? w("deal.problems.row.none") : w("deal.problems.row.count", { n: derivedNode(d, "count", n, list.map(function (r) { return at(r.src, "/status"); })) });
     var text = d.el("span", { class: "cv-rcpt-proof__text" }, [d.el("span", { class: "cv-rcpt-proof__label" }, [label])]);
     var mark = d.el("span", { class: "cv-rcpt-mark", "aria-hidden": "true" }, []);
     if (!withheld && n === 0) return d.el("li", { class: "cv-rcpt-proof__row cv-rcpt-proof__row--problems", "data-problems-row": "" }, [d.el("div", { class: "cv-rcpt-proof__static" }, [mark, text])]);
