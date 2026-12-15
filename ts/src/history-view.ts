@@ -7736,9 +7736,14 @@ function drawRowsPage(
         ),
       ];
     // "None" is a fact: no mark, no count of rows, no state word (#790).
+    // The row says it once, under "Countersigned" (Sherlock2, #877 item 3, ops u388, which replaces u332 (1)).
     if (r.none)
       return [
-        el("span", { class: "cvh-trust-title" }, words),
+        el(
+          "span",
+          { class: "cvh-trust-title" },
+          say("deals.trust.title.countersigned_none"),
+        ),
         el("span", { class: "cvh-trust-sub" }, say("deals.trust.sub.none")),
       ];
     const fraction = TRUST_FRACTION[r.id];
@@ -7815,14 +7820,6 @@ function drawRowsPage(
         )
       : null;
 
-  // "No countersignature" is a fact, not a check, so it stands outside the one tally above the rows (#790, #825).
-  const countLine = countersignNone
-    ? el(
-        "p",
-        { class: "cvh-fact", "data-history": "count-fact" },
-        say("deals.checks.none"),
-      )
-    : null;
   const legendStates = (
     ["passed", "reported", "not-checked", "failed"] as const
   ).filter((st) => countedRows.some((r) => r.state === st));
@@ -7881,9 +7878,8 @@ function drawRowsPage(
             : null,
           // v3 Checks card (#713 step 8b): a neutral strip says how many of the checks this page ran itself, one legend line
           // gives the marks the rows use; the pills are gone.
-          // The tally is the one count above the rows, drawn as the Checks strip (#825); the fact line follows it.
+          // The tally is the one count above the rows, drawn as the Checks strip (#825); "No countersignature" is said once, on its row (#877, u388).
           dealsMode ? tally : null,
-          dealsMode ? countLine : null,
           dealsMode ? legend : null,
           dealsMode
             ? null

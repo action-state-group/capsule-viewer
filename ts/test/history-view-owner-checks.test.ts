@@ -48,9 +48,16 @@ describe("an owner page counts what its own capsulectl checked (#790)", () => {
     expect(textOf(page.querySelector('[data-history="tally"]'))).toBe(
       "✓ 3 passed · 0 not checked · 0 failed",
     );
-    expect(textOf(page.querySelector('[data-history="count-fact"]'))).toBe(
+    // Said once, on the countersigned row, titled "Countersigned" (Sherlock2, #877 item 3, ops u388); no bare fact line.
+    expect(page.querySelector('[data-history="count-fact"]')).toBeNull();
+    const none = page.querySelector('[data-trust-row="countersigned"]')!;
+    expect(textOf(none.querySelector(".cvh-trust-title"))).toBe("Countersigned");
+    expect(textOf(none.querySelector(".cvh-trust-sub"))).toBe(
       "No countersignature",
     );
+    expect(
+      (page.textContent ?? "").match(/No countersignature/gu),
+    ).toHaveLength(1);
     expect(page.querySelector('[data-history="count"]')).toBeNull();
     expect(page.textContent).not.toContain("This page ran");
     const rows = [...page.querySelectorAll(".cvh-trust-rows > li")].map((r) => [
@@ -84,7 +91,7 @@ describe("an owner page counts what its own capsulectl checked (#790)", () => {
     const page = pageOf(stevens());
     const row = page.querySelector('[data-trust-row="countersigned"]')!;
     expect(textOf(row)).toBe(
-      "Another key also signed these records No countersignature",
+      "Countersigned No countersignature",
     );
     const tally = [...page.querySelectorAll(".cvh-tally li")].map(
       (li) => li.textContent,
@@ -118,9 +125,16 @@ describe("an owner page counts what its own capsulectl checked (#790)", () => {
     expect(textOf(page.querySelector('[data-history="tally"]'))).toBe(
       "✓ 2 passed · 1 not checked · 0 failed",
     );
-    expect(textOf(page.querySelector('[data-history="count-fact"]'))).toBe(
+    // Said once, on the countersigned row, titled "Countersigned" (Sherlock2, #877 item 3, ops u388); no bare fact line.
+    expect(page.querySelector('[data-history="count-fact"]')).toBeNull();
+    const none = page.querySelector('[data-trust-row="countersigned"]')!;
+    expect(textOf(none.querySelector(".cvh-trust-title"))).toBe("Countersigned");
+    expect(textOf(none.querySelector(".cvh-trust-sub"))).toBe(
       "No countersignature",
     );
+    expect(
+      (page.textContent ?? "").match(/No countersignature/gu),
+    ).toHaveLength(1);
   });
 
   it("a countersignature check that failed is never hidden behind none", () => {

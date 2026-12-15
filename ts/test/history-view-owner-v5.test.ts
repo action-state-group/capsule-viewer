@@ -495,10 +495,7 @@ describe("the Checks strip is one tally with no tick on a zero (#825 item 1)", (
         trustText(page).match(/\d+ (of this page's checks )?passed\b/gu),
       ).toHaveLength(1);
       const facts = page.querySelectorAll('[data-history="count-fact"]');
-      if (facts.length > 0) {
-        expect(textOf(facts[0])).toBe("No countersignature");
-        expect(facts[0]?.parentElement).toBe(tallies[0]?.parentElement);
-      }
+      expect(facts).toHaveLength(0);
     });
   it("says the zero as the ruling words it", () => {
     const input = v5();
