@@ -66,10 +66,23 @@ describe("a two-sided receipt's carried copies and the reader's ML-DSA keys (#14
         (a) => JSON.stringify(a.bundle) === JSON.stringify(member.bundle),
       );
       expect(calls.length).toBeGreaterThan(0);
+      // A copy of the keys, with the same bytes (never the caller's own array).
       for (const call of calls)
         expect(
-          (call.options as Record<string, unknown>)["candidateKeys"],
-        ).toEqual(keys);
+          JSON.stringify(
+            (call.options as Record<string, unknown>)["candidateKeys"],
+            (_k, v) =>
+              ArrayBuffer.isView(v)
+                ? [...new Uint8Array(v.buffer, v.byteOffset, v.byteLength)]
+                : v,
+          ),
+        ).toBe(
+          JSON.stringify(keys, (_k, v) =>
+            ArrayBuffer.isView(v)
+              ? [...new Uint8Array(v.buffer, v.byteOffset, v.byteLength)]
+              : v,
+          ),
+        );
     }
     document.body.replaceChildren();
   });
@@ -96,6 +109,39 @@ describe("the keys reach the carried copies however the page is drawn (#1428)", 
     });
     keys.length = 0;
     expect(candidateKeysOf(context.bundle)).toHaveLength(1);
+    document.body.replaceChildren();
+  });
+});
+
+describe("the keys belong to one render (#1428)", () => {
+  it("a later render of the same context with no keys does not inherit them, and a key's bytes changed by the caller change nothing", async () => {
+    const { buildVerifiedBundleContext } = await import(
+      "@action-state-group/agent-action-capsule"
+    );
+    const { renderEvidenceGraph } = await import("../src/browser.js");
+    const { candidateKeysOf, snapshotCandidateKeys } = await import(
+      "../src/candidate-keys.js"
+    );
+    const bundle = read(
+      "testdata",
+      "receipt",
+      "bilateral-settled-keep.bundle.json",
+    );
+    const context = await buildVerifiedBundleContext(bundle);
+    const host = document.createElement("div");
+    document.body.append(host);
+    const keys = [{ kty: 7, pub: new Uint8Array([1, 2, 3]) }];
+    await renderEvidenceGraph(context, host, undefined, {
+      candidateKeys: keys as never,
+    });
+    keys[0]!.pub[0] = 9;
+    expect(
+      (candidateKeysOf(context.bundle) as unknown as { pub: Uint8Array }[])[0]!
+        .pub[0],
+    ).toBe(1);
+    expect(snapshotCandidateKeys(undefined)).toBeUndefined();
+    await renderEvidenceGraph(context, host);
+    expect(candidateKeysOf(context.bundle)).toBeUndefined();
     document.body.replaceChildren();
   });
 });

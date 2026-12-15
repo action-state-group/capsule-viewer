@@ -6185,6 +6185,8 @@ export async function renderEvidenceGraph(
     return;
   }
   const candidateKeys = snapshotCandidateKeys(options.candidateKeys);
+  // Everything below, the half check and an embedded receipt included, reads this snapshot, never the caller's array.
+  if (candidateKeys !== undefined) options = { ...options, candidateKeys };
   if (isVerifiedBundleContext(input)) {
     // A context built by the caller: the keys it is drawn with reach its carried copies too.
     rememberCandidateKeys(input.bundle, candidateKeys);
