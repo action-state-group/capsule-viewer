@@ -6,6 +6,8 @@
  * (CORE_RUNTIME_STYLES).
  */
 export const REPORT_PAGE_CSS = `
+/* A host with no shell (no --aac tokens, no declared scheme) leaves this page's text the browser's default black, unreadable where the host paints a dark page (the iPhone test pages, #1066): the report's own container names its scheme and text colour. With the shell, --aac-fg is the same colour and the scheme the html element already declares. */
+:where(:has(> style[data-report-page-css])) { color-scheme: light dark; color: var(--aac-fg, CanvasText); }
 .cv-hint { color: var(--aac-muted, #6b7482); font-size: 0.875em; }
 .cv-report-scope { margin: 0 0 1rem; padding: 12px 16px; border: 1px solid var(--aac-line, #e3ded3); border-radius: var(--aac-radius, 10px); }
 .cv-report-scope p { margin: 0 0 0.5rem; }
