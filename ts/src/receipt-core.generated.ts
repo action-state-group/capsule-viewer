@@ -6297,7 +6297,7 @@ function bandFloorText(currency /*: string */, decade /*: number */) /*: string 
   };
 
   // Problems spotted (R7): the rows in dispute or in disagreement and the not-met rulings, said once; "None reported." when nothing is
-  // listed, and the withheld words when the copy withholds its rows. One chevron row in Checks (problemsRow); Technical details repeats it
+  // listed, and the withheld words when the copy withholds its rows. One row in Checks (problemsRow; a chevron row except when nothing is listed); Technical details repeats it
   // only on a failed copy, whose Checks has no such row (elseHere).
   // The terms problemText lists, and the Checks row counts (#1488: the row's number is this list's length, never a second filter).
   P.problemList = function (model) {
@@ -6321,7 +6321,7 @@ function bandFloorText(currency /*: string */, decade /*: number */) /*: string 
       }), "list")
       : w("deal.else.problems.none");
   };
-  // The row itself: a chevron row at the end of the Checks list that opens to problemText (#814 item 6).
+  // The row itself, at the end of the Checks list (#814 item 6): a chevron row that opens to problemText, or a plain one that says "none reported" when nothing is listed (#1488).
   P.problemsRow = function (model) {
     var d = this.d;
     // The row says what it holds (#1488, Sherlock2): "none reported" with no chevron (it would open to the same words), the count of listed
@@ -8197,7 +8197,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "3e664655739b29de937469924db5793fb1589039801091eec839e4cba0708c44",
+      "script_sha256": "42d21c7dc48b86ace555070e3932b7418e4ad0a2582a0c05fafa8caaac7e0a9d",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -8244,7 +8244,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "03b17d42ff97b5197c56410793b4c537d0d1c80684a48ff21390198cf1a75209",
+      "script_sha256": "0a94611643b23f48e0dbe470576672e703681da423674b8895fa2c3288e91a38",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -8290,7 +8290,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "0d49999894d1775826a40f5ae417459a228a1226383749234b6035654edb8d61",
+      "script_sha256": "bdebc503822a75b74e96fe51e65fa0dc9a1f227c0ffdb90fbb7128049ea668d7",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -8338,7 +8338,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "4569958d4f41fd399e55a12808628df05ff919e4be7b612f71a602f803f9bac8",
+      "script_sha256": "18ce9bd6f7de1a44e415ae394b5b9e92c0470cec5d62448fa7446d2799afa021",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -8380,7 +8380,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "1ede70f1d24f7b10855e175af3be058bc5328dfa7e14be48b59442300781d34c",
+      "script_sha256": "c169eac960c8b28a996ae17c65949aea55cdf44ff6085bd653ad21f9ebd9d832",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",

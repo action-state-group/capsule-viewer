@@ -6252,7 +6252,7 @@
   };
 
   // Problems spotted (R7): the rows in dispute or in disagreement and the not-met rulings, said once; "None reported." when nothing is
-  // listed, and the withheld words when the copy withholds its rows. One chevron row in Checks (problemsRow); Technical details repeats it
+  // listed, and the withheld words when the copy withholds its rows. One row in Checks (problemsRow; a chevron row except when nothing is listed); Technical details repeats it
   // only on a failed copy, whose Checks has no such row (elseHere).
   // The terms problemText lists, and the Checks row counts (#1488: the row's number is this list's length, never a second filter).
   P.problemList = function (model) {
@@ -6276,7 +6276,7 @@
       }), "list")
       : w("deal.else.problems.none");
   };
-  // The row itself: a chevron row at the end of the Checks list that opens to problemText (#814 item 6).
+  // The row itself, at the end of the Checks list (#814 item 6): a chevron row that opens to problemText, or a plain one that says "none reported" when nothing is listed (#1488).
   P.problemsRow = function (model) {
     var d = this.d;
     // The row says what it holds (#1488, Sherlock2): "none reported" with no chevron (it would open to the same words), the count of listed

@@ -1611,7 +1611,7 @@ describe("review round 1: payments, the summary, countersignatures and withheld 
     ).toBe("Not shown: each term's status is withheld from this reader");
   });
 
-  it("R7: Checks ends with one chevron row, Problems spotted, that opens to None reported. on a clean copy and to the ruling on a ruled one (#814 item 6)", async () => {
+  it("R7: Checks ends with one row, Problems spotted, a plain none-reported row on a clean copy (#814 item 6, #1488)", async () => {
     const clean = await draw(bundleOf(SELLER, asKeep));
     const rows = clean.host.L0.querySelectorAll("[data-problems-row]");
     expect(rows.length).toBe(1);
@@ -1651,6 +1651,34 @@ describe("review round 1: payments, the summary, countersignatures and withheld 
     expect(rows[0].querySelector("summary").textContent).toBe(
       "Problems spotted: 1",
     );
+  });
+
+  it("R7: the row's count is the number of terms its opened list names (a dispute and a not-met ruling make 2) (#1488)", async () => {
+    const two = (c) => ({
+      ...asKeep(c),
+      settled: false,
+      rows: [
+        { ...c.rows[0], status: "in_dispute" },
+        {
+          ...c.rows[1],
+          status: "ruled",
+          remedy: "none",
+          ruling: { final: true, value: "not_met", against: "seller" },
+        },
+      ],
+    });
+    const { host } = await draw(bundleOf(SELLER, two));
+    const row = host.L0.querySelector("[data-problems-row]");
+    expect(row.querySelector("summary").textContent).toBe(
+      "Problems spotted: 2",
+    );
+    // The opened list names both terms: two items, joined as the page joins a list.
+    const opened = row.querySelector('[data-else="problems"]');
+    expect(
+      opened.querySelectorAll(
+        '[data-key="deal.term_value"], [data-key="deal.problem.ruled"], [data-key="deal.problem.ruled.bare"]',
+      ).length,
+    ).toBe(2);
   });
 
   it("R7: a failed copy has no problems row in Checks, and its Technical details keep the summary, ruling included", async () => {

@@ -195,7 +195,7 @@ async function ruledLines(edit: (m: Obj) => void) {
       text(host.L0, '[data-tile="state"] .cv-rcpt-card__label'),
       text(host.L0, '[data-tile="state"] .cv-rcpt-card__value'),
     ].join(" "),
-    // Problems spotted is one chevron row in Checks (#814 item 6); its detail is the text.
+    // Problems spotted is one row in Checks (#814 item 6); a chevron row whose detail is the text, or a plain "none reported" row (#1488).
     problems: text(host.L0, '[data-problems-row] [data-else="problems"]'),
     // The row's own words (#1488): "none reported" with nothing to open, or a count.
     problemsRow: text(host.L0, "[data-problems-row]"),
