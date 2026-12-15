@@ -2,7 +2,7 @@
 
 # capsulectl's verify report of an x-deal-v0 copy (capsule-viewer#383, CV3b)
 
-The field contract a page reads (`ts/src/verifier-report.ts`, `verifierReportReading`) and the fixtures evidencebook's capsulectl (EB2a, evidencebook#869) tests its output against. Written by `ts/scripts/cut-deal-v0-report-fixtures.mjs` (run from `ts/`), deterministically, except the `countersign` entries of `countersigned-keep.verify.json`: those are capsulectl v0.1.15's own output (below), and the script still writes the older shape (`independent: true` on a signer tied to no record key), so after a run they are replaced again from v0.1.15 until the script is fixed.
+The field contract a page reads (`ts/src/verifier-report.ts`, `verifierReportReading`) and the fixtures evidencebook's capsulectl (EB2a, evidencebook#869) tests its output against. Written by `ts/scripts/cut-deal-v0-report-fixtures.mjs` (run from `ts/`), deterministically; the `countersign` entries of `countersigned-keep.verify.json` are written in the shape capsulectl v0.1.15's `countersign verify` prints (below).
 
 ## The contract
 
