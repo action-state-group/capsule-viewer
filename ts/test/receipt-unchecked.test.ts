@@ -90,7 +90,12 @@ import {
   relabelBuilt,
 } from "../src/checkpoint-checked.js";
 import { renderEvidenceGraph } from "../src/evidence-graph-view.js";
-import { checkReceipt, composedFailed, renderReceipt } from "../src/receipt.js";
+import {
+  checkReceipt,
+  composedFailed,
+  receiptModel,
+  renderReceipt,
+} from "../src/receipt.js";
 
 type Bundle = {
   checkpoint: { cose?: string };
@@ -577,13 +582,22 @@ describe("one side's checkpoint unchecked, the other side's records not yet chec
   });
 
   it("lists no not-yet-checkpointed check under a checkpoint nobody checked", async () => {
-    const { page } = await twoSided({
-      unbound: "own",
-      unsigned: "own",
-      count: 1,
-    });
-    expect(JSON.stringify(page.result)).not.toContain(
-      "records not yet checkpointed",
-    );
+    const own = await twoSided({ unbound: "own", unsigned: "own", count: 1 });
+    unbound.count = 1;
+    unbound.onlyRecords = own.bundle.records.length;
+    unbound.openRecords = own.bundle.records.length;
+    try {
+      const shown = (await receiptModel(own.bundle)).model as {
+        verification: { checks: { name: string }[] };
+      };
+      expect(shown.verification.checks.length).toBeGreaterThan(0);
+      expect(shown.verification.checks.map((c) => c.name)).not.toContain(
+        "records not yet checkpointed",
+      );
+    } finally {
+      unbound.count = 0;
+      unbound.onlyRecords = undefined;
+      unbound.openRecords = undefined;
+    }
   });
 });
