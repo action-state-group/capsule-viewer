@@ -591,14 +591,14 @@ describe("the stand-in's round 1 (PR 249)", () => {
     const node = clone(vectors.cases["mesh-witness-own"] as Json);
     const title = (input: Json): string =>
       page(input).querySelector(".cvh-title, h1")?.textContent ?? "";
-    expect(title(node)).toContain("History · node ");
+    expect(title(node)).toContain("History · signing key ");
     (node["holder"] as Json)["name"] = "   ";
-    expect(title(node)).toContain("History · node ");
+    expect(title(node)).toContain("History · signing key ");
     (node["holder"] as Json)["name"] = "mini (3f9a1c2b)";
-    expect(title(node)).toMatch(/^History · node \S+ · “mini \(3f9a1c2b\)”$/u);
+    expect(title(node)).toMatch(/^History · signing key \S+ · “mini \(3f9a1c2b\)”$/u);
     // A URL or a bare hostname reads as the node's own string without quotes (#659).
     (node["holder"] as Json)["name"] = "mini.example.org";
-    expect(title(node)).toMatch(/^History · node \S+ · mini\.example\.org$/u);
+    expect(title(node)).toMatch(/^History · signing key \S+ · mini\.example\.org$/u);
   });
 
   // The callout names the card's holder exactly when the title does

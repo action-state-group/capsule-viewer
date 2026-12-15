@@ -27,4 +27,11 @@ describe("the History view's sharing and entry-count words (#1527)", () => {
       "every entry the node sealed",
     );
   });
+  it("the title and the technical-details heading name the node's key a signing key, never a bare node (item 3)", () => {
+    expect(words["header.title.node"]).toBe("History · signing key {node}");
+    expect(words["header.title.node.named"]).toBe(
+      "History · signing key {node} · {name}",
+    );
+    expect(words["technical.about.node"]).toBe("Signing key");
+  });
 });
