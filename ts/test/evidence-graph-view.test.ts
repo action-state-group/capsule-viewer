@@ -1296,13 +1296,11 @@ it("#758: range and membership under an unauthenticated checkpoint never read as
   const rung = root.querySelector<HTMLElement>(
     '[data-technical-details] li[data-rung="5"]',
   )!;
-  expect(rung.dataset.rungStatus).not.toContain("PASS");
+  // agent-action-capsule 0.21.0 withholds both checks under an unsigned checkpoint, so the rung reads not checked and no
+  // check is drawn as one that ran against an unanchored checkpoint (#1534).
+  expect(rung.dataset.rungStatus).toBe("NOT_CHECKED");
   expect(rung.textContent).toContain("checkpoint is not authenticated");
-  expect(
-    [...rung.querySelectorAll<HTMLElement>("[data-checkpoint=unanchored]")].map(
-      (p) => p.dataset.ranHere,
-    ),
-  ).toEqual(["range", "membership"]);
+  expect(rung.querySelectorAll("[data-checkpoint=unanchored]")).toHaveLength(0);
 });
 
 it("#759: a row's detail opens directly under the row clicked, names its records or says none, and closes again", async () => {
