@@ -1601,7 +1601,11 @@ describe("review round 1: payments, the summary, countersignatures and withheld 
       completeness: { memberships: {} },
     };
     const host = renderInto(lib, module, await module.buildModel(ctx), "L0");
-    // R7 is one chevron row in Checks (#814 item 6); it opens to the withheld words, never to "None reported.".
+    // R7 is one chevron row in Checks (#814 item 6); it reads "not shown" and opens to the withheld words, never to "None reported." and never
+    // with a count of 0 (#1488, Sherlock2).
+    expect(q(host.L0, "[data-problems-row] summary").textContent).toBe(
+      "Problems spotted: not shown",
+    );
     expect(
       q(host.L0, '[data-problems-row] [data-else="problems"]').textContent,
     ).toBe("Not shown: each term's status is withheld from this reader");
@@ -1613,12 +1617,12 @@ describe("review round 1: payments, the summary, countersignatures and withheld 
     expect(rows.length).toBe(1);
     expect(rows[0].parentElement.lastElementChild).toBe(rows[0]);
     expect(rows[0].closest('[data-section="trust"]')).not.toBeNull();
-    expect(rows[0].querySelector("summary").textContent).toBe(
-      "Problems spotted",
-    );
-    expect(rows[0].querySelector('[data-else="problems"]').textContent).toBe(
-      "None reported.",
-    );
+    // #1488 (Sherlock2): no problems reads "none reported", with no chevron and nothing to open; no mark either.
+    expect(rows[0].textContent).toBe("Problems spotted: none reported");
+    expect(rows[0].querySelector("summary")).toBeNull();
+    expect(rows[0].querySelector("details")).toBeNull();
+    expect(rows[0].querySelector('[data-else="problems"]')).toBeNull();
+    expect(rows[0].querySelector(".cv-rcpt-mark").textContent).toBe("");
     // Not repeated in Technical details.
     expect(clean.host.L2.querySelector('[data-else="problems"]')).toBeNull();
   });
@@ -1643,6 +1647,10 @@ describe("review round 1: payments, the summary, countersignatures and withheld 
     const text = rows[0].querySelector('[data-else="problems"]').textContent;
     expect(text).not.toBe("None reported.");
     expect(text.length).toBeGreaterThan(0);
+    // #1488: the row's number counts the terms the opened list names (one filter, problemList), and it keeps its chevron.
+    expect(rows[0].querySelector("summary").textContent).toBe(
+      "Problems spotted: 1",
+    );
   });
 
   it("R7: a failed copy has no problems row in Checks, and its Technical details keep the summary, ruling included", async () => {
