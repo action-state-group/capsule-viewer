@@ -5426,6 +5426,8 @@
     // "in dispute" and "ruled" say more than it does.
     // The other side said not met: that is what the row shows, with or without a recorded payment (it stays in the row's detail).
     if (otherSaidNotMet(model, row)) return "other_not_met";
+    // Both sides agree the term was not met: "agreed" alone reads as both agreeing all is fine (#1525).
+    if (row.status === "agreed" && row.value === "not_met") return "agreed_not_met";
     if ((row.status === "not_due" || row.status === "no_statement" || row.status === "waiting") && settledTerms(model).indexOf(row.id) >= 0) return "payment_recorded";
     if (row.status === "waiting") {
       var said = spoken(model);
@@ -5528,6 +5530,8 @@
     if (model.rows_state === "withheld") return { mood: null, line: "withheld" };
     // One status every term shares, said in plain words; mixed statuses are counted (termsTally).
     var only = rows.length && rows.every(function (r) { return r.status === rows[0].status; }) ? rows[0].status : null;
+    // Every term agreed, but some not met: the line says what they agree on, never only that they agree (#1525).
+    if (only === "agreed" && rows.some(function (r) { return r.value === "not_met"; })) return { mood: null, line: rows.every(function (r) { return r.value === "not_met"; }) ? "all.agreed_not_met" : "all.agreed_some_not_met" };
     if (only !== null && own(WORDS, "deal.top.all." + only)) return { mood: null, line: "all." + only };
     // Terms at different stages: one plain sentence, never a tally of statuses (#680).
     return { mood: null, line: "open" };
@@ -6922,6 +6926,9 @@
       var candidates = model.rows.filter(function (r) { return r.status !== "ruled" && r.status !== "agreed" && settledIds.indexOf(r.id) < 0 && validUtcTime(r.window_end) && !isNaN(statusMs) && Date.parse(r.window_end) > statusMs; });
       // The term the other side called not met first (the headline points at it), else the first still open.
       var open = candidates.find(function (r) { return otherSaidNotMet(model, r); }) || candidates[0];
+      // The headline names a term the other side called not met whose window has ended: no row offers another term's deadline
+      // under it, so the line and the action never point at different terms (#1524).
+      if (verdict.line === "other_not_met" && !candidates.some(function (r) { return otherSaidNotMet(model, r); })) open = undefined;
       if (open !== undefined) {
         out.push(row(w("deal.mark.challenge"), w("deal.problem.title"), w("deal.problem.until", { when: this.timeEl(open.window_end, at(open.src, "/window_end")) }),
           [this.note(w("deal.problem.sub"))].concat(cmd("deal.problem.note", w("deal.problem.cmd", { deal: this.val(model.deal_id, model.sources.deal_id, "shell"), row: this.val(open.id, at(open.src, "/id"), "shell") }))), { "data-surface": "problem" }));

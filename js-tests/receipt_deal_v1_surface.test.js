@@ -4154,7 +4154,13 @@ describe("the other side said not met, and a payment is recorded (#845)", () => 
   const drawSaid = async (
     status,
     said,
-    { audience = "keep", statuses = {}, reverse = false, windows = {} } = {},
+    {
+      audience = "keep",
+      statuses = {},
+      reverse = false,
+      windows = {},
+      values = {},
+    } = {},
   ) => {
     const bundle = bundleOf(SELLER, (c) => {
       const all = rows({ status, window_end: "2099-01-01T00:00:00Z" })(c);
@@ -4162,6 +4168,7 @@ describe("the other side said not met, and a payment is recorded (#845)", () => 
         ...r,
         ...(r.id in statuses && { status: statuses[r.id] }),
         ...(r.id in windows && { window_end: windows[r.id] }),
+        ...(r.id in values && { value: values[r.id] }),
       }));
       return {
         ...all,
@@ -4288,6 +4295,58 @@ describe("the other side said not met, and a payment is recorded (#845)", () => 
     );
     expect(out.top).toMatch(/was not met\.$/);
     expect(out.top).not.toMatch(/raise a problem|until/i);
+  });
+  it("a called-not-met term whose window ended: no Raise a problem row points at another term (#1524)", async () => {
+    const out = await drawSaid(
+      "waiting",
+      { other: { [PAY]: "not_met" } },
+      { windows: { [PAY]: "2000-01-01T00:00:00Z" } },
+    );
+    const all =
+      out.host.L0.textContent +
+      out.host.L1.textContent +
+      out.host.L2.textContent;
+    expect(out.top).toMatch(/was not met\.$/);
+    expect(out.top).not.toMatch(/until/i);
+    expect(all).not.toMatch(
+      /capsulectl deal dispute --deal \S+ --row delivered/,
+    );
+    expect(out.host.L0.querySelector('[data-surface="problem"]')).toBeNull();
+    // Still open called term: the row is kept and names that term.
+    const open = await drawSaid("waiting", { other: { [PAY]: "not_met" } });
+    expect(
+      open.host.L0.textContent +
+        open.host.L1.textContent +
+        open.host.L2.textContent,
+    ).toMatch(/capsulectl deal dispute --deal \S+ --row paid_as_agreed/);
+  });
+  it("a term both sides agree was not met says so in the line and the row, never 'the same' (#1525)", async () => {
+    const all = await drawSaid(
+      "agreed",
+      {},
+      { values: { [PAY]: "not_met", delivered: "not_met" } },
+    );
+    expect(all.top).toMatch(/not met/i);
+    expect(all.top).not.toMatch(/say the same/i);
+    expect(all.shown[PAY]).toBe("agreed_not_met");
+    expect(all.rows.find((r) => r.term === PAY).words).toMatch(/not met/i);
+    // One term met, one not met: the line still says one was not met.
+    const mixed = await drawSaid(
+      "agreed",
+      {},
+      { values: { delivered: "not_met", [PAY]: "met" } },
+    );
+    expect(mixed.top).toMatch(/not met/i);
+    expect(mixed.shown.delivered).toBe("agreed_not_met");
+    expect(mixed.shown[PAY]).toBe("agreed");
+    // Both met: unchanged.
+    const met = await drawSaid(
+      "agreed",
+      {},
+      { values: { [PAY]: "met", delivered: "met" } },
+    );
+    expect(met.top).not.toMatch(/not met/i);
+    expect(met.shown[PAY]).toBe("agreed");
   });
   it("the Raise a problem row lists the term the other side called not met", async () => {
     const out = await drawSaid("waiting", { other: { [PAY]: "not_met" } });
