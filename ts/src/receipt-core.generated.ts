@@ -5585,12 +5585,12 @@ function bandFloorText(currency /*: string */, decade /*: number */) /*: string 
     return model.role === null ? w(key + ".report", values) : this.say(model, key, values);
   };
 
-  // A money member as a reader says it, once, in its recorded asset by the one amount formatter: BTC at scale 11 is counted
-  // in msat and at scale 8 in sats, and either is said "1,500 sat" when a whole sat, else in msat. Anything else as recorded
-  // (legAmount). Never converted across legs.
+  // A money member as a reader says it, once, in its recorded asset by the one amount formatter: bitcoin at any recorded
+  // scale is said "1,500 sat" when a whole sat, else in msat (a scale that would lose a digit as its decimal). Anything else
+  // as recorded (legAmount). Never converted across legs.
   function moneyOf(a) {
     var value = str(get(a, "value")), code = str(get(a, "assetCode")), scale = int(get(a, "assetScale"));
-    if (code === "BTC" && value !== null && /^\d+$/.test(value) && (scale === 11 || scale === 8) && Number.isSafeInteger(Number(value))) {
+    if (code === "BTC" && value !== null && /^\d+$/.test(value) && scale !== null && scale >= 0 && scale <= 255) {
       return amountText(value, "BTC", scale);
     }
     return legAmount(a);
@@ -7287,6 +7287,8 @@ function bandFloorText(currency /*: string */, decade /*: number */) /*: string 
     var value = amount.value, code = amount.assetCode, scale = amount.assetScale;
     if (typeof value !== "string" || !CANONICAL_UINT.test(value)) return null;
     if (typeof code !== "string" || code === "" || int(scale) === null || scale < 0 || scale > 255) return null;
+    // Only scale 11 is counted in msat (and summed into the total); another scale is shown as sealed, as the provider's twin
+    // does (the receipt of an exchange served is its record's own words).
     if (code === "BTC" && scale === 11) return { text: amountText(value, "BTC", 11), msat: value };
     return { text: value + " × 10^-" + scale + " " + code, msat: null };
   }
@@ -8122,7 +8124,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "471763fed49437646be47c9f4328b4e4046e14376b4de5804777ce101b32ce7e",
+      "script_sha256": "2a281e1faa51d722db91b48449e0fea15ead62b6b1a56aee523bbac4bb6e03ec",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -8169,7 +8171,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "5e059c24077b1479ed37aeb48514c4733b81fa3e6f492cd87861ee6205062bc5",
+      "script_sha256": "4b2423f7a15a80f4ce861f36ba71c5250e749c3aa779f29049a582410bcf491d",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -8215,7 +8217,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "b33fb5b7ef93d1244fbaa9c4d81dead2110aee6dc3aaa744879742c9eba5ae55",
+      "script_sha256": "2b0b9b735212a9ff7e3c83b19247a59dc661a4e1b608ebb083d4677143a8ad10",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -8263,7 +8265,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "1654d10f7c859ece363260d219cef366e905370e757f5426405835dbaab53fad",
+      "script_sha256": "4057388b41e58e4110a71c19cf6f2309e9b8acd8302e0df189aad277cf6ee032",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -8305,7 +8307,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "17f632cfca4981cea90f6e6ed08085220d39d005da4861654b24c2db2d1800b5",
+      "script_sha256": "9d776794148fb57aa7fb15257a29bf9dc5f50c2afb15250c90b522124dc6d050",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",

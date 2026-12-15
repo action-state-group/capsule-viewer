@@ -5581,12 +5581,12 @@ function bandFloorText(currency /*: string */, decade /*: number */) /*: string 
     return model.role === null ? w(key + ".report", values) : this.say(model, key, values);
   };
 
-  // A money member as a reader says it, once, in its recorded asset by the one amount formatter: BTC at scale 11 is counted
-  // in msat and at scale 8 in sats, and either is said "1,500 sat" when a whole sat, else in msat. Anything else as recorded
-  // (legAmount). Never converted across legs.
+  // A money member as a reader says it, once, in its recorded asset by the one amount formatter: bitcoin at any recorded
+  // scale is said "1,500 sat" when a whole sat, else in msat (a scale that would lose a digit as its decimal). Anything else
+  // as recorded (legAmount). Never converted across legs.
   function moneyOf(a) {
     var value = str(get(a, "value")), code = str(get(a, "assetCode")), scale = int(get(a, "assetScale"));
-    if (code === "BTC" && value !== null && /^\d+$/.test(value) && (scale === 11 || scale === 8) && Number.isSafeInteger(Number(value))) {
+    if (code === "BTC" && value !== null && /^\d+$/.test(value) && scale !== null && scale >= 0 && scale <= 255) {
       return amountText(value, "BTC", scale);
     }
     return legAmount(a);
@@ -7283,6 +7283,8 @@ function bandFloorText(currency /*: string */, decade /*: number */) /*: string 
     var value = amount.value, code = amount.assetCode, scale = amount.assetScale;
     if (typeof value !== "string" || !CANONICAL_UINT.test(value)) return null;
     if (typeof code !== "string" || code === "" || int(scale) === null || scale < 0 || scale > 255) return null;
+    // Only scale 11 is counted in msat (and summed into the total); another scale is shown as sealed, as the provider's twin
+    // does (the receipt of an exchange served is its record's own words).
     if (code === "BTC" && scale === 11) return { text: amountText(value, "BTC", 11), msat: value };
     return { text: value + " × 10^-" + scale + " " + code, msat: null };
   }

@@ -5,6 +5,7 @@
 // fixture the oracle holds, in the model (the strings the script builds) and in the page it draws at every depth.
 import { beforeAll, describe, expect, it } from "vitest";
 import {
+  btcAmountsAsMsat,
   caseInputs,
   KINDS,
   levelNodes,
@@ -25,6 +26,8 @@ function problems(text) {
     any += 1;
     const n = BigInt(digits.replace(/,/g, ""));
     if (unit === "sats") bad.push(`"${whole}" says sats`);
+    if (unit === "msat" && n === 0n)
+      bad.push(`"${whole}" is zero said in msat, not "0 sat"`);
     if (unit === "msat" && n >= 1000n && n % 1000n === 0n)
       bad.push(`"${whole}" is a whole sat said in msat`);
   }
@@ -72,4 +75,27 @@ describe("a receipt says every bitcoin amount in the one ruled form", () => {
     expect(found.sat).toBeGreaterThan(0);
     expect(found.msat).toBeGreaterThan(0);
   }, 300000);
+});
+
+describe("the parity exception (btcAmountsAsMsat) rewrites only whole amounts in text and string values", () => {
+  it("rewrites a whole sat amount in text and in a model's string value", () => {
+    expect(
+      btcAmountsAsMsat("<p>Paid 2 sat. Fee 1,990 msat, back 1,500 sat</p>"),
+    ).toBe("<p>Paid 2,000 msat. Fee 1,990 msat, back 1,500,000 msat</p>");
+    expect(
+      btcAmountsAsMsat({ received: "2 sat", total: "0 sat", n: 3 }),
+    ).toEqual({ received: "2,000 msat", total: "0 msat", n: 3 });
+  });
+  it("leaves an attribute, a key, a fraction and a word alone, so a real change there still differs", () => {
+    expect(btcAmountsAsMsat('<a title="1 sat">keep</a>')).toBe(
+      '<a title="1 sat">keep</a>',
+    );
+    expect(btcAmountsAsMsat({ "1 sat": "x" })).toEqual({ "1 sat": "x" });
+    expect(btcAmountsAsMsat("<p>1.5 sat and 2,5 sat and 3 satoshi</p>")).toBe(
+      "<p>1.5 sat and 2,5 sat and 3 satoshi</p>",
+    );
+    expect(btcAmountsAsMsat('<a title="1 sat">keep</a>')).not.toBe(
+      btcAmountsAsMsat('<a title="1,000 msat">keep</a>'),
+    );
+  });
 });

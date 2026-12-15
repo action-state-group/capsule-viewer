@@ -218,6 +218,16 @@ describe("the formatters a value's text comes from", () => {
     expect(
       f["amount"]!({ value: "1500", assetCode: "BTC", assetScale: 11 }),
     ).toBe("1,500 msat");
+    // At any recorded scale, by value: zero is "0 sat", a scale finer than msat is msat or sat when no digit is lost.
+    expect(f["amount"]!({ value: "0", assetCode: "BTC", assetScale: 11 })).toBe(
+      "0 sat",
+    );
+    expect(
+      f["amount"]!({ value: "20000", assetCode: "BTC", assetScale: 12 }),
+    ).toBe("2 sat");
+    expect(f["amount"]!({ value: "2", assetCode: "BTC", assetScale: 8 })).toBe(
+      "2 sat",
+    );
     expect(f["amount"]!({ value: "1", assetCode: "BTC", assetScale: 8 })).toBe(
       "1 sat",
     );
