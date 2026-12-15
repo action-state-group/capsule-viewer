@@ -579,6 +579,13 @@ describe("review round 1: a phrase stands only for the state that picked it, and
       "no pack node is made from the string",
     ).toBeNull();
     expect(model["deal_id"], "the caller's model is not touched").toBe(forged);
+    expect(
+      regions
+        .map((r) => r.querySelector("[data-deal-id]"))
+        .find((e) => e !== null)
+        ?.getAttribute("data-deal-id"),
+      "an attribute that holds the string keeps it as held",
+    ).toBe(forged);
   });
   it("the optional sections, populated, say what their sources hold: thinned lists, scalars, missing times", async () => {
     const { model, render, inputs } = await modelOf(

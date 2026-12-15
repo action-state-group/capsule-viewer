@@ -3632,7 +3632,7 @@
   var ROLES = Object.keys(MK);
   function roleAt(text, at) {
     if (!MARK_CHARS.test(text.charAt(at))) return null;
-    for (var i = 0; i < ROLES.length; i++) if (text.indexOf(MK[ROLES[i]], at) === at) return ROLES[i];
+    for (var i = 0; i < ROLES.length; i++) if (text.slice(at, at + MK[ROLES[i]].length) === MK[ROLES[i]]) return ROLES[i];
     return null;
   }
   // The words a marked string says, with the marks and the names they carry left out.

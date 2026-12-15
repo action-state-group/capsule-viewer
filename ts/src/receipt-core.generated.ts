@@ -3677,7 +3677,7 @@ function bandFloorText(currency /*: string */, decade /*: number */) /*: string 
   var ROLES = Object.keys(MK);
   function roleAt(text, at) {
     if (!MARK_CHARS.test(text.charAt(at))) return null;
-    for (var i = 0; i < ROLES.length; i++) if (text.indexOf(MK[ROLES[i]], at) === at) return ROLES[i];
+    for (var i = 0; i < ROLES.length; i++) if (text.slice(at, at + MK[ROLES[i]].length) === MK[ROLES[i]]) return ROLES[i];
     return null;
   }
   // The words a marked string says, with the marks and the names they carry left out.
@@ -8172,7 +8172,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "accb9e4df94af323990e0eef41e9d0322d45753e064926f8e1567e6757fe6475",
+      "script_sha256": "a243bc62c4ac6c7643229162ba784400dbda2b7b1c32af7fd7d1ad8c89c06b34",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -8219,7 +8219,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "c16dccaa375d011007aff8fb99c5cd07924ec16f84bf2826bad1964e4fc96d5c",
+      "script_sha256": "773b4cab4483ba268f59dc8584ae07630d176e58d4637aa0bafe8533f58a3d13",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -8265,7 +8265,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "9e710ff6c6b1489844d4ea1c23fb64edf8f35b59dcf7b94dc544269d6ca803f9",
+      "script_sha256": "7027c41b21d8d2e1a66cc928d1ea75817c733dc11b89215c9ff1408aca2a31a5",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -8313,7 +8313,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "7a2de38fef710b554ecda22c8fd7c7c0ff4bc7c29a03d0c134c625d55b35272b",
+      "script_sha256": "90d8ac45ef17ff3f350f30c7058a78d7f3ede4f187b662ccbe769e265fd0014f",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -8355,7 +8355,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "732db24e67aca52cab0374099ab2ce520b53b3232f9c41baf8fc6610405cb7a3",
+      "script_sha256": "d9466b01d75461d9f587ca4fd67d340311e53f5cb1b4297aa5e07f7136a336fa",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
