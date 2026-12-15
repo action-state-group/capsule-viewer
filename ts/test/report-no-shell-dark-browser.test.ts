@@ -7,6 +7,7 @@
  */
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
+import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { chromium, type Browser } from "playwright-core";
@@ -53,105 +54,116 @@ describe.skipIf(executablePath === undefined)(
       if (directory !== "") rmSync(directory, { recursive: true, force: true });
     });
 
-    for (const [system, hostPage] of [
-      ["dark", "rgb(28, 28, 30)"],
-      ["light", "rgb(255, 255, 255)"],
-    ] as const)
-      it(`system ${system}, host page ${hostPage}: the text and a link read at 4.5:1 or better`, async () => {
-        const page = visualPages().find((p) => p.id === "report-rows")!;
-        let html = await page.html("light");
-        // the shell's base stylesheet is the page's first style element
-        html = html.replace(/<style>[\s\S]*?<\/style>/u, "");
-        html = html.replace(
-          "</head>",
-          `<style>body{background:${hostPage}}</style></head>`,
-        );
-        const file = join(directory, `noshell-${system}.html`);
-        writeFileSync(file, html);
-        const context = await browser.newContext({
-          bypassCSP: true,
-          viewport: { width: 393, height: 900 },
-          colorScheme: system,
-        });
-        await context.setOffline(true);
-        const tab = await context.newPage();
-        try {
-          await tab.goto(`file://${file}`);
-          await tab.evaluate(
-            () =>
-              (globalThis as unknown as { __drawn?: Promise<void> }).__drawn,
-          );
-          await tab
-            .locator(page.region)
-            .first()
-            .waitFor({ state: "visible", timeout: 30000 });
-          // an opened row's detail cell is inserted only on the click
-          await tab.locator("table.cv-rows button").first().click();
-          await tab
-            .locator("table.cv-rows tr[data-row-detail] > td")
-            .first()
-            .waitFor({ state: "attached" });
-          const seen = await tab.evaluate(() => {
-            const scope = document.querySelector("style[data-report-page-css]")
-              ?.parentElement as HTMLElement | null | undefined;
-            const link = document.querySelector(
-              "#app a[href]",
-            ) as HTMLElement | null;
-            // Text on a box the report paints itself (its legend, an opened row's detail) and its muted hints.
-            const boxes = [
-              ".cv-legend",
-              "tr[data-row-detail] > td",
-              ".cv-hint",
-              "[data-report-date] .cv-opens",
-            ].flatMap((selector) =>
-              [...document.querySelectorAll<HTMLElement>(selector)].map(
-                (el) => {
-                  const own = getComputedStyle(el);
-                  return {
-                    selector,
-                    color: own.color,
-                    background: own.backgroundColor,
-                  };
-                },
-              ),
+    for (const blocked of [false, true])
+      for (const [system, hostPage] of [
+        ["dark", "rgb(28, 28, 30)"],
+        ["light", "rgb(255, 255, 255)"],
+      ] as const)
+        it(`${blocked ? "styles a script inserts blocked" : "styles allowed"}, system ${system}, host page ${hostPage}: the text and a link read at 4.5:1 or better`, async () => {
+          const page = visualPages().find((p) => p.id === "report-rows")!;
+          let html = await page.html("light");
+          // the shell's base stylesheet is the page's first style element
+          html = html.replace(/<style>[\s\S]*?<\/style>/u, "");
+          const hostStyle = `body{background:${hostPage}}`;
+          html = html.replace("</head>", `<style>${hostStyle}</style></head>`);
+          if (blocked) {
+            // the Claude app's artifact page keeps the page's own static style but not a style a script inserts: a policy
+            // whose style-src names only the host style's hash (the page's scripts keep their own hashes)
+            const hash = createHash("sha256")
+              .update(hostStyle)
+              .digest("base64");
+            html = html.replace(
+              /style-src [^;"]*/u,
+              `style-src 'sha256-${hash}'`,
             );
-            return {
-              text: scope == null ? null : getComputedStyle(scope).color,
-              link: link === null ? null : getComputedStyle(link).color,
-              boxes,
-            };
+          }
+          const file = join(directory, `noshell-${blocked}-${system}.html`);
+          writeFileSync(file, html);
+          const context = await browser.newContext({
+            bypassCSP: !blocked,
+            viewport: { width: 393, height: 900 },
+            colorScheme: system,
           });
-          expect(
-            seen.text,
-            "the report's container is on the page",
-          ).not.toBeNull();
-          expect(contrast(seen.text!, hostPage)).toBeGreaterThanOrEqual(4.5);
-          expect(
-            seen.boxes.some((b) =>
-              b.selector.startsWith("tr[data-row-detail]"),
-            ),
-            "the opened row's detail cell is on the page",
-          ).toBe(true);
-          expect(
-            seen.boxes.length,
-            "the page has a legend or hints",
-          ).toBeGreaterThan(0);
-          for (const box of seen.boxes)
+          await context.setOffline(true);
+          const tab = await context.newPage();
+          try {
+            await tab.goto(`file://${file}`);
+            await tab.evaluate(
+              () =>
+                (globalThis as unknown as { __drawn?: Promise<void> }).__drawn,
+            );
+            await tab
+              .locator(page.region)
+              .first()
+              .waitFor({ state: "visible", timeout: 30000 });
+            // an opened row's detail cell is inserted only on the click
+            await tab.locator("table.cv-rows button").first().click();
+            await tab
+              .locator("table.cv-rows tr[data-row-detail] > td")
+              .first()
+              .waitFor({ state: "attached" });
+            const seen = await tab.evaluate(() => {
+              const scope = document.querySelector(
+                "style[data-report-page-css]",
+              )?.parentElement as HTMLElement | null | undefined;
+              const link = document.querySelector(
+                "#app a[href]",
+              ) as HTMLElement | null;
+              // Text on a box the report paints itself (its legend, an opened row's detail) and its muted hints.
+              const boxes = [
+                ".cv-legend",
+                "tr[data-row-detail] > td",
+                ".cv-hint",
+                "[data-report-date] .cv-opens",
+              ].flatMap((selector) =>
+                [...document.querySelectorAll<HTMLElement>(selector)].map(
+                  (el) => {
+                    const own = getComputedStyle(el);
+                    return {
+                      selector,
+                      color: own.color,
+                      background: own.backgroundColor,
+                    };
+                  },
+                ),
+              );
+              return {
+                text: scope == null ? null : getComputedStyle(scope).color,
+                link: link === null ? null : getComputedStyle(link).color,
+                boxes,
+              };
+            });
             expect(
-              contrast(
-                box.color,
-                // a box with no paint of its own shows the host page
-                box.background === "rgba(0, 0, 0, 0)"
-                  ? hostPage
-                  : box.background,
+              seen.text,
+              "the report's container is on the page",
+            ).not.toBeNull();
+            expect(contrast(seen.text!, hostPage)).toBeGreaterThanOrEqual(4.5);
+            expect(
+              seen.boxes.some((b) =>
+                b.selector.startsWith("tr[data-row-detail]"),
               ),
-              `${box.selector}: ${box.color} on ${box.background}`,
-            ).toBeGreaterThanOrEqual(4.5);
-          if (seen.link !== null)
-            expect(contrast(seen.link, hostPage)).toBeGreaterThanOrEqual(4.5);
-        } finally {
-          await context.close();
-        }
-      });
+              "the opened row's detail cell is on the page",
+            ).toBe(true);
+            expect(
+              seen.boxes.length,
+              "the page has a legend or hints",
+            ).toBeGreaterThan(0);
+            for (const box of seen.boxes)
+              expect(
+                contrast(
+                  box.color,
+                  // a box with no paint of its own shows the host page
+                  box.background === "rgba(0, 0, 0, 0)"
+                    ? hostPage
+                    : box.background,
+                ),
+                `${box.selector}: ${box.color} on ${box.background}`,
+              ).toBeGreaterThanOrEqual(4.5);
+            if (seen.link !== null)
+              expect(contrast(seen.link, hostPage)).toBeGreaterThanOrEqual(4.5);
+          } finally {
+            await context.close();
+          }
+        });
   },
 );

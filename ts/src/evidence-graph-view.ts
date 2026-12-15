@@ -8610,6 +8610,18 @@ async function drawVerifiedContext(
     style.dataset.reportPageCss = "";
     style.textContent = REPORT_PAGE_CSS;
     root.insertBefore(style, regions.L0);
+    // A host that blocks the styles a script inserts (the Claude app's artifact page, #1066) and gives the page no shell
+    // leaves the text the browser's default black on a host page that may be dark. A style property set through the
+    // CSSOM is not a style the host's policy blocks, so the report's container names its scheme and text colour here as
+    // well. Only where no shell defines --aac-fg: with the shell, the page's own tokens already do this.
+    const view = root.ownerDocument.defaultView;
+    if (
+      view !== null &&
+      view.getComputedStyle(root).getPropertyValue("--aac-fg").trim() === ""
+    ) {
+      root.style.setProperty("color-scheme", "light dark");
+      root.style.setProperty("color", "CanvasText");
+    }
   }
   // The page is assembled: the one place that decides how the witness is
   // named says it, first mention in full, later ones "the witness" (#607).
