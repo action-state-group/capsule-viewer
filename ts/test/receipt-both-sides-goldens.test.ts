@@ -212,8 +212,8 @@ describe.skipIf(executablePath === undefined)(
     }
 
     // An opened step's boxes and record line (#986): on the ruling step, whose tint is the step's own background, and on the
-    // agreement step, an ordinary one, the Sealed words and Record boxes and the summary row's chevron end 0.75rem (12 px)
-    // before the step's right edge, and its time no nearer.
+    // agreement step, an ordinary one, the Sealed words and Record boxes end 0.75rem (12 px) before the step's right edge, and so does the ruling step's
+    // chevron (its tint reaches 12 px past where every other row ends); an ordinary step's chevron ends at its right edge (#1488 V5).
     // The record line is one line at a desktop width; at a phone's it wraps, and every "·" keeps words on both sides of it on
     // its own line, so none stands alone or starts or ends a line. Lines are read from the text's own fragments.
     for (const width of [393, 1440]) {
@@ -368,6 +368,10 @@ describe.skipIf(executablePath === undefined)(
                     "step",
                     '.cv-rcpt-step[data-step-kind="agree"] > details > summary',
                   ],
+                  [
+                    "ruling",
+                    '.cv-rcpt-step[data-step-kind="ruling"] > details > summary',
+                  ],
                   ["check", ".cv-rcpt-proof__summary"],
                   ["next", ".cv-rcpt-more-row__summary"],
                 ].map(([k, q]) => {
@@ -386,13 +390,14 @@ describe.skipIf(executablePath === undefined)(
               ),
             };
           });
-          for (const [k, v] of Object.entries(seen.edges))
-            if (v !== null)
-              expect(
-                Math.abs(v - seen.edges.step!),
-                `${k} row's chevron edge vs a step's`,
-              ).toBeLessThanOrEqual(1);
-          expect(seen.edges.step).not.toBeNull();
+          // The ruling step's content edge (its tint reaches past it) is the same absolute edge as every other row's.
+          for (const [k, v] of Object.entries(seen.edges)) {
+            expect(v, `a ${k} row is drawn`).not.toBeNull();
+            expect(
+              Math.abs(v! - seen.edges.step!),
+              `${k} row's chevron edge vs a step's`,
+            ).toBeLessThanOrEqual(1);
+          }
           const inset = 0.75 * seen.rem;
           expect(inset).toBe(12);
           // The ruling step paints its own tint, so its right edge is the tint's.
