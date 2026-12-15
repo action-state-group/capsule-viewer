@@ -56,11 +56,7 @@ import {
   relabelBuilt,
 } from "../src/checkpoint-checked.js";
 import { renderEvidenceGraph } from "../src/evidence-graph-view.js";
-import {
-  checkReceipt,
-  composedFailed,
-  renderReceipt,
-} from "../src/receipt.js";
+import { checkReceipt, composedFailed, renderReceipt } from "../src/receipt.js";
 
 type Bundle = {
   checkpoint: { cose?: string };

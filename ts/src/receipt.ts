@@ -208,10 +208,13 @@ function claimsOrderOnly(context: VerifiedBundleContext): boolean {
   return (
     checkpoint?.status === "fail" &&
     checkpoint.findings.includes("checkpoint_claims_not_deterministic") &&
-    checkpoint.findings.every((f) => f === "checkpoint_claims_not_deterministic") &&
+    checkpoint.findings.every(
+      (f) => f === "checkpoint_claims_not_deterministic",
+    ) &&
     !claims.some(
       (c) =>
-        c.status === "fail" && (c.name === "records" || c.name === "signatures"),
+        c.status === "fail" &&
+        (c.name === "records" || c.name === "signatures"),
     )
   );
 }
@@ -222,7 +225,8 @@ function onlyUnbound(findings: unknown): boolean {
     Array.isArray(findings) &&
     findings.length > 0 &&
     findings.every(
-      (f) => typeof f === "string" && f.startsWith("membership_record_unbound:"),
+      (f) =>
+        typeof f === "string" && f.startsWith("membership_record_unbound:"),
     )
   );
 }
