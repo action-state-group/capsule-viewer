@@ -296,6 +296,7 @@ export function renderTrustSection(
       `trust-pill ${state}`,
       w.t("front.trust.pill", {
         symbol,
+        unit: w.t(n === 1 ? "front.trust.unit.one" : "front.trust.unit.other"),
         // The rows below in this state, which the check counts on the page (#533).
         n:
           said === plain(said)
