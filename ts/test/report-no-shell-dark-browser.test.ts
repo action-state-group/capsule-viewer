@@ -86,9 +86,8 @@ describe.skipIf(executablePath === undefined)(
             .first()
             .waitFor({ state: "visible", timeout: 30000 });
           const seen = await tab.evaluate(() => {
-            const scope = document.querySelector(
-              "style[data-report-page-css]",
-            )?.parentElement as HTMLElement | null | undefined;
+            const scope = document.querySelector("style[data-report-page-css]")
+              ?.parentElement as HTMLElement | null | undefined;
             const link = document.querySelector(
               "#app a[href]",
             ) as HTMLElement | null;
@@ -97,7 +96,10 @@ describe.skipIf(executablePath === undefined)(
               link: link === null ? null : getComputedStyle(link).color,
             };
           });
-          expect(seen.text, "the report's container is on the page").not.toBeNull();
+          expect(
+            seen.text,
+            "the report's container is on the page",
+          ).not.toBeNull();
           expect(contrast(seen.text!, hostPage)).toBeGreaterThanOrEqual(4.5);
           if (seen.link !== null)
             expect(contrast(seen.link, hostPage)).toBeGreaterThanOrEqual(4.5);
