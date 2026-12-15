@@ -22,9 +22,10 @@ import { caseDaysOf, isDay } from "./case-day.js";
 // "headers only") is not for the face of the page.
 export const CASE_TEXT_WITHHELD_CLAIM_NOTE =
   "The conversation text this claim was judged on is not in this copy.";
-// A claim a rule computed from the records (tier "recomputed") had no judge, so it was not "judged on" anything (#1549).
+// A claim a rule computed from the records (tier "recomputed") had no judge, so it was not "judged on" anything (#1549,
+// Sherlock2: "checked on" is wrong when the claim could not be checked).
 export const CASE_TEXT_WITHHELD_CHECKED_NOTE =
-  "The conversation text this claim was checked on is not in this copy.";
+  "The conversation text in this claim's records is not in this copy.";
 export const CASE_TEXT_WITHHELD_CONVERSATION_NOTE =
   "The text of this conversation is not in this copy.";
 

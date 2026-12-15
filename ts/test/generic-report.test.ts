@@ -413,7 +413,7 @@ it("a rule-computed claim whose case text is withheld says it was checked on tha
   );
   expect(notes.length).toBe(3);
   expect(notes[0]!.textContent).toContain(
-    "The conversation text this claim was checked on is not in this copy.",
+    "The conversation text in this claim's records is not in this copy.",
   );
   expect(notes[0]!.textContent).not.toContain("judged on");
 });

@@ -162,7 +162,7 @@ async function renderCaseBundles(
 
 // capsule-viewer#1549: a claim a rule computed from the records had no judge, so its note says "checked on", not "judged on".
 const RULE_CASE_TEXT_NOTE =
-  "The conversation text this claim was checked on is not in this copy.";
+  "The conversation text in this claim's records is not in this copy.";
 
 function claimNote(root: HTMLElement, claimId: string): Element | null {
   return root.querySelector(
@@ -239,5 +239,6 @@ it("the claims table says each axis in words, never a raw code, keeping the code
   const code = root.querySelector<HTMLElement>(
     "[data-claim-row] td[data-verdict='not_evaluable']",
   );
-  if (code !== null) expect(code.textContent).toContain("could not be checked");
+  if (code !== null)
+    expect(code.textContent).toMatch(/could not be checked|not decided/u);
 });

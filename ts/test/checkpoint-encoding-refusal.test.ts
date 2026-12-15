@@ -35,9 +35,21 @@ describe.each(["two-node-provider", "two-node-requester"])("%s", (name) => {
     );
   });
 
-  it("the receipt entry refuses it without calling the signature bad", async () => {
+  it("the receipt entry refuses it and says why, never that the signature is bad (Sherlock2)", async () => {
     const result = await checkReceipt(vector(name));
     expect(result.kind).toBe("did_not_verify");
-    expect(JSON.stringify(result)).not.toMatch(/signature|tampered|malformed/iu);
+    expect(JSON.stringify(result)).toContain(
+      "This bundle did not verify: do not rely on it The signature holds, but the checkpoint's claims are not in deterministic CBOR order, as the format requires. Nothing here shows the content was changed after signing.",
+    );
+    expect(JSON.stringify(result)).not.toMatch(/tampered|malformed/iu);
+  });
+
+  it("says nothing of an unchanged content when a record's signature also failed", async () => {
+    const bundle = JSON.parse(vector(name)) as {
+      records: { signature?: string }[];
+    };
+    bundle.records[0]!.signature = "AAAA";
+    const result = await checkReceipt(JSON.stringify(bundle));
+    expect(JSON.stringify(result)).not.toContain("Nothing here shows");
   });
 });

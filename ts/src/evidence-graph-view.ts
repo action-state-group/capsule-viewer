@@ -4602,8 +4602,14 @@ function renderClose(
 // The verdict a reader may see: never the producer's word for a claim that
 // failed verification or whose evidence is not in the bundle.
 /** A claim axis value in words (#1549): the producer's code stays in the cell's data attribute; an unknown code reads as itself. */
-function claimWord(axis: string, value: string): string {
-  return REPORT_PAGE_ENTRIES[`claims.${axis}.${value.toLowerCase()}`] ?? value;
+function claimWord(axis: string, value: string, tier?: string): string {
+  const key = `claims.${axis}.${value.toLowerCase()}`;
+  // not_evaluable names two states (Sherlock2): a rule that could not be checked, a judge that did not decide.
+  return (
+    (tier === undefined ? undefined : REPORT_PAGE_ENTRIES[`${key}.${tier}`]) ??
+    REPORT_PAGE_ENTRIES[key] ??
+    value
+  );
 }
 
 function shownVerdict(claim: ResultClaim): string {
@@ -4621,8 +4627,8 @@ function appendVerdict(parent: HTMLElement, claim: ResultClaim): HTMLElement {
   const cell = element(
     parent.tagName === "TR" ? "td" : "dd",
     claim.later
-      ? `${claimWord("verdict", shown)} (readiness)`
-      : claimWord("verdict", shown),
+      ? `${claimWord("verdict", shown, claim.tier)} (readiness)`
+      : claimWord("verdict", shown, claim.tier),
   );
   cell.dataset.verdict = shown;
   cell.dataset.support = claim.support;

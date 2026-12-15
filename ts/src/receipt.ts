@@ -193,6 +193,29 @@ export function composedFailed(context: VerifiedBundleContext): boolean {
   });
 }
 
+// Sherlock2, #1534: why a checkpoint refused for the order of its claims did not verify. The library names the refusal
+// (`checkpoint_claims_not_deterministic`); the viewer makes no order check of its own.
+const CLAIMS_ORDER_LINE =
+  "The signature holds, but the checkpoint's claims are not in deterministic CBOR order, as the format requires. Nothing here shows the content was changed after signing.";
+
+/**
+ * The checkpoint was refused only for its claims order. A failed record or producer signature, or any other finding on
+ * the checkpoint, comes first: the sentence is then not said, as it would claim nothing changed.
+ */
+function claimsOrderOnly(context: VerifiedBundleContext): boolean {
+  const claims = context.strict?.claims ?? [];
+  const checkpoint = claims.find((c) => c.name === "checkpoint");
+  return (
+    checkpoint?.status === "fail" &&
+    checkpoint.findings.includes("checkpoint_claims_not_deterministic") &&
+    checkpoint.findings.every((f) => f === "checkpoint_claims_not_deterministic") &&
+    !claims.some(
+      (c) =>
+        c.status === "fail" && (c.name === "records" || c.name === "signatures"),
+    )
+  );
+}
+
 /** True when a claim's findings are all `membership_record_unbound:` ones, and there is at least one. */
 function onlyUnbound(findings: unknown): boolean {
   return (
@@ -238,7 +261,10 @@ async function verified(
   if (context.strict === undefined) return { kind: "cannot_check" };
   const banner = verificationBanner(context, []);
   if (banner.state === "failed")
-    return { kind: "did_not_verify", line: banner.line };
+    return {
+      kind: "did_not_verify",
+      line: `${banner.line}${claimsOrderOnly(context) ? ` ${CLAIMS_ORDER_LINE}` : ""}`,
+    };
   if (!bundleDrawable(context.verification) || composedFailed(context))
     return refused;
   // A deal copy whose standalone report fails the page's own check did not
