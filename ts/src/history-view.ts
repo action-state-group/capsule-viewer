@@ -3444,6 +3444,7 @@ function drawCardParts(f: CardFrame): CardParts {
         oc,
         owner ? "owner" : "recipient",
         obj.shopPreauth !== undefined,
+        !owner && !failed,
       )
         .map((p) =>
           say(p.key, {
@@ -4860,7 +4861,9 @@ function drawCardParts(f: CardFrame): CardParts {
                             (r) => r.k === "witnessed" && r.state === "passed",
                           )
                         ? "trust.statement.own_verifier"
-                        : "trust.statement.no_witness",
+                        : witnessStatement(
+                            checkRows.find((r) => r.k === "witnessed")?.state,
+                          ),
                   ),
                 ),
               ),
@@ -5504,6 +5507,17 @@ function fingerprintValue(input: unknown): HistoryElement | undefined {
   );
 }
 
+/**
+ * What the trust statement says of a witness no one's verifier vouched for, by what the page read of it (Sherlock2, #1488
+ * V4, ops u389, replacing the 12-11 answer on #1299): a witness the verifier reported is said to be reported, never that
+ * none vouched; an answer withheld or missing says this page did not check; only a check that found none says none.
+ */
+function witnessStatement(state: string | undefined): string {
+  if (state === "reported") return "trust.statement.witness_reported";
+  if (state === "not-checked") return "trust.statement.witness_unchecked";
+  return "trust.statement.no_witness";
+}
+
 /** One piece of a card's counts line: a pack key and the numbers its words hold. */
 interface CountsPart {
   readonly key: string;
@@ -5525,6 +5539,9 @@ function countsParts(
   },
   reader: "owner" | "recipient",
   windowed: boolean,
+  // The card's heading (deals.seal.*) already says "Didn't go as agreed" or "Every deal went as agreed": the line then
+  // leaves its tail out where the heading says the same (Sherlock2, #1488 V6, ops u389).
+  headingShown = false,
 ): CountsPart[] {
   const owner = reader === "owner";
   if (c.of === 0)
@@ -5533,6 +5550,12 @@ function countsParts(
     key: `${windowed ? "card.counts.v5" : "card.counts"}.${c.of === 1 ? "one" : "other"}`,
     n: c.of,
   };
+  if (
+    headingShown &&
+    c.undecided === 0 &&
+    (c.didNotHold === 0 || (c.of === 1 && c.didNotHold === 1))
+  )
+    return [head, { key: "card.counts.end" }];
   if (c.didNotHold === 0 && c.undecided === 0)
     return [
       head,
@@ -7353,7 +7376,19 @@ function drawRowsPage(
                 ? "trust.statement.own_verifier"
                 : witnessedInPart
                   ? "trust.statement.partial_witness"
-                  : "trust.statement.no_witness",
+                  : witnessStatement(
+                      // An answer this page only passes on (its verifier's, not its own run) is reported (#1488 V4).
+                      (chain?.witness.state === "passed" ||
+                        rows.some((x) => x.witness.state === "passed")) &&
+                        !ranHere
+                        ? "reported"
+                        : trustRows.find(
+                            (r) =>
+                              r.id === "witnessed" ||
+                              r.id === "witness" ||
+                              r.id === "chain",
+                          )?.state,
+                    ),
           ),
         );
 
@@ -7571,6 +7606,12 @@ function drawRowsPage(
           const sep = i > 0 ? [" · "] : [];
           const n = countedRows.filter((r) => states.includes(r.state)).length;
           const nText = inputDerived(`tally:${group}`, [""], String(n));
+          // Nothing unchecked: "0 not checked" is left out (Sherlock2, #1488 V4, ops u389).
+          if (group === "unchecked" && n === 0) return null;
+          // Every pass came from the verifier, so the strip says so; if this page ran some it does not (same ruling).
+          const allByVerifier = countedRows
+            .filter((r) => r.state === "passed")
+            .every((r) => r.by !== undefined && r.by !== "none");
           if (verifierPassed && group !== "failed")
             return el(
               "li",
@@ -7582,7 +7623,9 @@ function drawRowsPage(
                   say(
                     n === 0
                       ? "deals.trust.verifier.passed.zero"
-                      : "deals.trust.verifier.passed",
+                      : allByVerifier
+                        ? "deals.trust.verifier.passed.by"
+                        : "deals.trust.verifier.passed",
                     { k: nText },
                   )
                 : say("deals.trust.unchecked.verifier", { n: nText }),

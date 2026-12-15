@@ -174,7 +174,7 @@ describe("the trust counts of a check the builder ran and named (#692)", () => {
   it("counts the named checks as passed, says who ran them, and does not say it could not check", () => {
     const page = pageOf(v5());
     expect(textOf(page.querySelector(".cvh-tally"))).toBe(
-      "✓ 2 passed · 1 not checked · 0 failed",
+      "✓ 2 passed, by your verifier · 1 not checked · 0 failed",
     );
     const trust = trustText(page);
     // Who checked and when is said once (the legend and the footer), not on each row (Sherlock2, #713 step 8b).
@@ -360,7 +360,7 @@ describe("the trust counts of a check the builder ran and named (#692)", () => {
     delete checksOf(input)[1]!["at"];
     const page = pageOf(input);
     expect(textOf(page.querySelector(".cvh-tally"))).toBe(
-      "✓ 1 passed · 2 not checked · 0 failed",
+      "✓ 1 passed, by your verifier · 2 not checked · 0 failed",
     );
   });
 

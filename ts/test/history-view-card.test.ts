@@ -492,7 +492,8 @@ describe("#556 H1: X1 and V9", () => {
     const top = (input: unknown) =>
       page(input).querySelector('[data-history="top-line"]')?.textContent;
     // Kestrel's 11 deals: 10 sample deals held, 1 real deal ruled against.
-    expect(top(kestrelPage())).toBe("1 deal, 1 didn't go as agreed");
+    // The heading already says "Didn't go as agreed", so the line stops at the count (Sherlock2, #1488 V6, ops u389).
+    expect(top(kestrelPage())).toBe("1 deal.");
     // The one sample deal said not to hold, so the 10 counted deals all held.
     expect(
       top({
@@ -500,8 +501,8 @@ describe("#556 H1: X1 and V9", () => {
         sample: 1,
         sample_outcomes: { held: 0, did_not_hold: 1, undecided: 0 },
       }),
-    ).toBe("10 deals, every one went as agreed.");
-    expect(top(cases["card-theirs"])).toBe("1 deal, and it went as agreed.");
+    ).toBe("10 deals.");
+    expect(top(cases["card-theirs"])).toBe("1 deal.");
     expect(top(cases["card-theirs-v1-unwitnessed"])).toBe(
       "5 deals, 1 didn't go as agreed, 1 not final yet",
     );
@@ -694,7 +695,7 @@ describe("the two perspectives", () => {
     // V9: the headline counts the real deals alone; the 10 sample deals have a tile of their own. In Steven's words
     // on a card someone was sent (u706, #937).
     expect(p.querySelector('[data-history="top-line"]')?.textContent).toBe(
-      "1 deal, and it went as agreed.",
+      "1 deal.",
     );
     expect(p.textContent).toContain("As Alder Print Co. reported.");
     expect(p.querySelector('[data-tile="sample"]')?.textContent).toBe(

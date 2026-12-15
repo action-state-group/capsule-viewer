@@ -46,7 +46,7 @@ describe("an owner page counts what its own capsulectl checked (#790)", () => {
   it("reads one tally, 3 of 3 passed, with No countersignature beside it as a fact, and says who checked and when once, not on each row (Sherlock2, #713 step 8b, #825)", () => {
     const page = pageOf(stevens());
     expect(textOf(page.querySelector('[data-history="tally"]'))).toBe(
-      "✓ 3 passed · 0 not checked · 0 failed",
+      "✓ 3 passed, by your verifier · 0 failed",
     );
     // Said once, on the countersigned row, titled "Countersigned" (Sherlock2, #877 item 3, ops u388); no bare fact line.
     expect(page.querySelector('[data-history="count-fact"]')).toBeNull();
@@ -96,7 +96,7 @@ describe("an owner page counts what its own capsulectl checked (#790)", () => {
     const tally = [...page.querySelectorAll(".cvh-tally li")].map(
       (li) => li.textContent,
     );
-    expect(tally).toEqual(["✓ 3 passed", " · 0 not checked", " · 0 failed"]);
+    expect(tally).toEqual(["✓ 3 passed, by your verifier", " · 0 failed"]);
   });
 
   it("the legend names who checked: this page or your verifier, someone else's report, not checked", () => {
@@ -123,7 +123,7 @@ describe("an owner page counts what its own capsulectl checked (#790)", () => {
     delete checksOf(input)[1]!["at"];
     const page = pageOf(input);
     expect(textOf(page.querySelector('[data-history="tally"]'))).toBe(
-      "✓ 2 passed · 1 not checked · 0 failed",
+      "✓ 2 passed, by your verifier · 1 not checked · 0 failed",
     );
     // Said once, on the countersigned row, titled "Countersigned" (Sherlock2, #877 item 3, ops u388); no bare fact line.
     expect(page.querySelector('[data-history="count-fact"]')).toBeNull();
@@ -167,7 +167,7 @@ describe("an owner page counts what its own capsulectl checked (#790)", () => {
         });
     const page = pageOf(input);
     expect(textOf(page.querySelector('[data-history="tally"]'))).toBe(
-      "✓ 4 passed · 0 not checked · 0 failed",
+      "✓ 4 passed, by your verifier · 0 failed",
     );
     expect(page.querySelector('[data-history="count-fact"]')).toBeNull();
   });
