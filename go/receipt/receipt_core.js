@@ -438,7 +438,8 @@
         checks.push({ name: pair[0], outcome: claimPassed(pair[1]) ? "verified" : "not_checked", detail: "" });
       });
     }
-    var out = { verifier: VERIFIER, outcome: outcome, checks: checks, ...(notYet ? { not_yet_checkpointed: true } : {}), here: map(context).strict !== undefined, strict_pass: { signatures: claimPassed("signatures"), checkpoint: claimPassed("checkpoint") } };
+    // `not_yet` carries the count and the bundle's record total so a two-sided receipt sums the same records the sentence names (#1551).
+    var out = { verifier: VERIFIER, outcome: outcome, checks: checks, ...(notYet ? { not_yet_checkpointed: true, not_yet: { unbound: unboundCount, total: seq(get(map(map(context).bundle), "records")).length } } : {}), here: map(context).strict !== undefined, strict_pass: { signatures: claimPassed("signatures"), checkpoint: claimPassed("checkpoint") } };
     // A failed signature changes the label only: the page still draws, with the failed check on it.
     if (signatureFailed && bundleDrawable(v)) out.drawn = true;
     // The checkpoint signature did not pass here (failed, or not checked): no record's place in the log is verified.
@@ -472,17 +473,35 @@
       delete failed.unsigned;
       return failed;
     }
-    var weak = copies.filter(function (c) { return c.unchecked; });
+    // A carried copy that is only sealed but not yet checkpointed (no unchecked name, no unsigned count) weakens the receipt
+    // just as it does the page's own side (ops u357, capsule-viewer#1551): Incomplete, never dropped.
+    var weak = copies.filter(function (c) { return c.unchecked || c.not_yet_checkpointed; });
     if (!weak.length) return own_;
     all = [own_].concat(weak);
     var out = Object.assign({}, own_, {
       outcome: "incomplete",
       unchecked: ["checkpoint", "signatures"].filter(function (name) { return all.some(function (c) { return seq(c.unchecked).indexOf(name) >= 0; }); }),
     });
+    if (!out.unchecked.length) delete out.unchecked;
+    // The copies' not-yet-checkpointed records show among the checks as the page's own side's do.
+    if (!seq(own_.checks).some(function (c) { return map(c).name === "records not yet checkpointed"; })) {
+      var theirs = weak.filter(function (c) { return c.not_yet; });
+      if (theirs.length) {
+        var n = theirs.reduce(function (sum, c) { return sum + c.not_yet.unbound; }, 0);
+        out.checks = seq(own_.checks).concat([{ name: "records not yet checkpointed", outcome: "not_checked", detail: String(n) }]);
+      }
+    }
     var counted = all.filter(function (c) { return c.unsigned; });
     if (counted.length) {
-      var sum = function (k) { return counted.reduce(function (n, c) { return n + c.unsigned[k]; }, 0); };
-      out.unsigned = { records: sum("records"), total: sum("total"), unbound: sum("unbound") };
+      // Every side that has unsigned or unbound records adds its own records, so one sentence names one set of totals.
+      var named = all.filter(function (c) { return c.unsigned || c.not_yet; });
+      var unboundOf = function (c) { return c.not_yet ? c.not_yet.unbound : 0; };
+      var totalOf = function (c) { return c.unsigned ? c.unsigned.total : c.not_yet.total; };
+      out.unsigned = {
+        records: counted.reduce(function (n, c) { return n + c.unsigned.records; }, 0),
+        total: named.reduce(function (n, c) { return n + totalOf(c); }, 0),
+        unbound: named.reduce(function (n, c) { return n + unboundOf(c); }, 0),
+      };
     }
     return out;
   }

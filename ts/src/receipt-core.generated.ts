@@ -441,7 +441,8 @@ const root = {};
         checks.push({ name: pair[0], outcome: claimPassed(pair[1]) ? "verified" : "not_checked", detail: "" });
       });
     }
-    var out = { verifier: VERIFIER, outcome: outcome, checks: checks, ...(notYet ? { not_yet_checkpointed: true } : {}), here: map(context).strict !== undefined, strict_pass: { signatures: claimPassed("signatures"), checkpoint: claimPassed("checkpoint") } };
+    // `not_yet` carries the count and the bundle's record total so a two-sided receipt sums the same records the sentence names (#1551).
+    var out = { verifier: VERIFIER, outcome: outcome, checks: checks, ...(notYet ? { not_yet_checkpointed: true, not_yet: { unbound: unboundCount, total: seq(get(map(map(context).bundle), "records")).length } } : {}), here: map(context).strict !== undefined, strict_pass: { signatures: claimPassed("signatures"), checkpoint: claimPassed("checkpoint") } };
     // A failed signature changes the label only: the page still draws, with the failed check on it.
     if (signatureFailed && bundleDrawable(v)) out.drawn = true;
     // The checkpoint signature did not pass here (failed, or not checked): no record's place in the log is verified.
@@ -475,17 +476,35 @@ const root = {};
       delete failed.unsigned;
       return failed;
     }
-    var weak = copies.filter(function (c) { return c.unchecked; });
+    // A carried copy that is only sealed but not yet checkpointed (no unchecked name, no unsigned count) weakens the receipt
+    // just as it does the page's own side (ops u357, capsule-viewer#1551): Incomplete, never dropped.
+    var weak = copies.filter(function (c) { return c.unchecked || c.not_yet_checkpointed; });
     if (!weak.length) return own_;
     all = [own_].concat(weak);
     var out = Object.assign({}, own_, {
       outcome: "incomplete",
       unchecked: ["checkpoint", "signatures"].filter(function (name) { return all.some(function (c) { return seq(c.unchecked).indexOf(name) >= 0; }); }),
     });
+    if (!out.unchecked.length) delete out.unchecked;
+    // The copies' not-yet-checkpointed records show among the checks as the page's own side's do.
+    if (!seq(own_.checks).some(function (c) { return map(c).name === "records not yet checkpointed"; })) {
+      var theirs = weak.filter(function (c) { return c.not_yet; });
+      if (theirs.length) {
+        var n = theirs.reduce(function (sum, c) { return sum + c.not_yet.unbound; }, 0);
+        out.checks = seq(own_.checks).concat([{ name: "records not yet checkpointed", outcome: "not_checked", detail: String(n) }]);
+      }
+    }
     var counted = all.filter(function (c) { return c.unsigned; });
     if (counted.length) {
-      var sum = function (k) { return counted.reduce(function (n, c) { return n + c.unsigned[k]; }, 0); };
-      out.unsigned = { records: sum("records"), total: sum("total"), unbound: sum("unbound") };
+      // Every side that has unsigned or unbound records adds its own records, so one sentence names one set of totals.
+      var named = all.filter(function (c) { return c.unsigned || c.not_yet; });
+      var unboundOf = function (c) { return c.not_yet ? c.not_yet.unbound : 0; };
+      var totalOf = function (c) { return c.unsigned ? c.unsigned.total : c.not_yet.total; };
+      out.unsigned = {
+        records: counted.reduce(function (n, c) { return n + c.unsigned.records; }, 0),
+        total: named.reduce(function (n, c) { return n + totalOf(c); }, 0),
+        unbound: named.reduce(function (n, c) { return n + unboundOf(c); }, 0),
+      };
     }
     return out;
   }
@@ -8197,7 +8216,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "42d21c7dc48b86ace555070e3932b7418e4ad0a2582a0c05fafa8caaac7e0a9d",
+      "script_sha256": "dc820dfdab6dca0dd455aeab7705c83e5d1f4c129da5b94c1b8a33f0f59b921d",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -8244,7 +8263,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "0a94611643b23f48e0dbe470576672e703681da423674b8895fa2c3288e91a38",
+      "script_sha256": "f4950a6441890807028d5be0479c012424e7da10c8d628af0d55c091971e5db5",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -8290,7 +8309,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "bdebc503822a75b74e96fe51e65fa0dc9a1f227c0ffdb90fbb7128049ea668d7",
+      "script_sha256": "fdd195878fb8a045b466f753466645e609b230aeaa646d0793881959339c9a5d",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -8338,7 +8357,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "18ce9bd6f7de1a44e415ae394b5b9e92c0470cec5d62448fa7446d2799afa021",
+      "script_sha256": "71275734a293493c1ac758b3c160aa865ca6e31676ed952601ea7c1303e87844",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -8380,7 +8399,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "c169eac960c8b28a996ae17c65949aea55cdf44ff6085bd653ad21f9ebd9d832",
+      "script_sha256": "1583c370e2ebd952b8e3d7168a0d2110ad530201f1413c81bd45415b700845d2",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",

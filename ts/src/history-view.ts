@@ -7350,10 +7350,11 @@ function drawRowsPage(
       ? "sealed"
       : "incomplete";
   // The one trust statement (#1299), in AAC's words: said whenever the page is not sealed.
+  // A page with a chain says it too (#1552): a row's witness that passed here is part of the log even when the chain's did not.
   const witnessedInPart =
     ranHere &&
-    rows.some((x) => x.witness.state === "passed") &&
-    chain === undefined;
+    (rows.some((x) => x.witness.state === "passed") ||
+      chain?.witness.state === "passed");
   // A witness whose answer the reader's own verifier checked, over the whole page: it vouched, though this page did
   // not check it (#1299, Sherlock2).
   const ownVerifierWitness =
