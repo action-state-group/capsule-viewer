@@ -5582,12 +5582,13 @@ function bandFloorText(currency /*: string */, decade /*: number */) /*: string 
   }
   // The top lines of a started deal that is not failed, ruled or settled: something is still to come. The seal draws
   // "Waiting" for each (capsule-viewer#690), so no receipt of a started deal is left with no face. Failed copies, deals that
-  // have not started, settled deals without every term met and paid, and an adjudicator's withheld copy say so in words only.
-  var WAITING_LINES = ["agreed_some_not_met", "going", "other_said", "holder_said", "paid_other_said", "paid_holder_said", "paid_none_said", "paid_only",
+  // have not started, settled deals without every term met and paid, a term both sides agree was not met (#1525) and an
+  // adjudicator's withheld copy say so in words only.
+  var WAITING_LINES = ["going", "other_said", "holder_said", "paid_other_said", "paid_holder_said", "paid_none_said", "paid_only",
     "other_not_met", "in_dispute", "in_disagreement", "open"];
   function dealVerdict(model) {
     var v = dealVerdictBase(model);
-    if (v.mood === null && (WAITING_LINES.indexOf(v.line) >= 0 || v.line.indexOf("all.") === 0)) v.mood = "waiting";
+    if (v.mood === null && (WAITING_LINES.indexOf(v.line) >= 0 || (v.line.indexOf("all.") === 0 && v.line !== "all.agreed_not_met"))) v.mood = "waiting";
     return v;
   }
   // A key's form for this copy: the seller's when the copy is a seller's, and the third person's

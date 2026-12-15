@@ -4329,6 +4329,8 @@ describe("the other side said not met, and a payment is recorded (#845)", () => 
     expect(all.top).toMatch(/not met/i);
     expect(all.top).not.toMatch(/say the same/i);
     expect(all.shown[PAY]).toBe("agreed_not_met");
+    // No "Waiting" seal over a line that says a term was not met.
+    expect(all.host.L0.querySelector("[data-mood]")).toBeNull();
     expect(all.rows.find((r) => r.term === PAY).words).toMatch(/not met/i);
     // One term met, one not met: the line still says one was not met.
     const mixed = await drawSaid(

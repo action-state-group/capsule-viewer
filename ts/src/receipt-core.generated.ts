@@ -5586,12 +5586,13 @@ function bandFloorText(currency /*: string */, decade /*: number */) /*: string 
   }
   // The top lines of a started deal that is not failed, ruled or settled: something is still to come. The seal draws
   // "Waiting" for each (capsule-viewer#690), so no receipt of a started deal is left with no face. Failed copies, deals that
-  // have not started, settled deals without every term met and paid, and an adjudicator's withheld copy say so in words only.
-  var WAITING_LINES = ["agreed_some_not_met", "going", "other_said", "holder_said", "paid_other_said", "paid_holder_said", "paid_none_said", "paid_only",
+  // have not started, settled deals without every term met and paid, a term both sides agree was not met (#1525) and an
+  // adjudicator's withheld copy say so in words only.
+  var WAITING_LINES = ["going", "other_said", "holder_said", "paid_other_said", "paid_holder_said", "paid_none_said", "paid_only",
     "other_not_met", "in_dispute", "in_disagreement", "open"];
   function dealVerdict(model) {
     var v = dealVerdictBase(model);
-    if (v.mood === null && (WAITING_LINES.indexOf(v.line) >= 0 || v.line.indexOf("all.") === 0)) v.mood = "waiting";
+    if (v.mood === null && (WAITING_LINES.indexOf(v.line) >= 0 || (v.line.indexOf("all.") === 0 && v.line !== "all.agreed_not_met"))) v.mood = "waiting";
     return v;
   }
   // A key's form for this copy: the seller's when the copy is a seller's, and the third person's
@@ -8172,7 +8173,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "01856e39022a2d059840c11e76cc9052713d35e15b51704c825324ff3205571b",
+      "script_sha256": "0f8a72d31a3b996620290d80c3422b13d3910b4888df840fe2e596769ab3ef68",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -8219,7 +8220,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "8b0b765ab9dc5ac958ab536a883dd048e526d53adc8f307d262c81cee2d0b803",
+      "script_sha256": "291f544ccc9b2a2739fb2e16f84299d3cdb75c73b91a71f9b502e0a58195beff",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -8265,7 +8266,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "6568757855862c3669a167f77c4f69a875a781f14115b256c52d5b7e820cd664",
+      "script_sha256": "cfdd974bfb98137aef4694e17e0f216cf6d9c230fc4634bb25e80a82ece1b1c5",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -8313,7 +8314,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "f94d8c4aaa886c9d7624115278e0d4534cc8a9b7fdb0707277c74109db1c551e",
+      "script_sha256": "fd52e80d990f7525f8c4427365fa961db9621d55a59a0b03063cfadec795959a",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -8355,7 +8356,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "3c89c519642625accfc83a715c48bf8a91114c7e62fd28c4615b841c03f80959",
+      "script_sha256": "34c520e7d5b3d759f42ef7ae74a10f444877c3dff0d477f269d911551feef6a2",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
