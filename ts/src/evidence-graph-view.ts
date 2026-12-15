@@ -6186,7 +6186,11 @@ export async function renderEvidenceGraph(
   }
   const candidateKeys = snapshotCandidateKeys(options.candidateKeys);
   // Everything below, the half check and an embedded receipt included, reads this snapshot, never the caller's array.
-  if (candidateKeys !== undefined) options = { ...options, candidateKeys };
+  // (Object.create, not a spread: the options' own getters, guestRun's included, are read once.)
+  if (candidateKeys !== undefined)
+    options = Object.create(options, {
+      candidateKeys: { value: candidateKeys, enumerable: true },
+    }) as RenderEvidenceGraphOptions;
   if (isVerifiedBundleContext(input)) {
     // A context built by the caller: the keys it is drawn with reach its carried copies too.
     rememberCandidateKeys(input.bundle, candidateKeys);
@@ -7166,6 +7170,8 @@ async function openReceipt(
       ? {}
       : { trust: { copy: options.trust.copy } }),
     ...(guestRun ? { guestRun } : {}),
+    // The embedded receipt's own copies are verified with the keys its parent was.
+    ...(candidateKeys === undefined ? {} : { candidateKeys }),
   });
   return "opened";
 }
