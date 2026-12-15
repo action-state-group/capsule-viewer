@@ -4154,13 +4154,15 @@ describe("the other side said not met, and a payment is recorded (#845)", () => 
   const drawSaid = async (
     status,
     said,
-    { audience = "keep", statuses = {}, reverse = false } = {},
+    { audience = "keep", statuses = {}, reverse = false, windows = {} } = {},
   ) => {
     const bundle = bundleOf(SELLER, (c) => {
       const all = rows({ status, window_end: "2099-01-01T00:00:00Z" })(c);
-      const edited = all.rows.map((r) =>
-        r.id in statuses ? { ...r, status: statuses[r.id] } : r,
-      );
+      const edited = all.rows.map((r) => ({
+        ...r,
+        ...(r.id in statuses && { status: statuses[r.id] }),
+        ...(r.id in windows && { window_end: windows[r.id] }),
+      }));
       return {
         ...all,
         rows: reverse ? edited.reverse() : edited,
@@ -4168,7 +4170,16 @@ describe("the other side said not met, and a payment is recorded (#845)", () => 
         settled: false,
       };
     });
-    const { lib, model } = await draw(bundle);
+    // The model is built on a fresh script that has drawn no page, so the host rows below can only depend on the model.
+    const lib = loadScript("deal");
+    const builder = lib.api.createModule("deal", envOf());
+    const model = await builder.buildModel({
+      bundle,
+      records: bundle.records,
+      resolvedDisclosures: new Map(),
+      root: null,
+      completeness: { memberships: {} },
+    });
     for (const side of ["holder", "other"]) {
       const steps = model.sealed_steps.filter(
         (x) =>
@@ -4253,6 +4264,18 @@ describe("the other side said not met, and a payment is recorded (#845)", () => 
         /capsulectl deal dispute --deal \S+ --row delivered/,
       );
     }
+  });
+  it("two terms called not met, the first's window ended: the line and the problem row name the open one", async () => {
+    const said = { other: { [PAY]: "not_met", delivered: "not_met" } };
+    const out = await drawSaid("waiting", said, {
+      windows: { [PAY]: "2000-01-01T00:00:00Z" },
+    });
+    const all =
+      out.host.L0.textContent +
+      out.host.L1.textContent +
+      out.host.L2.textContent;
+    expect(out.top).toMatch(/delivery/i);
+    expect(all).toMatch(/capsulectl deal dispute --deal \S+ --row delivered/);
   });
   it("the Raise a problem row lists the term the other side called not met", async () => {
     const out = await drawSaid("waiting", { other: { [PAY]: "not_met" } });

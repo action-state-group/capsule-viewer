@@ -5536,7 +5536,10 @@ function bandFloorText(currency /*: string */, decade /*: number */) /*: string 
     if (rows.some(function (r) { return r.status === "in_disagreement"; })) return { mood: null, line: "in_disagreement" };
     // A term the other side called not met is the line, whatever state the other terms are in (it comes after a failure, a
     // ruling and a dispute, which say more); the payment recorded for it does not answer it (Sherlock2, #845).
-    var calledNotMet = rows.find(function (r) { return otherSaidNotMet(model, r); });
+    // The one whose window is still open comes first, as the Raise a problem row picks it, so the line and the action name the same term.
+    var calledList = rows.filter(function (r) { return otherSaidNotMet(model, r); });
+    var asOfMs = model.as_of && validUtcTime(model.as_of) ? Date.parse(model.as_of) : NaN;
+    var calledNotMet = calledList.find(function (r) { return validUtcTime(r.window_end) && !isNaN(asOfMs) && Date.parse(r.window_end) > asOfMs; }) || calledList[0];
     if (calledNotMet) return { mood: null, line: "other_not_met", term: calledNotMet.id, until: calledNotMet.window_end };
     // The terms still to be said, those the copy does not record as settled or already agree on. Who has spoken
     // decides the line: "waiting for the seller" only when the holder has said, never when the seller already has (#680).

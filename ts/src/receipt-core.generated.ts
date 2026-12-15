@@ -5540,7 +5540,10 @@ function bandFloorText(currency /*: string */, decade /*: number */) /*: string 
     if (rows.some(function (r) { return r.status === "in_disagreement"; })) return { mood: null, line: "in_disagreement" };
     // A term the other side called not met is the line, whatever state the other terms are in (it comes after a failure, a
     // ruling and a dispute, which say more); the payment recorded for it does not answer it (Sherlock2, #845).
-    var calledNotMet = rows.find(function (r) { return otherSaidNotMet(model, r); });
+    // The one whose window is still open comes first, as the Raise a problem row picks it, so the line and the action name the same term.
+    var calledList = rows.filter(function (r) { return otherSaidNotMet(model, r); });
+    var asOfMs = model.as_of && validUtcTime(model.as_of) ? Date.parse(model.as_of) : NaN;
+    var calledNotMet = calledList.find(function (r) { return validUtcTime(r.window_end) && !isNaN(asOfMs) && Date.parse(r.window_end) > asOfMs; }) || calledList[0];
     if (calledNotMet) return { mood: null, line: "other_not_met", term: calledNotMet.id, until: calledNotMet.window_end };
     // The terms still to be said, those the copy does not record as settled or already agree on. Who has spoken
     // decides the line: "waiting for the seller" only when the holder has said, never when the seller already has (#680).
@@ -8160,7 +8163,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "5ffe40268e48cae379e4951935479e844144222c6fb66e89cfa56779f3f58d34",
+      "script_sha256": "ae9aaf1252f9382389e7bd3eb4b901f2aa6a1d5d48d7bf0fa38073a35655dc12",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -8207,7 +8210,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "ecdbbd66cb16f081c7c72cd80ba2bb27928ea6f781ef1b53a6cd07e6fb33f0fc",
+      "script_sha256": "e879be1aac14ba9d840e668a2021248a72f47ba8d04f4a0376521b2353c83325",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -8253,7 +8256,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "a339bd56f269c72866541f6ae783549360df8b792411507c420ae9a02b98aff6",
+      "script_sha256": "550794f30e05b198fcc9ad436761ce608ac8c24ccd8ffc149d7c4ddad30ecf0c",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -8301,7 +8304,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "71e377e227fc8bb9c316fbc46a4493257f00a194c0abec4091d7cdaff493f8fb",
+      "script_sha256": "5c85891c08f9ca3cef603fbb01d4c5167ab1cedfcf967d94158b845dab6089ac",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
@@ -8343,7 +8346,7 @@ export const RECEIPT_MANIFESTS = {
     "priority": 1,
     "executable": {
       "carrier": "module-slot",
-      "script_sha256": "ee66e9bda6850a9ecde8c494fa4ee0352cadf87bcf423fa9fc0ddd3f1f8994d3",
+      "script_sha256": "f4a0e28706428aaa1d2c9dbd14c091114534a83ae3f61041f8ef0942b23fea44",
       "style_sha256": [
         "11cc1af90605dc7567ca9adef6ecd937548a497a7aff64606377080c40d16c75",
         "332a1c5ddffa8046274721f01d23cce872daa0bb7fe903b9ef03eb1067f38f5c",
