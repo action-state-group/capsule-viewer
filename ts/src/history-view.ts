@@ -8726,6 +8726,9 @@ function drawRowsPage(
       "data-history": "view",
       "data-kind": "deal",
       ...(dealsMode ? { "data-layout": "deals" } : {}),
+      // A page made to send (the saved mesh page) prints UTC wherever it is opened, so the localizer skips it (D1, #556;
+      // Sherlock2, #1536, ops u390).
+      ...(reader === "recipient" ? { "data-perspective": "theirs" } : {}),
       "data-surface": surface,
       "data-verdict": failed ? "failed" : claimsPass ? "pass" : "unchecked",
     },
@@ -8755,7 +8758,13 @@ function drawRowsPage(
             { class: "cvh-note", "data-history": "times" },
             say("card.asof.newer"),
           )
-        : null,
+        : reader === "recipient"
+          ? el(
+              "p",
+              { class: "cvh-note", "data-history": "times" },
+              say("card.footer.utc"),
+            )
+          : null,
       block("proofs", technical),
     ),
   );

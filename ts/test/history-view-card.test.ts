@@ -934,6 +934,28 @@ describe("caller text stays text", () => {
 });
 
 describe("times", () => {
+  // Sherlock2, #1536 (ops u390): the saved mesh page is made to send, so a scripted render keeps UTC and says so once.
+  it.each(["mesh-service-history", "mesh-witnessed"])(
+    "%s: a scripted render keeps every time in UTC and says so once",
+    (name) => {
+      const input = cases[name];
+      const local = page(input);
+      expect(
+        [...local.querySelectorAll('[data-history="times"]')].map(
+          (e) => e.textContent,
+        ),
+      ).toEqual(["Times are in UTC."]);
+      // The scripted page is the static page: nothing was put in the reader's zone.
+      const stamps = (e: HTMLElement): (string | null)[] =>
+        [...e.querySelectorAll("time, data[data-derive='minute']")].map(
+          (n) => n.textContent,
+        );
+      expect(stamps(local).length).toBeGreaterThan(0);
+      expect(stamps(local)).toEqual(stamps(page(input, { localTime: false })));
+      expect(local.textContent).toMatch(/\d UTC/u);
+    },
+  );
+
   it("static pages say UTC; a scripted page rewrites each time into the reader's zone and says so", () => {
     const input = cases["card-yours"];
     const utc = page(input, { localTime: false });
