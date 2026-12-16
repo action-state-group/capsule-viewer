@@ -28,7 +28,11 @@ import {
   type Tone,
 } from "./report-levels.js";
 import { tagSource } from "./report-legend.js";
-import { provenanceLines, tallyJudges } from "./report-provenance.js";
+import {
+  pinModelNotShown,
+  provenanceLines,
+  tallyJudges,
+} from "./report-provenance.js";
 import {
   renderHumanChecks,
   calibrationOf,
@@ -840,7 +844,7 @@ async function renderWhatRan(
     for (const [i, pin] of tally.pins.entries()) {
       const model =
         pin.model === undefined
-          ? w.t("prov.judge.model.not-stated")
+          ? pinModelNotShown(w, pin)
           : derived(`pin.${i}.model`, pin.model);
       list.append(
         el(
@@ -849,7 +853,17 @@ async function renderWhatRan(
           w.t("generic.ran.pin", {
             model,
             pin: derived(`pin.${i}.fulldigest`, pin.digest),
-          }),
+          }) +
+            // As the trust line says it: some of these are the producer's
+            // own statement on a claim, not read from a report.
+            (pin.producerStated === undefined
+              ? ""
+              : ` ${w.t("prov.judge.producer-stated", {
+                  n: derived(
+                    `pin.${i}.producerStated`,
+                    pin.producerStated.toLocaleString(),
+                  ),
+                })}`),
         ),
       );
     }

@@ -6,6 +6,7 @@
 // renamed copy of one draws the same page through the internal registry; a
 // layout that cannot draw the Result falls back to the default pack's.
 import { createHash } from "node:crypto";
+import { jsonDigest } from "@action-state-group/agent-action-capsule";
 import { expect, it, describe } from "vitest";
 import { renderEvidenceGraph } from "./helpers/eu-pack.js";
 import { CASES, inlinePack, sealed } from "./helpers/contract-report-cases.js";
@@ -267,5 +268,58 @@ describe("review round 1", () => {
     expect(triggeredObligations(base)).toEqual(
       expect.arrayContaining(["judge.named", "checks.human", "run.what-ran"]),
     );
+  });
+  /** The generic fixture whose judged claims state a pin themselves (the Result's producer's own statement). */
+  async function statedPinPage(mismatch: boolean): Promise<HTMLElement> {
+    const base = CASES.find((x) => x.name === "generic")!;
+    const c = {
+      ...base,
+      mutate: async (source: Record<string, unknown>) => {
+        await base.mutate?.(source);
+        const doc = (
+          (source.disclosures as Record<string, unknown>).result as Record<
+            string,
+            unknown
+          >
+        ).agent_input as { claims: Record<string, unknown>[] };
+        const pin = {
+          model_id: "judge-model-1.2.3",
+          prompt_digest: "aa".repeat(32),
+          axes_digest: "bb".repeat(32),
+        };
+        const digest = await jsonDigest({
+          model_id: pin.model_id,
+          model_version: null,
+          sampling_params: null,
+          prompt_digest: pin.prompt_digest,
+          axes_digest: pin.axes_digest,
+        });
+        for (const claim of doc.claims)
+          if (claim.tier === "judged")
+            claim["x-judge-pin"] = {
+              pin_digest: mismatch ? "cc".repeat(32) : digest,
+              pin,
+            };
+      },
+    };
+    const root = document.createElement("main");
+    await renderEvidenceGraph(await sealed(c), root, undefined, {
+      trust: FIXED_TRUST,
+      wording: inlinePack({ "layout.grouping": "generic" }),
+    });
+    return root;
+  }
+  it("what ran says a pin is the producer's own statement, as the trust line does", async () => {
+    const root = await statedPinPage(false);
+    const ran = root.querySelector('[data-section="what-ran"]')!.textContent!;
+    expect(ran).toContain("judge-model-1.2.3");
+    expect(ran).toMatch(/the Result's producer states/u);
+  });
+  it("what ran says why no model is shown when the stated pin does not recompute", async () => {
+    const root = await statedPinPage(true);
+    const ran = root.querySelector('[data-section="what-ran"]')!.textContent!;
+    expect(ran).not.toContain("judge-model-1.2.3");
+    expect(ran).toContain("does not recompute to the pin");
+    expect(ran).not.toContain("model not stated");
   });
 });
