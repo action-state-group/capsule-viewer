@@ -53,3 +53,20 @@ shop purchase paid up front included, and says how many counted deals were one i
   `examples/standard-history/cut_deal_store_v5.go.txt` is that cut. Once evidencebook#1349 (a real v1 `counterparty_kind`) lands, recut it from a real store, with no hook. `verify/deal-store-v5-own.json` is
   `capsulectl verify --bundle` on it (VALID). It is not a case of `cases.json`: `js-tests/standard_history_card.test.js`
   draws it through the script as `module_slot` bundles it and keeps its goldens at 390 and 1280 px.
+
+## standard_history/6 (capsule-viewer#1561, #1569)
+
+A `/6` card (evidencebook `spec/standard-history-v0.md` §15) adds the by-kind tallies `returns`, `condition_claims`,
+`deliveries` and `kind_not_stated`.
+
+- `v6-counts-by-kind-shared` and `v6-counts-by-kind-own` are cases of `cases.py` built from evidencebook's vector
+  `counts-by-kind` (`vectors/standard-history-v0/vectors-6.json`). They were sealed by `cut_fixtures.sh` with a real
+  capsulectl, built from capsule-cli `8e28971599bba5e141d8d1c3495a86a1a16826cb` (main), and the reference at
+  evidencebook `40925ac0a05b43cb1061575cf6d9ec7151b8a207` (main, which holds `standard_history/6`); `cut-v6.json` names the
+  holder's keys and both commits. Both are VALID (`verify/<name>.json`). The cut ran with `CUT_OUT` set to a scratch
+  directory, and only these two bundles, their verify files and the two new `cases.json` entries were copied here, so
+  the older bundles, `cut.json` and the earlier `cases.json` entries are byte-identical to what they were.
+- Every `/6` test and baseline reads them: `js-tests/standard_history_6_card.test.js`, `ts/test/history-view-card-v6.test.ts`,
+  the `card-theirs-v6` page of `vectors/history-view/cases.json` (`make_cards.py` takes the bundle's canonical text and
+  `capsulectl`'s recorded answer, which says no witness receipt is in it) and both `/6` visual pages. Tests that edit
+  the card do it in memory, so the record is then not re-sealed.

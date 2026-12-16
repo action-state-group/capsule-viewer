@@ -1,0 +1,6 @@
+{
+  "holder_key": "c50323f89a5ca1b80e613aeeda38d2553bf70fa9fe3ba3b95e2f45855e67050c",
+  "checkpoint_key": "c2a89be22fbd9af8b9080f4786a00ac8c94b8c0a5e62d696e6865dccc80c52aa",
+  "producer_commit": "8e28971599bba5e141d8d1c3495a86a1a16826cb",
+  "evidencebook": "capsule-evidencebook 0.1.0 (capsule-evidencebook @ git+https://github.com/action-state-group/evidencebook@40925ac0a05b43cb1061575cf6d9ec7151b8a207#subdirectory=python)"
+}
