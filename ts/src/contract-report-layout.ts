@@ -10,7 +10,7 @@
  * layout, so nothing here is public until the design's phase 3.
  */
 
-import { createHash } from "node:crypto";
+import { sha256Hex } from "./history-view.js";
 
 export const LAYOUT_VERSION = "contract-report-layout/v1";
 
@@ -165,7 +165,7 @@ export interface LayoutContext {
 
 /** The lowercase hex SHA-256 of a document's exact bytes, as distributed and never re-serialized. */
 export function layoutSha256(text: string): string {
-  return createHash("sha256").update(Buffer.from(text, "utf8")).digest("hex");
+  return sha256Hex(text);
 }
 
 // ---------------------------------------------------------------------------

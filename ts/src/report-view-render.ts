@@ -8,7 +8,10 @@
  * axis field), and every other word is a core wording key. Each count carries
  * Show evidence (chart-view.ts `valueEvidence`) or the `none` label.
  */
-import { SECTION3_ENUMS } from "./contract-report-wording.js";
+import {
+  CALENDAR_AWAITING_KEY,
+  SECTION3_ENUMS,
+} from "./contract-report-wording.js";
 import type {
   CalibrationReading,
   ResultRoot,
@@ -877,15 +880,7 @@ export function renderCalendar(
   // (capsule-viewer#1225): the line says why, on a `groups` page in the
   // calibration section's own words.
   if (blankWeek) {
-    const note = el(
-      "p",
-      "cv-k",
-      w.t(
-        w.grouping === "groups"
-          ? "groups.eu.cal.awaiting"
-          : "calendar.awaiting",
-      ),
-    );
+    const note = el("p", "cv-k", w.t(CALENDAR_AWAITING_KEY[w.grouping]));
     note.dataset.weekAwaiting = "";
     figure.append(note);
   }
