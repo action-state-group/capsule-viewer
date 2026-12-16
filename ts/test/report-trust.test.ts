@@ -344,8 +344,10 @@ describe.each([
     const sharedKicker = (await page(file, { copy: "shared" })).querySelector(
       "[data-core-kicker]",
     )!.textContent!;
-    // A report's times are the reader's, shared copy or not (#1568).
-    expect(sharedKicker).toMatch(/generated .* [A-Z]{2,5}|GMT[+-]\d+/u);
+    // A shared copy's "generated" stays UTC until Steven rules (Sherlock2 on #1572).
+    expect(sharedKicker).toMatch(
+      /generated [A-Z][a-z]{2} \d{1,2}, \d{4}, \d\d:\d\d UTC/u,
+    );
     const privateKicker = (await page(file)).querySelector(
       "[data-core-kicker]",
     )!.textContent!;

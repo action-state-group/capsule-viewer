@@ -689,7 +689,7 @@ export function renderCoreIdentity(model: CoreStripModel): HTMLElement {
     !Number.isNaN(at.getTime())
   )
     kicker.push(
-      w.t("front.core.generated", { time: copyTime(at, model.copy, true) }),
+      w.t("front.core.generated", { time: copyTime(at, model.copy) }),
     );
   const block = el("div", "core-id cv-core-id");
   block.dataset.section = "core-identity";

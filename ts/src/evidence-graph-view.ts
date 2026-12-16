@@ -5872,7 +5872,20 @@ function layoutRow(
             namedSha256: said.named.layout.sha256,
             reason: said.reason,
           });
-  return [[w.t("technical.about.layout"), value]];
+  // The obligation a drawn layout leaves out is named here: the card's line gives no raw id.
+  const left =
+    plan.outcome.kind === "layout" ? plan.outcome.missing : undefined;
+  return [
+    [w.t("technical.about.layout"), value],
+    ...(left === undefined
+      ? []
+      : [
+          [
+            w.t("technical.about.layout.missing"),
+            left.obligation ?? left.code,
+          ] as const,
+        ]),
+  ];
 }
 
 /** The plan for the page this render draws, when its chosen module is the contract report; none for any other page. */

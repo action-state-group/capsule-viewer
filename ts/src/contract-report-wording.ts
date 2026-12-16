@@ -690,6 +690,7 @@ export const LOCKED_ENTRIES: ReadonlySet<string> = new Set([
   "technical.about.layout.value",
   "technical.about.layout.set-aside",
   "technical.about.layout.unfit",
+  "technical.about.layout.missing",
   "card.layout.set-aside",
   "card.layout.missing",
   // What the page says when the pack's contract text is missing or another
@@ -1774,9 +1775,9 @@ export interface WordingSource {
 export const DEFAULT_PACK_SHA256: Readonly<
   Record<ContractReportGrouping, string>
 > = Object.freeze({
-  lines: "058415f567f8d9e12457933ce678420554e4547922f6173cb12210396b431895",
-  groups: "2601824f82e131857d910cc50a23638119f79d101f2568adec81fdee78a86cd5",
-  generic: "c8e71c8a6f180f6ee9699ac4d0babe8120b95b1c3c8f46a0f5ffbf96ab014fe1",
+  lines: "e7d89babd684f4a67d4553434263bb5753db1119183ab94eda33a0e9ef607864",
+  groups: "4e27ed550fa81145d9b6a8f68b569a39257b34b619b4d221cebb380fb9774fb0",
+  generic: "c91c65fb3afa3d96ca64da5cc307229869c2beec2dc3ab0d626e7b5411067504",
 });
 
 export interface Words {
