@@ -1,13 +1,15 @@
 # SPDX-License-Identifier: Apache-2.0
-"""The evidence report over the cases capsule-emit's own tests drew it for
+"""The evidence report over the cases capsule-emit's (now capsule-evidence's) own tests drew it for
 (moved here with the page from ``test_evidence_file.py``,
 ``test_evidence_file_vectors.py`` and ``test_evidence_file_witnesses.py``),
 and over the tamper, withholding and injection cases a third party's page has
-to report. Each bundle is checked live by capsule-emit's
+to report. Each bundle is checked live by capsule-evidence's
 ``check_evidence_file``; the page shows what it found.
 
 The bundles come from ``tests/testdata/evidence-report`` (see
-``test_evidence_report_golden.py``), so every case is the same bytes each run.
+``test_evidence_report_golden.py``), so every case is the same bytes each run,
+except the witnessed bundle ``witnessed_bundle`` builds in the one test that
+needs a valid checkpoint with a witness receipt.
 """
 from __future__ import annotations
 

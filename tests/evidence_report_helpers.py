@@ -295,9 +295,6 @@ def banner_class(check: EvidenceFileCheck) -> str:
 
 
 WITNESS_URL = "https://witness.example"
-_CHECKPOINT_SIGNING_FIELDS = (
-    "v", "kind", "log_id", "mmr_size", "root", "prev_size", "prev_root", "key_id", "timestamp",
-)
 
 
 def witnessed_bundle(tmp_path: Path) -> tuple[dict, dict]:
@@ -307,8 +304,8 @@ def witnessed_bundle(tmp_path: Path) -> tuple[dict, dict]:
     checkpoint is refused for its claims' order (capsule-evidence 0.23)."""
     bundle = whole_log_bundle(tmp_path)
     checkpoint = bundle["checkpoint"]
-    body = json.dumps({k: checkpoint[k] for k in _CHECKPOINT_SIGNING_FIELDS}, sort_keys=True, separators=(",", ":"))
-    entry_hash = hashlib.sha256(hashlib.sha256(body.encode()).digest()).hexdigest()
+    # capsule-anchor's entry_hash: sha256 of the checkpoint's own digest.
+    entry_hash = hashlib.sha256(bytes.fromhex(CheckpointRecord.from_dict(checkpoint).digest())).hexdigest()
     key = Ed25519PrivateKey.generate()
     receipt = build_receipt(
         leaf_entry_hex=entry_hash,
