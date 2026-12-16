@@ -64,12 +64,12 @@ beforeEach(() => setReaderWitnessPolicy(null));
 
 const of = (n: number, total: number): string => `${n} of ${total}`;
 const LINES: Record<string, string> = {
-  returns: `returns in the window, by who recorded them: both sides, only the buyer or only the seller: ${of(CARD.returns.both, CARD.returns.of)}, ${of(CARD.returns.buyer_only, CARD.returns.of)}, ${of(CARD.returns.seller_only, CARD.returns.of)}`,
-  "returns-used-both": `returns both sides recorded as used: ${of(CARD.returns.used_both, CARD.returns.of)}`,
-  "returns-condition-differs": `returns the two sides recorded in different conditions: ${of(CARD.returns.condition_differs, CARD.returns.of)}`,
-  "condition-claims": `condition claims the holder raised, and how many it lost: ${of(CARD.condition_claims.of, CARD.disputes.raised.of)}, ${of(CARD.condition_claims.lost, CARD.condition_claims.of)}`,
-  deliveries: `of the holder's deliveries as a seller: confirmed by the buyer, stated only by the seller, or neither: ${of(CARD.deliveries.confirmed_by_buyer, CARD.deliveries.of)}, ${of(CARD.deliveries.seller_only, CARD.deliveries.of)}, ${of(CARD.deliveries.other, CARD.deliveries.of)}`,
-  "kind-not-stated": `rows of the counted deals that state no kind: ${of(CARD.kind_not_stated.count, CARD.kind_not_stated.of)}`,
+  returns: `Returns recorded on things the holder bought: ${CARD.returns.of}. By both sides: ${of(CARD.returns.both, CARD.returns.of)}. Only by the holder: ${of(CARD.returns.buyer_only, CARD.returns.of)}. Only by the seller: ${of(CARD.returns.seller_only, CARD.returns.of)}.`,
+  "returns-used-both": `Both sides recorded the returned item as used: ${of(CARD.returns.used_both, CARD.returns.of)} returns.`,
+  "returns-condition-differs": `The two sides recorded different conditions: ${of(CARD.returns.condition_differs, CARD.returns.of)} returns.`,
+  "condition-claims": `Disputes the holder raised: ${CARD.disputes.raised.of}. About an item's condition: ${of(CARD.condition_claims.of, CARD.disputes.raised.of)}. Of those, ruled against the holder: ${of(CARD.condition_claims.lost, CARD.condition_claims.of)}.`,
+  deliveries: `Deliveries the holder owed as a seller: ${CARD.deliveries.of}. Confirmed by the buyer: ${of(CARD.deliveries.confirmed_by_buyer, CARD.deliveries.of)}. Stated only by the holder: ${of(CARD.deliveries.seller_only, CARD.deliveries.of)}. All others: ${of(CARD.deliveries.other, CARD.deliveries.of)}, such as not due yet, not met or disputed.`,
+  "kind-not-stated": `Deal terms that don't say what they cover: ${of(CARD.kind_not_stated.count, CARD.kind_not_stated.of)}. The delivery and condition counts leave these out.`,
 };
 
 // A case's page with its card edited and the bundle's digest recomputed, as a builder would write it.
@@ -122,27 +122,14 @@ async function modulePage(ctx: Json): Promise<string> {
   return [host.L0, host.L1, host.L2].map((r) => r.textContent).join("\n");
 }
 
-describe("the /6 words are the pack's", () => {
-  it("are byte copies of evidencebook's standard-history-6-pack.json strings", () => {
-    expect(words["card.kind.count"]).toBe("{count} of {of}");
-    expect(words["card.kind.returns"]).toBe(
-      "returns in the window, by who recorded them: both sides, only the buyer or only the seller",
-    );
-    expect(words["card.kind.returns.used_both"]).toBe(
-      "returns both sides recorded as used",
-    );
-    expect(words["card.kind.returns.condition_differs"]).toBe(
-      "returns the two sides recorded in different conditions",
-    );
-    expect(words["card.kind.condition_claims"]).toBe(
-      "condition claims the holder raised, and how many it lost",
-    );
-    expect(words["card.kind.deliveries"]).toBe(
-      "of the holder's deliveries as a seller: confirmed by the buyer, stated only by the seller, or neither",
-    );
-    expect(words["card.kind.kind_not_stated"]).toBe(
-      "rows of the counted deals that state no kind",
-    );
+describe("the /6 words are the viewer's own sentences, with an own-page variant", () => {
+  it("name the holder on the shared copy and you on the owner's page", () => {
+    for (const k of ["returns", "condition_claims", "deliveries"]) {
+      expect(words[`card.kind.${k}.shared`], k).toContain("the holder");
+      expect(words[`card.kind.${k}.own`], k).toContain("you");
+      expect(words[`card.kind.${k}.own`], k).not.toContain("the holder");
+    }
+    expect(words["card.kind.count"]).toBeUndefined();
   });
 });
 
@@ -176,6 +163,7 @@ describe("a /6 card on the shaped-input page", () => {
     const tail = (key: string): string[] =>
       ptrs(key).map((p) => p.replace(/^.*\/agent_input\//u, ""));
     expect(tail("returns")).toEqual([
+      "returns/of",
       "returns/both",
       "returns/of",
       "returns/buyer_only",
@@ -184,6 +172,7 @@ describe("a /6 card on the shaped-input page", () => {
       "returns/of",
     ]);
     expect(tail("condition-claims")).toEqual([
+      "disputes/raised/of",
       "condition_claims/of",
       "disputes/raised/of",
       "condition_claims/lost",
@@ -206,7 +195,9 @@ describe("a /6 card on the shaped-input page", () => {
       squash(
         div.querySelector('[data-history="kind-deliveries"]')?.textContent,
       ),
-    ).toContain("0 of 0, 0 of 0, 0 of 0");
+    ).toContain(
+      "Confirmed by the buyer: 0 of 0. Stated only by the holder: 0 of 0. All others: 0 of 0,",
+    );
     expect(
       squash(div.querySelector('[data-history="kind-returns"]')?.textContent),
     ).toBe(LINES["returns"]);
@@ -256,7 +247,9 @@ describe("a /6 card on the TS presentation module", () => {
 
   it("the holder's own copy, with its deal entries, shows them too", async () => {
     const text = squash(await modulePage(moduleContext(true)));
-    for (const line of Object.values(LINES)) expect(text).toContain(line);
+    // The owner's page says "you" where the shared copy says "the holder".
+    for (const line of Object.values(LINES))
+      expect(text).toContain(line.replaceAll("the holder", "you"));
   });
 
   it("refuses the /6 card whose returns do not partition, drawing no counts", async () => {
@@ -344,10 +337,7 @@ describe("the /6 card at the edges", () => {
       ),
     );
     expect(text).toContain(
-      LINES["returns-used-both"]!.replace(
-        /\d+ of \d+$/u,
-        `${card.returns.used_both} of ${card.returns.of}`,
-      ),
+      `Both sides recorded the returned item as used: ${card.returns.used_both} of ${card.returns.of} returns.`,
     );
   });
 

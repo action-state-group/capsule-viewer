@@ -127,16 +127,12 @@ describe("a /6 card in the page", () => {
     const host = renderAll(l, m);
     const c = first.card;
     const of = (n, t) => `${n} of ${t}`;
-    expect(line(host, "returns")).toBe(
-      `returns in the window, by who recorded them: both sides, only the buyer or only the seller: ${of(c.returns.both, c.returns.of)}, ${of(c.returns.buyer_only, c.returns.of)}, ${of(c.returns.seller_only, c.returns.of)}`,
-    );
-    expect(line(host, "returns-used-both")).toBe(`returns both sides recorded as used: ${of(c.returns.used_both, c.returns.of)}`);
-    expect(line(host, "returns-condition-differs")).toBe(`returns the two sides recorded in different conditions: ${of(c.returns.condition_differs, c.returns.of)}`);
-    expect(line(host, "condition-claims")).toBe(`condition claims the holder raised, and how many it lost: ${of(c.condition_claims.of, c.disputes.raised.of)}, ${of(c.condition_claims.lost, c.condition_claims.of)}`);
-    expect(line(host, "deliveries")).toBe(
-      `of the holder's deliveries as a seller: confirmed by the buyer, stated only by the seller, or neither: ${of(c.deliveries.confirmed_by_buyer, c.deliveries.of)}, ${of(c.deliveries.seller_only, c.deliveries.of)}, ${of(c.deliveries.other, c.deliveries.of)}`,
-    );
-    expect(line(host, "kind-not-stated")).toBe(`rows of the counted deals that state no kind: ${of(c.kind_not_stated.count, c.kind_not_stated.of)}`);
+    expect(line(host, "returns")).toBe(`Returns recorded on things you bought: ${c.returns.of}. By both sides: ${of(c.returns.both, c.returns.of)}. Only by you: ${of(c.returns.buyer_only, c.returns.of)}. Only by the seller: ${of(c.returns.seller_only, c.returns.of)}.`);
+    expect(line(host, "returns-used-both")).toBe(`Both sides recorded the returned item as used: ${of(c.returns.used_both, c.returns.of)} returns.`);
+    expect(line(host, "returns-condition-differs")).toBe(`The two sides recorded different conditions: ${of(c.returns.condition_differs, c.returns.of)} returns.`);
+    expect(line(host, "condition-claims")).toBe(`Disputes you raised: ${c.disputes.raised.of}. About an item's condition: ${of(c.condition_claims.of, c.disputes.raised.of)}. Of those, ruled against you: ${of(c.condition_claims.lost, c.condition_claims.of)}.`);
+    expect(line(host, "deliveries")).toBe(`Deliveries you owed as a seller: ${c.deliveries.of}. Confirmed by the buyer: ${of(c.deliveries.confirmed_by_buyer, c.deliveries.of)}. Stated only by you: ${of(c.deliveries.seller_only, c.deliveries.of)}. All others: ${of(c.deliveries.other, c.deliveries.of)}, such as not due yet, not met or disputed.`);
+    expect(line(host, "kind-not-stated")).toBe(`Deal terms that don't say what they cover: ${of(c.kind_not_stated.count, c.kind_not_stated.of)}. The delivery and condition counts leave these out.`);
     expect(text(host)).not.toMatch(/%|percent/i);
     // /6 is /5 for the rest of the page: every deal counted, shop purchases tallied, nothing "not counted".
     expect(host.L0.querySelector("[data-sh-shop-preauth]")).not.toBeNull();

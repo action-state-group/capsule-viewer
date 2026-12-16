@@ -3337,51 +3337,68 @@ function drawCardParts(f: CardFrame): CardParts {
       ? grouped(String(n))
       : markedDerived("grouped", [r], grouped(String(n)));
   };
-  const kindOf = (ref: string, n: number, ofRef: string, of: number): string =>
-    say("card.kind.count", {
-      count: kindNum(ref, n),
-      of: kindNum(ofRef, of),
-    });
+  // Each line is one sentence of the viewer's own words with every count beside its total (Sherlock2's wording for the
+  // /6 card, #1561); the holder's own page says "you" where the shared copy says "the holder", as the shop line does.
   const kindNotes = (): HistoryElement[] => {
     const k = obj.kinds;
     if (k === undefined || sampleN > 0) return [];
-    const line = (name: string, key: string, parts: string[]): HistoryElement =>
+    const line = (
+      name: string,
+      key: string,
+      values: Record<string, string>,
+      who = true,
+    ): HistoryElement =>
       el(
         "p",
         { class: "cvh-hero-note", "data-history": `kind-${name}` },
-        `${say(key)}: ${parts.join(", ")}`,
+        say(who ? `${key}.${owner ? "own" : "shared"}` : key, values),
       );
     const r = k.returns;
     const d = k.deliveries;
+    const c = k.conditionClaims;
+    const retOf = kindNum("retOf", r.of);
     return [
-      line("returns", "card.kind.returns", [
-        kindOf("retBoth", r.both, "retOf", r.of),
-        kindOf("retBuyer", r.buyerOnly, "retOf", r.of),
-        kindOf("retSeller", r.sellerOnly, "retOf", r.of),
-      ]),
-      line("returns-used-both", "card.kind.returns.used_both", [
-        kindOf("retUsed", r.usedBoth, "retOf", r.of),
-      ]),
-      line("returns-condition-differs", "card.kind.returns.condition_differs", [
-        kindOf("retDiffers", r.conditionDiffers, "retOf", r.of),
-      ]),
-      line("condition-claims", "card.kind.condition_claims", [
-        kindOf(
-          "ccOf",
-          k.conditionClaims.of,
-          "ccRaised",
-          k.conditionClaims.raised,
-        ),
-        kindOf("ccLost", k.conditionClaims.lost, "ccOf", k.conditionClaims.of),
-      ]),
-      line("deliveries", "card.kind.deliveries", [
-        kindOf("delConfirmed", d.confirmedByBuyer, "delOf", d.of),
-        kindOf("delSeller", d.sellerOnly, "delOf", d.of),
-        kindOf("delOther", d.other, "delOf", d.of),
-      ]),
-      line("kind-not-stated", "card.kind.kind_not_stated", [
-        kindOf("knsCount", k.kindNotStated.count, "knsOf", k.kindNotStated.of),
-      ]),
+      line("returns", "card.kind.returns", {
+        of: retOf,
+        both: kindNum("retBoth", r.both),
+        buyer_only: kindNum("retBuyer", r.buyerOnly),
+        seller_only: kindNum("retSeller", r.sellerOnly),
+      }),
+      line(
+        "returns-used-both",
+        "card.kind.returns.used_both",
+        { used_both: kindNum("retUsed", r.usedBoth), of: retOf },
+        false,
+      ),
+      line(
+        "returns-condition-differs",
+        "card.kind.returns.condition_differs",
+        {
+          condition_differs: kindNum("retDiffers", r.conditionDiffers),
+          of: retOf,
+        },
+        false,
+      ),
+      line("condition-claims", "card.kind.condition_claims", {
+        raised: kindNum("ccRaised", c.raised),
+        claims: kindNum("ccOf", c.of),
+        lost: kindNum("ccLost", c.lost),
+      }),
+      line("deliveries", "card.kind.deliveries", {
+        of: kindNum("delOf", d.of),
+        confirmed_by_buyer: kindNum("delConfirmed", d.confirmedByBuyer),
+        seller_only: kindNum("delSeller", d.sellerOnly),
+        other: kindNum("delOther", d.other),
+      }),
+      line(
+        "kind-not-stated",
+        "card.kind.kind_not_stated",
+        {
+          count: kindNum("knsCount", k.kindNotStated.count),
+          of: kindNum("knsOf", k.kindNotStated.of),
+        },
+        false,
+      ),
     ];
   };
   const slotNum = (s: Slot, which: "k" | "n"): string =>
