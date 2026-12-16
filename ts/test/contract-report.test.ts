@@ -1155,7 +1155,17 @@ it("a pack word of one GUARDED_CATEGORY must not read like a word of a different
         {
           id: "test/category@1",
           locale: "en",
-          entries: { [key]: CLEAN_WORD[grouping] },
+          entries: {
+            [key]: CLEAN_WORD[grouping],
+            // the lines pack's met verdicts are renamed away from "met", so DISTINCT
+            // (same array) cannot report the collision and only the category check can
+            ...(grouping === "lines"
+              ? {
+                  "lines.verdict.met": "satisfied",
+                  "lines.pf.verdict.met": "satisfied",
+                }
+              : {}),
+          },
         },
         DEFAULT_PACKS[grouping],
       ).join("\n"),
