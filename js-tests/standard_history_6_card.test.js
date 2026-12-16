@@ -4,7 +4,7 @@
 // (1) The check is evidencebook's: every case of vectors-6.json (a byte copy at vectors/standard-history-v0/) gives the
 //     six properties and the standard verdict it expects.
 // (2) A /6 card in the page: the four tallies (returns, condition claims, deliveries, rows with no kind) are drawn each
-//     beside its total, in the words of the /6 wording pack (standard-history-6-pack.json), none as a share.
+//     beside its total, as whole sentences in the viewer's own words ("you" on the owner's copy), none as a share.
 // (3) A /6 card with a tally missing or not partitioned fails; a /5 card is not read under /6.
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -120,7 +120,7 @@ describe("a /6 card in the page", () => {
   const modelOf = (ctx) => JSON.parse(JSON.stringify(l.api.buildModelSync(ctx)));
   const line = (host, name) => host.L0.querySelector(`[data-sh-kind-line="${name}"]`).textContent;
 
-  it("draws each tally beside its total, in the pack's words, and no share", () => {
+  it("draws each tally beside its total, in whole sentences, and no share", () => {
     const m = modelOf(contextOf(first));
     expect(m.state).toBe("card");
     expect(m.entriesMatch).toBe(true);

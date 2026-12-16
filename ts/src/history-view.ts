@@ -3328,8 +3328,8 @@ function drawCardParts(f: CardFrame): CardParts {
       ? grouped(String(n))
       : markedDerived("grouped", [ref], grouped(String(n)));
   };
-  // Under /6 (SH 15.3, 15.4): the counts by kind, each beside its total, in the words of the /6 wording pack. Each line's
-  // label names its parts in the order the counts follow it; no figure is a share. Hidden when the page sets sample
+  // Under /6 (SH 15.3, 15.4): the counts by kind, each beside its total, as one sentence of the viewer's own words
+  // each (see kindNotes); no figure is a share. Hidden when the page sets sample
   // deals apart, as the shop line is: the figures are the whole card's.
   const kindNum = (ref: string, n: number): string => {
     const r = obj.refs?.[ref];

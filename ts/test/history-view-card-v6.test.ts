@@ -2,8 +2,7 @@
 // @vitest-environment jsdom
 // The History view reads a standard_history/6 card (capsule-viewer#1561): the shaped-input page and the TS presentation
 // module both show the card's four counts by kind (returns, condition claims, deliveries, rows with no kind), each beside
-// its total, in the words of evidencebook's /6 wording pack (spec/history-frame/standard-history-6-pack.json at
-// 2a7c62b5), and refuse a /6 card that fails the card's own check (SH 15.3), which `verify` does not read.
+// its total, as whole sentences in the viewer's own words (the holder or you, as Sherlock2 ruled for #1561), and refuse a /6 card that fails the card's own check (SH 15.3), which `verify` does not read.
 import { readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -259,7 +258,7 @@ describe("a /6 card on the TS presentation module", () => {
     const model = await buildHistoryViewModel(ctx);
     expect(model.state).toBe("refused");
     expect((model as Json).fails).toContain("denominator");
-    expect(await modulePage(ctx)).not.toContain("returns in the window");
+    expect(await modulePage(ctx)).not.toContain("Returns recorded on things");
   });
 });
 
