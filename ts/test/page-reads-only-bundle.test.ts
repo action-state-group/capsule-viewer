@@ -135,7 +135,7 @@ describe("a report page carries its bundle and reads only that", () => {
     const page = await htmlPage(rt, bundle());
     const { calls, banner } = await drawn(page);
     expect(calls).toEqual([]);
-    // No key was supplied anywhere. The fixture is unsigned, so the banner
+    // No key was supplied anywhere. The checkpoint is signed but no record is, so the banner
     // is the repository's "passes with checks not run" state, exactly as in
     // report-tamper.test.ts, and not "failed" or "unable".
     expect(banner).toBe("incomplete");
