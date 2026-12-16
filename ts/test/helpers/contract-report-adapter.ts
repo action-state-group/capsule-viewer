@@ -217,7 +217,9 @@ export function deriveReport(
         ? n(pin.count)
         : b === "model"
           ? (pin.model ?? null)
-          : deriveReport("shortdigest", [pin.digest]);
+          : b === "fulldigest"
+            ? pin.digest
+            : deriveReport("shortdigest", [pin.digest]);
     }
     if (a === "checker") {
       const c = tally.checkers[Number(i)];

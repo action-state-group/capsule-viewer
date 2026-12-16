@@ -401,17 +401,15 @@ export function selectLayout(
 /**
  * The disclosure obligations this Result triggers (section 3), read from the
  * Result alone: who produced, judged and witnessed (always); who judged, and
- * who checked the judge, when it has a judged claim (counted or not yet in
- * force); the readiness section when a claim is not yet in force. The mock
- * and stand-in judge mark is the core strip's on every page, so no layout
- * can omit it. `run.what-ran` is met by what every body draws (the
- * contract, the judge pin digest the trust section names, and the re-check
- * command under Technical details), so a layout is not asked for it.
+ * who checked the judge, and what ran, when it has a judged claim (counted
+ * or not yet in force); the readiness section when a claim is not yet in
+ * force. The mock and stand-in judge mark is the core strip's on every
+ * page, so no layout can omit it.
  */
 export function triggeredObligations(result: ResultRoot): readonly string[] {
   const out = ["provenance"];
   if (result.claims.some((c) => c.tier === "judged"))
-    out.push("judge.named", "checks.human");
+    out.push("judge.named", "checks.human", "run.what-ran");
   if (result.claims.some((c) => c.later === true)) out.push("readiness");
   return out;
 }

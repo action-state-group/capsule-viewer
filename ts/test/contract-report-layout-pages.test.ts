@@ -18,6 +18,7 @@ import {
   INTERNAL_CATALOG,
 } from "../src/contract-report-layout.js";
 import {
+  triggeredObligations,
   setCarriedLayoutRegistry,
   layoutRegistry,
   type LayoutRegistry,
@@ -242,5 +243,29 @@ describe("review round 1", () => {
     });
     expect(root.querySelector('[data-wording="refused"]')).not.toBeNull();
     expect(root.textContent).not.toContain("Rejected");
+  });
+  it("generic draws what ran for a judged Result: the whole pin digest, not the shortened one", async () => {
+    // the pinned outcome fixture, drawn by the generic layout
+    const root = await page("outcome-pinned-witnessed", {
+      "layout.grouping": "generic",
+    });
+    const ran = root.querySelector('[data-section="what-ran"]');
+    expect(ran).not.toBeNull();
+    expect(ran!.textContent).toMatch(/pin [0-9a-f]{64}/u);
+  });
+  it("a renamed generic layout draws the same what ran", async () => {
+    const r = renamed(2, "test.renamed/v1");
+    const root = await page(
+      "generic",
+      { "layout.id": "test.renamed/v1", "layout.sha256": r.sha256 },
+      registryOf(r),
+    );
+    expect(root.querySelector('[data-section="what-ran"]')).not.toBeNull();
+  });
+  it("a judged claim not yet in force still triggers the judge obligations", () => {
+    const base = { claims: [{ tier: "judged", later: true }] } as never;
+    expect(triggeredObligations(base)).toEqual(
+      expect.arrayContaining(["judge.named", "checks.human", "run.what-ran"]),
+    );
   });
 });

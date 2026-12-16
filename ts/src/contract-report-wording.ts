@@ -686,6 +686,7 @@ export const LOCKED_ENTRIES: ReadonlySet<string> = new Set([
   // What the page says about which layout drew it and what was set aside
   // (capsule-viewer#1231): a pack cannot reword it.
   "technical.about.layout",
+  "generic.ran.pin.none",
   "technical.about.layout.value",
   "technical.about.layout.set-aside",
   "technical.about.layout.unfit",
@@ -1772,7 +1773,7 @@ export const DEFAULT_PACK_SHA256: Readonly<
 > = Object.freeze({
   lines: "e4e2ce87c1e14c03ee7197ae3a6142cbfe77cf742ac00cbbd96914d0844e91a7",
   groups: "b153c9362078cb12abcbce23cc6647a2d9c3f3e7a48a81012145de6d08ffec27",
-  generic: "d33d50b34d4a55e504e42702fc38b9bc28158e05107ef5a8af75c0b6db01a4a0",
+  generic: "d1e625c367cc44410d51baf6ee92234093b64215f547a9c8f7bdd1a7d0b918a5",
 });
 
 export interface Words {
