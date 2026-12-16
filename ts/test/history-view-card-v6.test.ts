@@ -247,7 +247,12 @@ describe("a /6 card on the shaped-input page", () => {
     const doc = JSON.parse(input.machine.text);
     doc.disclosures[doc.root].agent_input.returns.both += 1;
     input.machine.text = new TextDecoder().decode(jcs(doc));
-    expect(buildHistoryView(input).ok).toBe(false);
+    const built = buildHistoryView(input);
+    expect(built.ok).toBe(false);
+    // The digest is what refuses it: the same edit under a recomputed digest is refused for the card's own check instead.
+    expect(built.ok ? [] : built.reasons).toContain(
+      "input.machine.text: is not the bundle capsulectl verify answered for (its SHA-256 is not the bundle_digest)",
+    );
   });
 
   it("refuses a card with a tally missing", () => {

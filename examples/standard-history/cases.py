@@ -103,6 +103,8 @@ def main() -> None:
         # standard_history/6: the counts by kind (SH §15), from evidencebook's `counts-by-kind` vector.
         ("v6-counts-by-kind-shared", vectors6["counts-by-kind"]["card"], shared(vectors6["counts-by-kind"])),
         ("v6-counts-by-kind-own", vectors6["counts-by-kind"]["card"], own(vectors6["counts-by-kind"])),
+        # A receipt counted as a return (SH §15.3): integer tallies that no longer add up to the deal entries, so `counts_recompute` fails.
+        ("neg-v6-receipt-counted-as-return-own", vectors6["receipt-counted-as-return"]["card"], own(vectors6["receipt-counted-as-return"])),
     ]
     out = []
     for name, card, block in cases:
