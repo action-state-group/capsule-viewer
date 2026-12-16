@@ -301,7 +301,9 @@ it("every locked line is a default entry, and every default line that states wha
   // Sherlock2 ruled conversations "could not decide" everywhere (#1454 F4, #1457 F3): the lines that count conversations by it
   // are verdict words too.
   expect(unlocked.sort()).toEqual([
+    "calendar.class.open",
     "calendar.legend.informational",
+    "calendar.legend.some",
     "card.dating.sealed",
     "front.agg.bucket.not_checked",
     "generic.tier.recomputed",
