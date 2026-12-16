@@ -51,7 +51,9 @@ describe("an opened sample row says its result once (#877, Sherlock2 u695)", () 
     const samples = [...page.querySelectorAll("[data-sample]")];
     expect(samples.length).toBeGreaterThan(0);
     for (const row of samples) {
-      const lines = [...row.querySelectorAll(".cvh-deal-what, .cvh-deal-detail")]
+      const lines = [
+        ...row.querySelectorAll(".cvh-deal-what, .cvh-deal-detail"),
+      ]
         .map((p) => p.textContent)
         .filter((t) => t === "Met");
       expect(lines).toEqual(["Met"]);
