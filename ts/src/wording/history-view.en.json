@@ -567,6 +567,13 @@
     "deals.share.hint": "A separate copy with no names, items or prices. Don't send this page.",
     "deals.seller.site.bare": "{site} · nothing proves who runs it",
     "deals.tier": "{floor} tier",
-    "deals.tier.tip": "The price was at least {floor} and under {ceiling}. The card shows the tier, not the price."
+    "deals.tier.tip": "The price was at least {floor} and under {ceiling}. The card shows the tier, not the price.",
+    "card.kind.count": "{count} of {of}",
+    "card.kind.returns": "returns in the window, by who recorded them: both sides, only the buyer or only the seller",
+    "card.kind.returns.used_both": "returns both sides recorded as used",
+    "card.kind.returns.condition_differs": "returns the two sides recorded in different conditions",
+    "card.kind.condition_claims": "condition claims the holder raised, and how many it lost",
+    "card.kind.deliveries": "of the holder's deliveries as a seller: confirmed by the buyer, stated only by the seller, or neither",
+    "card.kind.kind_not_stated": "rows of the counted deals that state no kind"
   }
 }

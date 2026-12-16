@@ -1,0 +1,173 @@
+// standard_history/6 (evidencebook spec/standard-history-v0.md section 15, PR 1919) in the History card module,
+// src/capsule_viewer/static/standard_history_card.js (capsule-viewer#1561).
+//
+// (1) The check is evidencebook's: every case of vectors-6.json (a byte copy at vectors/standard-history-v0/) gives the
+//     six properties and the standard verdict it expects.
+// (2) A /6 card in the page: the four tallies (returns, condition claims, deliveries, rows with no kind) are drawn each
+//     beside its total, in the words of the /6 wording pack (standard-history-6-pack.json), none as a share.
+// (3) A /6 card with a tally missing or not partitioned fails; a /5 card is not read under /6.
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { JSDOM } from "jsdom";
+import { describe, expect, it } from "vitest";
+import { standInContext } from "./aacContext.js";
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const SCRIPT = readFileSync(join(ROOT, "src", "capsule_viewer", "static", "standard_history_card.js"), "utf8");
+const DATA = join(ROOT, "tests", "testdata", "standard-history");
+const VECTORS_BYTES = readFileSync(join(ROOT, "vectors", "standard-history-v0", "vectors-6.json"));
+const VECTORS = JSON.parse(VECTORS_BYTES.toString("utf8"));
+const EXT = "x-standard-history/v0";
+const clone = (v) => JSON.parse(JSON.stringify(v));
+const BASE = "person-own";
+
+function load() {
+  const dom = new JSDOM("<!DOCTYPE html><html><head></head><body></body></html>", { runScripts: "outside-only" });
+  const registered = [];
+  dom.window.EvidenceGraph = { registerPresentation: (m) => registered.push(m) };
+  dom.window.eval(SCRIPT);
+  return { window: dom.window, document: dom.window.document, registered, api: dom.window.CapsuleViewerStandardHistory };
+}
+
+// The base bundle's context with the vector's card as the root's disclosed agent_input and the block the vector gives:
+// an in-memory edit of the committed bundle's card, so the record is not re-sealed (the page's own checks are what run).
+function contextOf(input, { withDeals = true, editBlock = () => {}, editCard = () => {} } = {}) {
+  const bundle = JSON.parse(readFileSync(join(DATA, `${BASE}.bundle.json`), "utf8"));
+  const verify = JSON.parse(readFileSync(join(DATA, "verify", `${BASE}.json`), "utf8"));
+  const block = { policy: clone(input.policy), as_of: clone(input.as_of) };
+  if (withDeals) block.deals = clone(input.deals);
+  editBlock(block);
+  bundle.extensions[EXT] = block;
+  const ctx = standInContext(bundle, { verify });
+  const card = clone(input.card);
+  editCard(card);
+  const r = ctx.resolvedDisclosures.get(ctx.root);
+  const resolved = new Map(ctx.resolvedDisclosures).set(ctx.root, { ...r, agent_input: { state: "disclosed", payload: card } });
+  return { ...ctx, resolvedDisclosures: resolved };
+}
+
+function renderAll(loaded, model) {
+  const doc = loaded.document;
+  const host = { L0: doc.createElement("div"), L1: doc.createElement("div"), L2: doc.createElement("div"), depth: "L2" };
+  doc.body.replaceChildren(host.L0, host.L1, host.L2);
+  loaded.registered[0].render(model, host, {});
+  return host;
+}
+const text = (host) => [host.L0, host.L1, host.L2].map((r) => r.textContent).join("\n");
+
+describe("the check is evidencebook's reference check_card under standard_history/6", () => {
+  it("is the byte copy of evidencebook's vectors-6.json", () => {
+    expect(createHash("sha256").update(VECTORS_BYTES).digest("hex")).toBe("d0d7ca7ca7d35266838c1b4f9e08248844108b5fe27243660ae6cf0e34b4c601");
+    expect(VECTORS.cases).toHaveLength(15);
+  });
+  const { api } = load();
+  for (const c of VECTORS.cases) {
+    it(`${c.id}: ${c.expected.fails.length ? "fails " + c.expected.fails.join(", ") : "a standard card"}`, () => {
+      const i = c.inputs;
+      const props = { ...api.checkCard(clone(i.card), i.policy, i.as_of, i.deals, i.derivation) };
+      expect(props).toEqual(c.expected.properties);
+      expect(Object.keys(props)).toEqual(VECTORS.properties);
+      expect(api.isStandard(props)).toBe(c.expected.standard);
+    });
+  }
+});
+
+describe("the /6 card form", () => {
+  const { api } = load();
+  const good = VECTORS.cases.find((c) => c.id === "counts-by-kind").inputs;
+  const check = (card, deals = good.deals) => ({ ...api.checkCard(card, good.policy, good.as_of, deals, "standard_history/6") });
+
+  it("is a standard card as the vector gives it", () => {
+    expect(api.isStandard(check(clone(good.card)))).toBe(true);
+  });
+  it("needs each of the four tallies, and refuses a member /6 does not have", () => {
+    for (const name of ["returns", "condition_claims", "deliveries", "kind_not_stated"]) {
+      const without = clone(good.card);
+      delete without[name];
+      expect(check(without).card_form, name).toBe("FAIL");
+    }
+    const extra = clone(good.card);
+    extra.refunds = { of: 0, count: 0 };
+    expect(check(extra).card_form).toBe("FAIL");
+  });
+  it("fails denominator when the returns do not partition, or a lost claim is above the claims", () => {
+    const parts = clone(good.card);
+    parts.returns.both += 1;
+    expect(check(parts).denominator).toBe("FAIL");
+    const lost = clone(good.card);
+    lost.condition_claims.lost = lost.condition_claims.of + 1;
+    expect(check(lost).denominator).toBe("FAIL");
+  });
+  it("a /6 entry carries returns, and a row its kind and stated_by", () => {
+    const noReturns = clone(good.deals);
+    delete noReturns[0].returns;
+    expect(() => check(clone(good.card), noReturns)).toThrow(/returns is not an array/);
+    const noKind = clone(good.deals);
+    delete noKind[0].rows[0].kind;
+    expect(() => check(clone(good.card), noKind)).toThrow(/row kind or stated_by/);
+  });
+  it("is read under its own token only", () => {
+    const asFive = { ...api.checkCard(clone(good.card), good.policy, good.as_of, good.deals.map((d) => { const e = clone(d); delete e.returns; e.rows.forEach((r) => { delete r.kind; delete r.stated_by; }); e.disputes.forEach((x) => { delete x.row_kind; }); return e; }), "standard_history/5") };
+    expect(asFive.card_form).toBe("FAIL");
+  });
+});
+
+describe("a /6 card in the page", () => {
+  const l = load();
+  const first = VECTORS.cases.find((c) => c.id === "counts-by-kind").inputs;
+  const modelOf = (ctx) => JSON.parse(JSON.stringify(l.api.buildModelSync(ctx)));
+  const line = (host, name) => host.L0.querySelector(`[data-sh-kind-line="${name}"]`).textContent;
+
+  it("draws each tally beside its total, in the pack's words, and no share", () => {
+    const m = modelOf(contextOf(first));
+    expect(m.state).toBe("card");
+    expect(m.entriesMatch).toBe(true);
+    const host = renderAll(l, m);
+    const c = first.card;
+    const of = (n, t) => `${n} of ${t}`;
+    expect(line(host, "returns")).toBe(
+      `returns in the window, by who recorded them: both sides, only the buyer or only the seller: ${of(c.returns.both, c.returns.of)}, ${of(c.returns.buyer_only, c.returns.of)}, ${of(c.returns.seller_only, c.returns.of)}`,
+    );
+    expect(line(host, "returns-used-both")).toBe(`returns both sides recorded as used: ${of(c.returns.used_both, c.returns.of)}`);
+    expect(line(host, "returns-condition-differs")).toBe(`returns the two sides recorded in different conditions: ${of(c.returns.condition_differs, c.returns.of)}`);
+    expect(line(host, "condition-claims")).toBe(`condition claims the holder raised, and how many it lost: ${c.condition_claims.of}, ${of(c.condition_claims.lost, c.condition_claims.of)}`);
+    expect(line(host, "deliveries")).toBe(
+      `of the holder's deliveries as a seller: confirmed by the buyer, stated only by the seller, or neither: ${of(c.deliveries.confirmed_by_buyer, c.deliveries.of)}, ${of(c.deliveries.seller_only, c.deliveries.of)}, ${of(c.deliveries.other, c.deliveries.of)}`,
+    );
+    expect(line(host, "kind-not-stated")).toBe(`rows of the counted deals that state no kind: ${of(c.kind_not_stated.count, c.kind_not_stated.of)}`);
+    expect(text(host)).not.toMatch(/%|percent/i);
+    // /6 is /5 for the rest of the page: every deal counted, shop purchases tallied, nothing "not counted".
+    expect(host.L0.querySelector("[data-sh-shop-preauth]")).not.toBeNull();
+    expect(host.L1.querySelector("[data-sh-counted]")).not.toBeNull();
+  });
+  it("a /5 card draws none of the by-kind lines", () => {
+    const five = JSON.parse(readFileSync(join(DATA, "aac", "vectors-5.json"), "utf8")).cases.find((c) => c.id === "shop-purchases-counted").inputs;
+    const host = renderAll(l, modelOf(contextOf(five)));
+    expect(host.L0.querySelector("[data-sh-kind-line]")).toBeNull();
+  });
+  it("a shared /6 card (no deal entries) draws the same lines", () => {
+    const shared = modelOf(contextOf(first, { withDeals: false }));
+    expect(shared.state).toBe("card");
+    const host = renderAll(l, shared);
+    expect(host.L0.querySelectorAll("[data-sh-kind-line]")).toHaveLength(6);
+  });
+  it("a window with returns and no counted deal still shows its returns", () => {
+    // SH 15.3: a return counts by its own time, so a deal agreed before the window can leave the window with no counted deal.
+    const m = modelOf(contextOf(first));
+    m.card.in_window = { of: 0, counted: 0, not_counted: 0 };
+    const host = renderAll(l, m);
+    expect(line(host, "returns")).toContain(`${first.card.returns.both} of ${first.card.returns.of}`);
+    expect(host.L0.querySelectorAll("[data-sh-kind-line]")).toHaveLength(6);
+  });
+  it("a card with returns that do not partition is refused: none of its counts is drawn", () => {
+    const m = modelOf(contextOf(first, { editCard: (c) => { c.returns.both += 1; } }));
+    expect(m.state).toBe("refused");
+    expect(m.fails).toContain("denominator");
+  });
+  it("a /9 card is not drawn as a card", () => {
+    const m = modelOf(contextOf(first, { editCard: (c) => { c.derivation = "standard_history/9"; } }));
+    expect(m.state).toBe("refused");
+  });
+});

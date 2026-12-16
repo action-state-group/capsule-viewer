@@ -1,0 +1,268 @@
+// SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
+// The History view reads a standard_history/6 card (capsule-viewer#1561): the shaped-input page and the TS presentation
+// module both show the card's four counts by kind (returns, condition claims, deliveries, rows with no kind), each beside
+// its total, in the words of evidencebook's /6 wording pack (spec/history-frame/standard-history-6-pack.json at
+// 2a7c62b5), and refuse a /6 card that fails the card's own check (SH 15.3), which `verify` does not read.
+import { readFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { jcs } from "@action-state-group/agent-action-capsule";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { readerCardRegistered } from "../src/card-registered.js";
+import { readerCardSignature } from "../src/card-signature.js";
+import {
+  buildHistoryViewModel,
+  renderHistoryViewModel,
+} from "../src/history-view-module.js";
+import {
+  buildHistoryView,
+  HISTORY_VIEW_WORDING,
+  renderHistoryView,
+  sha256Hex,
+} from "../src/history-view.js";
+import {
+  readerAnchorWitness,
+  readerWitnessPolicy,
+  setReaderWitnessPolicy,
+} from "../src/reader-witnesses.js";
+// @ts-expect-error a plain JS stand-in shared with the root js-tests
+import { standInContext } from "../../js-tests/aacContext.js";
+
+/* eslint-disable @typescript-eslint/no-explicit-any */
+type Json = any;
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
+const readJson = (path: string): Json => JSON.parse(readFileSync(path, "utf8"));
+const CASES = readJson(join(ROOT, "vectors", "history-view", "cases.json"))
+  .cases as Record<string, Json>;
+const VECTOR = readJson(
+  join(ROOT, "vectors", "standard-history-v0", "vectors-6.json"),
+).cases.find((c: Json) => c.id === "counts-by-kind").inputs as Json;
+const CARD = VECTOR.card as Json;
+const words = HISTORY_VIEW_WORDING.entries as Record<string, string>;
+const squash = (s: string | null | undefined): string =>
+  (s ?? "").replace(/\s+/gu, " ").trim();
+
+const g = globalThis as Record<string, any>;
+let saved: unknown;
+beforeAll(() => {
+  saved = g.EvidenceGraph;
+  g.EvidenceGraph = {
+    registerPresentation: () => {},
+    readerAnchorWitness,
+    readerWitnessPolicy,
+    setReaderWitnessPolicy,
+    readerCardSignature,
+    readerCardRegistered,
+  };
+});
+afterAll(() => {
+  g.EvidenceGraph = saved;
+});
+beforeEach(() => setReaderWitnessPolicy(null));
+
+const of = (n: number, total: number): string => `${n} of ${total}`;
+const LINES: Record<string, string> = {
+  returns: `returns in the window, by who recorded them: both sides, only the buyer or only the seller: ${of(CARD.returns.both, CARD.returns.of)}, ${of(CARD.returns.buyer_only, CARD.returns.of)}, ${of(CARD.returns.seller_only, CARD.returns.of)}`,
+  "returns-used-both": `returns both sides recorded as used: ${of(CARD.returns.used_both, CARD.returns.of)}`,
+  "returns-condition-differs": `returns the two sides recorded in different conditions: ${of(CARD.returns.condition_differs, CARD.returns.of)}`,
+  "condition-claims": `condition claims the holder raised, and how many it lost: ${CARD.condition_claims.of}, ${of(CARD.condition_claims.lost, CARD.condition_claims.of)}`,
+  deliveries: `of the holder's deliveries as a seller: confirmed by the buyer, stated only by the seller, or neither: ${of(CARD.deliveries.confirmed_by_buyer, CARD.deliveries.of)}, ${of(CARD.deliveries.seller_only, CARD.deliveries.of)}, ${of(CARD.deliveries.other, CARD.deliveries.of)}`,
+  "kind-not-stated": `rows of the counted deals that state no kind: ${of(CARD.kind_not_stated.count, CARD.kind_not_stated.of)}`,
+};
+
+// A case's page with its card edited and the bundle's digest recomputed, as a builder would write it.
+function edited(name: string, edit: (card: Json) => void): Json {
+  const input = structuredClone(CASES[name]!);
+  const doc = JSON.parse(input.machine.text);
+  edit(doc.disclosures[doc.records[0].capsule_id].agent_input);
+  input.machine.text = new TextDecoder().decode(jcs(doc));
+  input.machine.verify.bundle_digest = sha256Hex(input.machine.text);
+  return input;
+}
+
+// The module reads a verified bundle context: the committed person-own bundle and verify answer, with the vector's card as the
+// root's disclosed agent_input and its block as the extension (an in-memory edit, as the root js-tests make, so the record
+// is not re-sealed; the page's own checks are what run).
+const DATA = join(ROOT, "tests", "testdata", "standard-history");
+function moduleContext(
+  withDeals: boolean,
+  edit: (card: Json) => void = () => {},
+): Json {
+  const bundle = readJson(join(DATA, "person-own.bundle.json"));
+  const verify = readJson(join(DATA, "verify", "person-own.json"));
+  const block: Json = {
+    policy: structuredClone(VECTOR.policy),
+    as_of: structuredClone(VECTOR.as_of),
+  };
+  if (withDeals) block.deals = structuredClone(VECTOR.deals);
+  bundle.extensions["x-standard-history/v0"] = block;
+  const ctx = standInContext(bundle, { verify });
+  const card = structuredClone(CARD);
+  edit(card);
+  const r = ctx.resolvedDisclosures.get(ctx.root);
+  const resolved = new Map(ctx.resolvedDisclosures).set(ctx.root, {
+    ...r,
+    agent_input: { state: "disclosed", payload: card },
+  });
+  return { ...ctx, resolvedDisclosures: resolved };
+}
+
+async function modulePage(ctx: Json): Promise<string> {
+  const model = await buildHistoryViewModel(ctx);
+  const host = {
+    L0: document.createElement("div"),
+    L1: document.createElement("div"),
+    L2: document.createElement("div"),
+  };
+  document.body.replaceChildren(host.L0, host.L1, host.L2);
+  renderHistoryViewModel(model, host);
+  return [host.L0, host.L1, host.L2].map((r) => r.textContent).join("\n");
+}
+
+describe("the /6 words are the pack's", () => {
+  it("are byte copies of evidencebook's standard-history-6-pack.json strings", () => {
+    expect(words["card.kind.count"]).toBe("{count} of {of}");
+    expect(words["card.kind.returns"]).toBe(
+      "returns in the window, by who recorded them: both sides, only the buyer or only the seller",
+    );
+    expect(words["card.kind.returns.used_both"]).toBe(
+      "returns both sides recorded as used",
+    );
+    expect(words["card.kind.returns.condition_differs"]).toBe(
+      "returns the two sides recorded in different conditions",
+    );
+    expect(words["card.kind.condition_claims"]).toBe(
+      "condition claims the holder raised, and how many it lost",
+    );
+    expect(words["card.kind.deliveries"]).toBe(
+      "of the holder's deliveries as a seller: confirmed by the buyer, stated only by the seller, or neither",
+    );
+    expect(words["card.kind.kind_not_stated"]).toBe(
+      "rows of the counted deals that state no kind",
+    );
+  });
+});
+
+describe("a /6 card on the shaped-input page", () => {
+  for (const name of ["card-theirs-v6"]) {
+    it(`${name}: shows each tally beside its total, never a share`, () => {
+      const div = document.createElement("div");
+      expect(renderHistoryView(CASES[name]!, div)).toBe(true);
+      for (const [key, text] of Object.entries(LINES))
+        expect(
+          squash(
+            div.querySelector(`[data-history="kind-${key}"]`)?.textContent,
+          ),
+          key,
+        ).toBe(text);
+      expect(div.textContent).not.toMatch(/%|percent/iu);
+      // /6 is /5 for the rest of the page: every deal in the window counted, shop purchases tallied.
+      expect(div.querySelector('[data-history="shop-preauth"]')).not.toBeNull();
+    });
+  }
+
+  it("marks each count with the card member it is read from", () => {
+    const div = document.createElement("div");
+    expect(renderHistoryView(CASES["card-theirs-v6"]!, div)).toBe(true);
+    const ptrs = (key: string): string[] =>
+      [
+        ...div.querySelectorAll(
+          `[data-history="kind-${key}"] [data-src="field"]`,
+        ),
+      ].map((m) => m.getAttribute("data-ptr") ?? "");
+    const tail = (key: string): string[] =>
+      ptrs(key).map((p) => p.replace(/^.*\/agent_input\//u, ""));
+    expect(tail("returns")).toEqual([
+      "returns/both",
+      "returns/of",
+      "returns/buyer_only",
+      "returns/of",
+      "returns/seller_only",
+      "returns/of",
+    ]);
+    expect(tail("condition-claims")).toEqual([
+      "condition_claims/of",
+      "condition_claims/lost",
+      "condition_claims/of",
+    ]);
+    expect(tail("kind-not-stated")).toEqual([
+      "kind_not_stated/count",
+      "kind_not_stated/of",
+    ]);
+  });
+
+  it("draws the figures at 0 too, and still shows returns when no deal is counted", () => {
+    const zero = edited("card-theirs-v6", (card) => {
+      for (const k of ["deliveries", "condition_claims", "kind_not_stated"])
+        for (const m of Object.keys(card[k])) card[k][m] = 0;
+    });
+    const div = document.createElement("div");
+    expect(renderHistoryView(zero, div)).toBe(true);
+    expect(
+      squash(
+        div.querySelector('[data-history="kind-deliveries"]')?.textContent,
+      ),
+    ).toContain("0 of 0, 0 of 0, 0 of 0");
+    expect(
+      squash(div.querySelector('[data-history="kind-returns"]')?.textContent),
+    ).toBe(LINES["returns"]);
+  });
+
+  it("hides the by-kind lines beside sample deals, as the shop line is", () => {
+    const input = structuredClone(CASES["card-theirs-v6"]!);
+    input.sample = 3;
+    const div = document.createElement("div");
+    expect(renderHistoryView(input, div)).toBe(true);
+    expect(div.querySelector('[data-history^="kind-"]')).toBeNull();
+  });
+
+  it("a /5 or earlier card draws no by-kind line", () => {
+    const div = document.createElement("div");
+    expect(renderHistoryView(CASES["card-theirs"]!, div)).toBe(true);
+    expect(div.querySelector('[data-history^="kind-"]')).toBeNull();
+  });
+
+  it("refuses a /6 card whose returns do not partition, through the card's own check", () => {
+    const bad = edited("card-theirs-v6", (card) => {
+      card.returns.both += 1;
+    });
+    const built = buildHistoryView(bad);
+    expect(built.ok).toBe(false);
+    expect(built.ok ? [] : built.reasons).toEqual([
+      "input.machine.text: its standard_history/6 card does not pass the card's own check",
+    ]);
+    const div = document.createElement("div");
+    expect(renderHistoryView(bad, div)).toBe(false);
+    expect(div.querySelector('[data-history^="kind-"]')).toBeNull();
+  });
+
+  it("refuses a card with a tally missing", () => {
+    const bad = edited("card-theirs-v6", (card) => {
+      delete card.kind_not_stated;
+    });
+    expect(buildHistoryView(bad).ok).toBe(false);
+  });
+});
+
+describe("a /6 card on the TS presentation module", () => {
+  it("the shared copy shows the same lines", async () => {
+    const text = squash(await modulePage(moduleContext(false)));
+    for (const line of Object.values(LINES)) expect(text).toContain(line);
+  });
+
+  it("the holder's own copy, with its deal entries, shows them too", async () => {
+    const text = squash(await modulePage(moduleContext(true)));
+    for (const line of Object.values(LINES)) expect(text).toContain(line);
+  });
+
+  it("refuses the /6 card whose returns do not partition, drawing no counts", async () => {
+    const ctx = moduleContext(false, (card) => {
+      card.returns.both += 1;
+    });
+    const model = await buildHistoryViewModel(ctx);
+    expect(model.state).toBe("refused");
+    expect((model as Json).fails).toContain("denominator");
+    expect(await modulePage(ctx)).not.toContain("returns in the window");
+  });
+});
