@@ -64,7 +64,7 @@ describe("#1110: a guest run offers no dispute", () => {
     expect(q(drawn.plain.L0, "[data-no-dispute]")).toBeNull();
     offersNothing(drawn);
     expect(text(drawn.guest.L0, "[data-top-line]")).toBe(text(drawn.plain.L0, "[data-top-line]"));
-    expect(drawn.guest.L2.textContent).toContain("Contest window ends");
+    expect(drawn.guest.L2.textContent).toContain("Dispute window ends");
     expect(drawn.guest.L2.textContent).toBe(drawn.plain.L2.textContent);
     // The option is this render's alone.
     expect(drawn.again.L0.innerHTML).toBe(drawn.plain.L0.innerHTML);
