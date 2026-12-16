@@ -34,11 +34,13 @@ const READ = `(() => {
   const box = li.getBoundingClientRect();
   const icon = li.querySelector('.cv-rcpt-step__icon').getBoundingClientRect();
   const time = li.querySelector('.cv-rcpt-step__time').getBoundingClientRect();
+  const title = li.querySelector('.cv-rcpt-step__title').getBoundingClientRect();
   const cs = getComputedStyle(li);
   // A solid shadow of the tint's own colour, offset left and with no blur, extends the tint that far.
   let reach = 0;
-  for (const m of cs.boxShadow.matchAll(/rgb[a]?\\([^)]*\\)\\s+(-?\\d+(?:\\.\\d+)?)px\\s+(-?\\d+(?:\\.\\d+)?)px\\s+(\\d+(?:\\.\\d+)?)px\\s+(\\d+(?:\\.\\d+)?)px/gu)) {
-    if (parseFloat(m[1]) < 0 && parseFloat(m[3]) === 0 && parseFloat(m[4]) === 0) reach = Math.max(reach, -parseFloat(m[1]));
+  for (const m of cs.boxShadow.matchAll(/(rgba?\\([^)]*\\))\\s+(-?\\d+(?:\\.\\d+)?)px\\s+(-?\\d+(?:\\.\\d+)?)px\\s+(\\d+(?:\\.\\d+)?)px\\s+(\\d+(?:\\.\\d+)?)px/gu)) {
+    // m[1] is the colour: only a shadow of the tint's own colour extends the tint.
+    if (m[1] === cs.backgroundColor && parseFloat(m[2]) < 0 && parseFloat(m[4]) === 0 && parseFloat(m[5]) === 0) reach = Math.max(reach, -parseFloat(m[2]));
   }
   const chevron = getComputedStyle(li.querySelector('summary'), '::after');
   return {
@@ -47,6 +49,7 @@ const READ = `(() => {
     iconLeft: icon.left,
     iconRight: icon.right,
     timeTop: time.top,
+    titleBottom: title.bottom,
     chevronRow: chevron.gridRowStart,
     background: cs.backgroundColor,
   };
@@ -80,6 +83,7 @@ describe.skipIf(executablePath === undefined)(
             iconLeft: number;
             iconRight: number;
             timeTop: number;
+            titleBottom: number;
             chevronRow: string;
             background: string;
           } | null;
@@ -91,6 +95,7 @@ describe.skipIf(executablePath === undefined)(
           expect(got!.iconRight).toBeLessThanOrEqual(got!.tintRight);
           // The chevron is in the summary's first row, the title's, while the time is on the row beneath.
           expect(got!.chevronRow).toBe("1");
+          expect(got!.timeTop).toBeGreaterThanOrEqual(got!.titleBottom);
         } finally {
           await tab.close();
         }

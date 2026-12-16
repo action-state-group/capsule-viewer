@@ -8585,7 +8585,7 @@ function drawRowsPage(
                   !isRuledResult(x) &&
                   // The status line says what the result line above does not: a row whose outcome word is the result's own word
                   // ("Met" twice on an opened sample row) says it once (#877, u695).
-                  (x.outcomeWord ?? x.outcome) !==
+                  stripMarks(x.outcomeWord ?? x.outcome) !==
                     (words[`deals.result.${x.result}`] ??
                       BASE[`deals.result.${x.result}`])
                 ? (x.outcomeWord ?? inputText(`${x.at}/outcome`, x.outcome))
