@@ -1186,11 +1186,14 @@ it("a pack word of one GUARDED_CATEGORY must not read like a word of a different
           "lines.line.resolved": "Completed",
           "lines.status.resolved": "completed",
           "lines.verdict.not_met": "met",
+          // DISTINCT (same array) cannot report it once the met verdicts are renamed
+          "lines.verdict.met": "satisfied",
+          "lines.pf.verdict.met": "satisfied",
         },
       },
       DEFAULT_PACKS.lines,
     ).join("\n"),
-  ).toMatch(/read alike/u);
+  ).toMatch(/a met\/clean result must not read like/u);
   // the other way round: a clean entry taking a renamed not-clean entry's
   // old default word ("failed verification") is refused just the same
   expect(
@@ -2354,4 +2357,20 @@ it("no pack words the not-applicable status as 'did not apply' (#1494, #1497)", 
     "lines.rules.not_applied": "not applicable in {k}",
     "lines.sentence.na": "{n} not applicable.",
   });
+});
+
+it("each default must-have totals line has a slot for the could-not-be-checked count, and its own words for it (#1568)", () => {
+  for (const [grouping, prefix] of [
+    ["lines", "lines"],
+    ["groups", "groups"],
+    ["generic", "generic"],
+  ] as const) {
+    const entries = DEFAULT_PACKS[grouping].entries;
+    expect(entries[`${prefix}.rtier.totals.line`], grouping).toContain(
+      "{undecided} Could not decide{unchecked}{out_of_scope}",
+    );
+    expect(entries[`${prefix}.rtier.totals.unchecked`], grouping).toBe(
+      " · {n} Could not be checked",
+    );
+  }
 });
