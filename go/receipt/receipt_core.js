@@ -7009,9 +7009,11 @@
       ]);
     };
     var statusMs = model.as_of && validUtcTime(model.as_of) ? Date.parse(model.as_of) : NaN;
-    // The first ruled term, whatever its dispute window: the challenge window is the adjudicator's own and no copy states it yet, so the
+    // A ruled term whatever its dispute window: the challenge window is the adjudicator's own and no copy states it yet, so the
     // dispute window's end says nothing about whether a challenge is still allowed (#869).
-    var challengeRow = model.rows_state === "listed" ? model.rows.find(function (r) { return r.status === "ruled" && r.ruling !== null && r.ruling.record; }) : undefined;
+    var rulings = model.rows_state === "listed" ? model.rows.filter(function (r) { return r.status === "ruled" && r.ruling !== null && r.ruling.record; }) : [];
+    // A later ruling whose dispute window is still open is the one offered before an earlier, ended one.
+    var challengeRow = rulings.find(function (r) { return validUtcTime(r.window_end) && !isNaN(statusMs) && Date.parse(r.window_end) > statusMs; }) || rulings[0];
     var model_ok = this.mode(model) === "keep" && model.deal_id;
     if (model_ok && !this.guestRun && challengeRow !== undefined) {
       out.push(row(w("deal.mark.challenge"), w("deal.challenge.title"), w("deal.challenge.deadline"),

@@ -251,11 +251,16 @@ describe("the commands the rows give are safe to paste, and the challenge is for
     expect(cmd).not.toContain("eeeeeeee");
   });
 
-  it("no ruling still open: no Challenge row", async () => {
+  it("every dispute window ended: the Challenge row stays and says the adjudicator sets the deadline (#869)", async () => {
     const root = await edited("kestrel-ruled", (m) => {
       for (const r of m.rows) r.window_end = "2026-11-01T00:00:00Z";
     });
-    expect(root.querySelector('[data-surface="challenge"]')).toBeNull();
+    const row = root.querySelector('[data-surface="challenge"]');
+    expect(row).not.toBeNull();
+    expect(text(row)).toContain(
+      "The adjudicator sets the deadline; this copy doesn't show it.",
+    );
+    expect(root.querySelector('[data-tile="challenge"]')).toBeNull();
   });
 });
 
