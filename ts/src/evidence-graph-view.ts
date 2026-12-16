@@ -971,8 +971,11 @@ export function checkedSummaryLine(
         ? `${passed} of ${total} checks passed${notRunNote}`
         : SUMMARY_NOT_VERIFIED,
     );
-  if (failed === 0 && (pageFailed > 0 || !verified) && notRun > 0)
-    leads.push(`${notRun} of ${total} checks not run`);
+  if (failed === 0 && (pageFailed > 0 || !verified)) {
+    if (notRun > 0) leads.push(`${notRun} of ${total} checks not run`);
+    // A failed page still says which checks hold only against an unauthenticated checkpoint, in the words used elsewhere.
+    if (unanchoredNote !== "") leads.push(unanchoredNote.slice(2));
+  }
   // "Top-level": the count is the file's own records, each checked and
   // checkpointed on its own. Capsules a record carries inside it (a History's
   // picked deals, say) are not separate records here, and the bare word read
@@ -1074,7 +1077,9 @@ export function withUnanchoredChecks<
   return checks.map((check) => {
     const claim = claimOf(check.name);
     const result = (check as { result?: string }).result ?? "";
-    return check.status === "pass" &&
+    // "pass" before agent-action-capsule 0.21.0; since then the library withholds both checks once their proofs hold, with the
+    // same finding. Both ran and rest on a checkpoint nobody signed, so both carry the caveat (#758).
+    return (check.status === "pass" || check.status === "withheld") &&
       claim?.findings.includes("checkpoint_unverified") === true
       ? { ...check, status: UNANCHORED, result: UNANCHORED_RESULT }
       : { ...check, result };

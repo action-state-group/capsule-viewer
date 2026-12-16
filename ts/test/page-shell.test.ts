@@ -148,6 +148,26 @@ describe("the page shell", () => {
       `${CHECKED_SECTION_TITLE} · 1 check on this page failed · 5 top-level records`,
     );
   });
+
+  // Sherlock2, #1534: under an unsigned checkpoint interval coverage and membership are withheld (they ran, and rest on a
+  // checkpoint nobody signed); the failed page says so in the words used elsewhere, never "not run".
+  it("says which checks hold only against an unauthenticated checkpoint on a page that did not verify", async () => {
+    const edited = JSON.parse(
+      JSON.stringify(bundle()).replace(
+        '"verdict":"not_met"',
+        '"verdict":"met"',
+      ),
+    ) as { checkpoint: { cose?: string } } & Obj;
+    delete edited.checkpoint.cose;
+    const root = await render(edited);
+    const folded = root.querySelector('[data-region="L2-core"]')!
+      .firstElementChild as HTMLDetailsElement;
+    const line = folded.querySelector("summary")!.textContent;
+    expect(line).toContain(
+      "2 hold only against a checkpoint this page could not authenticate (Interval coverage, Per-record membership)",
+    );
+    expect(line).not.toContain("not run");
+  });
 });
 
 describe("the emitter shell's page styles", () => {
