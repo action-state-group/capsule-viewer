@@ -1079,8 +1079,16 @@ export function withUnanchoredChecks<
     const result = (check as { result?: string }).result ?? "";
     // "pass" before agent-action-capsule 0.21.0; since then the library withholds both checks once their proofs hold, with the
     // same finding. Both ran and rest on a checkpoint nobody signed, so both carry the caveat (#758).
-    return (check.status === "pass" || check.status === "withheld") &&
-      claim?.findings.includes("checkpoint_unverified") === true
+    // A withheld check with any other finding (a producer selection whose interval cannot be checked, say) did not run, and
+    // keeps its status.
+    const ranOnUnanchored =
+      check.status === "pass"
+        ? claim?.findings.includes("checkpoint_unverified") === true
+        : check.status === "withheld" &&
+          claim !== undefined &&
+          claim.findings.length > 0 &&
+          claim.findings.every((f) => f === "checkpoint_unverified");
+    return ranOnUnanchored
       ? { ...check, status: UNANCHORED, result: UNANCHORED_RESULT }
       : { ...check, result };
   });

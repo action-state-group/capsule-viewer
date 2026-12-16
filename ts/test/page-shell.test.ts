@@ -280,6 +280,21 @@ describe("checkedSummaryLine", () => {
     ).toEqual(["pass", "fail", "pass"]);
   });
 
+  it("moves a withheld check only when its one finding is the unverified checkpoint (agent-action-capsule 0.21.0, #1534)", () => {
+    const rows = [
+      { name: "Interval coverage", status: "withheld", result: "" },
+      { name: "Per-record membership", status: "withheld", result: "" },
+    ];
+    const moved = withUnanchoredChecks(rows, {
+      intervalCoverage: {
+        findings: ["selection_not_checkable", "checkpoint_unverified"],
+      },
+      perRecordMembership: { findings: ["checkpoint_unverified"] },
+    });
+    // A producer selection's interval cannot be checked at all: it did not run, so it stays withheld.
+    expect(moved.map((c) => c.status)).toEqual(["withheld", "unanchored"]);
+  });
+
   it("counts the checks and records and names each signature check not run", () => {
     expect(
       checkedSummaryLine(true, {
