@@ -1651,7 +1651,12 @@ interface CardKinds {
     readonly usedBoth: number;
     readonly conditionDiffers: number;
   };
-  readonly conditionClaims: { readonly of: number; readonly lost: number };
+  readonly conditionClaims: {
+    readonly of: number;
+    readonly lost: number;
+    /** The holder's raised disputes (`disputes.raised.of`): the total a condition claim is one of (SH 15.3). */
+    readonly raised: number;
+  };
   readonly deliveries: {
     readonly of: number;
     readonly confirmedByBuyer: number;
@@ -1679,7 +1684,16 @@ function readKinds(card: Record<string, Json>): CardKinds {
       usedBoth: n(r, "used_both"),
       conditionDiffers: n(r, "condition_differs"),
     },
-    conditionClaims: { of: n(c, "of"), lost: n(c, "lost") },
+    conditionClaims: {
+      of: n(c, "of"),
+      lost: n(c, "lost"),
+      raised: n(
+        isObj(card["disputes"]) && isObj(card["disputes"]["raised"])
+          ? card["disputes"]["raised"]
+          : {},
+        "of",
+      ),
+    },
     deliveries: {
       of: n(d, "of"),
       confirmedByBuyer: n(d, "confirmed_by_buyer"),
@@ -1703,6 +1717,7 @@ function kindRefs(cardP: string): Record<string, string> {
     retDiffers: at("returns", "condition_differs"),
     ccOf: at("condition_claims", "of"),
     ccLost: at("condition_claims", "lost"),
+    ccRaised: at("disputes", "raised/of"),
     delOf: at("deliveries", "of"),
     delConfirmed: at("deliveries", "confirmed_by_buyer"),
     delSeller: at("deliveries", "seller_only"),
@@ -3351,7 +3366,12 @@ function drawCardParts(f: CardFrame): CardParts {
         kindOf("retDiffers", r.conditionDiffers, "retOf", r.of),
       ]),
       line("condition-claims", "card.kind.condition_claims", [
-        kindNum("ccOf", k.conditionClaims.of),
+        kindOf(
+          "ccOf",
+          k.conditionClaims.of,
+          "ccRaised",
+          k.conditionClaims.raised,
+        ),
         kindOf("ccLost", k.conditionClaims.lost, "ccOf", k.conditionClaims.of),
       ]),
       line("deliveries", "card.kind.deliveries", [

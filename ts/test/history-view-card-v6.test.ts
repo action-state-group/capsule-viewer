@@ -9,6 +9,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { jcs } from "@action-state-group/agent-action-capsule";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { checkCard } from "../src/standard-history-card.js";
 import { readerCardRegistered } from "../src/card-registered.js";
 import { readerCardSignature } from "../src/card-signature.js";
 import {
@@ -66,7 +67,7 @@ const LINES: Record<string, string> = {
   returns: `returns in the window, by who recorded them: both sides, only the buyer or only the seller: ${of(CARD.returns.both, CARD.returns.of)}, ${of(CARD.returns.buyer_only, CARD.returns.of)}, ${of(CARD.returns.seller_only, CARD.returns.of)}`,
   "returns-used-both": `returns both sides recorded as used: ${of(CARD.returns.used_both, CARD.returns.of)}`,
   "returns-condition-differs": `returns the two sides recorded in different conditions: ${of(CARD.returns.condition_differs, CARD.returns.of)}`,
-  "condition-claims": `condition claims the holder raised, and how many it lost: ${CARD.condition_claims.of}, ${of(CARD.condition_claims.lost, CARD.condition_claims.of)}`,
+  "condition-claims": `condition claims the holder raised, and how many it lost: ${of(CARD.condition_claims.of, CARD.disputes.raised.of)}, ${of(CARD.condition_claims.lost, CARD.condition_claims.of)}`,
   deliveries: `of the holder's deliveries as a seller: confirmed by the buyer, stated only by the seller, or neither: ${of(CARD.deliveries.confirmed_by_buyer, CARD.deliveries.of)}, ${of(CARD.deliveries.seller_only, CARD.deliveries.of)}, ${of(CARD.deliveries.other, CARD.deliveries.of)}`,
   "kind-not-stated": `rows of the counted deals that state no kind: ${of(CARD.kind_not_stated.count, CARD.kind_not_stated.of)}`,
 };
@@ -88,6 +89,7 @@ const DATA = join(ROOT, "tests", "testdata", "standard-history");
 function moduleContext(
   withDeals: boolean,
   edit: (card: Json) => void = () => {},
+  deals: Json[] = VECTOR.deals,
 ): Json {
   const bundle = readJson(join(DATA, "person-own.bundle.json"));
   const verify = readJson(join(DATA, "verify", "person-own.json"));
@@ -95,7 +97,7 @@ function moduleContext(
     policy: structuredClone(VECTOR.policy),
     as_of: structuredClone(VECTOR.as_of),
   };
-  if (withDeals) block.deals = structuredClone(VECTOR.deals);
+  if (withDeals) block.deals = structuredClone(deals);
   bundle.extensions["x-standard-history/v0"] = block;
   const ctx = standInContext(bundle, { verify });
   const card = structuredClone(CARD);
@@ -183,6 +185,7 @@ describe("a /6 card on the shaped-input page", () => {
     ]);
     expect(tail("condition-claims")).toEqual([
       "condition_claims/of",
+      "disputes/raised/of",
       "condition_claims/lost",
       "condition_claims/of",
     ]);
@@ -264,5 +267,93 @@ describe("a /6 card on the TS presentation module", () => {
     expect(model.state).toBe("refused");
     expect((model as Json).fails).toContain("denominator");
     expect(await modulePage(ctx)).not.toContain("returns in the window");
+  });
+});
+
+// A card whose every deal was agreed before the window, with returns recorded inside it (SH 15.3: a return counts by its
+// own time): every tally is 0 but `returns`, which the vector's own deals give. Built here from the vector's deals.
+function returnsOnlyInputs(): { card: Json; deals: Json[] } {
+  const deals: Json[] = structuredClone(VECTOR.deals).filter(
+    (d: Json) => d.role === "bought",
+  );
+  for (const d of deals) d.agreed_at = "2025-01-01T00:00:00Z";
+  const start = "2026-07-28T12:00:00Z";
+  const end = VECTOR.as_of.anchor_time as string;
+  const card = structuredClone(CARD);
+  const zero = (v: any): any =>
+    typeof v === "number"
+      ? 0
+      : Array.isArray(v)
+        ? v.map(zero)
+        : v !== null && typeof v === "object"
+          ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, zero(x)]))
+          : v;
+  for (const k of [
+    "in_window",
+    "class_missing",
+    "outcomes",
+    "roles",
+    "happened",
+    "remedied",
+    "not_honoured",
+    "local_times",
+    "shop_preauth",
+    "unpriced",
+    "disputes",
+    "condition_claims",
+    "deliveries",
+    "kind_not_stated",
+  ])
+    card[k] = zero(card[k]);
+  card.bands = [];
+  const t = {
+    of: 0,
+    both: 0,
+    buyer_only: 0,
+    seller_only: 0,
+    used_both: 0,
+    condition_differs: 0,
+  } as Json;
+  for (const d of deals)
+    for (const x of d.returns) {
+      if (x.at !== null && (x.at < start || x.at > end)) continue;
+      t.of += 1;
+      if (x.recorded_by === "both") {
+        t.both += 1;
+        if (x.condition === "used") t.used_both += 1;
+        if (x.condition === "differs") t.condition_differs += 1;
+      } else t[`${x.recorded_by}_only`] += 1;
+    }
+  card.returns = t;
+  return { card, deals };
+}
+
+describe("the /6 card at the edges", () => {
+  const check = (card: Json, deals: Json[] | null = VECTOR.deals) =>
+    checkCard(card, VECTOR.policy, VECTOR.as_of, deals, "standard_history/6");
+
+  it("a window of returns and no counted deal is a standard card, and the page shows the returns", async () => {
+    const { card, deals } = returnsOnlyInputs();
+    expect(card.returns.of).toBeGreaterThan(0);
+    expect(card.in_window.counted).toBe(0);
+    const p = check(card, deals);
+    expect(Object.values(p)).toEqual(Array(6).fill("PASS"));
+    const text = squash(
+      await modulePage(
+        moduleContext(true, (c) => Object.assign(c, card), deals),
+      ),
+    );
+    expect(text).toContain(
+      LINES["returns-used-both"]!.replace(
+        /\d+ of \d+$/u,
+        `${card.returns.used_both} of ${card.returns.of}`,
+      ),
+    );
+  });
+
+  it("a card without disputes.raised.of fails the denominator, and does not throw", () => {
+    const card = structuredClone(CARD);
+    delete card.disputes.raised.of;
+    expect(check(card).denominator).toBe("FAIL");
   });
 });

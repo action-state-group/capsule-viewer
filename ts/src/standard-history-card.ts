@@ -1042,6 +1042,7 @@ function denominator(card: Json, derivation: string): boolean {
   // SH 15.3: a condition claim the holder raised is one of its raised disputes.
   if (
     derivation === DERIVATION_6 &&
+    own(card.disputes.raised, "of") &&
     big(card.condition_claims.of) > big(card.disputes.raised.of)
   )
     return false;

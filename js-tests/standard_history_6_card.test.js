@@ -132,7 +132,7 @@ describe("a /6 card in the page", () => {
     );
     expect(line(host, "returns-used-both")).toBe(`returns both sides recorded as used: ${of(c.returns.used_both, c.returns.of)}`);
     expect(line(host, "returns-condition-differs")).toBe(`returns the two sides recorded in different conditions: ${of(c.returns.condition_differs, c.returns.of)}`);
-    expect(line(host, "condition-claims")).toBe(`condition claims the holder raised, and how many it lost: ${c.condition_claims.of}, ${of(c.condition_claims.lost, c.condition_claims.of)}`);
+    expect(line(host, "condition-claims")).toBe(`condition claims the holder raised, and how many it lost: ${of(c.condition_claims.of, c.disputes.raised.of)}, ${of(c.condition_claims.lost, c.condition_claims.of)}`);
     expect(line(host, "deliveries")).toBe(
       `of the holder's deliveries as a seller: confirmed by the buyer, stated only by the seller, or neither: ${of(c.deliveries.confirmed_by_buyer, c.deliveries.of)}, ${of(c.deliveries.seller_only, c.deliveries.of)}, ${of(c.deliveries.other, c.deliveries.of)}`,
     );
@@ -160,6 +160,33 @@ describe("a /6 card in the page", () => {
     const host = renderAll(l, m);
     expect(line(host, "returns")).toContain(`${first.card.returns.both} of ${first.card.returns.of}`);
     expect(host.L0.querySelectorAll("[data-sh-kind-line]")).toHaveLength(6);
+  });
+  it("a card without disputes.raised.of fails the denominator, and does not throw", () => {
+    const card = clone(first.card);
+    delete card.disputes.raised.of;
+    expect(l.api.checkCard(card, first.policy, first.as_of, first.deals, "standard_history/6").denominator).toBe("FAIL");
+  });
+  it("a window of returns and no counted deal is a standard card, and shows its returns", () => {
+    const deals = clone(first.deals).filter((d) => d.role === "bought");
+    for (const d of deals) d.agreed_at = "2025-01-01T00:00:00Z";
+    const start = "2026-07-28T12:00:00Z", end = first.as_of.anchor_time;
+    const zero = (v) => (typeof v === "number" ? 0 : Array.isArray(v) ? v.map(zero) : v !== null && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, zero(x)])) : v);
+    const card = clone(first.card);
+    for (const k of ["in_window", "class_missing", "outcomes", "roles", "happened", "remedied", "not_honoured", "local_times", "shop_preauth", "unpriced", "disputes", "condition_claims", "deliveries", "kind_not_stated"]) card[k] = zero(card[k]);
+    card.bands = [];
+    const t = { of: 0, both: 0, buyer_only: 0, seller_only: 0, used_both: 0, condition_differs: 0 };
+    for (const d of deals) for (const x of d.returns) {
+      if (x.at !== null && (x.at < start || x.at > end)) continue;
+      t.of += 1;
+      if (x.recorded_by === "both") { t.both += 1; if (x.condition === "used") t.used_both += 1; if (x.condition === "differs") t.condition_differs += 1; } else t[x.recorded_by + "_only"] += 1;
+    }
+    card.returns = t;
+    expect(t.of).toBeGreaterThan(0);
+    const props = { ...l.api.checkCard(clone(card), first.policy, first.as_of, deals, "standard_history/6") };
+    expect(Object.values(props)).toEqual(Array(6).fill("PASS"));
+    const m = modelOf(contextOf({ ...first, deals }, { editCard: (c) => { Object.assign(c, card); } }));
+    expect(m.state).toBe("card");
+    expect(line(renderAll(l, m), "returns")).toContain(`${t.both} of ${t.of}`);
   });
   it("a card with returns that do not partition is refused: none of its counts is drawn", () => {
     const m = modelOf(contextOf(first, { editCard: (c) => { c.returns.both += 1; } }));

@@ -561,7 +561,7 @@
     var counted = big(card.in_window.counted);
     if (["class_missing", "outcomes", "roles", "happened"].some(function (n) { return big(card[n].of) !== counted; })) return false;
     // SH 15.3: a condition claim the holder raised is one of its raised disputes.
-    if (derivation === DERIVATION_6 && big(card.condition_claims.of) > big(card.disputes.raised.of)) return false;
+    if (derivation === DERIVATION_6 && own(card.disputes.raised, "of") && big(card.condition_claims.of) > big(card.disputes.raised.of)) return false;
     if (countsAll(derivation)) {
       // SH 14: every deal in the window is counted, and a shop purchase carries a class, so it is not in class_missing.
       if (big(card.in_window.not_counted) !== 0n || big(card.shop_preauth.of) !== counted || big(card.shop_preauth.count) + big(card.class_missing.count) > counted) return false;
@@ -1265,7 +1265,7 @@
       line("returns", "deals.returns", [of(r.both, r.of), of(r.buyer_only, r.of), of(r.seller_only, r.of)]),
       line("returns-used-both", "deals.returns.used_both", [of(r.used_both, r.of)]),
       line("returns-condition-differs", "deals.returns.condition_differs", [of(r.condition_differs, r.of)]),
-      line("condition-claims", "deals.condition_claims", [String(cc.of), of(cc.lost, cc.of)]),
+      line("condition-claims", "deals.condition_claims", [of(cc.of, c.disputes.raised.of), of(cc.lost, cc.of)]),
       line("deliveries", "deals.deliveries", [of(d.confirmed_by_buyer, d.of), of(d.seller_only, d.of), of(d.other, d.of)]),
       line("kind-not-stated", "deals.kind_not_stated", [of(k.count, k.of)]),
     ];
