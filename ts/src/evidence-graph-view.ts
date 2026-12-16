@@ -128,8 +128,10 @@ import {
 import {
   bodyTraitsOf,
   defaultLayout,
+  layoutNotesOf,
   pairsCalibration,
   planPage,
+  statementOf,
   type FrameTraits,
   type LayoutRegistry,
   type PagePlan,
@@ -2816,6 +2818,8 @@ async function renderVerificationPage(
   reportFrame: FrameTraits = defaultLayout().frame,
   /** The page's own notice, outside the section, names the command that checks the file. */
   noticeNamesCommand = false,
+  /** Which layout drew the page, stated under Technical details (design note section 4.5). */
+  layoutPlan?: PagePlan,
 ): Promise<{
   /** The banner's summary line. */
   readonly line: string;
@@ -3106,6 +3110,7 @@ async function renderVerificationPage(
           model.bundleDigest ?? "uncomputable",
         ],
         ...checkAnchorRows(bundle, w),
+        ...(layoutPlan === undefined ? [] : layoutRow(w, layoutPlan)),
         // The contract the page read requirement tiers from, by its id, version and the SHA-256 of
         // its exact bytes; one it did not read says why.
         ...(check !== undefined
@@ -5344,7 +5349,7 @@ const contractReportModule: PresentationModule<ContractReportModel> = {
     host.setChromeClass(plan.drawn.frame.chrome);
     await renderContractReport(
       built.result,
-      bodyInput(plan.drawn, used, built.result),
+      bodyInput(plan.drawn, used, built.result, layoutNotesOf(plan)),
       built.bundle,
       built.verification,
       { L0: host.L0, L1: host.L1, L2: host.L2, depth: host.depth },
@@ -5856,6 +5861,27 @@ function caseDatingNote(
   registerCaseDays(result, caseDays);
   const model = outcomeModelOf(result, { percentages: false });
   return datingStatement(model.dating, model.totalCount, words);
+}
+
+/** The Technical details row that names the layout, its digest, and what was set aside or did not fit. */
+function layoutRow(
+  w: Words,
+  plan: PagePlan,
+): readonly (readonly [string, string])[] {
+  const said = statementOf(plan);
+  const base = { id: said.layout.layout.id, sha256: said.layout.layout.sha256 };
+  const value =
+    said.kind === "drew"
+      ? w.t("technical.about.layout.value", base)
+      : said.kind === "unfit"
+        ? w.t("technical.about.layout.unfit", base)
+        : w.t("technical.about.layout.set-aside", {
+            ...base,
+            namedId: said.named.layout.id,
+            namedSha256: said.named.layout.sha256,
+            reason: said.reason,
+          });
+  return [[w.t("technical.about.layout"), value]];
 }
 
 /** The plan for the page this render draws, when its chosen module is the contract report; none for any other page. */
@@ -8559,6 +8585,7 @@ async function drawVerifiedContext(
     options.noScript === true,
     plan?.frame ?? choice?.layout.frame ?? defaultLayout().frame,
     dealWithNoReport,
+    plan,
   );
   // The Result's id and judge pins, under Technical details (#1353).
   if (verified && identityNode !== undefined)

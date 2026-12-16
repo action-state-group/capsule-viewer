@@ -166,6 +166,15 @@ export type ContractReportInput = {
   readonly fromPack?: true;
   /** The pack that named the layout carried the internal selectors (contract-report-layouts.ts). */
   readonly internal?: true;
+  /**
+   * What the page says about its layout: the one the pack named was set
+   * aside, and why; or the layout that draws it misses a disclosure and is
+   * drawn as it is (design note section 6.1).
+   */
+  readonly layoutNotes?: readonly (
+    | { readonly kind: "set-aside"; readonly reason: string }
+    | { readonly kind: "missing"; readonly obligation: string }
+  )[];
   /** The Outcomes body's options. */
   readonly options?: OutcomeReportOptions;
   /** The EU body's mapping of the contract. */
@@ -507,6 +516,17 @@ export async function renderContractReport(
   levels.L0.append(style);
   const refused = refusedWordingNotice(w);
   if (refused !== undefined) levels.L0.append(refused);
+  for (const note of input.layoutNotes ?? []) {
+    const p = document.createElement("p");
+    p.className = "tier-note";
+    p.dataset.notice =
+      note.kind === "set-aside" ? "layout-set-aside" : "layout-missing";
+    p.textContent =
+      note.kind === "set-aside"
+        ? w.t("card.layout.set-aside", { reason: note.reason })
+        : w.t("card.layout.missing", { obligation: note.obligation });
+    levels.L0.append(p);
+  }
   // Never blank silently, and never another contract's words (#97).
   const missing =
     declaredOther !== undefined

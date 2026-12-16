@@ -279,6 +279,7 @@ export function bodyInput(
   drawn: ResolvedLayout,
   choice: PackChoice | undefined,
   result: ResultRoot,
+  layoutNotes: NonNullable<ContractReportInput["layoutNotes"]> = [],
 ): ContractReportInput {
   const body = drawn.layout.blocks.find((b) =>
     Object.hasOwn(BODY_DATA, b.name),
@@ -290,5 +291,6 @@ export function bodyInput(
     ...BODY_DATA[body.name]!(choice, result),
     ...(choice === undefined ? {} : { fromPack: true as const }),
     ...(choice?.internal === true ? { internal: true as const } : {}),
+    ...(layoutNotes.length === 0 ? {} : { layoutNotes }),
   } as ContractReportInput;
 }

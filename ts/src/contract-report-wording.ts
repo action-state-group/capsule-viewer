@@ -324,20 +324,6 @@ function isGrouping(value: unknown): value is ContractReportGrouping {
   return value === "lines" || value === "groups" || value === "generic";
 }
 
-/**
- * Per word family, the key of the calendar's line that says a blank Week
- * cell is awaiting its week (capsule-viewer#1225): the EU frame says it in
- * the calibration section's own words. Words are keyed by family until
- * phase 2 moves them onto blocks (design note section 5.3).
- */
-export const CALENDAR_AWAITING_KEY: Readonly<
-  Record<ContractReportGrouping, string>
-> = Object.freeze({
-  lines: "calendar.awaiting",
-  groups: "groups.eu.cal.awaiting",
-  generic: "calendar.awaiting",
-});
-
 export const DEFAULT_PACKS: Readonly<
   Record<ContractReportGrouping, WordingPack>
 > = Object.freeze({
@@ -697,6 +683,12 @@ const earlierWords = (key: string, text: string): boolean =>
   EARLIER_LOCKED_WORDS[key] === text;
 
 export const LOCKED_ENTRIES: ReadonlySet<string> = new Set([
+  // What the page says about which layout drew it and what was set aside
+  // (capsule-viewer#1231): a pack cannot reword it.
+  "technical.about.layout.set-aside",
+  "technical.about.layout.unfit",
+  "card.layout.set-aside",
+  "card.layout.missing",
   // What the page says when the pack's contract text is missing or another
   // contract's (capsule-viewer#97): a pack cannot reword it.
   "groups.pack.no-text",
@@ -1776,9 +1768,9 @@ export interface WordingSource {
 export const DEFAULT_PACK_SHA256: Readonly<
   Record<ContractReportGrouping, string>
 > = Object.freeze({
-  lines: "6e1045338fcb188090ff85896815db5c0f3aa203e7fa743c89095df20b7478ef",
-  groups: "ac9055b1c06e4841e28e0161d811cb4dbee78276ce00e24997f080f601d1fb6c",
-  generic: "1c6b8e482eacbf6842e6e5bc804983bbbd9c52500745dbec38c064118d6f6bf2",
+  lines: "e4e2ce87c1e14c03ee7197ae3a6142cbfe77cf742ac00cbbd96914d0844e91a7",
+  groups: "b153c9362078cb12abcbce23cc6647a2d9c3f3e7a48a81012145de6d08ffec27",
+  generic: "d33d50b34d4a55e504e42702fc38b9bc28158e05107ef5a8af75c0b6db01a4a0",
 });
 
 export interface Words {

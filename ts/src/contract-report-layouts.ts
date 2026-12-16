@@ -547,3 +547,63 @@ export function pairsCalibration(resolved: ResolvedLayout): boolean {
     (b) => bodyTraitsOf(b)?.pairsCalibration === true,
   );
 }
+
+/** A refusal as a reader is told it: the code, and the obligation a missing disclosure names. */
+export function refusalText(refusal: LayoutRefusal): string {
+  return refusal.obligation === undefined
+    ? refusal.code
+    : `${refusal.code} (${refusal.obligation})`;
+}
+
+/**
+ * What the page must say about its layout: which one drew it, which one was
+ * set aside for it and why, or that none fit (section 6.1). Nothing on the
+ * page names a layout as having drawn it when it did not.
+ */
+export type LayoutStatement =
+  | { readonly kind: "drew"; readonly layout: ResolvedLayout }
+  | {
+      readonly kind: "set-aside";
+      readonly layout: ResolvedLayout;
+      readonly named: ResolvedLayout;
+      readonly reason: string;
+    }
+  | { readonly kind: "unfit"; readonly layout: ResolvedLayout };
+
+/** The notices a page draws for its layout: the pack's layout set aside, and a disclosure the drawn layout misses. */
+export function layoutNotesOf(
+  plan: PagePlan,
+): NonNullable<
+  | { kind: "set-aside"; reason: string }
+  | { kind: "missing"; obligation: string }
+>[] {
+  const { outcome } = plan;
+  const notes: (
+    | { kind: "set-aside"; reason: string }
+    | { kind: "missing"; obligation: string }
+  )[] = [];
+  if (outcome.refusedFrom !== undefined)
+    notes.push({
+      kind: "set-aside",
+      reason: refusalText(outcome.refusedFrom.refusal),
+    });
+  if (outcome.kind === "layout" && outcome.missing !== undefined)
+    notes.push({
+      kind: "missing",
+      obligation: outcome.missing.obligation ?? outcome.missing.code,
+    });
+  return notes;
+}
+
+export function statementOf(plan: PagePlan): LayoutStatement {
+  const { outcome } = plan;
+  if (outcome.kind === "bare") return { kind: "unfit", layout: outcome.unfit };
+  if (outcome.refusedFrom === undefined)
+    return { kind: "drew", layout: outcome.layout };
+  return {
+    kind: "set-aside",
+    layout: outcome.layout,
+    named: outcome.refusedFrom.layout,
+    reason: refusalText(outcome.refusedFrom.refusal),
+  };
+}

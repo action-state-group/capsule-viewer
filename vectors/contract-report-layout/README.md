@@ -47,7 +47,8 @@ layout, and these vectors are not a public contract yet.
 ## Order of the checks
 
 A document is refused with the first of these that applies: not JSON (also a
-non-object, invalid UTF-8, trailing text, nesting deeper than 32); the first
+non-object, trailing text, nesting deeper than 32, and, in the Go checker only,
+invalid UTF-8: the TS port takes an already decoded string); the first
 duplicate member in document order; the document's own members (an unknown
 member, then a missing or mistyped one, `layout_version`, `id`, the reserved
 prefix, `blocks_api`, `frame`); each level in the order `L0open`, `L0`, `L1`,

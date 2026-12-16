@@ -1,0 +1,217 @@
+// SPDX-License-Identifier: BSD-3-Clause
+// @vitest-environment jsdom
+
+// Design note contract-report-custom-layouts.md section 8, cases 1, 2, 6, 13
+// and 16 on drawn pages: the built-in layouts are ordinary documents; a
+// renamed copy of one draws the same page through the internal registry; a
+// layout that cannot draw the Result falls back to the default pack's.
+import { createHash } from "node:crypto";
+import { expect, it, describe } from "vitest";
+import { renderEvidenceGraph } from "./helpers/eu-pack.js";
+import { CASES, inlinePack, sealed } from "./helpers/contract-report-cases.js";
+import { FIXED_TRUST } from "./helpers/contract-report-page-vectors.js";
+import { unmarkHtml } from "./helpers/unmark-html.js";
+import { BUILTIN_LAYOUTS } from "../src/layouts/builtin.js";
+import {
+  checkLayout,
+  checkLayoutForResult,
+  INTERNAL_CATALOG,
+} from "../src/contract-report-layout.js";
+import {
+  layoutRegistry,
+  type LayoutRegistry,
+} from "../src/contract-report-layouts.js";
+
+const sha = (t: string): string => createHash("sha256").update(t).digest("hex");
+
+function renamed(
+  index: number,
+  id: string,
+): { document: string; sha256: string } {
+  const document = BUILTIN_LAYOUTS[index]!.text.replace(
+    /"id": "[^"]+"/u,
+    `"id": "${id}"`,
+  );
+  return { document, sha256: sha(document) };
+}
+
+function registryOf(
+  ...docs: { document: string; sha256: string }[]
+): LayoutRegistry {
+  const made = layoutRegistry(docs);
+  if (!("registry" in made)) throw new Error(JSON.stringify(made.refusal));
+  return made.registry;
+}
+
+async function page(
+  name: string,
+  wording: Record<string, string> | undefined,
+  layoutRegistryOption?: LayoutRegistry,
+  layoutSelector?: { id: string; sha256: string },
+): Promise<HTMLElement> {
+  const c = CASES.find((x) => x.name === name)!;
+  const root = document.createElement("main");
+  await renderEvidenceGraph(await sealed(c), root, undefined, {
+    trust: FIXED_TRUST,
+    ...(wording === undefined ? {} : { wording: inlinePack(wording) }),
+    ...(layoutSelector === undefined ? {} : { layoutSelector }),
+    ...(layoutRegistryOption === undefined
+      ? {}
+      : { layoutRegistry: layoutRegistryOption }),
+  });
+  return root;
+}
+
+/** The page's card without the Technical details row that names the layout. */
+function bodyOf(root: HTMLElement): string {
+  return unmarkHtml(root.innerHTML)
+    .replace(/<dt[^>]*>Layout<\/dt>\s*<dd[^>]*>.*?<\/dd>/gsu, "")
+    .replace(/aac\.contract-report\.[a-z-]+\/v1|test\.renamed\/v1/gu, "ID")
+    .replace(/[0-9a-f]{64}/gu, (d) => (d.length === 64 ? "H" : d));
+}
+
+describe("case 2: a renamed built-in draws the same page", () => {
+  it("outcomes", async () => {
+    const r = renamed(0, "test.renamed/v1");
+    const base = await page("outcome", { "layout.grouping": "lines" });
+    const moved = await page(
+      "outcome",
+      { "layout.id": "test.renamed/v1", "layout.sha256": r.sha256 },
+      registryOf(r),
+    );
+    expect(moved.querySelector('[data-wording="refused"]')).toBeNull();
+    expect(bodyOf(moved)).toBe(bodyOf(base));
+  });
+  it("eu-ai-act", async () => {
+    const r = renamed(1, "test.renamed/v1");
+    const base = await page("eu", undefined);
+    const moved = await page("eu", undefined, registryOf(r), {
+      id: "test.renamed/v1",
+      sha256: r.sha256,
+    });
+    expect(moved.querySelector('[data-wording="refused"]')).toBeNull();
+    expect(moved.textContent).toContain("test.renamed/v1");
+    expect(bodyOf(moved)).toBe(bodyOf(base));
+  });
+  it("generic", async () => {
+    const r = renamed(2, "test.renamed/v1");
+    const base = await page("generic", { "layout.grouping": "generic" });
+    const moved = await page(
+      "generic",
+      { "layout.id": "test.renamed/v1", "layout.sha256": r.sha256 },
+      registryOf(r),
+    );
+    expect(bodyOf(moved)).toBe(bodyOf(base));
+  });
+});
+
+describe("case 13: a host pack cannot carry layout.id or layout.sha256", () => {
+  it("is refused with the shipped registry", async () => {
+    const root = await page("outcome", {
+      "layout.id": "aac.contract-report.outcomes/v1",
+      "layout.sha256": BUILTIN_LAYOUTS[0]!.sha256,
+    });
+    // refused as a whole: the page draws as it does with no pack
+    expect(root.querySelector('[data-wording="refused"]')).not.toBeNull();
+  });
+});
+
+describe("case 6: a layout that cannot draw the Result", () => {
+  it("a built-in that does not fit draws the generic Result page with the notice", async () => {
+    const root = await page("generic", { "layout.grouping": "lines" });
+    expect(root.querySelector('[data-notice="card-unfit"]')).not.toBeNull();
+    expect(root.querySelector('[data-region="L1"]')).not.toBeNull();
+  });
+  it("a host-style layout that does not fit falls back to the default pack's layout and says so", async () => {
+    const r = renamed(0, "test.renamed/v1");
+    const root = await page(
+      "generic",
+      { "layout.id": "test.renamed/v1", "layout.sha256": r.sha256 },
+      registryOf(r),
+    );
+    const note = root.querySelector('[data-notice="layout-set-aside"]');
+    expect(note?.textContent).toContain("layout-no-home");
+    // the host pack's words are dropped as a whole; the page reads the default pack's
+    expect(root.textContent).toContain("test.renamed/v1");
+    expect(root.textContent).toContain("aac.contract-report.generic/v1");
+    expect(root.querySelector('[data-notice="card-unfit"]')).toBeNull();
+  });
+  it("the same host-style layout draws the Result it fits", async () => {
+    const r = renamed(2, "test.renamed/v1");
+    const root = await page(
+      "generic",
+      { "layout.id": "test.renamed/v1", "layout.sha256": r.sha256 },
+      registryOf(r),
+    );
+    expect(root.querySelector('[data-notice="layout-set-aside"]')).toBeNull();
+    expect(root.textContent).toContain("test.renamed/v1");
+  });
+});
+
+describe("case 13: legacy packs", () => {
+  it("a pack with no layout entry draws the default pack's layout", async () => {
+    const root = await page("my-rules", { "report.title": "My Rules" });
+    expect(root.querySelector('[data-wording="refused"]')).toBeNull();
+    expect(root.textContent).toContain("aac.contract-report.generic/v1");
+  });
+  it("a layout.grouping-only pack draws the built-in it migrates to", async () => {
+    const root = await page("outcome", { "layout.grouping": "lines" });
+    expect(root.textContent).toContain("aac.contract-report.outcomes/v1");
+  });
+  it("layout.grouping beside layout.id is refused", async () => {
+    const r = renamed(0, "test.renamed/v1");
+    const root = await page(
+      "outcome",
+      {
+        "layout.grouping": "lines",
+        "layout.id": "test.renamed/v1",
+        "layout.sha256": r.sha256,
+      },
+      registryOf(r),
+    );
+    expect(root.textContent).not.toContain("test.renamed/v1");
+  });
+});
+
+describe("case 16: each built-in against its fixtures, per triggered obligation", () => {
+  const OBLIGATIONS = [
+    "provenance",
+    "judge.named",
+    "judge.placeholder",
+    "checks.human",
+    "readiness",
+    "run.what-ran",
+  ];
+  for (const [i, name] of ["outcomes", "eu-ai-act", "generic"].entries())
+    it(`${name} satisfies every obligation any Result can trigger`, () => {
+      const checked = checkLayout(BUILTIN_LAYOUTS[i]!.text, INTERNAL_CATALOG, {
+        shipped: true,
+      });
+      if ("refusal" in checked) throw new Error(checked.refusal.code);
+      for (const caseSet of [false, true])
+        expect(
+          checkLayoutForResult(
+            checked.layout,
+            INTERNAL_CATALOG,
+            { caseSet },
+            OBLIGATIONS,
+          ),
+          `${name} caseSet=${caseSet}`,
+        ).toBeUndefined();
+    });
+  for (const c of CASES)
+    if (["outcome-report", "compliance", "contract-report"].includes(c.page))
+      it(`${c.name}: the page is drawn by its layout, nothing missing or set aside`, async () => {
+        const root = await page(
+          c.name,
+          c.layer === undefined ? undefined : c.layer,
+        );
+        expect(root.querySelector('[data-notice="layout-missing"]')).toBeNull();
+        expect(
+          root.querySelector('[data-notice="layout-set-aside"]'),
+        ).toBeNull();
+        expect(root.textContent).toMatch(
+          /aac\.contract-report\.[a-z-]+\/v1 ·/u,
+        );
+      });
+});
