@@ -133,7 +133,6 @@ import {
   planPage,
   statementOf,
   type FrameTraits,
-  type LayoutRegistry,
   type PagePlan,
 } from "./contract-report-layouts.js";
 import { copyTime, type TrustOptions } from "./report-trust.js";
@@ -5253,8 +5252,6 @@ type WordedHost = PresentationHost & {
   readonly views?: PageViews;
   /** Which layout draws the page, decided once for it (contract-report-layouts.ts `planPage`). */
   readonly plan?: PagePlan;
-  /** The documents a layout may name; only a test hands one (internal in phase 1). */
-  readonly layoutRegistry?: LayoutRegistry;
 };
 
 /**
@@ -5318,11 +5315,7 @@ const contractReportModule: PresentationModule<ContractReportModel> = {
   },
   render: async (built, host) => {
     const worded = host as WordedHost;
-    const choice = await packChoice(
-      worded.wording,
-      built.bundle,
-      worded.layoutRegistry,
-    );
+    const choice = await packChoice(worded.wording, built.bundle);
     // Decided once per page by the core (`worded.plan`); a host that did not
     // hand one decides here, from the same function.
     const plan =
@@ -5639,13 +5632,6 @@ export interface RenderEvidenceGraphOptions {
    * use the core's own labels and do not read it.
    */
   readonly wording?: WordingPackInput;
-  /**
-   * The documents a contract-report layout may name beyond the viewer's own.
-   * Internal: no host pack may name a layout in phase 1
-   * (capsule-viewer#1231), so only the module's tests hand one.
-   * @internal
-   */
-  readonly layoutRegistry?: LayoutRegistry;
   /**
    * For the line under a report's trust statement and Technical details:
    * when the checks ran (`checkedAt`; the runtime stamps the time of this
@@ -7392,11 +7378,7 @@ async function drawVerifiedContext(
   // module reads capsulectl's passing report (resolution and its model).
   const context = checkedContext;
   // The host pack that selects a contract report's layout, when there is one.
-  const choice = await packChoice(
-    options.wording,
-    context.bundle,
-    options.layoutRegistry,
-  );
+  const choice = await packChoice(options.wording, context.bundle);
   // Which layout draws the page, decided once the Result is read (below).
   let plan: PagePlan | undefined;
   /** The key prefix of the page's words: the layout's frame, or the default pack's. */
@@ -8281,9 +8263,6 @@ async function drawVerifiedContext(
       depth,
       ...(options.wording === undefined ? {} : { wording: options.wording }),
       ...(plan === undefined ? {} : { plan }),
-      ...(options.layoutRegistry === undefined
-        ? {}
-        : { layoutRegistry: options.layoutRegistry }),
       ...(guestRun ? { guestRun } : {}),
       trust: {
         ...options.trust,

@@ -287,7 +287,12 @@ class JReader {
       if (c === '"') {
         this.pos++;
         try {
-          return JSON.parse(this.s.slice(start, this.pos)) as string;
+          // A lone surrogate escape decodes to U+FFFD, as Go's json does, so
+          // two such keys are the one duplicate member in both checkers.
+          return (JSON.parse(this.s.slice(start, this.pos)) as string).replace(
+            /[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/gu,
+            "\ufffd",
+          );
         } catch {
           return undefined;
         }

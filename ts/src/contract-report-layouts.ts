@@ -36,7 +36,6 @@ import type { ContractReportGrouping } from "./contract-report-wording.js";
 import { GENERIC_FRAME } from "./generic-report-view.js";
 import { BUILTIN_LAYOUTS } from "./layouts/builtin.js";
 import { LINES_FRAME } from "./outcome-report-view.js";
-import { judgedCounted } from "./report-provenance.js";
 
 /**
  * A page frame (section 3): the wrapper and scoped stylesheet the module's
@@ -307,6 +306,24 @@ export interface LayoutRegistry {
 
 export const SHIPPED_REGISTRY: LayoutRegistry = { byId: SHIPPED };
 
+let carriedRegistry: LayoutRegistry | undefined;
+
+/**
+ * The documents beyond the shipped ones a page may name. Phase 1 keeps the
+ * catalog internal (capsule-viewer#1231): no render option reaches this, a
+ * test installs a registry here and clears it, and nothing the package
+ * exports for a host calls it.
+ */
+export function setCarriedLayoutRegistry(
+  registry: LayoutRegistry | undefined,
+): void {
+  carriedRegistry = registry;
+}
+
+export function carriedLayoutRegistry(): LayoutRegistry | undefined {
+  return carriedRegistry;
+}
+
 /**
  * The shipped documents plus carried ones. Two documents with one `id` refuse
  * the registry, naming both, never first-wins (design note 6.1 step 2); a
@@ -384,14 +401,17 @@ export function selectLayout(
 /**
  * The disclosure obligations this Result triggers (section 3), read from the
  * Result alone: who produced, judged and witnessed (always); who judged, and
- * who checked the judge, when it has judged claims; the readiness section
- * when a claim is not yet in force. The mock and stand-in judge mark is the
- * core strip's on every page, so no layout can omit it, and what ran is met
- * by the proofs a body draws; neither is asked of a layout's blocks here.
+ * who checked the judge, when it has a judged claim (counted or not yet in
+ * force); the readiness section when a claim is not yet in force. The mock
+ * and stand-in judge mark is the core strip's on every page, so no layout
+ * can omit it. `run.what-ran` is met by what every body draws (the
+ * contract, the judge pin digest the trust section names, and the re-check
+ * command under Technical details), so a layout is not asked for it.
  */
 export function triggeredObligations(result: ResultRoot): readonly string[] {
   const out = ["provenance"];
-  if (judgedCounted(result).length > 0) out.push("judge.named", "checks.human");
+  if (result.claims.some((c) => c.tier === "judged"))
+    out.push("judge.named", "checks.human");
   if (result.claims.some((c) => c.later === true)) out.push("readiness");
   return out;
 }

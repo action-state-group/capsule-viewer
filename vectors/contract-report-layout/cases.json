@@ -427,6 +427,21 @@
     }
   },
   {
+    "name": "neg-duplicate-member-lone-surrogates",
+    "note": "two keys that are lone surrogate escapes both decode to U+FFFD: a duplicate",
+    "catalog": "test",
+    "document": "{\n  \"layout_version\": \"contract-report-layout/v1\",\n  \"id\": \"org.example.audit-report/v1\",\n  \"blocks_api\": \"test.blocks/v1\",\n  \"frame\": \"generic\",\n  \"\\ud800\": 0,\n  \"\\ud801\": 1,\n  \"levels\": {\n    \"L0open\": [\n      {\n        \"block\": \"headline.counts\",\n        \"style\": \"sentence\"\n      }\n    ],\n    \"L1\": [\n      {\n        \"block\": \"rows\",\n        \"group_by\": [\n          \"contract_ref\",\n          \"requirement_prefix\"\n        ]\n      },\n      {\n        \"block\": \"trust\"\n      },\n      {\n        \"block\": \"human-checks\"\n      }\n    ],\n    \"L2\": [\n      {\n        \"block\": \"proofs.what-ran\"\n      }\n    ]\n  },\n  \"views\": {\n    \"day\": {\n      \"block\": \"day.calendar\"\n    },\n    \"contact\": {\n      \"block\": \"contact.counterparty\"\n    }\n  }\n}\n",
+    "refusal": {
+      "code": "layout-duplicate-member",
+      "pointer": "/�"
+    },
+    "base": "pos-full",
+    "expect": {
+      "code": "layout-duplicate-member",
+      "pointer": "/�"
+    }
+  },
+  {
     "name": "neg-duplicate-member-in-block",
     "note": "a duplicate inside a block entry",
     "catalog": "test",

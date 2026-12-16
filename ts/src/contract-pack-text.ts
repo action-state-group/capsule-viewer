@@ -25,9 +25,9 @@ import {
   type WordingPack,
 } from "./contract-report-wording.js";
 import {
+  carriedLayoutRegistry,
   selectLayout,
   SHIPPED_REGISTRY,
-  type LayoutRegistry,
   type ResolvedLayout,
 } from "./contract-report-layouts.js";
 import type { WordingPackInput } from "./presentation-fragment.js";
@@ -62,14 +62,14 @@ export function declaredGrouping(
  * a pack of page words only (an audience pack) leaves that block's page as it
  * is until the block's reader goes.
  *
- * `registry` is the documents a layout may name; only a test passes one of
- * its own, and then a pack may carry `layout.id` and `layout.sha256`.
+ * Only a test installs a carried registry (`setCarriedLayoutRegistry`), and
+ * then a pack may carry `layout.id` and `layout.sha256`.
  */
 export async function packChoice(
   wording: WordingPackInput | undefined,
   bundle: unknown,
-  registry?: LayoutRegistry,
 ): Promise<PackChoice | undefined> {
+  const registry = carriedLayoutRegistry();
   // Only a bundle that opted into contract-report/v1, as the registry reads
   // it, reaches the module a pack can take over.
   if (wording === undefined || !readContractReport(bundle)) return undefined;

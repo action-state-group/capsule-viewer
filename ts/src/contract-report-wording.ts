@@ -685,6 +685,8 @@ const earlierWords = (key: string, text: string): boolean =>
 export const LOCKED_ENTRIES: ReadonlySet<string> = new Set([
   // What the page says about which layout drew it and what was set aside
   // (capsule-viewer#1231): a pack cannot reword it.
+  "technical.about.layout",
+  "technical.about.layout.value",
   "technical.about.layout.set-aside",
   "technical.about.layout.unfit",
   "card.layout.set-aside",

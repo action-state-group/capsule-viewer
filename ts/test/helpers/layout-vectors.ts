@@ -272,6 +272,16 @@ export function layoutVectors(): readonly LayoutVector[] {
       ok,
     ),
     t(
+      "neg-duplicate-member-lone-surrogates",
+      "two keys that are lone surrogate escapes both decode to U+FFFD: a duplicate",
+      doc().replace(
+        '"frame": "generic",',
+        '"frame": "generic",\n  "\\ud800": 0,\n  "\\ud801": 1,',
+      ),
+      { code: "layout-duplicate-member", pointer: "/\ufffd" },
+      ok,
+    ),
+    t(
       "neg-duplicate-member-in-block",
       "a duplicate inside a block entry",
       doc().replace('"block": "trust"', '"block": "trust", "block": "trust"'),

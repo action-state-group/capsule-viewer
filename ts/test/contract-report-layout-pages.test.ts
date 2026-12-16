@@ -18,6 +18,7 @@ import {
   INTERNAL_CATALOG,
 } from "../src/contract-report-layout.js";
 import {
+  setCarriedLayoutRegistry,
   layoutRegistry,
   type LayoutRegistry,
 } from "../src/contract-report-layouts.js";
@@ -51,14 +52,16 @@ async function page(
 ): Promise<HTMLElement> {
   const c = CASES.find((x) => x.name === name)!;
   const root = document.createElement("main");
-  await renderEvidenceGraph(await sealed(c), root, undefined, {
-    trust: FIXED_TRUST,
-    ...(wording === undefined ? {} : { wording: inlinePack(wording) }),
-    ...(layoutSelector === undefined ? {} : { layoutSelector }),
-    ...(layoutRegistryOption === undefined
-      ? {}
-      : { layoutRegistry: layoutRegistryOption }),
-  });
+  setCarriedLayoutRegistry(layoutRegistryOption);
+  try {
+    await renderEvidenceGraph(await sealed(c), root, undefined, {
+      trust: FIXED_TRUST,
+      ...(wording === undefined ? {} : { wording: inlinePack(wording) }),
+      ...(layoutSelector === undefined ? {} : { layoutSelector }),
+    });
+  } finally {
+    setCarriedLayoutRegistry(undefined);
+  }
   return root;
 }
 
@@ -214,4 +217,30 @@ describe("case 16: each built-in against its fixtures, per triggered obligation"
           /aac\.contract-report\.[a-z-]+\/v1 ·/u,
         );
       });
+});
+
+describe("review round 1", () => {
+  it("a render option cannot hand a page a registry: layout.id stays refused", async () => {
+    const r = renamed(2, "test.renamed/v1");
+    const root = document.createElement("main");
+    const c = CASES.find((x) => x.name === "generic")!;
+    await renderEvidenceGraph(await sealed(c), root, undefined, {
+      trust: FIXED_TRUST,
+      layoutRegistry: registryOf(r),
+      wording: inlinePack({
+        "layout.id": "test.renamed/v1",
+        "layout.sha256": r.sha256,
+      }),
+    });
+    expect(root.querySelector('[data-wording="refused"]')).not.toBeNull();
+    expect(root.textContent).not.toContain("test.renamed/v1");
+  });
+  it("a pack cannot reword the layout statement", async () => {
+    const root = await page("generic", {
+      "layout.grouping": "generic",
+      "technical.about.layout.value": "Rejected {id} · {sha256}",
+    });
+    expect(root.querySelector('[data-wording="refused"]')).not.toBeNull();
+    expect(root.textContent).not.toContain("Rejected");
+  });
 });
