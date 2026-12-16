@@ -141,6 +141,15 @@ describe("a report page carries its bundle and reads only that", () => {
     expect(banner).toBe("incomplete");
   });
 
+  it("calls no network, storage or worker API drawing a bundle whose checkpoint is not signed, and reads incomplete", async () => {
+    const rt = await runtime();
+    const unsigned = bundle() as { checkpoint: { cose?: string } };
+    delete unsigned.checkpoint.cose;
+    const { calls, banner } = await drawn(await htmlPage(rt, unsigned));
+    expect(calls).toEqual([]);
+    expect(banner).toBe("incomplete");
+  });
+
   it("the page names no outward resource: no src, link, import or url() in its markup or styles", async () => {
     const rt = await runtime();
     const page = await htmlPage(rt, bundle());

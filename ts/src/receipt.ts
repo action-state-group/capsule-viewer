@@ -34,6 +34,7 @@ import {
   rememberCandidateKeys,
   snapshotCandidateKeys,
 } from "./candidate-keys.js";
+import { bundleVerified } from "@action-state-group/agent-action-capsule";
 import { renderReceiptTechnicalDetails } from "./evidence-graph-view.js";
 import { paymentPreimageCheck } from "./payment-preimage.js";
 import {
@@ -211,10 +212,15 @@ function claimsOrderOnly(context: VerifiedBundleContext): boolean {
     checkpoint.findings.every(
       (f) => f === "checkpoint_claims_not_deterministic",
     ) &&
+    // A failed claim about the content comes first: a record or producer signature, the graph, a disclosure that does not
+    // match its record. Interval coverage and membership fail with the checkpoint here (its certificate cannot be read), so
+    // they are not among them.
     !claims.some(
       (c) =>
         c.status === "fail" &&
-        (c.name === "records" || c.name === "signatures"),
+        ["records", "signatures", "graph_closure", "disclosures"].includes(
+          c.name,
+        ),
     )
   );
 }
@@ -329,7 +335,12 @@ async function resolved(
   if ("kind" in found) return { result: found };
   let checked = found;
   let passing: VerifierReading | null = null;
-  if (verifierReport !== undefined) {
+  // capsulectl's report is relied on only for a bundle whose own checks all passed, as the page does (evidence-graph-view.ts
+  // drawVerifiedContext): a bundle with an unchecked checkpoint is shown as the page's own incomplete finding.
+  if (
+    verifierReport !== undefined &&
+    bundleVerified(checked.context.verification)
+  ) {
     const reading = await verifierReportReading(
       checked.context,
       verifierReport,

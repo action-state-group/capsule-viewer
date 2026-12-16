@@ -44,6 +44,19 @@ describe.each(["two-node-provider", "two-node-requester"])("%s", (name) => {
     expect(JSON.stringify(result)).not.toMatch(/tampered|malformed/iu);
   });
 
+  it("says nothing of an unchanged content when a disclosure does not match its record", async () => {
+    const bundle = JSON.parse(vector(name)) as {
+      records: { capsule_id: string }[];
+      disclosures?: Record<string, unknown>;
+    };
+    bundle.disclosures = {
+      ...bundle.disclosures,
+      [bundle.records[0]!.capsule_id]: { agent_input: { changed: true } },
+    };
+    const result = await checkReceipt(JSON.stringify(bundle));
+    expect(JSON.stringify(result)).not.toContain("Nothing here shows");
+  });
+
   it("says nothing of an unchanged content when a record's signature also failed", async () => {
     const bundle = JSON.parse(vector(name)) as {
       records: { signature?: string }[];
