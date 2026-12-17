@@ -118,8 +118,11 @@ cd "$work"
 for name in buyer-keep buyer-counterparty seller-keep seller-counterparty seller-paid-keep; do
   party_dir="${name%%-*}"
   [[ $name == seller-paid-* ]] && party_dir=seller_paid
-  jq -S . "$work/$party_dir/$name.json" >"$out/main-$name.bundle.json"
+  # The paid seller's copy says a line the frozen Python twin does not, so it stays out of the twin's fixtures.
+  dest="$out"
+  [[ $name == seller-paid-* ]] && dest="$out/../seller-money" && mkdir -p "$dest"
+  jq -S . "$work/$party_dir/$name.json" >"$dest/main-$name.bundle.json"
   # Verify the file as written, so the report is for exactly those bytes.
-  capsulectl verify --bundle "$out/main-$name.bundle.json" | jq -S . >"$out/main-$name.verify.json"
-  echo "main-$name: $(jq -r .verdict "$out/main-$name.verify.json") $(jq -c '.extensions | keys' "$out/main-$name.bundle.json")"
+  capsulectl verify --bundle "$dest/main-$name.bundle.json" | jq -S . >"$dest/main-$name.verify.json"
+  echo "main-$name: $(jq -r .verdict "$dest/main-$name.verify.json") $(jq -c '.extensions | keys' "$dest/main-$name.bundle.json")"
 done

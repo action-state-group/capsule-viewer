@@ -218,7 +218,9 @@ describe("real copies capsulectl cut, in jsdom", () => {
 
   it("says a sealed report's money line as the seller's statement where no payment is recorded (#1581)", async () => {
     const { lib, module } = threeScripts().find((x) => x.kind === "seller");
-    const context = standInContext(readBundle("main-seller-paid-keep"), { verify: readVerify("main-seller-paid-keep") });
+    // Kept beside, not among, the receipt fixtures: the frozen Python twin, which those are compared with, has no such line.
+    const read = (kind) => JSON.parse(readFileSync(join(ROOT, "tests", "testdata", "seller-money", `main-seller-paid-keep.${kind}.json`), "utf8"));
+    const context = standInContext(read("bundle"), { verify: read("verify") });
     expect(await module.canRender(context)).toBe(true);
     const root = lib.document.createElement("div");
     lib.document.body.appendChild(root);
