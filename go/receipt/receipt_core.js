@@ -4813,17 +4813,24 @@
       { label: w("seller.l0.amount"), value: this.part(model.amount) },
       { label: w("l0.state"), value: state },
     ]);
-    var payment = d.el("p", { "data-seller-line": "payment" }, [w("seller.l0.payment"), ": ", this.sellerPayment(model.receipt.settlement)]);
+    var payment = d.el("p", { "data-seller-line": "payment" }, [w("seller.l0.payment"), ": ", this.sellerPayment(model.receipt)]);
     var handover = d.el("p", { "data-seller-line": "handover" }, [
       w("seller.l0.handover"), ": ", d.el("span", { "data-handover": model.handover.state }, [this.handoverText(model.handover)]),
     ]);
     return [grid, payment, handover];
   };
-  // The seller headline's payment value: "not recorded in this copy" unless
-  // the copy's settlement line rests on a settled leg (settlementOf), whose
-  // state it then follows.
-  P.sellerPayment = function (line) {
-    return settledLine(line) ? w("seller.payment.settled." + line.state) : w("seller.payment.not_recorded");
+  // The seller headline's payment value: the state of a settled leg where the copy's settlement line rests on one
+  // (settlementOf); else the report's money line, said as the seller's statement (#1581); else "not recorded in this copy".
+  P.sellerPayment = function (r) {
+    var line = r.settlement;
+    if (settledLine(line)) return w("seller.payment.settled." + line.state);
+    var money = this.sellerMoney(r);
+    return money !== null ? w("seller.payment.stated", { money: money }) : w("seller.payment.not_recorded");
+  };
+  // The report's money.text: the producer's sealed words, which this page checks nothing of; null when the report has none.
+  P.sellerMoney = function (r) {
+    var report = r.report;
+    return report.money ? VS(report.money, report.sources && report.sources.money) : null;
   };
   P.sellerNotes = function (model) {
     var audience = model.receipt.report.audience;
@@ -4861,7 +4868,14 @@
     out.push(kit.section(w("seller.section.offers"), [this.offers(model), this.sectionSteps(r, "proposed")]));
     out.push(kit.section(w(this.audienceKey("seller.section.accepted", model)), [this.acceptances(model), this.sectionSteps(r, "approved")]));
 
-    var payment = [this.note(w(settledLine(r.settlement) ? "seller.payment.recorded" : "seller.payment.none"), { "data-seller": "payment" })];
+    var stated = this.sellerMoney(r);
+    var payment = [];
+    if (settledLine(r.settlement)) payment.push(this.note(w("seller.payment.recorded"), { "data-seller": "payment" }));
+    else if (stated === null) payment.push(this.note(w("seller.payment.none"), { "data-seller": "payment" }));
+    if (stated !== null) {
+      payment.push(this.note(w("seller.payment.statement", { money: stated }), { "data-seller": "payment-statement", "data-sealed-text": "money" }));
+      if (!settledLine(r.settlement)) payment.push(this.note(w("seller.payment.evidence"), { "data-seller": "payment" }));
+    }
     model.evidence.forEach(function (e) {
       if (e.disclosure === "disclosed") {
         var verified = WW(e.verified ? "seller.evidence.verified" : "seller.evidence.unverified", {}, e.sources && e.sources.verified);
