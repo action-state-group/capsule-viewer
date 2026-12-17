@@ -2816,3 +2816,13 @@ it.each([
     root.querySelector('[data-line="not-applicable"]')?.textContent ?? null,
   ).toBe(text);
 });
+
+it("numbers the technical details sections in order, with none skipped (#1454 D3)", async () => {
+  const { bundle } = await sealedOutcomeReportBundle();
+  const root = await render(bundle);
+  const numbers = [...root.querySelectorAll(".td-h .td-n")].map((n) =>
+    Number(n.textContent),
+  );
+  expect(numbers.length).toBeGreaterThan(1);
+  expect(numbers).toEqual(numbers.map((_, i) => i + 1));
+});
