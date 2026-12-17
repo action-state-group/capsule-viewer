@@ -43,6 +43,8 @@ describe("the payer's billed token count", () => {
     ["another phase", (b, block) => { block.phase = "settled"; }],
     ["another source", (b, block) => { block.usage_source = "estimated"; }],
     ["a count that is no whole number", (b, block) => { block.completion_tokens = -1; }],
+    ["a record that moves an amount", (b, block) => { block.amount_msat = 1; }],
+    ["a record that states no amount", (b, block) => { delete block.amount_msat; }],
   ])("takes no figure from %s", async (_name, edit) => {
     expect(await card(edit)).toEqual(["not checked here"]);
   });
