@@ -19,6 +19,7 @@ import {
   type ResultRoot,
 } from "@action-state-group/agent-action-capsule";
 import type { Words } from "./contract-report-wording.js";
+import { sourced, sourcedList } from "./report-marks.js";
 
 function element(tag: string, text?: string): HTMLElement {
   const node = document.createElement(tag);
@@ -151,7 +152,30 @@ export function renderHumanChecks(
       section.append(note);
       continue;
     }
+    // A figure the summary states, marked with where it states it (#533).
+    const stated = (
+      clauseRef: string,
+      field: "agreement" | "drift",
+      part: "k" | "n",
+      value: number,
+    ): string => {
+      const at = reading.summary?.clauses.findIndex(
+        (c) => c.clauseRef === clauseRef,
+      );
+      return at === undefined || at < 0
+        ? String(value)
+        : sourced(
+            w,
+            `bundle:/disclosures/${reading.summaryDigest}/agent_input/clauses/${at}/${field}/${part}`,
+            String(value),
+          );
+    };
     for (const clause of reading.clauses) {
+      const raters = new Map(
+        reading.ratings
+          .filter((r) => r.judged?.requirementRef === clause.clauseRef)
+          .map((r) => [r.rating.raterRef, r.digest]),
+      );
       const tr = document.createElement("tr");
       tr.dataset.clause = clause.clauseRef;
       tr.dataset.k = String(clause.agreement.k);
@@ -166,13 +190,19 @@ export function renderHumanChecks(
           el(
             "td",
             "",
-            [
-              ...new Set(
-                reading.ratings
-                  .filter((r) => r.judged?.requirementRef === clause.clauseRef)
-                  .map((r) => r.rating.raterRef),
-              ),
-            ].join(", ") || "\u2013",
+            raters.size === 0
+              ? "\u2013"
+              : sourcedList(
+                  w,
+                  [...raters].map(([ref, digest]) =>
+                    sourced(
+                      w,
+                      `bundle:/disclosures/${digest}/agent_input/rater_ref`,
+                      ref,
+                    ),
+                  ),
+                  ", ",
+                ),
           ),
           "front.cal.col.rater",
         ),
@@ -183,8 +213,18 @@ export function renderHumanChecks(
             clause.agreement.n === 0
               ? "\u2013"
               : w.t("front.cal.agreed", {
-                  k: String(clause.agreement.k),
-                  n: String(clause.agreement.n),
+                  k: stated(
+                    clause.clauseRef,
+                    "agreement",
+                    "k",
+                    clause.agreement.k,
+                  ),
+                  n: stated(
+                    clause.clauseRef,
+                    "agreement",
+                    "n",
+                    clause.agreement.n,
+                  ),
                 }),
           ),
           "front.cal.col.agreed",
@@ -197,8 +237,8 @@ export function renderHumanChecks(
             clause.drift.n === 0
               ? "\u2013"
               : w.t("front.cal.drift", {
-                  k: String(clause.drift.k),
-                  n: String(clause.drift.n),
+                  k: stated(clause.clauseRef, "drift", "k", clause.drift.k),
+                  n: stated(clause.clauseRef, "drift", "n", clause.drift.n),
                 }),
           ),
           "front.cal.col.drift",

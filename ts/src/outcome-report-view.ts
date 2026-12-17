@@ -609,18 +609,31 @@ function names(model: LinesModel, list: readonly DrawnCriterion[], w: Words) {
   );
 }
 
-/** The conversations a blind check holds for a person: the judge said met and the rater not met. */
-function heldConversations(model: LinesModel): readonly Conversation[] {
+const HELD = new WeakMap<LinesModel, ReadonlySet<Conversation>>();
+
+/**
+ * The conversations a blind check holds for a person: the judge said met and the rater not met, in a calibration claim
+ * the page draws. Worked out once per report.
+ */
+function heldConversations(model: LinesModel): ReadonlySet<Conversation> {
+  const known = HELD.get(model);
+  if (known !== undefined) return known;
   const claims = new Set<string>();
-  for (const reading of model.calibration) {
+  for (const reading of readable(model.calibration)) {
     if (reading.state !== "read") continue;
     for (const { rating, judged } of reading.ratings)
       if (judged?.verdict === "met" && rating.label === "not_met")
         claims.add(judged.claimId);
   }
-  return model.conversations.filter((c) =>
-    c.criteria.some((cr) => cr.claim !== undefined && claims.has(cr.claim.id)),
+  const held = new Set(
+    model.conversations.filter((c) =>
+      c.criteria.some(
+        (cr) => cr.claim !== undefined && claims.has(cr.claim.id),
+      ),
+    ),
   );
+  HELD.set(model, held);
+  return held;
 }
 
 /** A count in words up to twelve, in digits above. */
@@ -828,7 +841,7 @@ function renderConversation(
                     ),
     ),
   );
-  if (heldConversations(model).some((c) => c === conversation))
+  if (heldConversations(model).has(conversation))
     head
       .querySelector(".cwhy")!
       .append(" ", el("span", "pill held", w.t("lines.line.held")));
@@ -2258,6 +2271,8 @@ function renderLines(
       [[model.conversations]],
       fmtCount(n),
     );
+  const heldShown = (n: number): string =>
+    modelDerived(w, "heldconversations", [[model.conversations]], fmtCount(n));
   const totalShown = modelText(
     w,
     model,
@@ -2375,14 +2390,14 @@ function renderLines(
     );
   // A person's re-grades are lines only when this bundle has one; their
   // absence is said where the re-grade records are (renderHumanChecks).
-  const held = heldConversations(model);
-  if (model.heldCount > 0)
+  const held = [...heldConversations(model)];
+  if (held.length > 0)
     lines.push(
       line(
         "held",
-        model.heldCount,
+        held.length,
         w.p("lines.line.held.share", model.totalCount, {
-          n: fmtCount(held.length),
+          n: heldShown(held.length),
           total: totalShown,
         }),
         held,
@@ -2416,10 +2431,15 @@ function renderLines(
     desc.append(el("small", "", line.help));
     if (line.behind !== undefined && line.behind.length > 0) {
       const label = w.p("lines.drill.show", line.behind.length, {
-        n: sc(
-          line.key === "undecided" ? "undecided+nothing-applied" : line.key,
-          line.behind.length,
-        ),
+        n:
+          line.key === "held"
+            ? heldShown(line.behind.length)
+            : sc(
+                line.key === "undecided"
+                  ? "undecided+nothing-applied"
+                  : line.key,
+                line.behind.length,
+              ),
       });
       const behind = line.behind;
       let details: HTMLDetailsElement;

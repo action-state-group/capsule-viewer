@@ -301,6 +301,12 @@ export function renderTrustSection(
       () => {
         const body = document.createDocumentFragment();
         const text = el("p", "trust-text", check.text);
+        const lead = check.prov?.coreLead;
+        if (lead !== undefined)
+          text.replaceChildren(
+            el("span", "core-lead", lead),
+            check.text.slice(lead.length),
+          );
         if (check.prov !== undefined) {
           text.dataset.prov = check.prov.key;
           text.dataset.state = check.prov.state;

@@ -279,6 +279,18 @@ describe.each([
       ].reduce((n, said) => n + Number(said.dataset[key]), 0);
       expect(String(sum)).toBe(line.dataset[key]);
     }
+    // A row that did not pass counts its own check, not the records row for it.
+    for (const row of section.querySelectorAll(
+      '[data-trust-row="witness-receipts"], [data-trust-row="judge"]',
+    )) {
+      const state =
+        row.querySelector<HTMLElement>(".trust-state")!.dataset.state;
+      const said = row.querySelector<HTMLElement>(".trust-counts")!.dataset;
+      if (state !== "passed")
+        expect(Number(said.notChecked) + Number(said.failed)).toBeGreaterThan(
+          0,
+        );
+    }
     // The four state words are the issue's, nothing else marks a state.
     for (const word of section.querySelectorAll(".trust-state"))
       expect(Object.values(STATE_WORDS)).toContain(word.textContent);

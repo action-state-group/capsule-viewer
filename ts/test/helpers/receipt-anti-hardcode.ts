@@ -58,6 +58,8 @@ export const EXCLUDED: readonly string[] = [
   "a[data-opens-rung]",
   // A trust row's share of the core's counts line, in that line's words; report-trust.test.ts adds the shares up.
   ".trust-counts",
+  // The parent-log chain's sentence, the core's (parent-witness-view.test.ts).
+  ".trust-text > .core-lead",
 ];
 
 /** What the check reads besides the page: the fixture's inputs and the page's own checks. */

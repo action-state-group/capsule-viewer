@@ -10,6 +10,11 @@
  * Phrases the card picks by a state (a conversation's status, a criterion's verdict, where the wording comes
  * from, a rule's kind) carry `data-when` naming that state, and the adapter holds each key's rule over it.
  */
+import {
+  addCalibration,
+  MIXED_SUMMARY,
+  ratedPair,
+} from "./helpers/calibration-bundle.js";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -996,3 +1001,21 @@ describe("a book-form Result's claims carry their source pointers (#950)", () =>
       expect(claimPointer(claim)).toMatch(/\/agent_input\/claims\/\d+$/u);
   });
 });
+
+it("a report with a held conversation and a blind-check table has no unmarked text (#1457)", async () => {
+  const held: Case = {
+    name: "outcome-held",
+    file: "outcome-report-bundle.json",
+    page: "outcome-report",
+    mutate: (source) =>
+      addCalibration(source, MIXED_SUMMARY, ratedPair("not_met")),
+  };
+  const page = await drawn(held);
+  expect(page.regions.some((r) => r.querySelector(".pill.held") !== null)).toBe(
+    true,
+  );
+  // The uncited-evidence line of the calibration claim's own card predates this (filed apart).
+  expect(
+    problemsIn(page).filter((p) => !p.startsWith("evidence.uncited.")),
+  ).toEqual([]);
+}, 60_000);

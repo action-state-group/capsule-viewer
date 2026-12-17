@@ -398,6 +398,8 @@ export interface ProvenanceLine {
    * that says "none in this file" never contradicts one that carries it.
    */
   readonly witnessEvidenceCarried?: boolean;
+  /** The start of `text` that the core words itself, when it does. */
+  readonly coreLead?: string;
 }
 
 const fmt = (n: number): string => n.toLocaleString();
@@ -1041,6 +1043,8 @@ export function witnessLine(
       key: "witness",
       label,
       text: [`${chain}.`, ...besides, ...about].join(" "),
+      // The chain's sentence is the core's, not the pack's: the trust row draws it as such.
+      coreLead: `${chain}.`,
       brief: chain,
       state: "stated",
       witness: "verified",
