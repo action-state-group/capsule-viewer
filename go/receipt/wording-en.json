@@ -23,7 +23,7 @@
     "l0.amount": "Amount",
     "l0.billed": "Billed tokens",
     "l0.billed.count": "{prompt} prompt · {completion} completion",
-    "l0.billed.count.cached": "{prompt} prompt · {completion} completion · {cached} cached",
+    "l0.billed.count.cached": "{prompt} prompt ({cached} cached) · {completion} completion",
     "l0.billed.source": "Provider's statement",
     "l0.billed.none": "-",
     "l0.state": "Where it stands",

@@ -31,7 +31,7 @@ describe("the payer's billed token count", () => {
   });
 
   it("says cached tokens where the record holds them", async () => {
-    expect(await card((b, block) => { block.cached_tokens = 4; })).toEqual(["12 prompt · 0 completion · 4 cached", "Provider's statement"]);
+    expect(await card((b, block) => { block.cached_tokens = 4; })).toEqual(["12 prompt (4 cached) · 0 completion", "Provider's statement"]);
   });
 
   it("draws - where the bundle points to no record", async () => {
