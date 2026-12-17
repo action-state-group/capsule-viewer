@@ -100,9 +100,24 @@ echo '{"status": "received", "delivered": {"item": "example bicycle", "quantity"
 deal close --deal "$a" --input close-a.json >/dev/null
 cut "$a" seller
 
+# A second seller, whose agent pays a listing fee: its report carries money.text while the copy records no settled
+# payment, the case the seller page says as the seller's statement (capsule-viewer#1581). Its own store and sale, as
+# the first sale is closed by its close.
+party seller_paid
+cp ../seller/open-a.json .
+# Paid in cash: a card payment would need an authorization maximum.
+sed 's/"rail": "card"/"rail": "cash"/' ../seller/sale.json >sale.json
+sale=$(deal sale new --input sale.json | jq -r .sale_id)
+b=$(deal open --sale "$sale" --input open-a.json | jq -r .deal_id)
+echo '{"action": "pay", "amount_minor": 500}' >fee.json
+check "$b" fee.json >/dev/null
+deal note --deal "$b" --kind act --input fee.json >/dev/null
+cut "$b" seller-paid
+
 cd "$work"
-for name in buyer-keep buyer-counterparty seller-keep seller-counterparty; do
+for name in buyer-keep buyer-counterparty seller-keep seller-counterparty seller-paid-keep; do
   party_dir="${name%%-*}"
+  [[ $name == seller-paid-* ]] && party_dir=seller_paid
   jq -S . "$work/$party_dir/$name.json" >"$out/main-$name.bundle.json"
   # Verify the file as written, so the report is for exactly those bytes.
   capsulectl verify --bundle "$out/main-$name.bundle.json" | jq -S . >"$out/main-$name.verify.json"
