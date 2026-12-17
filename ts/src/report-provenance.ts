@@ -19,6 +19,7 @@ import {
   type ResultRoot,
 } from "@action-state-group/agent-action-capsule";
 import { buildVerificationPageModel } from "@action-state-group/agent-action-capsule";
+import { parentWitnessLine } from "./evidence-graph-view.js";
 import { VIEWER_BUILD, type ViewerBuild } from "./viewer-build.js";
 import { DEFAULT_WORDS, type Words } from "./contract-report-wording.js";
 
@@ -865,7 +866,9 @@ export function witnessLine(
   w: Words = DEFAULT_WORDS.lines,
 ): ProvenanceLine {
   const checkpoint = isObject(bundle) ? bundle.checkpoint : undefined;
-  const page = buildVerificationPageModel(bundle, verified);
+  const page = buildVerificationPageModel(bundle, verified, undefined, {
+    ...(verified.strict === undefined ? {} : { strict: verified.strict }),
+  });
   const logId = isObject(checkpoint) ? asString(checkpoint.log_id) : undefined;
   const facts: string[] = [];
   // The checkpoint's own members (#533): the page's model read them from the bundle's checkpoint.
@@ -1006,6 +1009,19 @@ export function witnessLine(
                 : w.t("prov.witness.both", { a: others[0]!, b: others[1]! }),
           }),
         ];
+  // A parent log's chain the page's own strict check verified witnesses this
+  // log (#1471): the row says what Technical details says.
+  if (status === "absent" && page.parentWitness !== undefined) {
+    const chain = parentWitnessLine(page.parentWitness);
+    return {
+      key: "witness",
+      label,
+      text: [`${chain}.`, ...besides, ...about].join(" "),
+      brief: chain,
+      state: "stated",
+      witness: "verified",
+    };
+  }
   if (status === "absent")
     return {
       key: "witness",
