@@ -163,7 +163,7 @@ it("renders the header meta: pack id/version, period, conversation count, result
   const meta = root.querySelector<HTMLElement>('[data-section="meta"]')!;
   // pack and version from the claims' contract_ref; the lock date is stated
   // by nothing in the bundle, so the header draws no lock line at all
-  expect(meta.textContent).toContain("tau2-airline-outcomes/v1 v1");
+  expect(meta.textContent).toContain("tau2-airline-outcomes/v1");
   expect(meta.textContent).not.toContain("Terms locked");
   expect(meta.textContent).not.toContain("2026-08-31");
   // No conversation dates itself: the span is the days judged, and the
@@ -408,7 +408,8 @@ it("recounts a clause's agreement from the cited ratings: the stated count match
 // A rating may carry `rater` (human-rating/v1, AAC 0.18.0: the rater's stated
 // role and qualification) or not. The page must read a report holding both
 // kinds: neither is dropped, and both count in the recount.
-it("recounts agreement over a mix of ratings with and without `rater`", async () => {
+/** Two rated conversations of one clause; `first` is what the first rater said. */
+async function ratedPair(first: "met" | "not_met") {
   const summary = {
     ...SUMMARY,
     clauses: [
@@ -458,6 +459,7 @@ it("recounts agreement over a mix of ratings with and without `rater`", async ()
     own[1]!.id = `${String(own[1]!.id).split("::")[0]}-b::policy_compliance.mixed`;
     return {
       "human-rating-1": rating("human-rating-1", own[0]!, {
+        label: first,
         rater: {
           role: "airline support lead",
           qualification: "EU AI Act counsel",
@@ -467,11 +469,35 @@ it("recounts agreement over a mix of ratings with and without `rater`", async ()
       "human-rating-2": rating("human-rating-2", own[1]!, {}),
     };
   });
+  return bundle;
+}
+
+it("recounts agreement over a mix of ratings with and without `rater`", async () => {
+  const bundle = await ratedPair("met");
   const root = await render(bundle);
   const row = root.querySelector<HTMLElement>(
     '[data-clause="policy_compliance.mixed"]',
   )!;
   expect(row.dataset.agreementCheck).toBe("matches");
+});
+
+it("a blind check that disagreed with a met result holds that conversation, counted, linked and marked (#1457)", async () => {
+  const root = await render(await ratedPair("not_met"));
+  const held = root.querySelector<HTMLElement>(
+    '[data-rows="report-lines"] [data-line="held"]',
+  )!;
+  expect(held.textContent).toMatch(/1 of \d+ conversations/u);
+  expect(held.querySelector("details")).not.toBeNull();
+  expect(root.querySelectorAll(".pill.held")).toHaveLength(1);
+  expect(root.querySelector(".pill.held")!.textContent).toBe(
+    "Held for a person to decide",
+  );
+  const cells = root.querySelectorAll(
+    '[data-clause="policy_compliance.mixed"] td',
+  );
+  expect(cells[1]!.textContent).toBe(
+    "rater-human-rating-1, rater-human-rating-2",
+  );
 });
 
 // ---------------------------------------------------------------------------

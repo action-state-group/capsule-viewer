@@ -1833,8 +1833,10 @@ function whyMissed(
 /** The pack and version as one line: both come from the claims' `contract_ref` (see `readOutcomeReportTerms`), or read "not stated". */
 function packLine(model: LinesModel, w: Words): string {
   const { id, version } = model.terms.pack;
-  return id === NOT_STATED
-    ? w.t("card.not-stated")
+  if (id === NOT_STATED) return w.t("card.not-stated");
+  // An id that ends in its version says it once (#1457 F6).
+  return id.endsWith(`/v${version}`)
+    ? modelText(w, model.terms.pack, "id", id)
     : w.t("lines.pack-line", {
         id: modelText(w, model.terms.pack, "id", id),
         version: modelText(w, model.terms.pack, "version", version),

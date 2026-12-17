@@ -674,13 +674,17 @@ export function renderCoreIdentity(model: CoreStripModel): HTMLElement {
   const kicker: string[] = [];
   if (refs.length === 1) {
     const at = refs[0]!.lastIndexOf("@");
+    const id = refs[0]!.slice(0, at);
     kicker.push(
-      at > 0
+      // An id that ends in its version says it once (#1457 F6).
+      at > 0 && !id.endsWith(`/v${refs[0]!.slice(at + 1)}`)
         ? w.t("front.core.pack", {
-            id: refs[0]!.slice(0, at),
+            id,
             version: refs[0]!.slice(at + 1),
           })
-        : refs[0]!,
+        : at > 0
+          ? id
+          : refs[0]!,
     );
   } else if (refs.length > 1)
     kicker.push(w.t("front.core.packs", { n: fmt(refs.length) }));

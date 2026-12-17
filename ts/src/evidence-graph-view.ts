@@ -208,6 +208,7 @@ import {
   readDepthView,
 } from "./report-front.js";
 import {
+  parentWitnessLine,
   registerStatedJudgePins,
   verifierLine,
   WITNESS_NOTICE_LINES,
@@ -1461,27 +1462,7 @@ function renderReceipts(
   host.append(list);
 }
 
-// A checkpoint witnessed through a parent log (parent-log-witness/v1). AAC
-// computes the extent and verifies every link; this only draws the result
-// (J.8), set on the model only when its strict check passed. `entries` is the
-// leaf count of the covered checkpoint, so the witness covers entries 1 to
-// `entries` and not the rest. The wording is Sherlock2's (capsule-viewer#237,
-// buzz://message?channel=0d760ea3-529d-4dec-b309-24184967f8e0&id=1820d0aa7ea16203935db04ea2c034154922a7d1cd70ccec55a9faa06337f087).
-export function parentWitnessLine(parent: ParentWitnessEntry): string {
-  const lead = "witnessed through a parent log: ";
-  if (parent.whole)
-    return parent.of === 1
-      ? `${lead}its only entry`
-      : `${lead}all ${parent.of} entries`;
-  const covered =
-    parent.entries === 1 ? "entry 1" : `entries 1\u2013${parent.entries}`;
-  const first = parent.entries + 1;
-  const rest =
-    first === parent.of
-      ? `entry ${parent.of} is`
-      : `entries ${first}\u2013${parent.of} are`;
-  return `${lead}${covered} of ${parent.of}; ${rest} not covered by this witness`;
-}
+export { parentWitnessLine };
 
 // The time the witness recorded the parent checkpoint, seconds since the
 // epoch, as "2026-11-04 23:22:21 UTC". AAC accepts any integer up to 2^53-1,

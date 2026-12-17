@@ -161,6 +161,8 @@ body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome .cv-strip .agg-buc
 .cc table.sum tr.test td.tn{padding-left:22px}
 .cc table.sum .tnh{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .cc table.sum .tnh b{color:var(--navy)}
+/* a row with nothing to open keeps the marker's width, so the titles line up (#1454 F7) */
+.cc table.sum:has(tr.test.x) tr.test:not(.x) .tnh{padding-left:18px}
 .cc table.sum td .applic{margin-top:4px}
 .cc .fnd{margin:8px 0 0;padding:8px 12px;border-color:var(--bad-l);background:var(--aac-lit-rose-l,#FDF8F6)}
 .cc .fnd .fh{margin-bottom:4px}

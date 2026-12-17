@@ -85,7 +85,8 @@ export function renderHumanChecks(
   w: Words,
   cited: number,
   weekColumn = false,
-  ruleName: (clauseRef: string) => string = (clauseRef) => clauseRef,
+  ruleName: (clauseRef: string) => string = (clauseRef) =>
+    w.row(clauseRef, "label") ?? clauseRef,
 ): void {
   if (calibration.length === 0 && cited === 0 && weekColumn) return;
   const section = el("section", "sec");
@@ -179,10 +180,12 @@ export function renderHumanChecks(
           el(
             "td",
             "n",
-            w.t("front.cal.agreed", {
-              k: String(clause.agreement.k),
-              n: String(clause.agreement.n),
-            }),
+            clause.agreement.n === 0
+              ? "\u2013"
+              : w.t("front.cal.agreed", {
+                  k: String(clause.agreement.k),
+                  n: String(clause.agreement.n),
+                }),
           ),
           "front.cal.col.agreed",
         ),
