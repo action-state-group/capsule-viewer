@@ -134,6 +134,11 @@ ${L1} > section.rp{padding:0}${L1} > section.rp>details.lv2{border:0;background:
 .cc .hd-meta .pk{font-size:11.5px;letter-spacing:.05em;text-transform:uppercase}
 .cc .hd-meta .pv{color:var(--ink);font-weight:600}
 .cc .pins{display:flex;flex-wrap:wrap;gap:8px}
+.cc table.hct{width:100%;border-collapse:collapse;font-size:14px}
+.cc table.hct th{text-align:left;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--slate);border-bottom:2px solid var(--navy);padding:7px 10px}
+.cc table.hct td{padding:9px 10px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.cc table.hct .n{text-align:right}
+@media screen and (max-width:600px){.cc .hd-meta,.cc .pins{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}.cc .hd-meta>*,.cc .pin{display:grid;grid-template-columns:minmax(0,8.5em) minmax(0,1fr);gap:8px;border-radius:8px}}
 .cc .pin{display:inline-flex;gap:6px;align-items:baseline;background:var(--cream);border-radius:99px;padding:4px 12px;font-size:13px;max-width:100%}
 .cc .pin .pk{color:var(--slate);font-size:11.5px;letter-spacing:.04em;text-transform:uppercase}
 .cc .pin .pv{color:var(--navy);font-weight:600;overflow-wrap:anywhere}

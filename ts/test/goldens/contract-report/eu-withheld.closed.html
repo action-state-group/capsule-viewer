@@ -238,6 +238,7 @@ body:has(> .aac-banner[data-case-set]) > #app.cv-shell-chrome .cv-strip .agg-buc
 .cc details.lv2.conv:not([open]) > summary.conv-h{border-bottom:0;border-radius:10px}
 .cc details.lv2.conv > summary.conv-h .tg{margin:0}
 .cc details.lv2.conv > summary.conv-h > :nth-child(n+6){grid-column:2 / -1}
+@media (min-width:761px){.cc details.lv2.conv > summary.conv-h:has(> [data-trust-glyph]){grid-template-columns:1em auto 110px auto 1fr auto}.cc details.lv2.conv > summary.conv-h:has(> [data-trust-glyph]) > .pill{justify-self:start}.cc details.lv2.conv > summary.conv-h:has(> [data-trust-glyph]) > :nth-child(6){grid-column:auto}.cc details.lv2.conv > summary.conv-h:has(> [data-trust-glyph]) > :nth-child(n+7){grid-column:2 / -1}}
 .cc .sc-in-place > .sc-body{display:grid;gap:14px}
 .cc .chat-in-place,.cc .sc-in-place{margin-top:12px}
 .cc .chat-in-place > h4,.cc .sc-in-place > h4{margin:16px 0 6px}
@@ -370,6 +371,11 @@ body:has(.aac-static-notice) .cc tr.x-detail:has(:target){display:table-row}
 .cc .hd-meta .pk{font-size:11.5px;letter-spacing:.05em;text-transform:uppercase}
 .cc .hd-meta .pv{color:var(--ink);font-weight:600}
 .cc .pins{display:flex;flex-wrap:wrap;gap:8px}
+.cc table.hct{width:100%;border-collapse:collapse;font-size:14px}
+.cc table.hct th{text-align:left;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--slate);border-bottom:2px solid var(--navy);padding:7px 10px}
+.cc table.hct td{padding:9px 10px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.cc table.hct .n{text-align:right}
+@media screen and (max-width:600px){.cc .hd-meta,.cc .pins{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}.cc .hd-meta>*,.cc .pin{display:grid;grid-template-columns:minmax(0,8.5em) minmax(0,1fr);gap:8px;border-radius:8px}}
 .cc .pin{display:inline-flex;gap:6px;align-items:baseline;background:var(--cream);border-radius:99px;padding:4px 12px;font-size:13px;max-width:100%}
 .cc .pin .pk{color:var(--slate);font-size:11.5px;letter-spacing:.04em;text-transform:uppercase}
 .cc .pin .pv{color:var(--navy);font-weight:600;overflow-wrap:anywhere}
