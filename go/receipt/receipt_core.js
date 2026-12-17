@@ -1641,7 +1641,8 @@
     var block = map(map(map(map(this.headers.get(pointer)).model_attestation).compute_attestation)["x-mesh-settlement-v1"]);
     var count = function (n) { return int(n) !== null && n >= 0 && Number.isSafeInteger(n); };
     if (block.phase !== "billed_usage" || block.usage_source !== "provider_billed" || block.amount_msat !== 0 || !count(block.prompt_tokens) || !count(block.completion_tokens)) return unreadable;
-    if (block.cached_tokens !== undefined && !count(block.cached_tokens)) return unreadable;
+    // The cached tokens are part of the prompt count, never more than it.
+    if (block.cached_tokens !== undefined && !(count(block.cached_tokens) && block.cached_tokens <= block.prompt_tokens)) return unreadable;
     var members = { prompt_tokens: block.prompt_tokens, completion_tokens: block.completion_tokens };
     if (block.cached_tokens !== undefined) members.cached_tokens = block.cached_tokens;
     var at = {};

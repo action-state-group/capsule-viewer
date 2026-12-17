@@ -34,6 +34,10 @@ describe("the payer's billed token count", () => {
     expect(await card((b, block) => { block.cached_tokens = 4; })).toEqual(["12 prompt (4 cached) · 0 completion", "Provider's statement"]);
   });
 
+  it("says a whole prompt as cached", async () => {
+    expect(await card((b, block) => { block.cached_tokens = 12; })).toEqual(["12 prompt (12 cached) · 0 completion", "Provider's statement"]);
+  });
+
   it("draws - where the bundle points to no record", async () => {
     expect(await card((b) => { delete b.extensions["x-mesh-settlement-v1"]; })).toEqual(["-"]);
   });
@@ -45,6 +49,7 @@ describe("the payer's billed token count", () => {
     ["a count that is no whole number", (b, block) => { block.completion_tokens = -1; }],
     ["a record that moves an amount", (b, block) => { block.amount_msat = 1; }],
     ["a record that states no amount", (b, block) => { delete block.amount_msat; }],
+    ["more cached tokens than prompt tokens", (b, block) => { block.cached_tokens = 13; }],
   ])("takes no figure from %s", async (_name, edit) => {
     expect(await card(edit)).toEqual(["not checked here"]);
   });
