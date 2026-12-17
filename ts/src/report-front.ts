@@ -490,6 +490,7 @@ export const DEPTH_CONTROL_CSS = `
 @supports (color:light-dark(#000,#fff)){.cv-depth button{border-color:light-dark(#C9CED6,#3d4954);background:light-dark(#fff,#1e242a);color:light-dark(#1F2933,#eef1f3)}}
 .cv-depth button[aria-pressed="true"]{background:#1F5C99;border-color:#1F5C99;color:#fff}
 .cv-depth button:focus-visible{outline:2px solid #1F5C99;outline-offset:2px}
+@supports (color:light-dark(#000,#fff)){.cv-depth button[aria-pressed="true"]{background:light-dark(#1F5C99,#a9c4d8);border-color:light-dark(#1F5C99,#a9c4d8);color:light-dark(#fff,#121212)}.cv-depth button:focus-visible{outline-color:light-dark(#1F5C99,#a9c4d8)}}
 @media(max-width:520px){.cv-depth{margin-bottom:6px;gap:4px 6px}.cv-depth .cv-depth-label{flex-basis:100%}.cv-depth[data-depth-receipt] .cv-depth-label{display:none}.cv-depth button{padding:3px 12px;min-height:26px}.cv-depth[data-depth-receipt] .cv-depth-hint[data-depth-hint]{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;margin:0;padding:0}}
 .cv-depth[data-depth-receipt]{box-sizing:border-box;width:100%;max-width:var(--cv-rcpt-card-width,37.5rem);margin-inline:auto}
 @media print{.cv-depth{display:none}}

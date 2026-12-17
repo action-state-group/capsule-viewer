@@ -123,12 +123,17 @@ describe.skipIf(executablePath === undefined)(
           all.map((b) => ({
             top: Math.round(b.getBoundingClientRect().top),
             background: getComputedStyle(b).backgroundColor,
+            pressed: b.getAttribute("aria-pressed"),
           })),
         );
         expect(buttons).toHaveLength(3);
         expect(new Set(buttons.map((b) => b.top)).size).toBe(1);
         expect(buttons.map((b) => b.background)).not.toContain(
           "rgb(255, 255, 255)",
+        );
+        // The chosen view is the light accent, so it stands out on the dark page.
+        expect(buttons.find((b) => b.pressed === "true")?.background).toBe(
+          "rgb(169, 196, 216)",
         );
       } finally {
         await close();
