@@ -247,7 +247,7 @@ describe("the settlement line (#383)", () => {
 
     it("says the report's money line as the seller's statement where no leg settled, at the top and in the section (#1581)", async () => {
       const got = await sellerLines({}, TEXT);
-      expect(got.headline).toBe(`Payment: ${TEXT} (the seller's statement, not checked by this page)`);
+      expect(got.headline).toBe(`Payment: ${TEXT} This is the seller's statement, not checked by this page.`);
       expect(got.section).toEqual([`The seller's statement, sealed by the seller and not checked by this page: ${TEXT}`, EVIDENCE]);
       expect(got.section.join(" ")).not.toMatch(/no payment record|buyer's records/i);
     });
@@ -258,12 +258,11 @@ describe("the settlement line (#383)", () => {
       expect(got.section).toEqual([expect.stringMatching(/^This copy carries no payment record\./)]);
     });
 
-    it("keeps the settled line at the top beside the statement, and says each once (#1581)", async () => {
+    it("keeps a settled leg's own lines, with no seller statement beside them (#1581)", async () => {
       const got = await sellerLines({ legs: SALE, preimages: { "8690c43a": PREIMAGE } }, TEXT);
       expect(got.headline).toBe("Payment: Settled on Lightning; this page checked its proof against its invoice");
       expect(got.section).toEqual([
         expect.stringMatching(/^This copy carries a payment record:/),
-        `The seller's statement, sealed by the seller and not checked by this page: ${TEXT}`,
       ]);
     });
 

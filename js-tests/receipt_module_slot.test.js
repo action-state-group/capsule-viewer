@@ -226,7 +226,7 @@ describe("real copies capsulectl cut, in jsdom", () => {
     lib.document.body.appendChild(root);
     module.render(await module.buildModel(context), { L0: root, L1: root, L2: root, depth: "L2" });
     expect(root.querySelector('[data-seller-line="payment"]').textContent).toBe(
-      "Payment: Paid $5.00, returned $0.00: net $5.00. (the seller's statement, not checked by this page)",
+      "Payment: Paid $5.00, returned $0.00: net $5.00. This is the seller's statement, not checked by this page.",
     );
   });
 

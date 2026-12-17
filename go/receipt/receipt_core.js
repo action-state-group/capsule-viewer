@@ -4870,11 +4870,12 @@
 
     var stated = this.sellerMoney(r);
     var payment = [];
+    // A settled leg's section says what this page checked, so the seller's money line is not said beside it (#1581).
     if (settledLine(r.settlement)) payment.push(this.note(w("seller.payment.recorded"), { "data-seller": "payment" }));
     else if (stated === null) payment.push(this.note(w("seller.payment.none"), { "data-seller": "payment" }));
-    if (stated !== null) {
+    else {
       payment.push(this.note(w("seller.payment.statement", { money: stated }), { "data-seller": "payment-statement", "data-sealed-text": "money" }));
-      if (!settledLine(r.settlement)) payment.push(this.note(w("seller.payment.evidence"), { "data-seller": "payment" }));
+      payment.push(this.note(w("seller.payment.evidence"), { "data-seller": "payment" }));
     }
     model.evidence.forEach(function (e) {
       if (e.disclosure === "disclosed") {
@@ -5789,7 +5790,7 @@
     if (verdict.mood !== null && verdict.line !== "going") line.push(this.p(w("deal.seal." + verdict.mood), { class: "cv-rcpt-mood", "data-mood": verdict.mood }));
     var ruledLine = verdict.line === "ruled_not_met" ? this.ruledLine(model, verdict) : null;
     if (ruledLine !== null) line.push(ruledLine);
-    // "Going as agreed so far" says who said what under it, and until when either side can raise a problem.
+    // "Going as agreed so far" says who said what under it, and until when either side can dispute.
     if (verdict.line === "going") {
       // "the payment and delivery terms": a term "as agreed" goes by its short name here.
       var said = verdict.terms.map(function (id) {
