@@ -609,6 +609,20 @@ function names(model: LinesModel, list: readonly DrawnCriterion[], w: Words) {
   );
 }
 
+/** The conversations a blind check holds for a person: the judge said met and the rater not met. */
+function heldConversations(model: LinesModel): readonly Conversation[] {
+  const claims = new Set<string>();
+  for (const reading of model.calibration) {
+    if (reading.state !== "read") continue;
+    for (const { rating, judged } of reading.ratings)
+      if (judged?.verdict === "met" && rating.label === "not_met")
+        claims.add(judged.claimId);
+  }
+  return model.conversations.filter((c) =>
+    c.criteria.some((cr) => cr.claim !== undefined && claims.has(cr.claim.id)),
+  );
+}
+
 /** A count in words up to twelve, in digits above. */
 function countWord(n: number, w: Words): string {
   return Number.isInteger(n) && n >= 0 && n <= 12
@@ -814,6 +828,10 @@ function renderConversation(
                     ),
     ),
   );
+  if (heldConversations(model).some((c) => c === conversation))
+    head
+      .querySelector(".cwhy")!
+      .append(" ", el("span", "pill held", w.t("lines.line.held")));
   head.append(el("span", "cmodel", parts.model ?? ""));
   // One note for the conversation's judged rules, in the header: seen with
   // the block folded, and with the block however a rule is reached.
@@ -2355,12 +2373,17 @@ function renderLines(
     );
   // A person's re-grades are lines only when this bundle has one; their
   // absence is said where the re-grade records are (renderHumanChecks).
+  const held = heldConversations(model);
   if (model.heldCount > 0)
     lines.push(
       line(
         "held",
         model.heldCount,
-        modelText(w, model, "heldCount", fmtCount(model.heldCount), "number"),
+        w.p("lines.line.held.share", model.totalCount, {
+          n: fmtCount(held.length),
+          total: totalShown,
+        }),
+        held,
       ),
     );
   if (model.addedCount > 0)
@@ -3699,6 +3722,17 @@ export async function drawLines(
     w,
     calibrationClaimsOf(result),
     coreWeek,
+    (clauseRef) => {
+      const dot = clauseRef.indexOf(".");
+      return dot < 0
+        ? clauseRef
+        : criterionLabel(
+            model,
+            clauseRef.slice(0, dot),
+            clauseRef.slice(dot + 1),
+            w,
+          ).label;
+    },
   );
   const checks = trustChecks(
     await provenanceLines(result.records, claims, bundle, verified, w, "lines"),

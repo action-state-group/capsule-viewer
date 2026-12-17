@@ -1376,7 +1376,7 @@
    },
    {
     "at": ".td-proves",
-    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they make attestation_mode: anchored. Not: that the witness read the contents."
+    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they anchor the record outside this log. Not: that the witness read the contents."
    },
    {
     "at": ".td-mono data-rung-check=",
@@ -3512,7 +3512,7 @@
    },
    {
     "at": ".td-proves",
-    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they make attestation_mode: anchored. Not: that the witness read the contents."
+    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they anchor the record outside this log. Not: that the witness read the contents."
    },
    {
     "at": ".td-mono data-rung-check=",
@@ -5608,7 +5608,7 @@
    },
    {
     "at": ".td-proves",
-    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they make attestation_mode: anchored. Not: that the witness read the contents."
+    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they anchor the record outside this log. Not: that the witness read the contents."
    },
    {
     "at": ".td-mono data-rung-check=",
@@ -7380,7 +7380,7 @@
    },
    {
     "at": ".td-proves",
-    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they make attestation_mode: anchored. Not: that the witness read the contents."
+    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they anchor the record outside this log. Not: that the witness read the contents."
    },
    {
     "at": ".td-mono data-rung-check=",
@@ -8584,7 +8584,7 @@
    },
    {
     "at": ".td-proves",
-    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they make attestation_mode: anchored. Not: that the witness read the contents."
+    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they anchor the record outside this log. Not: that the witness read the contents."
    },
    {
     "at": ".td-mono data-rung-check=",
@@ -9788,7 +9788,7 @@
    },
    {
     "at": ".td-proves",
-    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they make attestation_mode: anchored. Not: that the witness read the contents."
+    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they anchor the record outside this log. Not: that the witness read the contents."
    },
    {
     "at": ".td-mono data-rung-check=",
@@ -11248,7 +11248,7 @@
    },
    {
     "at": ".td-proves",
-    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they make attestation_mode: anchored. Not: that the witness read the contents."
+    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they anchor the record outside this log. Not: that the witness read the contents."
    },
    {
     "at": ".td-mono data-rung-check=",
@@ -12987,7 +12987,7 @@
    },
    {
     "at": ".td-proves",
-    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they make attestation_mode: anchored. Not: that the witness read the contents."
+    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they anchor the record outside this log. Not: that the witness read the contents."
    },
    {
     "at": ".td-mono data-rung-check=",
@@ -14726,7 +14726,7 @@
    },
    {
     "at": ".td-proves",
-    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they make attestation_mode: anchored. Not: that the witness read the contents."
+    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they anchor the record outside this log. Not: that the witness read the contents."
    },
    {
     "at": ".td-mono data-rung-check=",
@@ -16351,7 +16351,7 @@
    },
    {
     "at": ".td-proves",
-    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they make attestation_mode: anchored. Not: that the witness read the contents."
+    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they anchor the record outside this log. Not: that the witness read the contents."
    },
    {
     "at": ".td-mono data-rung-check=",
@@ -17789,7 +17789,7 @@
    },
    {
     "at": ".td-proves",
-    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they make attestation_mode: anchored. Not: that the witness read the contents."
+    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they anchor the record outside this log. Not: that the witness read the contents."
    },
    {
     "at": ".td-mono data-rung-check=",
@@ -19215,7 +19215,7 @@
    },
    {
     "at": ".td-proves",
-    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they make attestation_mode: anchored. Not: that the witness read the contents."
+    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they anchor the record outside this log. Not: that the witness read the contents."
    },
    {
     "at": ".td-mono data-rung-check=",
@@ -20746,7 +20746,7 @@
    },
    {
     "at": ".td-proves",
-    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they make attestation_mode: anchored. Not: that the witness read the contents."
+    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they anchor the record outside this log. Not: that the witness read the contents."
    },
    {
     "at": ".td-mono data-rung-check=",
@@ -22184,7 +22184,7 @@
    },
    {
     "at": ".td-proves",
-    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they make attestation_mode: anchored. Not: that the witness read the contents."
+    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they anchor the record outside this log. Not: that the witness read the contents."
    },
    {
     "at": ".td-mono data-rung-check=",
@@ -23610,7 +23610,7 @@
    },
    {
     "at": ".td-proves",
-    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they make attestation_mode: anchored. Not: that the witness read the contents."
+    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they anchor the record outside this log. Not: that the witness read the contents."
    },
    {
     "at": ".td-mono data-rung-check=",
@@ -25121,7 +25121,7 @@
    },
    {
     "at": ".td-proves",
-    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they make attestation_mode: anchored. Not: that the witness read the contents."
+    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they anchor the record outside this log. Not: that the witness read the contents."
    },
    {
     "at": ".td-mono data-rung-check=",
@@ -26559,7 +26559,7 @@
    },
    {
     "at": ".td-proves",
-    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they make attestation_mode: anchored. Not: that the witness read the contents."
+    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they anchor the record outside this log. Not: that the witness read the contents."
    },
    {
     "at": ".td-mono data-rung-check=",
@@ -27985,7 +27985,7 @@
    },
    {
     "at": ".td-proves",
-    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they make attestation_mode: anchored. Not: that the witness read the contents."
+    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they anchor the record outside this log. Not: that the witness read the contents."
    },
    {
     "at": ".td-mono data-rung-check=",
@@ -29550,7 +29550,7 @@
    },
    {
     "at": ".td-proves",
-    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they make attestation_mode: anchored. Not: that the witness read the contents."
+    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they anchor the record outside this log. Not: that the witness read the contents."
    },
    {
     "at": ".td-mono data-rung-check=",
@@ -31109,7 +31109,7 @@
    },
    {
     "at": ".td-proves",
-    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they make attestation_mode: anchored. Not: that the witness read the contents."
+    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they anchor the record outside this log. Not: that the witness read the contents."
    },
    {
     "at": ".td-mono data-rung-check=",
@@ -32652,7 +32652,7 @@
    },
    {
     "at": ".td-proves",
-    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they make attestation_mode: anchored. Not: that the witness read the contents."
+    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they anchor the record outside this log. Not: that the witness read the contents."
    },
    {
     "at": ".td-mono data-rung-check=",
@@ -34394,7 +34394,7 @@
    },
    {
     "at": ".td-proves",
-    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they make attestation_mode: anchored. Not: that the witness read the contents."
+    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they anchor the record outside this log. Not: that the witness read the contents."
    },
    {
     "at": ".td-mono data-rung-check=",
@@ -36192,7 +36192,7 @@
    },
    {
     "at": ".td-proves",
-    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they make attestation_mode: anchored. Not: that the witness read the contents."
+    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they anchor the record outside this log. Not: that the witness read the contents."
    },
    {
     "at": ".td-mono data-rung-check=",
@@ -37970,7 +37970,7 @@
    },
    {
     "at": ".td-proves",
-    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they make attestation_mode: anchored. Not: that the witness read the contents."
+    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they anchor the record outside this log. Not: that the witness read the contents."
    },
    {
     "at": ".td-mono data-rung-check=",
@@ -39600,7 +39600,7 @@
    },
    {
     "at": ".td-proves",
-    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they make attestation_mode: anchored. Not: that the witness read the contents."
+    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they anchor the record outside this log. Not: that the witness read the contents."
    },
    {
     "at": ".td-mono data-rung-check=",
@@ -40896,7 +40896,7 @@
    },
    {
     "at": ".td-proves",
-    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they make attestation_mode: anchored. Not: that the witness read the contents."
+    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they anchor the record outside this log. Not: that the witness read the contents."
    },
    {
     "at": ".td-mono data-rung-check=",
@@ -42192,7 +42192,7 @@
    },
    {
     "at": ".td-proves",
-    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they make attestation_mode: anchored. Not: that the witness read the contents."
+    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they anchor the record outside this log. Not: that the witness read the contents."
    },
    {
     "at": ".td-mono data-rung-check=",
@@ -43539,7 +43539,7 @@
    },
    {
     "at": ".td-proves",
-    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they make attestation_mode: anchored. Not: that the witness read the contents."
+    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they anchor the record outside this log. Not: that the witness read the contents."
    },
    {
     "at": ".td-mono data-rung-check=",
@@ -44925,7 +44925,7 @@
    },
    {
     "at": ".td-proves",
-    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they make attestation_mode: anchored. Not: that the witness read the contents."
+    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they anchor the record outside this log. Not: that the witness read the contents."
    },
    {
     "at": ".td-mono data-rung-check=",
@@ -46311,7 +46311,7 @@
    },
    {
     "at": ".td-proves",
-    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they make attestation_mode: anchored. Not: that the witness read the contents."
+    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they anchor the record outside this log. Not: that the witness read the contents."
    },
    {
     "at": ".td-mono data-rung-check=",
@@ -47872,7 +47872,7 @@
    },
    {
     "at": ".td-proves",
-    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they make attestation_mode: anchored. Not: that the witness read the contents."
+    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they anchor the record outside this log. Not: that the witness read the contents."
    },
    {
     "at": ".td-mono data-rung-check=",
@@ -49662,7 +49662,7 @@
    },
    {
     "at": ".td-proves",
-    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they make attestation_mode: anchored. Not: that the witness read the contents."
+    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they anchor the record outside this log. Not: that the witness read the contents."
    },
    {
     "at": ".td-mono data-rung-check=",
@@ -51432,7 +51432,7 @@
    },
    {
     "at": ".td-proves",
-    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they make attestation_mode: anchored. Not: that the witness read the contents."
+    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they anchor the record outside this log. Not: that the witness read the contents."
    },
    {
     "at": ".td-mono data-rung-check=",
@@ -53280,7 +53280,7 @@
    },
    {
     "at": ".td-proves",
-    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they make attestation_mode: anchored. Not: that the witness read the contents."
+    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they anchor the record outside this log. Not: that the witness read the contents."
    },
    {
     "at": ".td-mono data-rung-check=",
@@ -55070,7 +55070,7 @@
    },
    {
     "at": ".td-proves",
-    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they make attestation_mode: anchored. Not: that the witness read the contents."
+    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they anchor the record outside this log. Not: that the witness read the contents."
    },
    {
     "at": ".td-mono data-rung-check=",
@@ -56840,7 +56840,7 @@
    },
    {
     "at": ".td-proves",
-    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they make attestation_mode: anchored. Not: that the witness read the contents."
+    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they anchor the record outside this log. Not: that the witness read the contents."
    },
    {
     "at": ".td-mono data-rung-check=",
@@ -58688,7 +58688,7 @@
    },
    {
     "at": ".td-proves",
-    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they make attestation_mode: anchored. Not: that the witness read the contents."
+    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they anchor the record outside this log. Not: that the witness read the contents."
    },
    {
     "at": ".td-mono data-rung-check=",
@@ -60478,7 +60478,7 @@
    },
    {
     "at": ".td-proves",
-    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they make attestation_mode: anchored. Not: that the witness read the contents."
+    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they anchor the record outside this log. Not: that the witness read the contents."
    },
    {
     "at": ".td-mono data-rung-check=",
@@ -62248,7 +62248,7 @@
    },
    {
     "at": ".td-proves",
-    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they make attestation_mode: anchored. Not: that the witness read the contents."
+    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they anchor the record outside this log. Not: that the witness read the contents."
    },
    {
     "at": ".td-mono data-rung-check=",
@@ -64137,7 +64137,7 @@
    },
    {
     "at": ".td-proves",
-    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they make attestation_mode: anchored. Not: that the witness read the contents."
+    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they anchor the record outside this log. Not: that the witness read the contents."
    },
    {
     "at": ".td-mono data-rung-check=",
@@ -65937,7 +65937,7 @@
    },
    {
     "at": ".td-proves",
-    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they make attestation_mode: anchored. Not: that the witness read the contents."
+    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they anchor the record outside this log. Not: that the witness read the contents."
    },
    {
     "at": ".td-mono data-rung-check=",
@@ -67717,7 +67717,7 @@
    },
    {
     "at": ".td-proves",
-    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they make attestation_mode: anchored. Not: that the witness read the contents."
+    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they anchor the record outside this log. Not: that the witness read the contents."
    },
    {
     "at": ".td-mono data-rung-check=",
@@ -69594,7 +69594,7 @@
    },
    {
     "at": ".td-proves",
-    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they make attestation_mode: anchored. Not: that the witness read the contents."
+    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they anchor the record outside this log. Not: that the witness read the contents."
    },
    {
     "at": ".td-mono data-rung-check=",
@@ -71394,7 +71394,7 @@
    },
    {
     "at": ".td-proves",
-    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they make attestation_mode: anchored. Not: that the witness read the contents."
+    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they anchor the record outside this log. Not: that the witness read the contents."
    },
    {
     "at": ".td-mono data-rung-check=",
@@ -73174,7 +73174,7 @@
    },
    {
     "at": ".td-proves",
-    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they make attestation_mode: anchored. Not: that the witness read the contents."
+    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they anchor the record outside this log. Not: that the witness read the contents."
    },
    {
     "at": ".td-mono data-rung-check=",
@@ -75018,7 +75018,7 @@
    },
    {
     "at": ".td-proves",
-    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they make attestation_mode: anchored. Not: that the witness read the contents."
+    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they anchor the record outside this log. Not: that the witness read the contents."
    },
    {
     "at": ".td-mono data-rung-check=",
@@ -76812,7 +76812,7 @@
    },
    {
     "at": ".td-proves",
-    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they make attestation_mode: anchored. Not: that the witness read the contents."
+    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they anchor the record outside this log. Not: that the witness read the contents."
    },
    {
     "at": ".td-mono data-rung-check=",
@@ -78586,7 +78586,7 @@
    },
    {
     "at": ".td-proves",
-    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they make attestation_mode: anchored. Not: that the witness read the contents."
+    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they anchor the record outside this log. Not: that the witness read the contents."
    },
    {
     "at": ".td-mono data-rung-check=",
@@ -80318,7 +80318,7 @@
    },
    {
     "at": ".td-proves",
-    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they make attestation_mode: anchored. Not: that the witness read the contents."
+    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they anchor the record outside this log. Not: that the witness read the contents."
    },
    {
     "at": ".td-mono data-rung-check=",
@@ -81846,7 +81846,7 @@
    },
    {
     "at": ".td-proves",
-    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they make attestation_mode: anchored. Not: that the witness read the contents."
+    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they anchor the record outside this log. Not: that the witness read the contents."
    },
    {
     "at": ".td-mono data-rung-check=",
@@ -83374,7 +83374,7 @@
    },
    {
     "at": ".td-proves",
-    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they make attestation_mode: anchored. Not: that the witness read the contents."
+    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they anchor the record outside this log. Not: that the witness read the contents."
    },
    {
     "at": ".td-mono data-rung-check=",
@@ -84886,7 +84886,7 @@
    },
    {
     "at": ".td-proves",
-    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they make attestation_mode: anchored. Not: that the witness read the contents."
+    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they anchor the record outside this log. Not: that the witness read the contents."
    },
    {
     "at": ".td-mono data-rung-check=",
@@ -86398,7 +86398,7 @@
    },
    {
     "at": ".td-proves",
-    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they make attestation_mode: anchored. Not: that the witness read the contents."
+    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they anchor the record outside this log. Not: that the witness read the contents."
    },
    {
     "at": ".td-mono data-rung-check=",
@@ -87910,7 +87910,7 @@
    },
    {
     "at": ".td-proves",
-    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they make attestation_mode: anchored. Not: that the witness read the contents."
+    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they anchor the record outside this log. Not: that the witness read the contents."
    },
    {
     "at": ".td-mono data-rung-check=",
@@ -89526,7 +89526,7 @@
    },
    {
     "at": ".td-proves",
-    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they make attestation_mode: anchored. Not: that the witness read the contents."
+    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they anchor the record outside this log. Not: that the witness read the contents."
    },
    {
     "at": ".td-mono data-rung-check=",
@@ -91185,7 +91185,7 @@
    },
    {
     "at": ".td-proves",
-    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they make attestation_mode: anchored. Not: that the witness read the contents."
+    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they anchor the record outside this log. Not: that the witness read the contents."
    },
    {
     "at": ".td-mono data-rung-check=",
@@ -92844,7 +92844,7 @@
    },
    {
     "at": ".td-proves",
-    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they make attestation_mode: anchored. Not: that the witness read the contents."
+    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they anchor the record outside this log. Not: that the witness read the contents."
    },
    {
     "at": ".td-mono data-rung-check=",
@@ -94747,7 +94747,7 @@
    },
    {
     "at": ".td-proves",
-    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they make attestation_mode: anchored. Not: that the witness read the contents."
+    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they anchor the record outside this log. Not: that the witness read the contents."
    },
    {
     "at": ".td-mono data-rung-check=",
@@ -96862,7 +96862,7 @@
    },
    {
     "at": ".td-proves",
-    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they make attestation_mode: anchored. Not: that the witness read the contents."
+    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they anchor the record outside this log. Not: that the witness read the contents."
    },
    {
     "at": ".td-mono data-rung-check=",
@@ -98977,7 +98977,7 @@
    },
    {
     "at": ".td-proves",
-    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they make attestation_mode: anchored. Not: that the witness read the contents."
+    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they anchor the record outside this log. Not: that the witness read the contents."
    },
    {
     "at": ".td-mono data-rung-check=",
@@ -100755,7 +100755,7 @@
    },
    {
     "at": ".td-proves",
-    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they make attestation_mode: anchored. Not: that the witness read the contents."
+    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they anchor the record outside this log. Not: that the witness read the contents."
    },
    {
     "at": ".td-mono data-rung-check=",
@@ -102244,7 +102244,7 @@
    },
    {
     "at": ".td-proves",
-    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they make attestation_mode: anchored. Not: that the witness read the contents."
+    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they anchor the record outside this log. Not: that the witness read the contents."
    },
    {
     "at": ".td-mono data-rung-check=",
@@ -103721,7 +103721,7 @@
    },
    {
     "at": ".td-proves",
-    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they make attestation_mode: anchored. Not: that the witness read the contents."
+    "text": "A third party saw this checkpoint and the id was registered on a transparency log. Together they anchor the record outside this log. Not: that the witness read the contents."
    },
    {
     "at": ".td-mono data-rung-check=",

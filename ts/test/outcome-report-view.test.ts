@@ -302,14 +302,10 @@ it("renders human spot checks: one row per clause of a calibration-summary/v1, a
   expect(row.dataset.k).toBe("7");
   expect(row.dataset.n).toBe("9");
   const cells = [...row.querySelectorAll("td")].map((td) => td.textContent);
-  expect(cells.slice(0, 3)).toEqual([
-    "policy_compliance.refund",
-    "7 of 9",
-    "1 of 9",
-  ]);
+  expect(cells.slice(1, 4)).toEqual(["\u2013", "7 of 9", "1 of 9"]);
   // no ratings are cited, so nothing is recounted and the page says so
   expect(row.dataset.agreementCheck).toBe("not_recomputable");
-  expect(cells[3]).toBe(
+  expect(cells[4]).toBe(
     "not recounted here: the ratings are missing, or not tied to a judged term",
   );
   // every figure is k of n; no rate or percentage is drawn

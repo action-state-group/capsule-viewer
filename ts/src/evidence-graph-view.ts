@@ -850,6 +850,81 @@ const REPORT_TRUST_ROW_RUNG: Readonly<Record<string, string>> = {
   judge: "10",
 };
 
+type Counts = { passed: number; failed: number; notChecked: number };
+
+/**
+ * Each row of the trust section says its own share of the counts line, in the line's words, so the rows add up to it
+ * (#1457 F5, Sherlock2): the witness row has its ladder rung's checks, the judge row its rung's, and the records row the
+ * rest. A check the line counts for a row that no rung counted is that row's.
+ */
+export function annotateTrustRows(
+  root: HTMLElement,
+  countsNode: HTMLElement,
+  totals: Readonly<Counts>,
+  ladder: Readonly<Counts>,
+): void {
+  const rows = [
+    ...root.querySelectorAll<HTMLElement>(
+      '[data-section="trust"] [data-trust-row]',
+    ),
+  ];
+  const added: Counts = {
+    passed: 0,
+    failed: totals.failed - ladder.failed,
+    notChecked: totals.notChecked - ladder.notChecked,
+  };
+  const rest: Counts = { ...totals };
+  const shares = new Map<HTMLElement, Counts>();
+  for (const row of rows) {
+    const rung = REPORT_TRUST_ROW_RUNG[row.dataset.trustRow ?? ""];
+    if (rung === undefined) continue;
+    const share: Counts = { passed: 0, failed: 0, notChecked: 0 };
+    const states = (
+      root.querySelector<HTMLElement>(
+        `[data-technical-details] li[data-rung="${rung}"]`,
+      )?.dataset.rungStatus ?? ""
+    ).split(" ");
+    const state = row.querySelector<HTMLElement>(".trust-state")?.dataset.state;
+    if (states.includes("FAIL")) share.failed = 1;
+    else if (states.includes("NOT_CHECKED") || states.includes("INCONCLUSIVE"))
+      share.notChecked = 1;
+    else if (states.includes("PASS")) share.passed = 1;
+    else if (state === "failed" && added.failed > 0) {
+      share.failed = 1;
+      added.failed -= 1;
+    } else if (state !== "passed" && added.notChecked > 0) {
+      share.notChecked = 1;
+      added.notChecked -= 1;
+    }
+    for (const key of ["passed", "failed", "notChecked"] as const)
+      rest[key] -= share[key];
+    shares.set(row, share);
+  }
+  const records = rows.find(
+    (row) => row.dataset.trustRow === "producer-signatures",
+  );
+  if (records !== undefined) shares.set(records, rest);
+  // Counts the rows cannot account for are left to the line alone, never shown as a row's negative.
+  if ([...shares.values()].some((c) => Object.values(c).some((n) => n < 0)))
+    return;
+  const word = (key: keyof Counts): string =>
+    countsNode.querySelector(`[data-count="${key}"]`)?.nextSibling
+      ?.textContent ?? "";
+  for (const [row, share] of shares) {
+    const parts = (["passed", "failed", "notChecked"] as const)
+      .filter((key) => share[key] > 0)
+      .map((key) => `${String(share[key])}${word(key)}`);
+    const label = row.querySelector<HTMLElement>(".trust-label");
+    if (label === null || parts.length === 0) continue;
+    const said = document.createElement("span");
+    said.className = "trust-counts";
+    for (const key of ["passed", "failed", "notChecked"] as const)
+      said.dataset[key] = String(share[key]);
+    said.textContent = `: ${parts.join(" \u00b7 ")}`;
+    label.after(said);
+  }
+}
+
 /**
  * A report page's counts line and its "How you can trust this report" section say one count (hand run 0.36.0, F5): a
  * trust row that is not checked here, or failed, is counted on the line unless the ladder's rung for it already is.
@@ -8661,12 +8736,15 @@ async function drawVerifiedContext(
     } else summary.textContent = checked.line;
   }
   // The first screen's counts, and a link to every Not met row (#605).
-  if (countsNode !== undefined)
+  if (countsNode !== undefined) {
+    const totals = withTrustRows(root, checked.counts, checked.listed);
     fillCoreCounts(
       countsNode,
-      withTrustRows(root, checked.counts, checked.listed),
+      totals,
       await notMetRowLinks(root, CHECKED_SECTION_ID, strip!.result),
     );
+    annotateTrustRows(root, countsNode, totals, checked.counts);
+  }
   // The receipt's links to the core's check list (#489) open it, as the
   // banner's own link does.
   if (receipt !== undefined) {

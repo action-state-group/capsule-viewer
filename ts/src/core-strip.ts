@@ -234,9 +234,11 @@ export function fillCoreCounts(
  */
 function notMetText(node: HTMLElement, row: FailedRowLink): string {
   // No-break spaces: a chip never wraps as "1 Not / met" on a phone (#1353).
-  const count = `${fmt(row.count)} ${node.dataset.notMetWord ?? ""}`
-    .trim()
-    .replace(/ /gu, "\u00a0");
+  // Mid-phrase the bucket's word is lower case: "1 not met" (#1457).
+  const count =
+    `${fmt(row.count)} ${(node.dataset.notMetWord ?? "").toLowerCase()}`
+      .trim()
+      .replace(/ /gu, "\u00a0");
   const { mockWord = "", standinWord = "" } = node.dataset;
   const whole =
     row.mock === row.count
