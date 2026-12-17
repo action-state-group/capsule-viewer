@@ -7023,10 +7023,12 @@
         var row = rows.find(function (r) { return r.status === "ruled" && r.ruling !== null && r.ruling.record === record; });
         return row && row.challenge_by !== null && Date.parse(at_) > Date.parse(row.challenge_by) ? row : null;
       };
-      var challenge = challenges.find(missed) || challenges[0];
+      // Lateness picks and says a challenge on the holder's own page only; a copy the host says is shared is not one,
+      // whatever its carrier.
+      var own_ = this.ownPage(model) && !drawShared;
+      var challenge = (own_ && challenges.find(missed)) || challenges[0];
       var when = vof(challenge.time) !== null && this.ownPage(model) && validUtcTime(vof(challenge.time));
-      // A copy the host says is shared is not the holder's own page, whatever its carrier.
-      var lateRow = when && !drawShared ? missed(challenge) : null;
+      var lateRow = when && own_ ? missed(challenge) : null;
       var head = lateRow !== null
         ? w("deal.callout.challenged.late", { at: this.timeEl(vof(challenge.time), challenge.time.src), deadline: this.timeEl(lateRow.challenge_by, at(lateRow.src, "/ruling/challenge_by")) })
         : when ? this.timed("deal.callout.challenged.on", vof(challenge.time), {}, challenge.time.src) : w("deal.callout.challenged");

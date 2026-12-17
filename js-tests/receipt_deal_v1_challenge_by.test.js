@@ -38,7 +38,7 @@ function bundle({ challengeBy, challenged, rows = (r) => r }) {
   return b;
 }
 
-async function draw(b, trust) {
+async function draw(b, trust, edit = () => {}) {
   const lib = loadScript("deal");
   const module = lib.api.createModule("deal", {
     audience: null,
@@ -48,6 +48,7 @@ async function draw(b, trust) {
   const ctx = { bundle: b, records: b.records, resolvedDisclosures: new Map(), root: null, completeness: { memberships: {} } };
   if (!(await module.canRender(ctx))) return { shown: false };
   const model = await module.buildModel(ctx);
+  edit(model);
   const el = () => lib.document.createElement("div");
   const host = trust === undefined ? renderInto(lib, module, model, "L2") : { L0: el(), L1: el(), L2: el(), depth: "L2", trust };
   if (trust !== undefined) module.render(model, host, {});
@@ -114,6 +115,21 @@ describe("ruling.challenge_by", () => {
       const p = await draw(bundle({ challengeBy: "2026-11-27T14:49:00Z", challenged: RULING_DIGEST }), { copy: "shared" });
       expect(p.callout).not.toBeNull();
       expect(p.callout).not.toContain("after the adjudicator's deadline");
+    });
+
+    it("of two, picks the late one on the holder's own page only", async () => {
+      // The record's challenge is in time; a second, later one is not.
+      const later = (model) => {
+        const first = model.sealed_steps.find((s) => s.kind.value === "dispute" && s.dispute?.value?.kind === "challenge");
+        model.sealed_steps.push({ ...first, time: { ...first.time, value: "2026-11-27T14:55:00Z" } });
+      };
+      const b = () => bundle({ challengeBy: "2026-11-27T14:50:00Z", challenged: RULING_DIGEST });
+      const own = await draw(b(), undefined, later);
+      expect(own.callout).toContain("14:55");
+      expect(own.callout).toContain("after the adjudicator's deadline");
+      const shared = await draw(b(), { copy: "shared" }, later);
+      expect(shared.callout).toContain("14:49");
+      expect(shared.callout).not.toContain("14:55");
     });
 
     it("made at the deadline is not after it", async () => {
