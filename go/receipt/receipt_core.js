@@ -7025,7 +7025,8 @@
       };
       var challenge = challenges.find(missed) || challenges[0];
       var when = vof(challenge.time) !== null && this.ownPage(model) && validUtcTime(vof(challenge.time));
-      var lateRow = when ? missed(challenge) : null;
+      // A copy the host says is shared is not the holder's own page, whatever its carrier.
+      var lateRow = when && !drawShared ? missed(challenge) : null;
       var head = lateRow !== null
         ? w("deal.callout.challenged.late", { at: this.timeEl(vof(challenge.time), challenge.time.src), deadline: this.timeEl(lateRow.challenge_by, at(lateRow.src, "/ruling/challenge_by")) })
         : when ? this.timed("deal.callout.challenged.on", vof(challenge.time), {}, challenge.time.src) : w("deal.callout.challenged");

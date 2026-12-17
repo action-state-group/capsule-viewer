@@ -38,7 +38,7 @@ function bundle({ challengeBy, challenged, rows = (r) => r }) {
   return b;
 }
 
-async function draw(b) {
+async function draw(b, trust) {
   const lib = loadScript("deal");
   const module = lib.api.createModule("deal", {
     audience: null,
@@ -48,7 +48,9 @@ async function draw(b) {
   const ctx = { bundle: b, records: b.records, resolvedDisclosures: new Map(), root: null, completeness: { memberships: {} } };
   if (!(await module.canRender(ctx))) return { shown: false };
   const model = await module.buildModel(ctx);
-  const host = renderInto(lib, module, model, "L2");
+  const el = () => lib.document.createElement("div");
+  const host = trust === undefined ? renderInto(lib, module, model, "L2") : { L0: el(), L1: el(), L2: el(), depth: "L2", trust };
+  if (trust !== undefined) module.render(model, host, {});
   const q = (sel) => host.L0.querySelector(sel) || host.L2.querySelector(sel);
   const text = (sel) => (q(sel) === null ? null : q(sel).textContent);
   return {
@@ -106,6 +108,12 @@ describe("ruling.challenge_by", () => {
       const p = await draw(bundle({ challengeBy: "2026-11-27T14:49:00Z", challenged: RULING_DIGEST }));
       expect(p.callout).toMatch(/^Challenged on Nov 27, 2026.+, after the adjudicator's deadline of Nov 27, 2026.+\.$/);
       expect(p.callout).not.toMatch(/invalid|refused/i);
+    });
+
+    it("on a copy the host says is shared, gives no late line", async () => {
+      const p = await draw(bundle({ challengeBy: "2026-11-27T14:49:00Z", challenged: RULING_DIGEST }), { copy: "shared" });
+      expect(p.callout).not.toBeNull();
+      expect(p.callout).not.toContain("after the adjudicator's deadline");
     });
 
     it("made at the deadline is not after it", async () => {
