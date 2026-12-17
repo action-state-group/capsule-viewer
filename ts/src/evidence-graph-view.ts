@@ -860,9 +860,9 @@ type Counts = { passed: number; failed: number; notChecked: number };
  */
 export function annotateTrustRows(
   root: HTMLElement,
-  countsNode: HTMLElement,
   totals: Readonly<Counts>,
   ladder: Readonly<Counts>,
+  w: Words,
 ): void {
   const rows = [
     ...root.querySelectorAll<HTMLElement>(
@@ -908,20 +908,20 @@ export function annotateTrustRows(
   // Counts the rows cannot account for are left to the line alone, never shown as a row's negative.
   if ([...shares.values()].some((c) => Object.values(c).some((n) => n < 0)))
     return;
-  const word = (key: keyof Counts): string =>
-    countsNode.querySelector(`[data-count="${key}"]`)?.nextSibling
-      ?.textContent ?? "";
   for (const [row, share] of shares) {
     const parts = (["passed", "failed", "notChecked"] as const)
       .filter((key) => share[key] > 0)
-      .map((key) => `${String(share[key])}${word(key)}`);
+      .map(
+        (key) =>
+          `${String(share[key])} ${w.t(`front.counts.${key === "notChecked" ? "not_checked" : key}`)}`,
+      );
     const label = row.querySelector<HTMLElement>(".trust-label");
     if (label === null || parts.length === 0) continue;
     const said = document.createElement("span");
     said.className = "trust-counts";
     for (const key of ["passed", "failed", "notChecked"] as const)
       said.dataset[key] = String(share[key]);
-    said.textContent = `: ${parts.join(" \u00b7 ")}`;
+    said.textContent = `: ${parts.join(w.t("front.counts.sep"))}`;
     label.after(said);
   }
 }
@@ -8724,7 +8724,7 @@ async function drawVerifiedContext(
       totals,
       await notMetRowLinks(root, CHECKED_SECTION_ID, strip!.result),
     );
-    annotateTrustRows(root, countsNode, totals, checked.counts);
+    annotateTrustRows(root, totals, checked.counts, strip!.words);
   }
   // The receipt's links to the core's check list (#489) open it, as the
   // banner's own link does.

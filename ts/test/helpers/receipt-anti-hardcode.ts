@@ -56,6 +56,8 @@ export const EXCLUDED: readonly string[] = [
   "[data-core-slot] > *",
   // A trust row's link to its rung, in the rung's own title (#693): the ladder's words, not the module's.
   "a[data-opens-rung]",
+  // A trust row's share of the core's counts line, in that line's words; report-trust.test.ts adds the shares up.
+  ".trust-counts",
 ];
 
 /** What the check reads besides the page: the fixture's inputs and the page's own checks. */
