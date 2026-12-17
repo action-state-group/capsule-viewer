@@ -46,6 +46,10 @@ describe("the payer's billed token count", () => {
     expect(await card((b, block) => { block.cached_tokens = 12; })).toEqual(["12 prompt (12 cached) · 0 completion", "Provider's statement"]);
   });
 
+  it("draws - where the pointer is gone, searching no record for a bill", async () => {
+    expect(await card((b) => { delete b.extensions["x-mesh-settlement-v1"]; })).toEqual(["-"]);
+  });
+
   it.each([
     ["a record the bundle does not carry", (b) => { b.extensions["x-mesh-settlement-v1"].billed_usage = "0".repeat(64); }],
     ["another phase", (b, block) => { block.phase = "settled"; }],
