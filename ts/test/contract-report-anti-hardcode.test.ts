@@ -1034,7 +1034,7 @@ it("a wrong uncited count in the evidence list fails the gate (#1597)", async ()
     .at(0)!;
   expect(problemsIn(page)).toEqual([]);
   word.textContent = "99";
-  expect(problemsIn(page).length).toBeGreaterThan(0);
+  expect(problemsIn(page).join("\n")).toContain("ruleuncited");
 }, 60_000);
 
 it("a generic report's blind-check table marks a rule it has no name for (#1457)", async () => {
