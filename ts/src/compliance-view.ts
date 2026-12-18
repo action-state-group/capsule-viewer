@@ -8,6 +8,7 @@ import type {
 import { idText } from "./case-nested.js";
 import { caseTextNote, caseTextWithheld } from "./case-text-withheld.js";
 import {
+  claimsDerived,
   expandMarksIn,
   modelDerived,
   modelRef,
@@ -1080,7 +1081,8 @@ interface SummaryPaint {
 /** The readiness section (module spec section 2): titled and noted by the pack's applicability words, after every in-force test. */
 function drawLaterRows(table: HTMLElement, c: SummaryPaint): void {
   const { w, rows } = c;
-  const laterCalibration = laterCalibrationClaims(c.result);
+  const laterClaims = laterCalibrationClaims(c.result);
+  const laterCalibration = laterClaims.length;
   if (rows.laterRows.length === 0 && laterCalibration === 0) return;
   const head = document.createElement("tbody");
   head.dataset.section = "not-yet-in-force";
@@ -1110,7 +1112,12 @@ function drawLaterRows(table: HTMLElement, c: SummaryPaint): void {
         "small",
         "",
         w.p("groups.later.calibration", laterCalibration, {
-          n: fmt(laterCalibration),
+          n: claimsDerived(
+            w,
+            "later-calibration",
+            laterClaims,
+            fmt(laterCalibration),
+          ),
         }),
       ),
     );
@@ -1123,10 +1130,10 @@ function drawLaterRows(table: HTMLElement, c: SummaryPaint): void {
 }
 
 /** The Result's calibration claims that apply from a later date: no summary row holds them. */
-function laterCalibrationClaims(result: ResultRoot): number {
+function laterCalibrationClaims(result: ResultRoot): ResultClaim[] {
   return result.claims.filter(
     (claim) => claim.later === true && claim.type === "calibration",
-  ).length;
+  );
 }
 
 function renderSummary(
@@ -1530,7 +1537,7 @@ function renderNotYetInForceAlone(
 ): void {
   if (
     paint.rows.laterRows.length === 0 &&
-    laterCalibrationClaims(paint.result) === 0
+    laterCalibrationClaims(paint.result).length === 0
   )
     return;
   const section = el("section", "");

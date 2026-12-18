@@ -1422,13 +1422,16 @@ describe("a later calibration claim is said in the readiness section (#1605)", (
       requirement_ref: "human-spot-check-later",
       applies_from: "2099-01-01",
     });
+    // The sealed readiness count agrees: one claim is not yet in force.
+    const coverage = (doc.aggregate as Obj).coverage as Obj;
+    coverage.not_yet_in_force = Number(coverage.not_yet_in_force ?? 0) + 1;
     const { bundle } = await sealEvidenceBundle(source);
     const root = await draw(bundle);
     const later = root.querySelector('[data-section="not-yet-in-force"]');
     expect(later).not.toBeNull();
     expect(text(later)).toContain("Not yet in force");
     expect(text(later)).toContain(
-      "1 calibration check of the judge applies from a later date.",
+      "1 calibration check of the judge applies from a later date. It is readiness only and is in none of the met, not met or could not decide counts.",
     );
   });
 });

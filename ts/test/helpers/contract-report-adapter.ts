@@ -775,6 +775,13 @@ export function deriveReport(
         read.flatMap((c) => signedEvidence(c!).map((r) => r.digest)),
       ).size.toLocaleString();
     }
+    case "later-calibration": {
+      // compliance-view.ts laterCalibrationClaims: the Result's calibration claims that apply from a later date.
+      const want = all
+        .filter((c) => c.later && c.type === "calibration")
+        .map((c) => c.id);
+      return sameSet(want) ? want.length.toLocaleString() : null;
+    }
     case "counted":
       return sameSet(counted()) ? counted().length.toLocaleString() : null;
     case "rows": {
