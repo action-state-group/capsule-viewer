@@ -1109,7 +1109,7 @@ function drawLaterRows(table: HTMLElement, c: SummaryPaint): void {
       el(
         "small",
         "",
-        w.p("applicability.not_yet_in_force.calibration", laterCalibration, {
+        w.p("groups.later.calibration", laterCalibration, {
           n: fmt(laterCalibration),
         }),
       ),
