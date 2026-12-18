@@ -1080,7 +1080,8 @@ interface SummaryPaint {
 /** The readiness section (module spec section 2): titled and noted by the pack's applicability words, after every in-force test. */
 function drawLaterRows(table: HTMLElement, c: SummaryPaint): void {
   const { w, rows } = c;
-  if (rows.laterRows.length === 0) return;
+  const laterCalibration = laterCalibrationClaims(c.result);
+  if (rows.laterRows.length === 0 && laterCalibration === 0) return;
   const head = document.createElement("tbody");
   head.dataset.section = "not-yet-in-force";
   const tr = el("tr", "tier later");
@@ -1098,8 +1099,34 @@ function drawLaterRows(table: HTMLElement, c: SummaryPaint): void {
   );
   tr.append(cell);
   head.append(tr);
+  // A calibration claim is no rule row, so the summary cannot show it: the
+  // section says it in one line, as the shared readiness trigger declares (#1605).
+  if (laterCalibration > 0) {
+    const line = el("tr", "tier later");
+    const text = el("td", "");
+    text.setAttribute("colspan", "3");
+    text.append(
+      el(
+        "small",
+        "",
+        w.p("applicability.not_yet_in_force.calibration", laterCalibration, {
+          n: fmt(laterCalibration),
+        }),
+      ),
+    );
+    line.dataset.laterCalibration = String(laterCalibration);
+    line.append(text);
+    head.append(line);
+  }
   table.append(head);
   drawSummaryRows(table, undefined, true, c);
+}
+
+/** The Result's calibration claims that apply from a later date: no summary row holds them. */
+function laterCalibrationClaims(result: ResultRoot): number {
+  return result.claims.filter(
+    (claim) => claim.later === true && claim.type === "calibration",
+  ).length;
 }
 
 function renderSummary(
@@ -1501,7 +1528,11 @@ function renderNotYetInForceAlone(
   host: HTMLElement,
   paint: SummaryPaint,
 ): void {
-  if (paint.rows.laterRows.length === 0) return;
+  if (
+    paint.rows.laterRows.length === 0 &&
+    laterCalibrationClaims(paint.result) === 0
+  )
+    return;
   const section = el("section", "");
   section.dataset.section = "summary-later";
   const table = summaryTable(paint.w);

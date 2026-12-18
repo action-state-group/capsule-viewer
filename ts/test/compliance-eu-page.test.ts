@@ -1406,6 +1406,33 @@ describe("a later calibration claim citing two summaries (#969 review)", () => {
   });
 });
 
+describe("a later calibration claim is said in the readiness section (#1605)", () => {
+  it("names the claim, though no rule row is later", async () => {
+    const source = withRegrades([
+      { alias: "r1", claim: ART5_S1, report: "s1.art5", label: "met" },
+    ]);
+    const doc = resultDoc(source);
+    const calibration = (doc.claims as Obj[]).find(
+      (c) => c.type === "calibration",
+    )!;
+    // Not in force until long after the Result was generated.
+    (doc.claims as Obj[]).push({
+      ...calibration,
+      id: `${String(calibration.id)}-later`,
+      requirement_ref: "human-spot-check-later",
+      applies_from: "2099-01-01",
+    });
+    const { bundle } = await sealEvidenceBundle(source);
+    const root = await draw(bundle);
+    const later = root.querySelector('[data-section="not-yet-in-force"]');
+    expect(later).not.toBeNull();
+    expect(text(later)).toContain("Not yet in force");
+    expect(text(later)).toContain(
+      "1 calibration check of the judge applies from a later date.",
+    );
+  });
+});
+
 describe("the calibration line states re-grades, comparable pairs and agreed pairs apart (#1020)", () => {
   const cal = (root: HTMLElement, key: string): string =>
     text(

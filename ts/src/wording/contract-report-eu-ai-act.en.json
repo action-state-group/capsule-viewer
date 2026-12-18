@@ -422,6 +422,8 @@
     "applicability.generated_on": "Result generated {date}.",
     "applicability.not_yet_in_force.title": "Not yet in force",
     "applicability.not_yet_in_force.note": "Readiness only: these requirements apply from a later date, which the producer copied from the contract. They are in none of the counts above (met, not met, could not decide), and a result here is never a violation.",
+    "applicability.not_yet_in_force.calibration.one": "{n} calibration check of the judge applies from a later date. It is readiness only and is in none of the counts above.",
+    "applicability.not_yet_in_force.calibration.other": "{n} calibration checks of the judge apply from a later date. They are readiness only and are in none of the counts above.",
     "contract_fact.note": "Which dates each rule applies from, and which rules may be judged out of scope, come from the producer's copy of the contract; this page does not re-check them.",
     "prov.brief.judge.partial": "judge pinned for some results",
     "front.agg.excluded": "{excluded} not applicable, no verdict",
