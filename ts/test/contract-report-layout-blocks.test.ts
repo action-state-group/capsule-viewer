@@ -705,6 +705,34 @@ describe("each EU block shows what it declares, and a layout without it is set a
       });
     }
 
+  it("each block that checks the judge draws what the Result has when it is the only one placed (review of #1604)", async () => {
+    // No re-grade statement: judge-checked alone reads the cited calibration summaries, not "no re-grade is stated".
+    const calibrated = await drawn(
+      EU_JUDGED,
+      withoutBlocks(1, "eu.human-checks"),
+    );
+    fillPendingBodies(calibrated);
+    expect(
+      calibrated.querySelector('[data-section="human-checks"]'),
+    ).not.toBeNull();
+    expect(calibrated.textContent).not.toContain("No re-grade is stated");
+    // A re-grade statement: eu.human-checks alone says it.
+    const regraded = await drawn(
+      EU_REGRADES,
+      withoutBlocks(1, "judge-checked"),
+    );
+    fillPendingBodies(regraded);
+    expect(
+      regraded.querySelector('[data-section="human-checks"]'),
+    ).not.toBeNull();
+    // Both placed: said once.
+    const both = await drawn(EU_REGRADES, withoutBlocks(1));
+    fillPendingBodies(both);
+    expect(both.querySelectorAll('[data-section="human-checks"]').length).toBe(
+      1,
+    );
+  });
+
   it("a layout without either block that checks the judge is set aside for the checks.human a judged Result triggers", async () => {
     const root = await drawn(
       EU_JUDGED,

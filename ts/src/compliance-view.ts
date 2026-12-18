@@ -3768,6 +3768,8 @@ interface GroupsDraw {
   readonly datedElsewhere: boolean;
   /** The names the layout places for this Result: a block reads whether a neighbour it leans on is there. */
   readonly names: ReadonlySet<string>;
+  /** The check on the judge has been drawn (by `judge-checked` or `eu.human-checks`). */
+  checksDrawn: boolean;
   readonly anchored: Set<string>;
   readonly summaryRows: SummaryRows;
   /** The L0 card the title, the pack line and the pins share. */
@@ -3814,6 +3816,15 @@ const summaryPaint = (d: GroupsDraw): SummaryPaint => ({
 });
 
 /** The calibration summaries section, as the EU page words each rule. */
+/** The check on the judge, drawn once whichever of the two blocks that say it comes first. */
+function drawChecksOnce(d: GroupsDraw): void {
+  if (d.checksDrawn) return;
+  d.checksDrawn = true;
+  if (d.model.statements.regrades !== undefined)
+    renderJudgeChecked(d.views.L1, d.model, d.w);
+  else humanChecksOf(d);
+}
+
 function humanChecksOf(d: GroupsDraw): void {
   const { model, w, result } = d;
   renderHumanChecks(
@@ -3885,24 +3896,15 @@ const GROUPS_DRAW: Readonly<
       d.tierOf !== undefined,
     );
   },
-  // The Result's own re-grade statement when it carries one; else the
-  // calibration summaries it cites. A layout that places both says it once,
-  // by the statement; a layout that places one draws it always.
+  // Who checked the judge: the Result's own re-grade statement when it
+  // carries one, else the calibration summaries it cites. Whichever of the
+  // two blocks is placed first draws it, by what the Result has, and a
+  // layout that places both says it once.
   "judge-checked": (d) => {
-    if (
-      d.model.statements.regrades === undefined &&
-      d.names.has("eu.human-checks")
-    )
-      return;
-    renderJudgeChecked(d.views.L1, d.model, d.w);
+    drawChecksOnce(d);
   },
   "eu.human-checks": (d) => {
-    if (
-      d.model.statements.regrades !== undefined &&
-      d.names.has("judge-checked")
-    )
-      return;
-    humanChecksOf(d);
+    drawChecksOnce(d);
   },
   "eu.trust": async (d) => {
     const checks = trustChecks(
@@ -4041,6 +4043,7 @@ export async function drawGroups(
     sheet: undefined,
     header: undefined,
     summary: undefined,
+    checksDrawn: false,
     proofs: undefined,
   };
   // L0, what matters, after the core's strip (the mock-judge mark and the
