@@ -14,6 +14,7 @@ import {
   addCalibration,
   MIXED_SUMMARY,
   ratedPair,
+  SUMMARY,
 } from "./helpers/calibration-bundle.js";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -1017,5 +1018,23 @@ it("a report with a held conversation and a blind-check table has no unmarked te
   // The uncited-evidence line of the calibration claim's own card predates this (filed apart).
   expect(
     problemsIn(page).filter((p) => !p.startsWith("evidence.uncited.")),
+  ).toEqual([]);
+}, 60_000);
+
+it("a generic report's blind-check table marks a rule it has no name for (#1457)", async () => {
+  const page = await drawn({
+    name: "generic-calibration",
+    file: "outcome-report-bundle.json",
+    page: "contract-report",
+    mutate: (source) => {
+      source.extensions = { "contract-report/v1": {} };
+      addCalibration(source, SUMMARY);
+    },
+  });
+  expect(
+    page.regions.some((r) => r.querySelector('table[data-calibration="read"]')),
+  ).toBe(true);
+  expect(
+    problemsIn(page).filter((p) => p.includes("data-calibration")),
   ).toEqual([]);
 }, 60_000);

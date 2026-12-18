@@ -3747,7 +3747,7 @@ export async function drawLines(
     (clauseRef) => {
       const dot = clauseRef.indexOf(".");
       return dot < 0
-        ? clauseRef
+        ? undefined
         : criterionLabel(
             model,
             clauseRef.slice(0, dot),
@@ -3755,6 +3755,7 @@ export async function drawLines(
             w,
           ).label;
     },
+    result.records,
   );
   const checks = trustChecks(
     await provenanceLines(result.records, claims, bundle, verified, w, "lines"),

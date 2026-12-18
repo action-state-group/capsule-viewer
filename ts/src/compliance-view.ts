@@ -3730,9 +3730,10 @@ export async function drawGroups(
           .find((r) => r.criterionId === clauseRef);
         return (
           w.row(clauseRef, "label") ??
-          (row === undefined ? clauseRef : modelText(w, row, "name", row.name))
+          (row === undefined ? undefined : modelText(w, row, "name", row.name))
         );
       },
+      result.records,
     );
   const slot = views.daySlot;
   slot.addEventListener(CHARTS_PLACED_EVENT, (event) =>

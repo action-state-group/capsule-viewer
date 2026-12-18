@@ -86,8 +86,10 @@ export function renderHumanChecks(
   w: Words,
   cited: number,
   weekColumn = false,
-  ruleName: (clauseRef: string) => string = (clauseRef) =>
-    w.row(clauseRef, "label") ?? clauseRef,
+  ruleName: (clauseRef: string) => string | undefined = (clauseRef) =>
+    w.row(clauseRef, "label"),
+  /** The page's records: a book-form record's payload is its carried capsule's, so no bundle pointer names its members. */
+  records?: ReadonlyMap<string, { readonly carriedInput?: unknown }>,
 ): void {
   if (calibration.length === 0 && cited === 0 && weekColumn) return;
   const section = el("section", "sec");
@@ -152,25 +154,26 @@ export function renderHumanChecks(
       section.append(note);
       continue;
     }
-    // A figure the summary states, marked with where it states it (#533).
-    const stated = (
-      clauseRef: string,
-      field: "agreement" | "drift",
-      part: "k" | "n",
-      value: number,
-    ): string => {
-      const at = reading.summary?.clauses.findIndex(
-        (c) => c.clauseRef === clauseRef,
-      );
-      return at === undefined || at < 0
-        ? String(value)
-        : sourced(
+    // What the summary and the ratings state, marked with where they state it (#533).
+    const marked = (digest: string, member: string, text: string): string =>
+      records?.get(digest)?.carriedInput === undefined
+        ? sourced(
             w,
-            `bundle:/disclosures/${reading.summaryDigest}/agent_input/clauses/${at}/${field}/${part}`,
-            String(value),
-          );
-    };
-    for (const clause of reading.clauses) {
+            `bundle:/disclosures/${digest}/agent_input/${member}`,
+            text,
+          )
+        : text;
+    for (const [at, clause] of reading.clauses.entries()) {
+      const stated = (
+        field: "agreement" | "drift",
+        part: "k" | "n",
+        value: number,
+      ): string =>
+        marked(
+          reading.summaryDigest,
+          `clauses/${at}/${field}/${part}`,
+          String(value),
+        );
       const raters = new Map(
         reading.ratings
           .filter((r) => r.judged?.requirementRef === clause.clauseRef)
@@ -183,7 +186,16 @@ export function renderHumanChecks(
       tr.dataset.agreementCheck = clause.agreementCheck;
       tr.append(
         headed(
-          el("td", "", ruleName(clause.clauseRef)),
+          el(
+            "td",
+            "",
+            ruleName(clause.clauseRef) ??
+              marked(
+                reading.summaryDigest,
+                `clauses/${at}/clause_ref`,
+                clause.clauseRef,
+              ),
+          ),
           "front.cal.col.clause",
         ),
         headed(
@@ -195,11 +207,7 @@ export function renderHumanChecks(
               : sourcedList(
                   w,
                   [...raters].map(([ref, digest]) =>
-                    sourced(
-                      w,
-                      `bundle:/disclosures/${digest}/agent_input/rater_ref`,
-                      ref,
-                    ),
+                    marked(digest, "rater_ref", ref),
                   ),
                   ", ",
                 ),
@@ -213,18 +221,8 @@ export function renderHumanChecks(
             clause.agreement.n === 0
               ? "\u2013"
               : w.t("front.cal.agreed", {
-                  k: stated(
-                    clause.clauseRef,
-                    "agreement",
-                    "k",
-                    clause.agreement.k,
-                  ),
-                  n: stated(
-                    clause.clauseRef,
-                    "agreement",
-                    "n",
-                    clause.agreement.n,
-                  ),
+                  k: stated("agreement", "k", clause.agreement.k),
+                  n: stated("agreement", "n", clause.agreement.n),
                 }),
           ),
           "front.cal.col.agreed",
@@ -237,8 +235,8 @@ export function renderHumanChecks(
             clause.drift.n === 0
               ? "\u2013"
               : w.t("front.cal.drift", {
-                  k: stated(clause.clauseRef, "drift", "k", clause.drift.k),
-                  n: stated(clause.clauseRef, "drift", "n", clause.drift.n),
+                  k: stated("drift", "k", clause.drift.k),
+                  n: stated("drift", "n", clause.drift.n),
                 }),
           ),
           "front.cal.col.drift",
