@@ -1044,6 +1044,8 @@ describe("the Outcomes judge line counts the claims not yet in force (#1602)", (
       "no result in this bundle cites a report",
     );
     // The judge line states a judge, as on the page whose claims are in force.
-    expect(trust!.textContent).toMatch(/Judged by:.*1 passed/u);
+    expect(trust!.querySelector('[data-prov="judge"]')?.textContent).toContain(
+      "judge-model-1.2.3",
+    );
   });
 });

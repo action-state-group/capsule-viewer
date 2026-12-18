@@ -1123,5 +1123,7 @@ it("the EU readiness line for a later calibration claim marks its count, and a w
     problemsIn(page).filter((p) => p.includes("later.calibration")),
   ).toEqual([]);
   word.textContent = "99";
-  expect(problemsIn(page).length).toBeGreaterThan(0);
+  expect(problemsIn(page).join("\n")).toContain(
+    "later-calibration says 99, its sources give 1",
+  );
 }, 60_000);
