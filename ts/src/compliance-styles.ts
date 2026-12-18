@@ -246,7 +246,7 @@ ${b}{display:block;max-width:none;overflow:visible}
 ${b} > thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 ${b} > tbody,${b} > tbody > tr,${b} > tbody > tr > td{display:block;min-width:0}
 ${b} > tbody > tr{border-bottom:1px solid var(--line);padding:0 0 10px}
-${b} > tbody > tr > td{border-bottom:0;padding:8px 0 0;text-align:left}
+${b} > tbody > tr > td{border-bottom:0;padding:8px 0 0;text-align:left;width:auto;white-space:normal;overflow-wrap:anywhere}
 ${b} > tbody > tr > td[data-head]::before{content:attr(data-head);display:block;margin:0 0 2px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--slate);white-space:normal;overflow-wrap:anywhere}
 }
 `;
