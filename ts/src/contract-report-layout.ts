@@ -109,7 +109,11 @@ const body = (name: string, frame: string): BlockSpec => ({
 const part = (
   name: string,
   place: { level?: string; view?: string },
-  more: { homes?: boolean; satisfies?: readonly string[] } = {},
+  more: {
+    homes?: boolean;
+    requires?: readonly string[];
+    satisfies?: readonly string[];
+  } = {},
 ): BlockSpec => ({
   name,
   levels: place.level === undefined ? [] : [place.level],
@@ -118,7 +122,7 @@ const part = (
   single: true,
   homes: more.homes ?? false,
   parameters: {},
-  requires: [],
+  requires: more.requires ?? [],
   satisfies: more.satisfies ?? [],
 });
 const GENERIC_BLOCKS: readonly BlockSpec[] = [
@@ -129,7 +133,12 @@ const GENERIC_BLOCKS: readonly BlockSpec[] = [
   part("notes.producer", { level: "L1" }),
   part("human-checks", { level: "L1" }, { satisfies: ["checks.human"] }),
   part("trust", { level: "L1" }, { satisfies: ["provenance", "judge.named"] }),
-  part("conversation-list", { level: "L1" }, { homes: true }),
+  // The cards of the All view are the rows' claims: the home needs them.
+  part(
+    "conversation-list",
+    { level: "L1" },
+    { homes: true, requires: ["rows"] },
+  ),
   part("proofs.what-ran", { level: "L2" }, { satisfies: ["run.what-ran"] }),
   part("obligation.rows", { view: "obligation" }),
 ];

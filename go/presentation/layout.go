@@ -746,11 +746,14 @@ func layoutComposition(l *Layout, catalog *LayoutCatalog, ctx LayoutContext, tri
 
 // genericPart is one block of the generic body cut into its parts
 // (capsule-viewer#1232), at one level.
-func genericPart(name string, levels, satisfies []string, homes bool) BlockSpec {
+func genericPart(name string, levels, satisfies []string, homes bool, requires ...string) BlockSpec {
 	if satisfies == nil {
 		satisfies = []string{}
 	}
-	return BlockSpec{Name: name, Levels: levels, Views: []string{}, Frames: []string{"generic"}, Single: true, Homes: homes, Parameters: map[string]ParamSpec{}, Requires: []string{}, Satisfies: satisfies}
+	if requires == nil {
+		requires = []string{}
+	}
+	return BlockSpec{Name: name, Levels: levels, Views: []string{}, Frames: []string{"generic"}, Single: true, Homes: homes, Parameters: map[string]ParamSpec{}, Requires: requires, Satisfies: satisfies}
 }
 
 // genericView is a generic block that supplies one view's source.
@@ -782,7 +785,7 @@ func InternalLayoutCatalog() *LayoutCatalog {
 			genericPart("notes.producer", []string{"L1"}, nil, false),
 			genericPart("human-checks", []string{"L1"}, []string{"checks.human"}, false),
 			genericPart("trust", []string{"L1"}, []string{"provenance", "judge.named"}, false),
-			genericPart("conversation-list", []string{"L1"}, nil, true),
+			genericPart("conversation-list", []string{"L1"}, nil, true, "rows"),
 			genericPart("proofs.what-ran", []string{"L2"}, []string{"run.what-ran"}, false),
 			genericView("obligation.rows", "obligation"),
 			{Name: "totals.caveats", Levels: []string{"L0"}, Views: []string{}, Frames: []string{"eu-ai-act"}, Single: true, Homes: false, Parameters: map[string]ParamSpec{}, Requires: []string{}, Satisfies: []string{}},

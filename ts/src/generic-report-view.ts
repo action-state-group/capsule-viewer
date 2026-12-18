@@ -859,6 +859,13 @@ const GENERIC_DRAW: Readonly<
 /** The names this body draws a step for: the catalog's generic blocks, no more and no fewer (contract-report-layout-builtin.test.ts). */
 export const GENERIC_DRAWN: readonly string[] = Object.keys(GENERIC_DRAW);
 
+/** The blocks that draw into the rows card. */
+const ROWS_CARD_BLOCKS: ReadonlySet<string> = new Set([
+  "rows",
+  "not-yet-in-force",
+  "notes.producer",
+]);
+
 const LEVEL_ORDER = ["L0open", "L0", "L1", "L2"] as const;
 
 /**
@@ -915,7 +922,12 @@ export async function drawGeneric(
   };
   for (const level of LEVEL_ORDER)
     for (const block of placed)
-      if (block.level === level) await GENERIC_DRAW[block.name]!(draw);
+      if (block.level === level) {
+        await GENERIC_DRAW[block.name]!(draw);
+        // The rows card is shared only by the blocks drawn one after another:
+        // a block between two of them (the human checks) keeps its own place.
+        if (!ROWS_CARD_BLOCKS.has(block.name)) draw.card = undefined;
+      }
   // The page's last text (#593): after the core's section and the detail.
   return genericViewSource(
     placed.some((b) => b.name === "obligation.rows") ? inForce : [],

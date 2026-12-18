@@ -72,6 +72,18 @@ async function drawn(
   return root;
 }
 
+/** The generic built-in under another id with its L1 blocks in the given order (the other levels as shipped). */
+function genericOrdered(l1: string[]): { document: string; sha256: string } {
+  const doc = JSON.parse(BUILTIN_LAYOUTS[2]!.text) as {
+    id: string;
+    levels: Record<string, { block: string }[]>;
+  };
+  doc.id = "test.blocks/v1";
+  doc.levels.L1 = l1.map((block) => ({ block }));
+  const document = JSON.stringify(doc, null, 2) + "\n";
+  return { document, sha256: sha(document) };
+}
+
 /** The generic fixture with one claim not yet in force (the readiness obligation's trigger). */
 const LATER: Case = {
   ...CASES.find((x) => x.name === "generic")!,
@@ -192,4 +204,36 @@ describe("each block shows what it declares, and a layout without it is set asid
           root.querySelector("[data-technical-details]")?.textContent,
         ).toContain(e.obligation);
       });
+});
+
+describe("a carried layout cannot break the body (review of #1599)", () => {
+  it("a conversation list without rows is refused: the cards are the rows' claims", () => {
+    const doc = genericWithout("rows");
+    expect(layoutRegistry([doc])).toEqual({
+      refusal: expect.objectContaining({ code: "layout-missing-requirement" }),
+    });
+  });
+
+  it("blocks drawn between two of the rows card's blocks keep their own place", async () => {
+    const root = await drawn(
+      LATER,
+      genericOrdered([
+        "not-yet-in-force",
+        "human-checks",
+        "rows",
+        "notes.producer",
+        "trust",
+        "conversation-list",
+      ]),
+    );
+    expect(root.querySelector('[data-notice="layout-set-aside"]')).toBeNull();
+    const order = [
+      ...root.querySelectorAll(
+        '[data-section="not-yet-in-force"], [data-section="human-checks"], [data-section="rows"]',
+      ),
+    ].map((e) => (e as HTMLElement).dataset.section);
+    // The first card (made for the not-yet-in-force section), the human
+    // checks, then the rows' own card: the layout's order.
+    expect(order).toEqual(["rows", "not-yet-in-force", "human-checks", "rows"]);
+  });
 });
