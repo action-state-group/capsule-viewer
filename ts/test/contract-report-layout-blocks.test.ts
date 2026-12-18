@@ -525,6 +525,27 @@ describe("a carried layout cannot break the Outcomes body", () => {
 
 const EU = CASES.find((x) => x.name === "eu")!;
 const EU_REGRADES = CASES.find((x) => x.name === "eu-regrades")!;
+/** A calibration claim is cited, the Result states no re-grade, and the summary the claim cites is withheld. */
+const EU_UNREAD_CALIBRATION: Case = {
+  ...EU_REGRADES,
+  name: "eu-unread-calibration",
+  mutate: async (source) => {
+    await EU_REGRADES.mutate?.(source);
+    const doc = (
+      (source.disclosures as Record<string, unknown>).result as Record<
+        string,
+        unknown
+      >
+    ).agent_input as Record<string, unknown>;
+    delete doc["x-human-regrades"];
+    for (const claim of (doc.claims as Record<string, unknown>[]).filter(
+      (c) => c.type === "calibration",
+    ))
+      delete (source.disclosures as Record<string, unknown>)[
+        (claim.evidence as { digest: string }[])[0]!.digest
+      ];
+  },
+};
 const EU_JUDGED = CASES.find((x) => x.name === "eu-pinned-witnessed")!;
 
 /** The EU fixture with every claim of one requirement not yet in force (the readiness obligation's trigger). */
@@ -706,31 +727,28 @@ describe("each EU block shows what it declares, and a layout without it is set a
     }
 
   it("each block that checks the judge draws what the Result has when it is the only one placed (review of #1604)", async () => {
-    // No re-grade statement: judge-checked alone reads the cited calibration summaries, not "no re-grade is stated".
-    const calibrated = await drawn(
-      EU_JUDGED,
+    // No re-grade statement, a calibration summary that cannot be read: judge-checked alone says so, not "no re-grade is stated".
+    const unread = await drawn(
+      EU_UNREAD_CALIBRATION,
       withoutBlocks(1, "eu.human-checks"),
     );
-    fillPendingBodies(calibrated);
-    expect(
-      calibrated.querySelector('[data-section="human-checks"]'),
-    ).not.toBeNull();
-    expect(calibrated.textContent).not.toContain("No re-grade is stated");
-    // A re-grade statement: eu.human-checks alone says it.
+    fillPendingBodies(unread);
+    expect(unread.querySelector('[data-calibration="unread"]')).not.toBeNull();
+    expect(unread.textContent).not.toContain("No re-grade is stated");
+    // A re-grade statement: eu.human-checks alone says it (its counts, not the calibration reading).
     const regraded = await drawn(
       EU_REGRADES,
       withoutBlocks(1, "judge-checked"),
     );
     fillPendingBodies(regraded);
-    expect(
-      regraded.querySelector('[data-section="human-checks"]'),
-    ).not.toBeNull();
+    expect(regraded.querySelector("[data-regrade-counts]")).not.toBeNull();
     // Both placed: said once.
     const both = await drawn(EU_REGRADES, withoutBlocks(1));
     fillPendingBodies(both);
     expect(both.querySelectorAll('[data-section="human-checks"]').length).toBe(
       1,
     );
+    expect(both.querySelectorAll("[data-regrade-counts]").length).toBe(1);
   });
 
   it("a layout without either block that checks the judge is set aside for the checks.human a judged Result triggers", async () => {
