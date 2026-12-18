@@ -1431,7 +1431,7 @@ describe("a later calibration claim is said in the readiness section (#1605)", (
     expect(later).not.toBeNull();
     expect(text(later)).toContain("Not yet in force");
     expect(text(later)).toContain(
-      "1 calibration check of the judge applies from a later date. It is readiness only and is in none of the met, not met or could not decide counts.",
+      "1 calibration check of the judge applies from a later date. It is readiness only and is in none of the in-force verdict counts.",
     );
   });
 });
