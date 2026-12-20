@@ -11,6 +11,19 @@ here. The format follows
 
 ## Unreleased
 
+## ts 0.42.1 and go 0.42.1 (2026-12-20)
+
+Both state viewer 0.42.1: `ts/v0.42.1`, then `go/v0.42.1` on the commit that ships its page runtime. Everything merged to main after ts 0.42.0. A shared copy of a report page says its times in named UTC again, as 0.41.0 did (#1630). The pull requests in this release:
+
+- #1616 build(pageruntime): ship the page runtime built at ts/v0.42.0
+- #1618 feat(history-view)!: refuse a deal row's host-formatted money string by name (#925)
+- #1619 build(pageruntime): refresh the shipped runtime at 495de886
+- #1624 fix(receipt): a ✓ says who ran the check, not a bare passed (#1623)
+- #1626 build(pageruntime): refresh the shipped runtime at 8fe7986f
+- #1628 feat(notices): state case-set cases whose book is not carried in the copy (#1627)
+- #1629 build(pageruntime): refresh the shipped runtime at cabc32a2
+- #1631 fix(report): a shared report says its times in named UTC again (#1630)
+
 ## ts 0.42.0 and go 0.42.0 (2026-12-18)
 
 Both state viewer 0.42.0: `ts/v0.42.0`, then `go/v0.42.0` on the commit that ships its page runtime. Everything merged to main after ts 0.41.0. The pull requests in this release:
