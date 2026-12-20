@@ -1,5 +1,7 @@
 # capsule-viewer
 
+> **Moved.** As of 2026-12-20 this viewer's source lives in [`report/viewer/`](https://github.com/action-state-group/evidencebook/tree/main/report/viewer) of [action-state-group/evidencebook](https://github.com/action-state-group/evidencebook), imported with its commit history (design: [`docs/design/viewer-import.md`](https://github.com/action-state-group/evidencebook/blob/main/docs/design/viewer-import.md)); the source of this repository's `main` at `dc9e3c72d0` is there. This repository is frozen: nothing more is merged here, and new changes go to `report/viewer/`. Open pull requests here will not be merged; redo a change you still want in `report/viewer/`. The open issues moved to evidencebook (closed ones stay here); the old-to-new list is https://github.com/action-state-group/evidencebook/issues/2407, and a moved issue's old link redirects. The npm package `@action-state-group/capsule-viewer` is now built from `report/viewer/ts/`; its releases publish from evidencebook once https://github.com/action-state-group/evidencebook/issues/1628 lands.
+
 The offline, fragment-carried capsule/Result viewer. A single self-contained
 HTML artifact -- no server, no external `<script src>`, no network at render
 time -- that opens directly in a browser and lets a reader independently
