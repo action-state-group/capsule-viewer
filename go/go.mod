@@ -1,3 +1,4 @@
+// Deprecated: moved to github.com/action-state-group/actionstate/report/viewer/go.
 module github.com/action-state-group/capsule-viewer/go
 
 go 1.27.0
